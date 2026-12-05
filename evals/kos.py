@@ -7,15 +7,19 @@ ham dokumu (dokum.jsonl) ve olcumu (olc.json) kaydeder.
 Kullanim:
     python evals/kos.py --ajan claude --skill iso-27001-dokuman-seti \
         --senaryo evals/senaryolar/P1.json --tekrar 3 --etiket v2 \
-        [--skill-kaynak <dizin>] [--model <ad>] [--kuru]
+        [--skill-kaynak <dizin>] [--model <ad>] [--zaman-asimi 60] \
+        [--uzerine-yaz] [--kuru]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
+import secrets
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -29,6 +33,7 @@ if str(KOK) not in sys.path:
 from evals.olc import olc
 
 AZAMI_TAKIP_TURU = 3
+VARSAYILAN_ZAMAN_ASIMI_DK = 60.0
 SONUCLAR_KOKU = KOK / "evals" / "sonuclar"
 KOPYALANMAYACAK_DIZINLER = {".claude", ".agents", ".git", "__pycache__"}
 
@@ -62,51 +67,159 @@ AJAN_AYARLARI: dict[str, dict[str, Any]] = {
 }
 
 
+def _yol_parca_temizle(deger: str) -> str:
+    temiz = re.sub(r"[^A-Za-z0-9_-]+", "_", str(deger)).strip("_")
+    return temiz or "x"
+
+
+def gecici_klasor_adi(skill: str, senaryo_id: str, etiket: str, tekrar_no: int) -> str:
+    """Paralel kosumlarda cakismayacak gecici calisma klasoru adi uretir."""
+    return (
+        f"iso_eval_{_yol_parca_temizle(skill)}"
+        f"_{_yol_parca_temizle(senaryo_id)}"
+        f"_{_yol_parca_temizle(etiket)}"
+        f"_k{tekrar_no}_{secrets.token_hex(3)}"
+    )
+
+
 def stream_json_girdi(istem: str) -> str:
     """agy --input-format stream-json icin tek satirlik kullanici mesaji uretir."""
-    olay = {"type": "user", "message": {"role": "user", "content": istem}}
+    olay = {"event": "user", "message": {"content": istem}}
     return json.dumps(olay, ensure_ascii=False) + "\n"
 
 
-def oturum_id_bul(satirlar: Iterable[str]) -> str | None:
-    """agy stream-json ciktisindaki init/result olayindan oturum kimligini cikarir."""
-    yedek: str | None = None
+def _kimlik_ara(sozlukler: Iterable[dict[str, Any]]) -> str | None:
     anahtarlar = ("conversation_id", "conversationId", "session_id", "sessionId")
+    for sozluk in sozlukler:
+        for k in anahtarlar:
+            val = sozluk.get(k)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return None
+
+
+def oturum_id_bul(satirlar: Iterable[str]) -> str | None:
+    """agy stream-json ciktisindaki result / step_update olaylarindan oturum kimligini cikarir."""
+    step_aday: str | None = None
+    yedek: str | None = None
 
     for satir in satirlar:
         satir = satir.strip()
         if not satir or not satir.startswith("{"):
             continue
         try:
-            veri = json.loads(satir)
+            ev = json.loads(satir)
         except json.JSONDecodeError:
             continue
-        if not isinstance(veri, dict):
+        if not isinstance(ev, dict):
             continue
 
-        olay_tipi = str(veri.get("type", "")).lower()
-        aday_sozlukler = [veri]
-        for alt in ("data", "result", "init"):
-            if isinstance(veri.get(alt), dict):
-                aday_sozlukler.append(veri[alt])
-
-        bulunan: str | None = None
-        for sozluk in aday_sozlukler:
-            for k in anahtarlar:
-                val = sozluk.get(k)
-                if isinstance(val, str) and val.strip():
-                    bulunan = val.strip()
-                    break
+        olay_adi = str(ev.get("event", "")).lower()
+        if olay_adi == "result":
+            adaylar = [d for d in (ev.get("result"), ev) if isinstance(d, dict)]
+            bulunan = _kimlik_ara(adaylar)
             if bulunan:
-                break
-
-        if bulunan:
-            if olay_tipi in ("init", "system", "result"):
                 return bulunan
-            if yedek is None:
+        elif olay_adi == "step_update":
+            adaylar = [d for d in (ev.get("step_update"), ev) if isinstance(d, dict)]
+            bulunan = _kimlik_ara(adaylar)
+            if bulunan and step_aday is None:
+                step_aday = bulunan
+        else:
+            adaylar = [ev]
+            for alt in ("result", "step_update", "data", "init"):
+                if isinstance(ev.get(alt), dict):
+                    adaylar.append(ev[alt])
+            bulunan = _kimlik_ara(adaylar)
+            if bulunan and yedek is None:
                 yedek = bulunan
 
-    return yedek
+    return step_aday or yedek
+
+
+def agy_durumu_cikar(
+    stdout: str,
+    stderr: str,
+    zaman_asimi: bool = False,
+) -> dict[str, Any]:
+    """agy ciktisindaki result status alanini ve stderr izin notlarini ayristirir."""
+    result_nesnesi: dict[str, Any] | None = None
+    step_durum: str | None = None
+
+    for satir in (stdout or "").splitlines():
+        satir = satir.strip()
+        if not satir or not satir.startswith("{"):
+            continue
+        try:
+            ev = json.loads(satir)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        olay_adi = str(ev.get("event", "")).lower()
+        if olay_adi == "result" and isinstance(ev.get("result"), dict):
+            result_nesnesi = ev["result"]
+        elif olay_adi == "step_update" and isinstance(ev.get("step_update"), dict):
+            su = ev["step_update"]
+            st = su.get("status") or su.get("state")
+            if isinstance(st, str) and st.upper() in ("WAITING", "ERROR"):
+                step_durum = st.upper()
+
+    izin_notlari: list[str] = []
+    gorulen: set[str] = set()
+    for satir in (stderr or "").splitlines():
+        kucuk = satir.lower()
+        if "denied" in kucuk or "permission" in kucuk:
+            temiz = satir.strip()
+            if temiz and temiz not in gorulen:
+                gorulen.add(temiz)
+                izin_notlari.append(temiz)
+                if len(izin_notlari) >= 20:
+                    break
+
+    if zaman_asimi:
+        status = "TIMEOUT"
+    elif result_nesnesi is not None and result_nesnesi.get("status"):
+        status = str(result_nesnesi["status"])
+    elif step_durum:
+        status = step_durum
+    else:
+        status = "NO_RESULT"
+
+    cikti: dict[str, Any] = {
+        "status": status,
+        "izin_notlari": izin_notlari,
+    }
+    if result_nesnesi is not None and result_nesnesi.get("error"):
+        cikti["error"] = str(result_nesnesi["error"])
+    return cikti
+
+
+def _durumlari_birlestir(durumlar: list[dict[str, Any]]) -> dict[str, Any]:
+    oncelik = {"TIMEOUT": 3, "ERROR": 2, "WAITING": 1}
+    son_status = "NO_RESULT"
+    en_yuksek = -1
+    tum_izin: list[str] = []
+    gorulen: set[str] = set()
+    hata: str | None = None
+
+    for d in durumlar:
+        st = str(d.get("status") or "NO_RESULT")
+        p = oncelik.get(st.upper(), 0)
+        if p > en_yuksek or (p == 0 and en_yuksek <= 0):
+            en_yuksek = p
+            son_status = st
+        if d.get("error") and not hata:
+            hata = str(d["error"])
+        for not_satiri in d.get("izin_notlari") or []:
+            if not_satiri not in gorulen:
+                gorulen.add(not_satiri)
+                tum_izin.append(not_satiri)
+
+    birlesik: dict[str, Any] = {"status": son_status, "izin_notlari": tum_izin}
+    if hata:
+        birlesik["error"] = hata
+    return birlesik
 
 
 def komut_olustur(
@@ -152,12 +265,12 @@ def skill_kaynak_bul(skill: str, skill_kaynak: str | None = None) -> Path:
             return verilen / skill
         if (verilen / "SKILL.md").is_file():
             return verilen
-        raise FileNotFoundError(f"Skill bulunamadi: {verilen} (aranan: {skill})")
+        raise FileNotFoundError(f"Skill bulunamadı: {verilen} (aranan: {skill})")
 
     varsayilan = KOK / "skills" / skill
     if (varsayilan / "SKILL.md").is_file():
         return varsayilan
-    raise FileNotFoundError(f"Skill bulunamadi: {varsayilan}")
+    raise FileNotFoundError(f"Skill bulunamadı: {varsayilan}")
 
 
 def skill_hedef_yolu(calisma_klasoru: Path, ajan: str, skill: str) -> Path:
@@ -182,13 +295,13 @@ def skill_kopyala(kaynak: Path, calisma_klasoru: Path, ajan: str, skill: str) ->
 def senaryo_yukle(yol: str | os.PathLike[str]) -> dict[str, Any]:
     dosya = Path(yol)
     if not dosya.is_file():
-        raise FileNotFoundError(f"Senaryo dosyasi bulunamadi: {dosya}")
+        raise FileNotFoundError(f"Senaryo dosyası bulunamadı: {dosya}")
     veri = json.loads(dosya.read_text(encoding="utf-8"))
     for alan in ("id", "ad", "firma", "istem", "takip", "beklenen"):
         if alan not in veri:
             raise ValueError(f"Senaryoda zorunlu alan eksik ({dosya}): {alan}")
     if not isinstance(veri["takip"], list):
-        raise ValueError(f"Senaryoda 'takip' liste olmali: {dosya}")
+        raise ValueError(f"Senaryoda 'takip' liste olmalı: {dosya}")
     return veri
 
 
@@ -209,27 +322,72 @@ def _ciktilari_kopyala(calisma_klasoru: Path, sonuc_klasoru: Path) -> None:
             shutil.copy2(oge, hedef)
 
 
+def _sureci_sonlandir(proc: subprocess.Popen[bytes]) -> None:
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        else:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    except Exception:
+        try:
+            proc.kill()
+        except Exception:
+            pass
+
+
 def _tur_calistir(
     komut: list[str],
     calisma_klasoru: Path,
     stdin_metni: str | None = None,
-) -> subprocess.CompletedProcess[str]:
-    ikili = shutil.which(komut[0]) or komut[0]
-    calistirilacak = [ikili, *komut[1:]]
+    zaman_asimi_sn: float = VARSAYILAN_ZAMAN_ASIMI_DK * 60.0,
+) -> tuple[int | None, str, str, bool]:
+    """Tek bir ajan turunu zaman asimli calistirir: (cikis_kodu, stdout, stderr, zaman_asimi_oldu)."""
+    ikili = shutil.which(komut[0])
+    if not ikili:
+        raise FileNotFoundError(f"Ajan ikilisi bulunamadı: {komut[0]}")
+
+    if os.name == "nt" and ikili.lower().endswith((".cmd", ".bat")):
+        calistirilacak = ["cmd.exe", "/d", "/s", "/c", ikili, *komut[1:]]
+    else:
+        calistirilacak = [ikili, *komut[1:]]
+
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    kw: dict[str, Any] = {
+        "cwd": str(calisma_klasoru),
+        "stdin": subprocess.PIPE,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.PIPE,
+        "env": env,
+    }
+    if os.name == "nt":
+        kw["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    else:
+        kw["start_new_session"] = True
+
     try:
-        return subprocess.run(
-            calistirilacak,
-            cwd=str(calisma_klasoru),
-            input=stdin_metni,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            env=env,
-        )
+        proc = subprocess.Popen(calistirilacak, **kw)
     except FileNotFoundError as exc:
-        raise FileNotFoundError(f"Ajan komutu bulunamadi: {komut[0]}") from exc
+        raise FileNotFoundError(f"Ajan ikilisi bulunamadı: {komut[0]}") from exc
+
+    girdi_bayt = stdin_metni.encode("utf-8") if stdin_metni is not None else None
+    try:
+        out_b, err_b = proc.communicate(girdi_bayt, timeout=zaman_asimi_sn)
+        zaman_asimi_oldu = False
+    except subprocess.TimeoutExpired:
+        _sureci_sonlandir(proc)
+        try:
+            out_b, err_b = proc.communicate(timeout=10)
+        except Exception:
+            out_b, err_b = b"", b""
+        zaman_asimi_oldu = True
+
+    out = (out_b or b"").decode("utf-8", errors="replace")
+    err = (err_b or b"").decode("utf-8", errors="replace")
+    return proc.returncode, out, err, zaman_asimi_oldu
 
 
 def _kuru_yazdir(
@@ -240,14 +398,15 @@ def _kuru_yazdir(
     tekrar: int,
     etiket: str,
     model: str | None,
-    sonuclar_koku: Path = SONUCLAR_KOKU,
+    sonuclar_koku: Path,
+    zaman_asimi_dk: float,
 ) -> None:
     senaryo_id = str(senaryo["id"])
     takip_turlari = list(senaryo.get("takip", []))[:AZAMI_TAKIP_TURU]
     turlar = [str(senaryo["istem"]), *(str(t) for t in takip_turlari)]
 
     for i in range(1, tekrar + 1):
-        gecici_yol = Path(tempfile.gettempdir()) / f"iso_eval_{senaryo_id}_k{i}"
+        gecici_yol = Path(tempfile.gettempdir()) / gecici_klasor_adi(skill, senaryo_id, etiket, i)
         hedef_skill = skill_hedef_yolu(gecici_yol, ajan, skill)
         sonuc_klasoru = sonuclar_koku / etiket / skill / senaryo_id / f"k{i}"
 
@@ -258,6 +417,7 @@ def _kuru_yazdir(
         print(f"  Sonuc klasoru   : {sonuc_klasoru}")
         print(f"  Dokum dosyasi   : {sonuc_klasoru / 'dokum.jsonl'}")
         print(f"  Olcum dosyasi   : {sonuc_klasoru / 'olc.json'}")
+        print(f"  Zaman asimi     : {zaman_asimi_dk:g} dk")
         for tur_no, istem in enumerate(turlar, start=1):
             devam = tur_no > 1
             komut, stdin_metni = komut_olustur(
@@ -281,61 +441,102 @@ def kos(
     skill_kaynak: str | None = None,
     model: str | None = None,
     kuru: bool = False,
-    sonuclar_koku: Path = SONUCLAR_KOKU,
+    sonuclar_koku: Path | None = None,
+    zaman_asimi_dk: float = VARSAYILAN_ZAMAN_ASIMI_DK,
+    uzerine_yaz: bool = False,
 ) -> list[Path]:
     """Senaryoyu belirtilen tekrar sayisi kadar kosturur ve olc.json yollarini dondurur."""
     if tekrar < 1:
-        raise ValueError("--tekrar en az 1 olmali")
+        raise ValueError("--tekrar en az 1 olmalı")
+    if zaman_asimi_dk <= 0:
+        raise ValueError("--zaman-asimi pozitif olmalı")
 
+    hedef_kok = SONUCLAR_KOKU if sonuclar_koku is None else sonuclar_koku
     senaryo = senaryo_yukle(senaryo_yolu)
     kaynak = skill_kaynak_bul(skill, skill_kaynak)
 
     if kuru:
-        _kuru_yazdir(ajan, skill, kaynak, senaryo, tekrar, etiket, model, sonuclar_koku)
+        _kuru_yazdir(ajan, skill, kaynak, senaryo, tekrar, etiket, model, hedef_kok, zaman_asimi_dk)
         return []
 
     senaryo_id = str(senaryo["id"])
+
+    # Mevcut sonuc klasorlerini baslamadan once denetle
+    for i in range(1, tekrar + 1):
+        sonuc_klasoru = hedef_kok / etiket / skill / senaryo_id / f"k{i}"
+        if sonuc_klasoru.exists() and not uzerine_yaz:
+            raise FileExistsError(
+                f"Sonuç klasörü zaten mevcut: {sonuc_klasoru} "
+                "(üzerine yazmak için --uzerine-yaz verin)"
+            )
+
     takip_turlari = list(senaryo.get("takip", []))[:AZAMI_TAKIP_TURU]
+    zaman_asimi_sn = zaman_asimi_dk * 60.0
     olcum_yollari: list[Path] = []
 
     for i in range(1, tekrar + 1):
-        sonuc_klasoru = sonuclar_koku / etiket / skill / senaryo_id / f"k{i}"
-        dokum_parcalari: list[str] = []
+        sonuc_klasoru = hedef_kok / etiket / skill / senaryo_id / f"k{i}"
+        if sonuc_klasoru.exists() and uzerine_yaz:
+            shutil.rmtree(sonuc_klasoru)
 
-        with tempfile.TemporaryDirectory(prefix=f"iso_eval_{senaryo_id}_k{i}_") as gecici:
+        dokum_parcalari: list[str] = []
+        agy_durumlari: list[dict[str, Any]] = []
+        onek = gecici_klasor_adi(skill, senaryo_id, etiket, i) + "_"
+
+        with tempfile.TemporaryDirectory(prefix=onek) as gecici:
             calisma = Path(gecici)
             skill_kopyala(kaynak, calisma, ajan, skill)
 
-            # 1. tur
-            komut1, stdin1 = komut_olustur(ajan=ajan, istem=str(senaryo["istem"]), devam=False, model=model)
-            r1 = _tur_calistir(komut1, calisma, stdin1)
-            if r1.stdout:
-                dokum_parcalari.append(r1.stdout.rstrip("\n"))
-            if r1.returncode != 0 and r1.stderr:
-                print(f"UYARI (k{i} tur 1 cikis={r1.returncode}): {r1.stderr.strip()}", file=sys.stderr)
+            turlar = [str(senaryo["istem"]), *(str(t) for t in takip_turlari)]
+            oturum_id: str | None = None
 
-            oturum_id = oturum_id_bul((r1.stdout or "").splitlines()) if ajan == "agy" else None
-
-            # Takip turlari (en fazla 3)
-            for tur_no, takip_metni in enumerate(takip_turlari, start=2):
-                if ajan == "agy" and not oturum_id:
+            for tur_no, istem in enumerate(turlar, start=1):
+                devam = tur_no > 1
+                if devam and ajan == "agy" and not oturum_id:
                     print(
-                        f"UYARI (k{i} tur {tur_no}): agy oturum kimligi bulunamadigi icin takip turlari atlandi.",
+                        f"UYARI (k{i} tur {tur_no}): agy oturum kimliği bulunamadığı için takip turları atlandı.",
                         file=sys.stderr,
                     )
                     break
-                komut_t, stdin_t = komut_olustur(
+
+                komut, stdin_metni = komut_olustur(
                     ajan=ajan,
-                    istem=str(takip_metni),
-                    devam=True,
-                    oturum_id=oturum_id,
+                    istem=istem,
+                    devam=devam,
+                    oturum_id=oturum_id if devam else None,
                     model=model,
                 )
-                rt = _tur_calistir(komut_t, calisma, stdin_t)
-                if rt.stdout:
-                    dokum_parcalari.append(rt.stdout.rstrip("\n"))
-                if rt.returncode != 0 and rt.stderr:
-                    print(f"UYARI (k{i} tur {tur_no} cikis={rt.returncode}): {rt.stderr.strip()}", file=sys.stderr)
+                cikis_kodu, out, err, zaman_asimi_oldu = _tur_calistir(
+                    komut,
+                    calisma,
+                    stdin_metni=stdin_metni,
+                    zaman_asimi_sn=zaman_asimi_sn,
+                )
+                if out:
+                    dokum_parcalari.append(out.rstrip("\n"))
+
+                if ajan == "agy":
+                    durum = agy_durumu_cikar(out, err, zaman_asimi=zaman_asimi_oldu)
+                    agy_durumlari.append(durum)
+                    dokum_parcalari.append(
+                        json.dumps(
+                            {"kos_olay": "ajan_durumu", "tur": tur_no, "ajan_durumu": durum},
+                            ensure_ascii=False,
+                        )
+                    )
+                    if not oturum_id:
+                        oturum_id = oturum_id_bul(out.splitlines())
+
+                if zaman_asimi_oldu:
+                    dokum_parcalari.append(json.dumps({"kos_olay": "zaman_asimi"}, ensure_ascii=False))
+                    print(
+                        f"UYARI (k{i} tur {tur_no}): zaman aşımı ({zaman_asimi_dk:g} dk); sonraki tekrara geçiliyor.",
+                        file=sys.stderr,
+                    )
+                    break
+
+                if cikis_kodu not in (0, None) and err:
+                    print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
 
             _ciktilari_kopyala(calisma, sonuc_klasoru)
 
@@ -344,6 +545,8 @@ def kos(
         dokum_yolu.write_text(dokum_icerik, encoding="utf-8")
 
         olcum = olc(sonuc_klasoru)
+        if ajan == "agy" and agy_durumlari:
+            olcum["ajan_durumu"] = _durumlari_birlestir(agy_durumlari)
         olcum_yolu = sonuc_klasoru / "olc.json"
         olcum_yolu.write_text(json.dumps(olcum, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         olcum_yollari.append(olcum_yolu)
@@ -372,6 +575,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--etiket", required=True, help="Kosum etiketi (orn. v2, v3)")
     ap.add_argument("--skill-kaynak", dest="skill_kaynak", help="Alternatif skill kaynak dizini (varsayilan: depo skills/)")
     ap.add_argument("--model", help="Ajan CLI'ina gecirilecek model adi")
+    ap.add_argument(
+        "--zaman-asimi",
+        dest="zaman_asimi",
+        type=float,
+        default=VARSAYILAN_ZAMAN_ASIMI_DK,
+        help="Her ajan turu icin zaman asimi (dakika, varsayilan: 60)",
+    )
+    ap.add_argument(
+        "--uzerine-yaz",
+        dest="uzerine_yaz",
+        action="store_true",
+        help="Mevcut kN sonuc klasorunu temizleyip uzerine yazar",
+    )
     ap.add_argument("--kuru", action="store_true", help="Ajani cagirmadan komutlari ve calisma klasorunu basar")
     args = ap.parse_args(argv)
 
@@ -385,6 +601,8 @@ def main(argv: list[str] | None = None) -> int:
             skill_kaynak=args.skill_kaynak,
             model=args.model,
             kuru=args.kuru,
+            zaman_asimi_dk=args.zaman_asimi,
+            uzerine_yaz=args.uzerine_yaz,
         )
     except Exception as exc:
         print(f"HATA: {exc}", file=sys.stderr)

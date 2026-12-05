@@ -174,6 +174,7 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
     kodlar_set: set[str] = set()
     basliklar: dict[str, list[str]] = {}
     sayfa: dict[str, list[float]] = {}
+    okunamayan: list[str] = []
 
     for kok_dizin, alt_dizinler, dosya_adlari in os.walk(kok):
         alt_dizinler[:] = sorted(
@@ -190,21 +191,22 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
             dosyalar.append(rel)
 
             eslesme = KOD_RE.match(yol.stem)
-            if not eslesme:
-                continue
-            kod = eslesme.group(1)
-            kodlar_set.add(kod)
+            kod = eslesme.group(1) if eslesme else None
+            if kod:
+                kodlar_set.add(kod)
 
             if yol.suffix.lower() == ".docx":
                 try:
                     h1_list, boyut = _docx_incele(yol)
-                    basliklar[kod] = h1_list
-                    if boyut is not None:
-                        sayfa[kod] = boyut
+                    if kod:
+                        basliklar[kod] = h1_list
+                        if boyut is not None:
+                            sayfa[kod] = boyut
                 except Exception:
-                    basliklar.setdefault(kod, [])
+                    okunamayan.append(rel)
 
     dosyalar.sort()
+    okunamayan.sort()
     uretim_yapildi = bool(dosyalar)
     bloker, uyari = _tarama_calistir(kok) if uretim_yapildi else (0, 0)
 
@@ -216,6 +218,7 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
         "bloker": bloker,
         "uyari": uyari,
         "uretim_yapildi": uretim_yapildi,
+        "okunamayan": okunamayan,
     }
 
 

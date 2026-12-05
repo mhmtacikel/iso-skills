@@ -43,10 +43,20 @@ gerektirir. Bu nedenle:
 ### Referans ajan ve güvenlik kuralı
 - **Referans ajan:** **Claude Code** (`--ajan claude`). Sürüm karşılaştırmaları ve
   kabul kararları Claude Code sonuçlarına göre alınır.
-- **İkincil ajan:** `agy` (`--ajan agy`) çapraz doğrulama için desteklenir.
+- **İkincil ajan (`agy`):** İzin atlama bayrağı kullanılmadığı için `agy` başsız
+  modda onay gerektiren araçları sessizce reddeder (çıkış 0). Bu nedenle **agy
+  koşumları dosya yazamayabilir, yalnız P4 (üretim yapılmamalı) için anlamlıdır**
+  ve diğer senaryolarda yalnız bilgi amaçlıdır. `agy` çıktısındaki `status`
+  (`WAITING`/`ERROR`) ve `stderr` izin notları hem `dokum.jsonl` içine hem de
+  `olc.json`'daki `ajan_durumu` alanına kaydedilir.
 - **Güvenlik:** Ajan CLI çağrılarında izin atlama bayrakları
   (`--dangerously-skip-permissions` vb.) **kesinlikle kullanılmaz**. Tüm ajan
   bayrakları `evals/kos.py` içinde tek sabit sözlükte (`AJAN_AYARLARI`) tutulur.
+- **Çakışma ve zaman aşımı koruması:** Mevcut `kN/` sonuç klasörü varken
+  `--uzerine-yaz` verilmezse `kos.py` hata ile çıkar (`1`). Her ajan turu
+  `--zaman-asimi` (varsayılan 60 dakika) ile sınırlıdır; süre aşılırsa süreç
+  sonlandırılır, `dokum.jsonl`'a `{"kos_olay": "zaman_asimi"}` yazılır ve sonraki
+  tekrara geçilir.
 
 ### Sonuçların commit'lenmesi
 - Resmi etiketli koşumların (`v2`, `v3` gibi) `evals/sonuclar/<etiket>/<skill>/<senaryo>/kN/olc.json`

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from docx import Document
@@ -111,10 +112,21 @@ def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):
     assert olc_mod.main([ornek_set, "--json", str(cikti)]) == 0
     veri = json.loads(cikti.read_text(encoding="utf-8"))
     assert veri["kodlar"] == ["BGYS-PL-01", "BGYS-PR-01"]
+    assert veri["okunamayan"] == []
 
     assert olc_mod.main([str(tmp_path / "olmayan_klasor")]) == 1
     err = capsys.readouterr().err
     assert "HATA:" in err
+
+
+def test_olc_okunamayan_docx(tmp_path: Path):
+    bozuk = tmp_path / "BGYS-PL-01 Bozuk.docx"
+    bozuk.write_bytes(b"bu gecerli bir zip veya docx degil")
+
+    o = olc(str(tmp_path))
+    assert o["uretim_yapildi"] is True
+    assert o["okunamayan"] == ["BGYS-PL-01 Bozuk.docx"]
+    assert "BGYS-PL-01" not in o["basliklar"]
 
 
 # ----------------------------------------------------------- karsilastir ek testler
@@ -206,17 +218,113 @@ def test_kos_izin_atlama_yasak_ve_oturum_id():
         assert "--dangerously-skip-permissions" not in ayar["temel_bayraklar"]
         assert "--dangerously-skip-permissions" not in ayar["devam_bayragi"]
 
-    satirlar = [
-        '{"type":"init","conversation_id":"conv-123"}',
-        '{"type":"result","status":"ok"}',
+    satirlar_step_ve_result = [
+        '{"event":"step_update","step_update":{"conversation_id":"step-111","text_delta":"merhaba"}}',
+        '{"event":"result","result":{"status":"SUCCESS","conversation_id":"res-222"}}',
     ]
-    assert kos_mod.oturum_id_bul(satirlar) == "conv-123"
+    assert kos_mod.oturum_id_bul(satirlar_step_ve_result) == "res-222"
 
-    satirlar_result = [
-        '{"type":"message","text":"merhaba"}',
-        '{"type":"result","conversationId":"conv-999"}',
+    satirlar_yalniz_step = [
+        '{"event":"step_update","step_update":{"conversation_id":"step-333"}}',
     ]
-    assert kos_mod.oturum_id_bul(satirlar_result) == "conv-999"
+    assert kos_mod.oturum_id_bul(satirlar_yalniz_step) == "step-333"
+
+
+def test_kos_agy_stdin_ve_komut_kurucu():
+    komut, stdin_metni = kos_mod.komut_olustur(
+        ajan="agy",
+        istem="BGYS seti olustur",
+        devam=False,
+        model="gemini-2.5-pro",
+    )
+    assert komut == [
+        "agy",
+        "--input-format", "stream-json",
+        "--output-format", "stream-json",
+        "--model", "gemini-2.5-pro",
+    ]
+    assert stdin_metni is not None
+    olay = json.loads(stdin_metni)
+    assert olay == {"event": "user", "message": {"content": "BGYS seti olustur"}}
+    assert "role" not in olay["message"]
+
+    komut_devam, stdin_devam = kos_mod.komut_olustur(
+        ajan="agy",
+        istem="Devam et",
+        devam=True,
+        oturum_id="conv-77",
+    )
+    assert "--conversation" in komut_devam
+    assert "conv-77" in komut_devam
+    assert json.loads(stdin_devam or "")["event"] == "user"
+
+
+def test_kos_agy_durumu_cikar():
+    stdout = (
+        '{"event":"step_update","step_update":{"text_delta":"hazirlaniyor"}}\n'
+        '{"event":"result","result":{"status":"WAITING","conversation_id":"c-1","error":"approval needed"}}\n'
+    )
+    stderr = "INFO startup\nTool write_file permission denied in headless mode\n"
+    durum = kos_mod.agy_durumu_cikar(stdout, stderr)
+    assert durum["status"] == "WAITING"
+    assert durum["error"] == "approval needed"
+    assert durum["izin_notlari"] == ["Tool write_file permission denied in headless mode"]
+
+
+def test_kos_kuru_gecici_klasor_etiket_ve_rastgele(capsys):
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    yollar: list[str] = []
+    for _ in range(2):
+        rc = kos_mod.main([
+            "--ajan", "claude",
+            "--skill", "iso-27001-dokuman-seti",
+            "--senaryo", senaryo,
+            "--tekrar", "1",
+            "--etiket", "v3test",
+            "--kuru",
+        ])
+        assert rc == 0
+        out = capsys.readouterr().out
+        satir = next(s for s in out.splitlines() if "Calisma klasoru :" in s)
+        klasor_yolu = satir.split("Calisma klasoru :", 1)[1].strip()
+        ad = Path(klasor_yolu).name
+        assert re.fullmatch(r"iso_eval_iso-27001-dokuman-seti_P1_v3test_k1_[0-9a-f]{6}", ad)
+        yollar.append(ad)
+    assert yollar[0] != yollar[1]
+
+
+def test_kos_mevcut_sonuc_klasoru_hata(tmp_path: Path, monkeypatch, capsys):
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    monkeypatch.setattr(kos_mod, "SONUCLAR_KOKU", tmp_path)
+    mevcut = tmp_path / "v2" / "iso-27001-dokuman-seti" / "P1" / "k1"
+    mevcut.mkdir(parents=True)
+
+    rc = kos_mod.main([
+        "--ajan", "claude",
+        "--skill", "iso-27001-dokuman-seti",
+        "--senaryo", senaryo,
+        "--tekrar", "1",
+        "--etiket", "v2",
+    ])
+    assert rc == 1
+    assert "HATA:" in capsys.readouterr().err
+
+
+def test_kos_ajan_bulunamadi_hata(tmp_path: Path, monkeypatch, capsys):
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    monkeypatch.setattr(kos_mod, "SONUCLAR_KOKU", tmp_path)
+    monkeypatch.setattr(kos_mod.shutil, "which", lambda _ad: None)
+
+    rc = kos_mod.main([
+        "--ajan", "claude",
+        "--skill", "iso-27001-dokuman-seti",
+        "--senaryo", senaryo,
+        "--tekrar", "1",
+        "--etiket", "ikili_yok",
+    ])
+    assert rc == 1
+    err = capsys.readouterr().err
+    assert "HATA:" in err and "bulunamadı" in err
 
 
 def test_kos_skill_kopyala(tmp_path: Path):
