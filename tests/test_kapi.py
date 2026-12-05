@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""K1–K4 kapilari (kapi.py) ve bagimsiz denetim paketi (denetim_paketi.py) testleri."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Callable
+
+import denetim_paketi
+import hafiza
+import kapi
+from conftest import ORTAK_SCRIPTS, png
+from ys_docx import Kimlik, standart_belge
+
+KAPI_PY = ORTAK_SCRIPTS / "kapi.py"
+DENETIM_PAKETI_PY = ORTAK_SCRIPTS / "denetim_paketi.py"
+FIKSTUR = Path(__file__).resolve().parent / "fikstur"
+FIKSTUR_KAYNAK = FIKSTUR / "kaynak"
+FIKSTUR_BOZUK = FIKSTUR / "bozuk"
+
+
+def _cli(betik: Path, *arglar: str) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run(
+        [sys.executable, str(betik), *arglar],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+    )
+
+
+def _profil_hazirla(
+    proje_dir: Path,
+    duzenle: Callable[[dict], None] | None = None,
+    unvan: str = "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    standartlar: list[str] | None = None,
+) -> tuple[Path, dict]:
+    yol = Path(hafiza.profil_olustur(str(proje_dir), unvan, standartlar or ["iso-27001"]))
+    p = hafiza.profil_oku(yol)
+    p["standartlar"][0]["surum"] = "2022"
+    p["firma"]["kisa_ad"] = "KuzeyBulut"
+    p["firma"]["lokasyonlar"] = ["İstanbul Ataşehir Ofis"]
+    p["roller"] = [
+        {"unvan": "Genel Müdür", "sorumluluk": "Yönetim"},
+        {"unvan": "Bilgi Güvenliği Sorumlusu", "sorumluluk": "BGYS işletimi"},
+    ]
+    p["sistemler"] = [{"ad": "AWS Frankfurt", "tur": "bulut"}]
+    if duzenle is not None:
+        duzenle(p)
+    hafiza.profil_yaz(yol, p)
+    return yol, p
+
+
+def _kucuk_set_uret(
+    set_dir: Path,
+    bloker_metin: str | None = None,
+    alt_klasor_pl: str | None = None,
+) -> tuple[str, str]:
+    """ys_docx ile iki kucuk .docx uretir; goreli dosya yollarini ('/' ayracli) doner."""
+    set_dir.mkdir(parents=True, exist_ok=True)
+
+    k1 = Kimlik(
+        kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
+        ad="Bilgi Güvenliği Politikası",
+        kod="BGYS-PL-01",
+        sistem="BGYS",
+        standart="ISO/IEC 27001:2022",
+        revizyon="00",
+        tarih="2026-12-05",
+        hazirlayan="Bilgi Güvenliği Sorumlusu",
+        kontrol_eden="Teknoloji Direktörü",
+        onaylayan="Genel Müdür",
+    )
+    d1 = standart_belge(
+        k1,
+        [
+            ("h1", "1. Amaç"),
+            ("p", "Bu politika KuzeyBulut bilgi varlıklarını korumaya yönelik ilkeleri belirler."),
+            ("h1", "2. Kapsam"),
+            ("p", "İstanbul Ataşehir Ofis ve AWS Frankfurt ortamları kapsam içindedir."),
+            ("h1", "3. Sorumluluklar"),
+            ("p", bloker_metin or "Genel Müdür politikayı yılda bir kez gözden geçirir."),
+        ],
+    )
+    pl_hedef = (set_dir / alt_klasor_pl / k1.dosya_adi()) if alt_klasor_pl else (set_dir / k1.dosya_adi())
+    pl_hedef.parent.mkdir(parents=True, exist_ok=True)
+    d1.kaydet(str(pl_hedef))
+
+    k2 = Kimlik(
+        kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
+        ad="Doküman Kontrol",
+        kod="BGYS-PR-01",
+        sistem="BGYS",
+        standart="ISO/IEC 27001:2022",
+        revizyon="00",
+        tarih="2026-12-05",
+        hazirlayan="Bilgi Güvenliği Sorumlusu",
+        kontrol_eden="Teknoloji Direktörü",
+        onaylayan="Genel Müdür",
+    )
+    d2 = standart_belge(
+        k2,
+        [
+            ("h1", "1. Amaç"),
+            ("p", "Bu prosedür BGYS-PL-01 kapsamındaki kontrollü dokümanları düzenler."),
+            ("h1", "2. Kapsam"),
+            ("p", "Bilgi Güvenliği Sorumlusu dokümanları yılda bir kez gözden geçirir."),
+        ],
+    )
+    pr_hedef = set_dir / k2.dosya_adi()
+    d2.kaydet(str(pr_hedef))
+
+    return (
+        pl_hedef.relative_to(set_dir).as_posix(),
+        pr_hedef.relative_to(set_dir).as_posix(),
+    )
+
+
+def _gecerli_denetim_sonucu(**ozel) -> dict:
+    veri = {
+        "karar": "GECTI",
+        "denetci": "alt-ajan",
+        "asama1": [
+            {"madde": "ISO/IEC 27001:2022 madde 5.2", "sonuc": "E", "not": "BGYS-PL-01 karşılıyor"},
+            {"madde": "ISO/IEC 27001:2022 madde 7.5", "sonuc": "E", "not": "BGYS-PR-01 karşılıyor"},
+        ],
+        "asama2": [
+            {"madde": "Firmaya özgülük", "puan": 4, "not": "Roller ve sistemler profille uyumlu"},
+        ],
+        "sert_ret": [],
+        "tarih": "2026-12-05",
+    }
+    veri.update(ozel)
+    return veri
+
+
+def _denetim_sonucu_yaz(set_dir: Path, veri: dict) -> Path:
+    hedef = set_dir / "_denetim" / "DENETIM_SONUCU.json"
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    hedef.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
+    return hedef
+
+
+# ---------------------------------------------------------------- K1 testleri
+
+
+def test_k1_logo_yok_onaysiz_ret(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kurumsal_kimlik"]["logo"] = None
+        p["kurumsal_kimlik"]["logo_yok_onayi"] = False
+        p["osint"]["durum"] = "tamam"
+
+    yol, p = _profil_hazirla(tmp_path, duzenle)
+    ret = kapi.kapi_k1(p, tmp_path)
+    assert ret
+    assert any("logo" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K1", "--profil", str(yol))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_k1_logo_yok_onayli_gecer(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kurumsal_kimlik"]["logo"] = None
+        p["kurumsal_kimlik"]["logo_yok_onayi"] = True
+        p["osint"]["durum"] = "atlandi"
+
+    yol, p = _profil_hazirla(tmp_path, duzenle)
+    assert kapi.kapi_k1(p, tmp_path) == []
+
+    r = _cli(KAPI_PY, "K1", "--profil", str(yol))
+    assert r.returncode == 0
+    assert "TAMAM:" in r.stdout
+
+
+def test_k1_goreli_logo_proje_kokunden_cozulur(tmp_path: Path):
+    proje_dir = tmp_path / "Şafak_Proje"
+    yol, p = _profil_hazirla(proje_dir)
+    png(proje_dir / "00_HAFIZA", 16, 16, "firma_logo.png")
+    p["kurumsal_kimlik"]["logo"] = "00_HAFIZA/firma_logo.png"
+    p["kurumsal_kimlik"]["logo_yok_onayi"] = False
+    p["osint"]["durum"] = "tamam"
+    hafiza.profil_yaz(yol, p)
+
+    assert Path(kapi.proje_koku(yol)).resolve() == proje_dir.resolve()
+    assert kapi.kapi_k1(p, kapi.proje_koku(yol)) == []
+
+    r = _cli(KAPI_PY, "K1", "--profil", str(yol))
+    assert r.returncode == 0
+
+
+def test_k1_osint_yok_ve_gecersiz_profil_ret(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kurumsal_kimlik"]["logo_yok_onayi"] = True
+        p["osint"]["durum"] = "yok"
+
+    _, p = _profil_hazirla(tmp_path / "p1", duzenle)
+    ret_osint = kapi.kapi_k1(p, tmp_path / "p1")
+    assert any("osint.durum" in r for r in ret_osint)
+
+    p_bozuk = dict(p)
+    p_bozuk["osint"] = {"durum": "tamam", "rapor": None}
+    p_bozuk["firma"] = dict(p["firma"], calisan_sayisi="çok")
+    ret_profil = kapi.kapi_k1(p_bozuk, tmp_path / "p1")
+    assert any("profil geçersiz" in r for r in ret_profil)
+
+
+# ---------------------------------------------------------------- K2 testleri
+
+
+def test_k2_plan_onaysiz_ret(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kapsam"]["metin"] = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
+        p["kapsam"]["onay_tarihi"] = "2026-12-05"
+        p["onaylar"]["plan"] = None
+        p["dokumanlar"] = [
+            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+        ]
+
+    yol, p = _profil_hazirla(tmp_path, duzenle)
+    ret = kapi.kapi_k2(p)
+    assert ret
+    assert any("onaylar.plan" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K2", "--profil", str(yol))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_k2_kapsam_ve_dokuman_eksik_ret(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kapsam"]["onay_tarihi"] = None
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = []
+
+    _, p = _profil_hazirla(tmp_path, duzenle)
+    ret = kapi.kapi_k2(p)
+    assert any("kapsam.onay_tarihi" in r for r in ret)
+    assert any("dokumanlar" in r for r in ret)
+
+
+def test_k2_gecer(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kapsam"]["metin"] = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
+        p["kapsam"]["onay_tarihi"] = "2026-12-05"
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = [
+            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+        ]
+
+    yol, p = _profil_hazirla(tmp_path, duzenle)
+    assert kapi.kapi_k2(p) == []
+
+    r = _cli(KAPI_PY, "K2", "--profil", str(yol))
+    assert r.returncode == 0
+    assert "TAMAM:" in r.stdout
+
+
+# ---------------------------------------------------------------- K3 testleri
+
+
+def test_k3_bozuk_kaynak_ret():
+    ret = kapi.kapi_k3(FIKSTUR_BOZUK)
+    assert ret
+    assert any("BGYS-PR-91" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K3", "--kaynak", str(FIKSTUR_BOZUK))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_k3_gecerli_kaynak_gecer():
+    assert kapi.kapi_k3(FIKSTUR_KAYNAK) == []
+
+    r = _cli(KAPI_PY, "K3", "--kaynak", str(FIKSTUR_KAYNAK))
+    assert r.returncode == 0
+    assert "TAMAM:" in r.stdout
+
+
+def test_k3_bos_veya_olmayan_klasor_ret(tmp_path: Path):
+    assert kapi.kapi_k3(tmp_path)
+    assert kapi.kapi_k3(tmp_path / "olmayan_klasor")
+
+
+# ---------------------------------------------------------------- K4 testleri
+
+
+def test_k4_denetim_sonucu_yok_ret(tmp_path: Path):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+
+    ret = kapi.kapi_k4(set_dir, p)
+    assert ret
+    assert any("DENETIM_SONUCU.json" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K4", "--profil", str(yol), "--set", str(set_dir))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_k4_sert_ret_dolu_ret(tmp_path: Path):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    _denetim_sonucu_yaz(
+        set_dir,
+        _gecerli_denetim_sonucu(sert_ret=["Var olmayan sisteme atıf: ERP-99"]),
+    )
+
+    ret = kapi.kapi_k4(set_dir, p)
+    assert ret
+    assert any("sert ret" in r and "ERP-99" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K4", "--profil", str(yol), "--set", str(set_dir))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+
+
+def test_k4_gecer(tmp_path: Path):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu())
+
+    assert kapi.kapi_k4(set_dir, p) == []
+
+    r = _cli(KAPI_PY, "K4", "--profil", str(yol), "--set", str(set_dir))
+    assert r.returncode == 0
+    assert "TAMAM:" in r.stdout
+
+
+def test_k4_asama1_hayir_ile_gecti_celiskisi_ret(tmp_path: Path):
+    _, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    _denetim_sonucu_yaz(
+        set_dir,
+        _gecerli_denetim_sonucu(
+            karar="GECTI",
+            asama1=[
+                {"madde": "ISO/IEC 27001:2022 madde 5.2", "sonuc": "E", "not": "Var"},
+                {"madde": "ISO/IEC 27001:2022 madde 6.1.3", "sonuc": "H", "not": "Eksik"},
+            ],
+        ),
+    )
+
+    ret = kapi.kapi_k4(set_dir, p)
+    assert any("aşama 1 karşılanmamış madde var" in r for r in ret)
+
+
+def test_k4_karar_kaldi_ve_bozuk_bicim_ret(tmp_path: Path):
+    _, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(karar="KALDI"))
+    ret_kaldi = kapi.kapi_k4(set_dir, p)
+    assert any("KALDI" in r for r in ret_kaldi)
+
+    _denetim_sonucu_yaz(
+        set_dir,
+        {
+            "karar": "BELIRSIZ",
+            "denetci": "yazar",
+            "asama1": "liste-degil",
+            "asama2": None,
+            "sert_ret": "yok",
+            "tarih": "",
+        },
+    )
+    ret_bicim = kapi.kapi_k4(set_dir, p)
+    metin = "\n".join(ret_bicim)
+    for beklenen in ("karar", "denetci", "asama1", "asama2", "sert_ret", "tarih"):
+        assert beklenen in metin
+
+    hedef = set_dir / "_denetim" / "DENETIM_SONUCU.json"
+    hedef.write_text("{bozuk json", encoding="utf-8")
+    ret_bozuk = kapi.kapi_k4(set_dir, p)
+    assert any("okunamadı" in r for r in ret_bozuk)
+
+
+def test_k4_tarama_bloker_varsa_ret(tmp_path: Path):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir, bloker_metin="Genel Müdür politikayı düzenli olarak gözden geçirir.")
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu())
+
+    ret = kapi.kapi_k4(set_dir, p)
+    assert any("tarama bloker" in r and "4 Olculemez ifade" in r for r in ret)
+
+    r = _cli(KAPI_PY, "K4", "--profil", str(yol), "--set", str(set_dir))
+    assert r.returncode == 2
+    assert "RET:" in r.stderr
+
+
+# --------------------------------------------------------- CLI hata testleri
+
+
+def test_kapi_cli_kullanim_ve_profil_hatalari(tmp_path: Path):
+    r_k1 = _cli(KAPI_PY, "K1")
+    assert r_k1.returncode == 1
+    assert "HATA:" in r_k1.stderr
+    assert "Traceback" not in r_k1.stderr
+
+    r_k3 = _cli(KAPI_PY, "K3")
+    assert r_k3.returncode == 1
+    assert "HATA:" in r_k3.stderr
+
+    yol, _ = _profil_hazirla(tmp_path / "proje")
+    r_k4 = _cli(KAPI_PY, "K4", "--profil", str(yol))
+    assert r_k4.returncode == 1
+    assert "HATA:" in r_k4.stderr
+
+    # K3'te --profil verilse bile kabul edilmeli
+    r_k3_profilli = _cli(KAPI_PY, "K3", "--profil", str(yol), "--kaynak", str(FIKSTUR_KAYNAK))
+    assert r_k3_profilli.returncode == 0
+
+    bozuk = tmp_path / "bozuk.json"
+    bozuk.write_text("{gecersiz", encoding="utf-8")
+    r_bozuk = _cli(KAPI_PY, "K1", "--profil", str(bozuk))
+    assert r_bozuk.returncode == 2
+    assert "RET:" in r_bozuk.stderr
+    assert "Traceback" not in r_bozuk.stderr
+
+
+# ---------------------------------------------------- Denetim paketi testleri
+
+
+def test_denetim_paketi_dosya_listesi_icerir(tmp_path: Path):
+    proje_dir = tmp_path / "Şafak_Müşteri_Örneği"
+    kapsam_metni = "KuzeyBulut bulut yazılım geliştirme ve barındırma hizmetleri."
+
+    def duzenle(p: dict) -> None:
+        p["firma"]["calisan_sayisi"] = 35  # kobi
+        p["kapsam"]["metin"] = kapsam_metni
+        p["kapsam"]["onay_tarihi"] = "2026-12-05"
+
+    profil_yol, _ = _profil_hazirla(proje_dir, duzenle)
+    set_dir = proje_dir / "01_BGYS_Seti"
+    pl_rel, pr_rel = _kucuk_set_uret(
+        set_dir,
+        bloker_metin="Genel Müdür politikayı düzenli olarak gözden geçirir.",
+        alt_klasor_pl="01_Politikalar",
+    )
+    # _to_delete altindaki dosya listeye girmemeli
+    silinecek = set_dir / "_to_delete" / "eski.docx"
+    silinecek.parent.mkdir(parents=True, exist_ok=True)
+    silinecek.write_text("eski", encoding="utf-8")
+
+    r = _cli(DENETIM_PAKETI_PY, "hazirla", str(set_dir), "--profil", str(profil_yol))
+    assert r.returncode == 0
+    assert "Traceback" not in r.stderr
+
+    hedef = set_dir / "_denetim" / "DENETIM_ISTEGI.md"
+    assert hedef.is_file()
+    metin = hedef.read_text(encoding="utf-8")
+
+    # Denetci rolu ve iki asama + denetci-rehberi atfi
+    assert "references/denetci-rehberi.md" in metin
+    assert "Aşama 1" in metin
+    assert "Aşama 2" in metin
+
+    # Profil ozeti: unvan, olcek, kapsam metni, standartlar
+    assert "KuzeyBulut Yazılım Teknolojileri A.Ş." in metin
+    assert "kobi" in metin
+    assert kapsam_metni in metin
+    assert "iso-27001" in metin
+
+    # Set dosya listesi (goreli yollar); _denetim ve _to_delete haric
+    assert pl_rel in metin
+    assert pr_rel in metin
+    assert "eski.docx" not in metin
+    assert "DENETIM_ISTEGI.md" not in metin
+
+    # Tarama ozeti (bloker/uyari sayilari ve bloker satirlari)
+    assert "Bloker:" in metin
+    assert "Uyarı:" in metin
+    assert "4 Olculemez ifade" in metin
+
+    # Beklenen cikti bicimi ve ornegin kendi kurallariyla tutarliligi
+    assert "_denetim/DENETIM_SONUCU.json" in metin
+    assert '"karar"' in metin
+    assert '"sert_ret"' in metin
+    ornek_yol = tmp_path / "ornek_sonuc.json"
+    ornek_yol.write_text(
+        json.dumps(denetim_paketi._SONUC_ORNEGI, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    assert kapi.denetim_sonucu_dogrula(ornek_yol) == []
+
+
+def test_denetim_paketi_hata_durumlari_traceback_yok(tmp_path: Path):
+    profil_yol, _ = _profil_hazirla(tmp_path / "proje")
+
+    r_set_yok = _cli(
+        DENETIM_PAKETI_PY, "hazirla", str(tmp_path / "olmayan_set"), "--profil", str(profil_yol)
+    )
+    assert r_set_yok.returncode == 2
+    assert "HATA:" in r_set_yok.stderr
+    assert "Traceback" not in r_set_yok.stderr
+
+    set_dir = tmp_path / "set"
+    set_dir.mkdir()
+    r_profil_yok = _cli(
+        DENETIM_PAKETI_PY, "hazirla", str(set_dir), "--profil", str(tmp_path / "yok.json")
+    )
+    assert r_profil_yok.returncode == 2
+    assert "HATA:" in r_profil_yok.stderr
+    assert "Traceback" not in r_profil_yok.stderr
+
+    r_kullanim = _cli(DENETIM_PAKETI_PY, "hazirla", str(set_dir))
+    assert r_kullanim.returncode == 1
+    assert "HATA:" in r_kullanim.stderr
+    assert "Traceback" not in r_kullanim.stderr

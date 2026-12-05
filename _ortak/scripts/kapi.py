@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+kapi.py — K1–K4 kapilari (deterministik, platform bagimsiz).
+
+Kapi gecmeden sonraki adima gecilmez. Her kapi bir ret nedeni listesi doner;
+bos liste = kapi gecti.
+
+    K1  profil gecerli; logo dosyasi var VEYA logo_yok_onayi; osint.durum tamam/atlandi
+    K2  kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1
+    K3  kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz
+    K4  tutarlilik taramasinda bloker = 0 ve <set>/_denetim/DENETIM_SONUCU.json
+        mevcut, karar == "GECTI", sert_ret == []
+
+Kullanim:
+    python kapi.py {K1,K2,K3,K4} --profil <proje_profili.json> [--kaynak <klasor>] [--set <klasor>]
+
+    K1, K2 : --profil
+    K3     : --kaynak
+    K4     : --profil ve --set
+
+Cikis kodlari:
+    0  kapi gecti
+    2  kapi reddedildi (her ret nedeni ayri satir: "RET: ...", stderr)
+    1  kullanim hatasi ("HATA: ...", stderr)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from typing import Any
+
+_BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
+if _BU_KLASOR not in sys.path:
+    sys.path.insert(0, _BU_KLASOR)
+
+import belge_dogrula  # noqa: E402
+import hafiza  # noqa: E402
+import tutarlilik_tarama  # noqa: E402
+
+KAPILAR = ("K1", "K2", "K3", "K4")
+DENETIM_KLASORU = "_denetim"
+DENETIM_SONUCU_DOSYASI = "DENETIM_SONUCU.json"
+GECERLI_KARARLAR = ("GECTI", "KALDI")
+GECERLI_DENETCILER = ("alt-ajan", "ayri-oturum")
+GECERLI_ASAMA1_SONUCLARI = ("E", "H")
+
+
+def _dolu_metin(deger: Any) -> bool:
+    return isinstance(deger, str) and bool(deger.strip())
+
+
+def _sozluk_al(deger: Any) -> dict[str, Any]:
+    return deger if isinstance(deger, dict) else {}
+
+
+def proje_koku(profil_yolu: str | os.PathLike[str]) -> str:
+    """Profil 00_HAFIZA/ icindeyse onun ust klasoru, degilse profilin klasoru."""
+    ust = os.path.dirname(os.path.abspath(os.fspath(profil_yolu)))
+    if os.path.basename(ust).lower() == "00_hafiza":
+        ust = os.path.dirname(ust)
+    return ust
+
+
+# ---------------------------------------------------------------- K1
+
+
+def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = None) -> list[str]:
+    """K1: profil gecerli; logo var veya logo_yok_onayi; osint.durum tamam/atlandi.
+
+    Goreli logo yolu proje_koku'nden (verilmediyse calisma klasorunden) cozulur.
+    """
+    if not isinstance(profil, dict):
+        return ["profil: nesne (dict) olmalı"]
+
+    ret: list[str] = []
+
+    for h in hafiza.profil_dogrula(profil):
+        ret.append(f"profil geçersiz: {h}")
+
+    kk = _sozluk_al(profil.get("kurumsal_kimlik"))
+    logo = kk.get("logo")
+    onay = kk.get("logo_yok_onayi") is True
+
+    logo_var = False
+    if _dolu_metin(logo):
+        yol = os.path.expanduser(logo.strip())
+        if not os.path.isabs(yol):
+            taban = os.fspath(proje_koku) if proje_koku is not None else os.getcwd()
+            yol = os.path.join(taban, yol)
+        logo_var = os.path.isfile(yol)
+
+    if not logo_var and not onay:
+        if _dolu_metin(logo):
+            ret.append(
+                f"kurumsal_kimlik.logo: dosya bulunamadı ('{logo.strip()}') "
+                "ve logo_yok_onayi onaylanmamış"
+            )
+        else:
+            ret.append(
+                "kurumsal_kimlik.logo: logo dosyası yok ve logo_yok_onayi onaylanmamış "
+                "(logo ekleyin veya kullanıcıdan 'logo yok' onayı alın)"
+            )
+
+    osint = _sozluk_al(profil.get("osint"))
+    durum = osint.get("durum")
+    if durum not in ("tamam", "atlandi"):
+        ret.append(
+            f"osint.durum: 'tamam' veya 'atlandi' olmalı (mevcut: {durum!r}); "
+            "OSINT adımı tamamlanmadan veya bilinçli atlanmadan K1 geçilmez"
+        )
+
+    return ret
+
+
+# ---------------------------------------------------------------- K2
+
+
+def kapi_k2(profil: dict[str, Any]) -> list[str]:
+    """K2: kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1."""
+    if not isinstance(profil, dict):
+        return ["profil: nesne (dict) olmalı"]
+
+    ret: list[str] = []
+
+    if not _dolu_metin(_sozluk_al(profil.get("kapsam")).get("onay_tarihi")):
+        ret.append("kapsam.onay_tarihi: boş; kapsam kullanıcı tarafından onaylanmamış")
+
+    if not _dolu_metin(_sozluk_al(profil.get("onaylar")).get("plan")):
+        ret.append("onaylar.plan: boş; doküman planı kullanıcı tarafından onaylanmamış")
+
+    dokumanlar = profil.get("dokumanlar")
+    if not isinstance(dokumanlar, list) or len(dokumanlar) < 1:
+        ret.append("dokumanlar: en az 1 doküman planlanmış olmalı")
+
+    return ret
+
+
+# ---------------------------------------------------------------- K3
+
+
+def kapi_k3(kaynak_klasoru: str | os.PathLike[str]) -> list[str]:
+    """K3: kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz."""
+    klasor = os.fspath(kaynak_klasoru)
+    if not os.path.isdir(klasor):
+        return [f"kaynak klasörü bulunamadı: {klasor}"]
+
+    try:
+        sonuclar = belge_dogrula.dogrula_klasor(klasor)
+    except Exception as exc:  # kapi cokmesin, ret nedeni olsun
+        return [f"kaynak klasörü doğrulanamadı: {exc}"]
+
+    if not sonuclar:
+        return [f"kaynak klasöründe doğrulanacak <kod>.json + <kod>.md belgesi yok: {klasor}"]
+
+    ret: list[str] = []
+    for anahtar in sorted(sonuclar):
+        for h in sonuclar[anahtar]:
+            ret.append(h)
+    return ret
+
+
+# ---------------------------------------------------------------- K4
+
+
+def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
+    """DENETIM_SONUCU.json: bicim ve karar kurallari; ret nedenleri listesi."""
+    hedef = os.fspath(yol)
+    if not os.path.isfile(hedef):
+        return [
+            f"{DENETIM_KLASORU}/{DENETIM_SONUCU_DOSYASI} yok; "
+            "bağımsız denetim yapılmadan K4 geçilmez"
+        ]
+
+    try:
+        with open(hedef, encoding="utf-8-sig") as f:
+            veri = json.load(f)
+    except (OSError, ValueError) as exc:  # JSONDecodeError / UnicodeDecodeError dahil
+        return [f"{DENETIM_SONUCU_DOSYASI} okunamadı: {exc}"]
+
+    if not isinstance(veri, dict):
+        return [f"{DENETIM_SONUCU_DOSYASI}: kök nesne (dict) olmalı"]
+
+    ret: list[str] = []
+
+    karar = veri.get("karar")
+    karar_gecerli = isinstance(karar, str) and karar in GECERLI_KARARLAR
+    if not karar_gecerli:
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: karar 'GECTI' veya 'KALDI' olmalı (mevcut: {karar!r})")
+
+    if "denetci" in veri:
+        denetci = veri["denetci"]
+        if not isinstance(denetci, str) or denetci not in GECERLI_DENETCILER:
+            ret.append(
+                f"{DENETIM_SONUCU_DOSYASI}: denetci 'alt-ajan' veya 'ayri-oturum' olmalı "
+                f"(mevcut: {denetci!r})"
+            )
+
+    if "tarih" in veri and not _dolu_metin(veri["tarih"]):
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: tarih boş olmayan metin (str) olmalı")
+
+    sert_ret = veri.get("sert_ret")
+    sert_ret_gecerli = isinstance(sert_ret, list)
+    if not sert_ret_gecerli:
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: sert_ret liste olmalı")
+
+    asama1 = veri.get("asama1")
+    asama1_gecerli = isinstance(asama1, list)
+    if not asama1_gecerli:
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama1 liste olmalı")
+    if not isinstance(veri.get("asama2"), list):
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama2 liste olmalı")
+
+    if karar_gecerli and karar == "KALDI":
+        ret.append("denetim kararı KALDI")
+
+    if sert_ret_gecerli and sert_ret:
+        for madde in sert_ret:
+            ret.append(f"sert ret: {madde}")
+
+    if asama1_gecerli:
+        karsilanmayan: list[str] = []
+        for i, oge in enumerate(asama1):
+            if not isinstance(oge, dict):
+                ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama1[{i}] nesne olmalı")
+                continue
+            sonuc = oge.get("sonuc")
+            if not isinstance(sonuc, str) or sonuc not in GECERLI_ASAMA1_SONUCLARI:
+                ret.append(
+                    f"{DENETIM_SONUCU_DOSYASI}: asama1[{i}].sonuc 'E' veya 'H' olmalı "
+                    f"(mevcut: {sonuc!r})"
+                )
+            elif sonuc == "H":
+                karsilanmayan.append(str(oge.get("madde", f"#{i}")))
+        if karar_gecerli and karar == "GECTI" and karsilanmayan:
+            ret.append(
+                "karar GECTI ama aşama 1 karşılanmamış madde var: " + ", ".join(karsilanmayan)
+            )
+
+    return ret
+
+
+def kapi_k4(
+    set_klasoru: str | os.PathLike[str],
+    profil: dict[str, Any],
+) -> list[str]:
+    """K4: tarama bloker = 0 ve DENETIM_SONUCU.json GECTI (sert_ret bos)."""
+    klasor = os.fspath(set_klasoru)
+    if not os.path.isdir(klasor):
+        return [f"set klasörü bulunamadı: {klasor}"]
+
+    ret: list[str] = []
+
+    sozluk = tutarlilik_tarama.profilden_sozluk(profil) if isinstance(profil, dict) else {}
+    try:
+        sonuc = tutarlilik_tarama.tara(klasor, sozluk)
+    except Exception as exc:
+        ret.append(f"tutarlılık taraması çalıştırılamadı: {exc}")
+    else:
+        bloker = sonuc.get("bloker", {})
+        for kategori in sorted(bloker, key=tutarlilik_tarama._kategori_sira):
+            for satir in bloker[kategori]:
+                ret.append(f"tarama bloker [{kategori}]: {satir}")
+
+    ret.extend(
+        denetim_sonucu_dogrula(os.path.join(klasor, DENETIM_KLASORU, DENETIM_SONUCU_DOSYASI))
+    )
+    return ret
+
+
+# ---------------------------------------------------------------- CLI
+
+
+def _utf8_konsol() -> None:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            try:
+                akis.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+class _ArgParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        print(f"HATA: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+def _arg_parser() -> _ArgParser:
+    ap = _ArgParser(prog="kapi.py", description="K1–K4 kapı denetimi (geçti: 0, ret: 2).")
+    ap.add_argument("kapi", type=str.upper, choices=KAPILAR, help="Kapı: K1, K2, K3 veya K4")
+    ap.add_argument("--profil", help="00_HAFIZA/proje_profili.json yolu (K1, K2, K4)")
+    ap.add_argument("--kaynak", help="Anlatı kaynak klasörü (K3)")
+    ap.add_argument("--set", dest="set_klasoru", help="Üretilen doküman seti klasörü (K4)")
+    return ap
+
+
+def _ret_yaz(kapi: str, ret: list[str]) -> int:
+    if not ret:
+        print(f"TAMAM: {kapi} kapısı geçti.")
+        return 0
+    for neden in ret:
+        tek_satir = " ".join(str(neden).split())
+        print(f"RET: {tek_satir}", file=sys.stderr)
+    print(f"RET: {kapi} kapısı reddedildi ({len(ret)} neden).", file=sys.stderr)
+    return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    _utf8_konsol()
+    try:
+        a = _arg_parser().parse_args(argv)
+        kapi = a.kapi
+
+        if kapi in ("K1", "K2", "K4") and not a.profil:
+            print(f"HATA: {kapi} için --profil gerekli", file=sys.stderr)
+            return 1
+        if kapi == "K3" and not a.kaynak:
+            print("HATA: K3 için --kaynak gerekli", file=sys.stderr)
+            return 1
+        if kapi == "K4" and not a.set_klasoru:
+            print("HATA: K4 için --set gerekli", file=sys.stderr)
+            return 1
+
+        if kapi == "K3":
+            return _ret_yaz(kapi, kapi_k3(a.kaynak))
+
+        try:
+            profil = hafiza.profil_oku(a.profil)
+        except FileNotFoundError:
+            return _ret_yaz(kapi, [f"profil bulunamadı: {a.profil}"])
+        except (OSError, ValueError) as exc:
+            return _ret_yaz(kapi, [f"profil okunamadı: {exc}"])
+
+        if kapi == "K1":
+            return _ret_yaz(kapi, kapi_k1(profil, proje_koku(a.profil)))
+        if kapi == "K2":
+            return _ret_yaz(kapi, kapi_k2(profil))
+        return _ret_yaz(kapi, kapi_k4(a.set_klasoru, profil))
+    except SystemExit:
+        raise
+    except Exception as exc:
+        print(f"HATA: Beklenmeyen hata: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
