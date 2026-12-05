@@ -38,11 +38,11 @@ iklimle ilgili gereklilik varsa işaretle.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 4.1 | Amaçla ilgili iç ve dış hususlar | İSYS-FR-01 Bağlam Analizi | "Faaliyetinizi kesintiye uğratabilecek dış etkenler neler?" |
-| 4.2.1 | İlgili taraflar ve gereklilikleri | İSYS-LS-06 | "Müşteri sözleşmelerinizde süreklilik taahhüdü var mı?" |
+| 4.2.1 | İlgili taraflar ve gereklilikleri | YS-LS-01 | "Müşteri sözleşmelerinizde süreklilik taahhüdü var mı?" |
 | 4.2.2 **Z** | **Yasal ve düzenleme amaçlı gereklilikler** — belirlenmeli, erişilebilir olmalı, güncel tutulmalı | İSYS-LS-03 Yasal Yükümlülükler Matrisi | "Sektörünüzde süreklilik konusunda zorunluluk var mı? Nasıl takip ediyorsunuz?" |
 | 4.3.1 **Z** | Kapsam sınırları ve uygulanabilirlik; kapsam dışı bırakılanların gerekçesi | İSYS-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız birim/faaliyet var mı, neden?" |
 | 4.3.2 | Kapsam belirlenirken misyon, hedefler, iç/dış yükümlülükler, risk iştahı dikkate alınmalı | İSYS-PL-00 | "Kapsamı belirlerken neyi göz önüne aldınız?" |
-| 4.4 | İSYS'nin kurulması, uygulanması, sürdürülmesi, sürekli iyileştirilmesi | İSYS-EK-01 El Kitabı | "Süreç haritanız var mı?" |
+| 4.4 | İSYS'nin kurulması, uygulanması, sürdürülmesi, sürekli iyileştirilmesi | YS-EK-01 El Kitabı | "Süreç haritanız var mı?" |
 
 **Yazarken:** 4.2.2 diğer Annex SL standartlarında olmayan **ayrı bir alt
 maddedir** — 22301'e özgü ağırlığı vardır. Yasal yükümlülük matrisini ayrı ve
@@ -66,11 +66,11 @@ gözden geçirme sıklığı.
 
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
-| 6.1.1 | İSYS'ye ilişkin risk ve fırsatların belirlenmesi | İSYS-PR-02 | "İSYS'nin amaçlanan sonuca ulaşmasını ne engelleyebilir?" |
+| 6.1.1 | İSYS'ye ilişkin risk ve fırsatların belirlenmesi | YS-PR-01 | "İSYS'nin amaçlanan sonuca ulaşmasını ne engelleyebilir?" |
 | 6.1.2 | Risk ve fırsatların ele alınması; eylemlerin entegrasyonu ve etkinliğin değerlendirilmesi | İSYS-FR-03 | "Bu riske karşı hangi eylemi aldınız, işe yaradı mı?" |
 | 6.2.1 | Amaçların belirlenmesi | İSYS-FR-04 | — |
 | 6.2.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, gereklilikleri dikkate alan, izlenen, duyurulan, güncellenen; ne/kaynak/kim/ne zaman/nasıl değerlendirilecek | İSYS-FR-04 | "Bu yılki süreklilik hedefleriniz ve mevcut durumunuz?" |
-| 6.3 | İSYS değişikliklerinin planlı yapılması | İSYS-PR-08 | "Son değişikliği nasıl planladınız?" |
+| 6.3 | İSYS değişikliklerinin planlı yapılması | YS-PR-02 | "Son değişikliği nasıl planladınız?" |
 
 **Yazarken:** 22301'de hedefler, minimum kabul edilebilir hizmet seviyeleriyle
 ilişkilendirilmelidir. Örnek: "kritik faaliyet A için RTO 4 saat hedefine
@@ -83,10 +83,10 @@ tatbikatta ulaşma oranı ≥ %90".
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 7.1 | Kaynakların belirlenmesi ve sağlanması | Bütçe, kadro |
-| 7.2 **Z** | Yetkinlik belirleme, sağlama, etkinlik değerlendirme; **yetkinlik kanıtı** | İSYS-LS-07 Yetkinlik Matrisi |
+| 7.2 **Z** | Yetkinlik belirleme, sağlama, etkinlik değerlendirme; **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi |
 | 7.3 | Farkındalık: politika, katkı, uygunsuzluğun sonuçları, **kesinti anındaki kendi rolü** | İSYS-PN-02 Farkındalık Planı |
 | 7.4 | İletişim: ne, ne zaman, kim, kime, nasıl | İSYS-PN-06 İletişim Planı |
-| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol, erişim, saklama | İSYS-PR-01 |
+| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol, erişim, saklama | YS-PR-05 |
 
 **Yazarken:** 7.3 farkındalığı 22301'de daha somut: her çalışan **kesinti
 anında kendi rolünü** bilmeli. Farkındalık planına "rol kartı" veya cep kartı
@@ -152,9 +152,9 @@ edilmeli** ve iyileştirmeye dönüşmeli.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim; sonuçların ne zaman ve kim tarafından analiz ve değerlendirileceği; **sonuçların kaydı** | İSYS-FR-04 + periyodik rapor |
-| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | İSYS-PR-05 + İSYS-PN-04 |
-| 9.3.2 | YGG girdileri: önceki YGG durumu, değişen iç/dış hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları), ilgili taraf geri bildirimi, **BIA ve risk değerlendirmesi güncellik durumu**, **tatbikat sonuçları**, iyileştirme fırsatları | İSYS-FR-13 |
-| 9.3.3 **Z** | Kararlar: sürekli iyileştirme fırsatları, İSYS değişiklik ihtiyaçları; **sonuçların kaydı** | İSYS-FR-13 |
+| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | YS-PR-07 + İSYS-PN-04 |
+| 9.3.2 | YGG girdileri: önceki YGG durumu, değişen iç/dış hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları), ilgili taraf geri bildirimi, **BIA ve risk değerlendirmesi güncellik durumu**, **tatbikat sonuçları**, iyileştirme fırsatları | YS-FR-03 |
+| 9.3.3 **Z** | Kararlar: sürekli iyileştirme fırsatları, İSYS değişiklik ihtiyaçları; **sonuçların kaydı** | YS-FR-03 |
 
 ---
 
@@ -162,7 +162,7 @@ edilmeli** ve iyileştirmeye dönüşmeli.
 
 | Madde | Gereklilik | Doküman |
 |---|---|---|
-| 10.1 **Z** | Uygunsuzlukta: tepki ve düzeltme, sonuçları ele alma, **kök neden**, benzerinin var olup olmadığı, düzeltici faaliyet, etkinlik gözden geçirmesi, gerekirse İSYS değişikliği; **kayıt** | İSYS-PR-04 + İSYS-FR-12 |
+| 10.1 **Z** | Uygunsuzlukta: tepki ve düzeltme, sonuçları ele alma, **kök neden**, benzerinin var olup olmadığı, düzeltici faaliyet, etkinlik gözden geçirmesi, gerekirse İSYS değişikliği; **kayıt** | YS-PR-09 + YS-FR-04 |
 | 10.2 | Sürekli iyileştirme | YGG kararları |
 
 **Dikkat:** 22301'de numaralandırma 27001'in tersidir — **10.1 uygunsuzluk ve

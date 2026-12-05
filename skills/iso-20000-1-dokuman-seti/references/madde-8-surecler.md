@@ -22,7 +22,7 @@ paragraftır; burada standardın yarısıdır ve denetimin de yarısıdır.
 | Madde | Süreç / Konu | Üretilecek doküman |
 |---|---|---|
 | 8.1 | İşletim planlama ve kontrol | HYYS-PR-00 |
-| 8.2.1 | Hizmet sunum modeli | HYYS-EK-01 §Hizmet Modeli |
+| 8.2.1 | Hizmet sunum modeli | YS-EK-01 §Hizmet Modeli |
 | 8.2.2 | Hizmet yaşam döngüsünün planlanması | HYYS-PN-01 Hizmet Yönetim Planı |
 | 8.2.3 | **Diğer taraflarca işletilen prosesler** | HYYS-PR-11 + HYYS-LS-05 |
 | 8.2.4 | **Hizmet kataloğu yönetimi** | HYYS-LS-01 Hizmet Kataloğu |

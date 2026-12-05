@@ -399,7 +399,7 @@ def iyilestirme(bilgi: dict, cikti: str) -> str:
 
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
-               bilgi.get("kod_dof", "HYYS-FR-07"))
+               bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(aciklama="Madde 10.1 kapsamındaki kayıt.")
     k.sayfa("DÖF Takip",
             ["DÖF No", "Tespit Tarihi", "Kaynak", "Uygunsuzluk Tanımı", "İlgili Madde",
@@ -442,7 +442,7 @@ def zincir(bilgi: dict, cikti: str) -> str:
 
 
 def dokuman_listesi(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "HYYS-LS-10"))
+    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(aciklama="Madde 7.5.3 gereği dokümante bilgilerin kontrol listesi.")
     k.sayfa("İç Dokümanlar",
             ["Doküman No", "Doküman Adı", "Tip", "Revizyon", "Yayın Tarihi",
@@ -470,7 +470,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
 
 
 def yetkinlik(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "HYYS-LS-07"))
+    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YS-FR-01"))
     k.bilgi_sayfasi(aciklama="Madde 7.2 ve 7.3 kapsamındaki kayıt.")
     k.sayfa("Yetkinlik Matrisi",
             ["Sıra", "Rol / Unvan", "Kişi", "Hizmet Sahipliği", "Süreç Sahipliği",
@@ -498,10 +498,10 @@ URETICILER = {
     "tedarikci": (tedarikci, "HYYS-LS-05 Tedarikci ve Dis Proses Envanteri.xlsx"),
     "hedef": (hedefler, "HYYS-FR-04 Hizmet Yonetimi Hedefleri.xlsx"),
     "iyilestirme": (iyilestirme, "HYYS-FR-09 Iyilestirme Kayit Defteri.xlsx"),
-    "dof": (dof, "HYYS-FR-07 DOF Takip Formu.xlsx"),
+    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
     "zincir": (zincir, "HYYS-FR-15 Hizmet Zincir Kontrolu.xlsx"),
-    "dokuman": (dokuman_listesi, "HYYS-LS-10 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "HYYS-LS-07 Yetkinlik ve Egitim Matrisi.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
 }
 
 

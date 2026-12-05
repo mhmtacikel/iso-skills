@@ -271,7 +271,7 @@ def hedefler(bilgi: dict, cikti: str) -> str:
 # ------------------------------------------------------------------- ortak set
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
-               bilgi.get("kod_dof", "İSYS-FR-12"))
+               bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(aciklama="Madde 10.1 kapsamındaki kayıt.",
                     kullanim_notu="Kök neden, benzer uygunsuzluk taraması ve etkinlik doğrulaması zorunludur.")
     k.sayfa("DÖF Takip",
@@ -292,7 +292,7 @@ def dof(bilgi: dict, cikti: str) -> str:
 
 
 def dokuman_listesi(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "İSYS-LS-04"))
+    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(aciklama="Madde 7.5.3 gereği dokümante bilgilerin kontrol listesi.")
     k.sayfa("İç Dokümanlar",
             ["Doküman No", "Doküman Adı", "Tip", "Revizyon", "Yayın Tarihi",
@@ -316,7 +316,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
 
 
 def yetkinlik(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "İSYS-LS-07"))
+    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YS-FR-01"))
     k.bilgi_sayfasi(aciklama="Madde 7.2 ve 7.3 kapsamındaki kayıt.",
                     kullanim_notu="Kesinti anındaki rol bilgisi ayrı sütunda izlenir (7.3).")
     k.sayfa("Yetkinlik Matrisi",
@@ -364,9 +364,9 @@ URETICILER = {
     "tatbikat": (tatbikat, "ISYS-PN-04 Yillik Tatbikat Programi.xlsx"),
     "iletisim": (iletisim, "ISYS-FR-09 Acil Durum Iletisim Listesi.xlsx"),
     "hedef": (hedefler, "ISYS-FR-04 Is Surekliligi Hedefleri.xlsx"),
-    "dof": (dof, "ISYS-FR-12 DOF Takip Formu.xlsx"),
-    "dokuman": (dokuman_listesi, "ISYS-LS-04 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "ISYS-LS-07 Yetkinlik ve Egitim Matrisi.xlsx"),
+    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
     "zincir": (zincir_kontrolu, "ISYS-FR-16 Zincir Kontrolu.xlsx"),
 }
 

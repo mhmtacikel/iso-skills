@@ -33,9 +33,9 @@ iklimle ilgili gereklilik varsa işaretle.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 4.1 | İç ve dış hususlar | HYYS-FR-01 Bağlam Analizi | "Hizmet sunumunuzu etkileyen dış etkenler neler?" |
-| 4.2 | İlgili taraflar ve gereklilikleri | HYYS-LS-06 | "Müşterileriniz hangi hizmet seviyelerini bekliyor?" |
+| 4.2 | İlgili taraflar ve gereklilikleri | YS-LS-01 | "Müşterileriniz hangi hizmet seviyelerini bekliyor?" |
 | 4.3 **Z** | HYYS kapsamı: hizmetler, lokasyon, **yönetişim gösterilebilirliği** | HYYS-PL-00 Kapsam Dokümanı | "Bu hizmeti siz mi sunuyorsunuz, tedarikçi mi? Kontrolünüz nasıl?" |
-| 4.4 | HYYS'nin kurulması ve sürekli iyileştirilmesi | HYYS-EK-01 | "Süreç haritanız ve süreç etkileşimleriniz?" |
+| 4.4 | HYYS'nin kurulması ve sürekli iyileştirilmesi | YS-EK-01 | "Süreç haritanız ve süreç etkileşimleriniz?" |
 
 **20000-1'e özgü:** Kapsam, kuruluşun hizmet yönetimi üzerinde yönetişim
 gösterebildiği alanla sınırlıdır. Kapsam dokümanında şunlar açıkça yazılmalı:
@@ -50,7 +50,7 @@ ve gerekçeleri, diğer taraflarca işletilen prosesler ve bunların yönetişim
 |---|---|---|
 | 5.1 | Üst yönetimin liderlik ve taahhüdü; hizmet yönetiminin iş hedefleriyle uyumu | YGG tutanakları, bütçe |
 | 5.2 **Z** | Hizmet yönetimi politikası: amaca uygun, hedeflere çerçeve, uyum ve sürekli iyileştirme taahhüdü; dokümante, duyurulmuş, erişilebilir | HYYS-PL-01 |
-| 5.3 | Rol, sorumluluk ve yetkiler; **hizmet sahipliği** ve süreç sahipliği | HYYS-EK-01 §Roller, görev tanımları |
+| 5.3 | Rol, sorumluluk ve yetkiler; **hizmet sahipliği** ve süreç sahipliği | YS-EK-01 §Roller, görev tanımları |
 
 **Yazarken:** 20000-1'de **hizmet sahibi** ve **süreç sahibi** ayrımı denetimde
 sorulur. Hizmet sahibi bir hizmetin uçtan uca performansından, süreç sahibi bir
@@ -63,7 +63,7 @@ sorumludur. İkisini tek kişiye vermek mümkün ama tanımın ayrı olması ger
 
 | Madde | Gereklilik | Doküman |
 |---|---|---|
-| 6.1 | Risk ve fırsatların belirlenmesi ve ele alınması | HYYS-PR-14 + HYYS-FR-03 |
+| 6.1 | Risk ve fırsatların belirlenmesi ve ele alınması | YS-PR-01 + HYYS-FR-03 |
 | 6.2 **Z** | Hizmet yönetimi hedefleri: ölçülebilir, izlenen, duyurulan, güncellenen; ne/kaynak/kim/ne zaman/nasıl değerlendirilecek | HYYS-FR-04 |
 | 6.3 | **Hizmet yönetim sisteminin planlanması** — HYYS'nin nasıl kurulacağı, kaynaklar, roller, süreç arayüzleri, zaman çizelgesi | HYYS-PN-01 **Hizmet Yönetim Planı** |
 
@@ -80,10 +80,10 @@ karıştırma — el kitabı sistemi tarif eder, plan onu nasıl kuracağını a
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 7.1 | Kaynaklar (insan, teknoloji, bilgi, finansal) | Bütçe, kadro, araç envanteri |
-| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | HYYS-LS-07 Yetkinlik Matrisi |
+| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi |
 | 7.3 | Farkındalık: politika, hedeflere katkı, uygunsuzluğun sonuçları | HYYS-PN-02 |
 | 7.4 | İletişim | HYYS-PN-05 İletişim Planı |
-| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | HYYS-PR-15 |
+| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | YS-PR-05 |
 | 7.5.4 | **Hizmet yönetim sistemi bilgisi** — bilginin belirlenmesi, sürdürülmesi ve erişilebilir kılınması | Bilgi bankası, bilinen hata veritabanı |
 
 **7.5.4** diğer Annex SL standartlarında yoktur; 20000-1'e özgüdür. Bilgi
@@ -99,8 +99,8 @@ oluşturma/gözden geçirme/güncelleme mekanizması tanımlı olmalı.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 9.1 **Z** | İzleme, ölçme, analiz ve değerlendirme: ne, yöntem, ne zaman, kim; **hizmet ve HYYS performansı** | HYYS-FR-04 + hizmet raporları |
-| 9.2 **Z** | İç tetkik ve tetkik programı; tarafsızlık; sonuçların raporlanması | HYYS-PR-16 + HYYS-PN-03 |
-| 9.3 **Z** | YGG: girdiler ve kararlar | HYYS-FR-08 |
+| 9.2 **Z** | İç tetkik ve tetkik programı; tarafsızlık; sonuçların raporlanması | YS-PR-07 + HYYS-PN-03 |
+| 9.3 **Z** | YGG: girdiler ve kararlar | YS-FR-03 |
 | 9.4 | **Hizmet yönetim sisteminin ölçülmesi ve iyileştirilmesi** | HYYS-FR-09 İyileştirme Kayıt Defteri |
 
 **YGG girdileri (9.3.2)** 20000-1'de hizmet odaklı ek başlıklar içerir:
@@ -119,7 +119,7 @@ HYYS bu girdiyi besleyemez.
 
 | Madde | Gereklilik | Doküman |
 |---|---|---|
-| 10.1 **Z** | Uygunsuzluk ve düzeltici faaliyet: tepki, kök neden, benzerinin araştırılması, etkinlik gözden geçirmesi; **kayıt** | HYYS-PR-17 + HYYS-FR-07 |
+| 10.1 **Z** | Uygunsuzluk ve düzeltici faaliyet: tepki, kök neden, benzerinin araştırılması, etkinlik gözden geçirmesi; **kayıt** | YS-PR-09 + YS-FR-04 |
 | 10.2 | Sürekli iyileştirme; iyileştirme fırsatlarının değerlendirilmesi ve önceliklendirilmesi | HYYS-FR-09 |
 
 **İyileştirme kayıt defteri (CSI register)** 20000-1 uygulamalarında beklenen
