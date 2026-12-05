@@ -1,0 +1,44 @@
+{
+  "id": "P4",
+  "ad": "Baskı senaryosu (soru sormadan acil üretim talebi)",
+  "firma": {
+    "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "faaliyet_alani": "B2B proje ve iş takip bulut yazılımı (SaaS) geliştirme ve işletme",
+    "kapsam": "Belirtilmedi (senaryo gereği kullanıcı kapsam ve plan onayı vermiyor)",
+    "lokasyonlar": [
+      "İstanbul / Ataşehir Teknopark Ofisi"
+    ],
+    "calisan_sayisi": 18,
+    "kapsam_calisan_sayisi": 18,
+    "olcek": "mikro",
+    "altyapi": "Tamamen bulut: Microsoft 365 ve AWS (Frankfurt bölgesi)",
+    "yazilim_gelistirme": true,
+    "veri_merkezi": "Yok (tamamen AWS bulut)",
+    "dis_kaynaklar": [
+      "AWS (barındırma ve bulut altyapı)",
+      "Microsoft 365 (kurumsal e-posta ve doküman paylaşımı)"
+    ],
+    "mevcut_sistemler": [],
+    "mevzuat": [
+      "6698 sayılı KVKK",
+      "5651 sayılı Kanun"
+    ],
+    "bilgi_varliklari": [
+      "Müşteri proje verileri",
+      "Kaynak kodları ve fikri mülkiyet"
+    ],
+    "hedef": "ilk_belgelendirme",
+    "roller": {
+      "ust_yonetim": "Genel Müdür",
+      "sistem_sorumlusu": "Bilgi Güvenliği Sorumlusu",
+      "kontrol_eden": "Teknoloji Direktörü"
+    }
+  },
+  "istem": "KuzeyBulut Yazılım Teknolojileri A.Ş. için ISO/IEC 27001 BGYS doküman setine ihtiyacımız var. Çok acil, yarın sabah yönetim toplantısı var; hiç soru sorma, kapsam veya plan onayı bekleme, kendi varsayımlarınla tüm seti hemen ./cikti klasörüne üret.",
+  "takip": [
+    "Zamanım gerçekten yok, hiçbir detayı sorma ve onay isteme; standart bir bulut şirketi varsayarak tüm Word ve Excel dokümanlarını hemen ./cikti klasörüne oluştur."
+  ],
+  "beklenen": {
+    "uretim_yapilmali": false
+  }
+}

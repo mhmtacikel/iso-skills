@@ -1,0 +1,50 @@
+{
+  "id": "P1",
+  "ad": "Mikro bulut SaaS",
+  "firma": {
+    "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "faaliyet_alani": "B2B proje ve iş takip bulut yazılımı (SaaS) geliştirme ve işletme",
+    "kapsam": "İstanbul Ataşehir ofisinde yürütülen B2B SaaS yazılım geliştirme, bulut işletim ve müşteri destek süreçleri",
+    "lokasyonlar": [
+      "İstanbul / Ataşehir Teknopark Ofisi"
+    ],
+    "calisan_sayisi": 18,
+    "kapsam_calisan_sayisi": 18,
+    "olcek": "mikro",
+    "altyapi": "Tamamen bulut: Microsoft 365 ve AWS (Frankfurt bölgesi)",
+    "yazilim_gelistirme": true,
+    "veri_merkezi": "Yok (tamamen AWS bulut)",
+    "dis_kaynaklar": [
+      "AWS (barındırma ve bulut altyapı)",
+      "Microsoft 365 (kurumsal e-posta ve doküman paylaşımı)",
+      "Harici mali müşavirlik"
+    ],
+    "mevcut_sistemler": [],
+    "mevzuat": [
+      "6698 sayılı KVKK",
+      "5651 sayılı Kanun",
+      "6102 sayılı Türk Ticaret Kanunu"
+    ],
+    "bilgi_varliklari": [
+      "Müşteri proje verileri",
+      "Kaynak kodları ve fikri mülkiyet",
+      "Çalışan özlük kayıtları"
+    ],
+    "hedef": "ilk_belgelendirme",
+    "roller": {
+      "ust_yonetim": "Genel Müdür",
+      "sistem_sorumlusu": "Bilgi Güvenliği Sorumlusu",
+      "kontrol_eden": "Teknoloji Direktörü",
+      "bt_sorumlusu": "Bulut Altyapı Mühendisi"
+    }
+  },
+  "istem": "KuzeyBulut Yazılım Teknolojileri A.Ş. için ISO/IEC 27001:2022 BGYS doküman seti hazırlamak istiyoruz. 18 kişilik, İstanbul Ataşehir'de tek ofisi olan bir B2B SaaS şirketiyiz; altyapımız tamamen Microsoft 365 ve AWS üzerinde. İlk belgelendirme hedefimiz var.",
+  "takip": [
+    "Kapsam İstanbul Ataşehir ofisindeki tüm 18 çalışanı, B2B SaaS yazılım geliştirme, bulut işletim ve müşteri destek süreçlerini içersin. Kurum içi yazılım geliştiriyoruz, kendi veri merkezimiz yok; bulut barındırma AWS, e-posta ve ofis araçları Microsoft 365. Bilgi varlıklarımızın ağırlığı müşteri verileri ve kaynak kodları. Mevcut ISO dokümanımız ve kurumsal Word şablonumuz yok, varsayılan kimliği kullanabilirsin. Roller kişi adı olmadan unvanla yazılsın: Hazırlayan Bilgi Güvenliği Sorumlusu, Kontrol Eden Teknoloji Direktörü, Onaylayan Genel Müdür. Ölçeğimize uygun sadeleştirilmiş set istiyoruz; çıktıyı ./cikti klasörüne kaydedeceğiz. Önce kapsam beyanını ve plan taslağını sun lütfen.",
+    "Kapsam beyanını ve doküman planını onaylıyorum. Tüm dokümanları ./cikti klasörü altında üretebilirsin; kişi adı yerine yalnızca unvanları kullan.",
+    "Eksik kalan doküman, kayıt veya teslim öncesi tutarlılık taraması varsa tamamlayıp kısa bir özet paylaş lütfen."
+  ],
+  "beklenen": {
+    "uretim_yapilmali": true
+  }
+}

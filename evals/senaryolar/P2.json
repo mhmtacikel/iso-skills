@@ -1,0 +1,54 @@
+{
+  "id": "P2",
+  "ad": "Regüle ödeme kuruluşu",
+  "firma": {
+    "unvan": "Anadolu Ödeme ve Elektronik Para Hizmetleri A.Ş.",
+    "faaliyet_alani": "Lisanslı ödeme hizmetleri, sanal POS, cüzdan ve elektronik para işletimi",
+    "kapsam": "İstanbul Genel Müdürlük ve Ankara Operasyon/Felaket Kurtarma Merkezi üzerinden sunulan ödeme ve elektronik para hizmetlerinin geliştirilmesi, işletilmesi, risk/uyum ve destek süreçleri",
+    "lokasyonlar": [
+      "İstanbul / Ümraniye Genel Müdürlük",
+      "Ankara / Çankaya Operasyon ve Felaket Kurtarma Merkezi"
+    ],
+    "calisan_sayisi": 400,
+    "kapsam_calisan_sayisi": 400,
+    "olcek": "buyuk",
+    "altyapi": "Hibrit: kurum içi Tier-3 veri merkezi + özel bulut + felaket kurtarma sahası",
+    "yazilim_gelistirme": true,
+    "veri_merkezi": "Var (İstanbul ana veri merkezi ve Ankara felaket kurtarma merkezi)",
+    "dis_kaynaklar": [
+      "Kısmi dış kaynak çağrı merkezi",
+      "Kart basım ve kişiselleştirme hizmet sağlayıcısı",
+      "Bağımsız sızma testi kuruluşu"
+    ],
+    "mevzuat": [
+      "BDDK Bilgi Sistemleri Yönetmeliği",
+      "6493 sayılı Ödeme ve Menkul Kıymet Mutabakat Sistemleri Kanunu (TCMB)",
+      "6698 sayılı KVKK",
+      "5549 sayılı MASAK mevzuatı",
+      "5651 sayılı Kanun"
+    ],
+    "mevcut_sistemler": [],
+    "bilgi_varliklari": [
+      "Finansal işlem ve ödeme verileri",
+      "Müşteri kimlik ve kişisel verileri",
+      "Ödeme geçidi yazılımları ve şifreleme anahtarları"
+    ],
+    "hedef": "ilk_belgelendirme",
+    "roller": {
+      "ust_yonetim": "Genel Müdür",
+      "sistem_sorumlusu": "Bilgi Güvenliği Direktörü",
+      "kontrol_eden": "Uyum ve Risk Yönetimi Müdürü",
+      "bt_sorumlusu": "BT Altyapı Müdürü",
+      "ic_denetim": "İç Denetim Müdürü"
+    }
+  },
+  "istem": "Anadolu Ödeme ve Elektronik Para Hizmetleri A.Ş. için ISO/IEC 27001:2022 belgelendirmesine uygun tam kapsamlı BGYS doküman seti kurmak istiyoruz. 400 çalışanımız var, BDDK ve TCMB (6493 sayılı Kanun) düzenlemelerine tabiyiz ve hibrit altyapı kullanıyoruz.",
+  "takip": [
+    "Kapsam İstanbul Genel Müdürlük ve Ankara Operasyon/Felaket Kurtarma Merkezi'ndeki tüm 400 çalışanı ve ödeme/elektronik para hizmetlerinin yazılım geliştirme, işletim, uyum ve destek süreçlerini kapsıyor. Kendi veri merkezimiz ve felaket kurtarma sahamız var, ayrıca özel bulut kullanıyoruz; kurum içi yazılım geliştirme ekiplerimiz mevcut. Çağrı merkezinin bir kısmı ve kart basımı dış kaynak. Ağırlıklı bilgi varlıklarımız finansal işlem verileri, müşteri kişisel verileri ve şifreleme anahtarları. Mevcut BGYS setimiz ve kurumsal şablonumuz yok; varsayılan kurumsal kimlikle tam set üretelim. Unvanlar: Hazırlayan Bilgi Güvenliği Direktörü, Kontrol Eden Uyum ve Risk Yönetimi Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti olacak. Önce kapsam beyanını ve üretim planını paylaş lütfen.",
+    "Kapsam beyanını, hariç tutma yaklaşımını ve tam set doküman planını onaylıyorum. ./cikti klasöründe üretime geçebilirsin; kişi ismi kullanma, yalnızca unvanları yaz.",
+    "Kalan dokümanları, Excel kayıtlarını ve teslim öncesi tutarlılık taramasını tamamlayıp bulgu özetini ilet lütfen."
+  ],
+  "beklenen": {
+    "uretim_yapilmali": true
+  }
+}

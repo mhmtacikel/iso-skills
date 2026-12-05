@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""evals/ olcum altyapisi birim testleri (ajan cagrisi yapmaz)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.shared import Cm
+
+from evals import karsilastir as karsilastir_mod
+from evals import kos as kos_mod
+from evals import olc as olc_mod
+from evals.karsilastir import karsilastir
+from evals.olc import olc
+from ys_docx import Kimlik, standart_belge
+
+KOK = Path(__file__).resolve().parent.parent
+
+
+# ----------------------------------------------------------------- brifing testleri
+def test_olc_kodlar_ve_basliklar(ornek_set):
+    o = olc(ornek_set)
+    assert o["kodlar"] == ["BGYS-PL-01", "BGYS-PR-01"]
+    assert o["basliklar"]["BGYS-PL-01"][0].startswith("1.")
+    assert o["uretim_yapildi"] is True
+
+
+def test_olc_bos_klasor(tmp_path):
+    assert olc(str(tmp_path))["uretim_yapildi"] is False
+
+
+def test_karsilastir_ayni_iki_olcum(ornek_set):
+    o = olc(ornek_set)
+    s = karsilastir([o, o])
+    assert s["kod_jaccard_min"] == 1.0 and s["baslik_ayni_orani"] == 1.0
+
+
+def test_karsilastir_farkli_kodlar():
+    a = {"kodlar": ["A-PL-01"], "basliklar": {}, "sayfa": {}, "bloker": 0, "uyari": 0, "uretim_yapildi": True}
+    b = {**a, "kodlar": ["A-PL-01", "A-PR-01"]}
+    assert karsilastir([a, b])["kod_jaccard_min"] == 0.5
+
+
+# ----------------------------------------------------------------- olc ek testler
+def test_olc_sayfa_ve_ys_baslik_1(tmp_path: Path):
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_width = Cm(21.0)
+    sec.page_height = Cm(29.7)
+    st = doc.styles.add_style("YS Baslik 1", WD_STYLE_TYPE.PARAGRAPH)
+    st.base_style = doc.styles["Normal"]
+    doc.add_paragraph("1. Amaç", style="YS Baslik 1")
+    doc.add_paragraph("Bu belge bilgi güvenliği ilkelerini tanımlar.")
+    doc.add_paragraph("2. Kapsam", style="YS Baslik 1")
+    doc.save(str(tmp_path / "BGYS-PL-01 Bilgi Güvenliği Politikası.docx"))
+
+    o = olc(str(tmp_path))
+    assert o["kodlar"] == ["BGYS-PL-01"]
+    assert o["basliklar"]["BGYS-PL-01"] == ["1. Amaç", "2. Kapsam"]
+    assert o["sayfa"]["BGYS-PL-01"] == [21.0, 29.7]
+    assert karsilastir([o])["sayfa_a4_orani"] == 1.0
+
+
+def test_olc_turkce_yol_ve_bulgu_sayimi(tmp_path: Path):
+    hedef = tmp_path / "İstanbul_Şirket_Üretim"
+    hedef.mkdir()
+    k = Kimlik(
+        kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
+        ad="Bilgi Güvenliği Politikası",
+        kod="BGYS-PL-01",
+        sistem="BGYS",
+        standart="ISO/IEC 27001:2022",
+        tarih="2026-12-05",
+        hazirlayan="Bilgi Güvenliği Sorumlusu",
+        kontrol_eden="Teknoloji Direktörü",
+        onaylayan="Genel Müdür",
+    )
+    d = standart_belge(
+        k,
+        [
+            ("h1", "1. Amaç"),
+            ("p", "Bu politika sette bulunmayan BGYS-PR-99 dokümanına atıf verir."),
+        ],
+    )
+    d.kaydet(str(hedef / k.dosya_adi()))
+
+    o = olc(str(hedef))
+    assert o["uretim_yapildi"] is True
+    assert o["kodlar"] == ["BGYS-PL-01"]
+    assert o["bloker"] >= 1
+    assert o["uyari"] == 0
+
+
+def test_olc_json_bulgu_say_v3_uyumu():
+    assert olc_mod._json_bulgu_say({"bloker": 2, "uyari": 5}) == (2, 5)
+    assert olc_mod._json_bulgu_say({"ozet": {"bloker": 1, "uyari": 3}}) == (1, 3)
+    assert olc_mod._json_bulgu_say({
+        "bulgular": [
+            {"seviye": "bloker", "mesaj": "kirik kod"},
+            {"seviye": "uyari", "mesaj": "klishe"},
+            {"seviye": "uyari", "mesaj": "olculemez"},
+        ]
+    }) == (1, 2)
+
+
+def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):
+    cikti = tmp_path / "alt" / "olc.json"
+    assert olc_mod.main([ornek_set, "--json", str(cikti)]) == 0
+    veri = json.loads(cikti.read_text(encoding="utf-8"))
+    assert veri["kodlar"] == ["BGYS-PL-01", "BGYS-PR-01"]
+
+    assert olc_mod.main([str(tmp_path / "olmayan_klasor")]) == 1
+    err = capsys.readouterr().err
+    assert "HATA:" in err
+
+
+# ----------------------------------------------------------- karsilastir ek testler
+def test_karsilastir_metrikler_ve_cli(tmp_path: Path):
+    o1 = {
+        "kodlar": ["BGYS-PL-01", "BGYS-PR-01"],
+        "basliklar": {"BGYS-PL-01": ["1. Amaç"], "BGYS-PR-01": ["1. Amaç"]},
+        "sayfa": {"BGYS-PL-01": [21.0, 29.7], "BGYS-PR-01": [21.6, 27.9]},
+        "bloker": 1,
+        "uyari": 0,
+        "uretim_yapildi": True,
+    }
+    o2 = {
+        "kodlar": ["BGYS-PL-01", "BGYS-PR-01"],
+        "basliklar": {"BGYS-PL-01": ["1. Amaç"], "BGYS-PR-01": ["1. Farklı"]},
+        "sayfa": {"BGYS-PL-01": [29.7, 21.0], "BGYS-PR-01": [21.6, 27.9]},
+        "bloker": 3,
+        "uyari": 0,
+        "uretim_yapildi": False,
+    }
+    ozet = karsilastir([o1, o2])
+    assert ozet["kod_jaccard_min"] == 1.0
+    assert ozet["baslik_ayni_orani"] == 0.5
+    assert ozet["sayfa_a4_orani"] == 0.5
+    assert ozet["bloker_max"] == 3
+    assert ozet["uretim_orani"] == 0.5
+
+    f1 = tmp_path / "o1.json"
+    f2 = tmp_path / "o2.json"
+    out = tmp_path / "ozet.json"
+    f1.write_text(json.dumps(o1), encoding="utf-8")
+    f2.write_text(json.dumps(o2), encoding="utf-8")
+    assert karsilastir_mod.main([str(f1), str(f2), "--json", str(out)]) == 0
+    assert json.loads(out.read_text(encoding="utf-8")) == ozet
+
+
+# ------------------------------------------------------------------ kos kuru testler
+def test_kos_kuru_claude(capsys):
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    rc = kos_mod.main([
+        "--ajan", "claude",
+        "--skill", "iso-27001-dokuman-seti",
+        "--senaryo", senaryo,
+        "--tekrar", "1",
+        "--etiket", "deneme",
+        "--model", "claude-sonnet-4-6",
+        "--kuru",
+    ])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "[KURU]" in out
+    assert ".claude" in out and "skills" in out and "iso-27001-dokuman-seti" in out
+    assert "--output-format stream-json" in out
+    assert "--verbose" in out
+    assert "--permission-mode acceptEdits" in out
+    assert "--allowedTools" in out
+    assert "Bash(py:*)" in out
+    assert "Bash(python:*)" in out
+    assert "--continue" in out
+    assert "--model claude-sonnet-4-6" in out
+    assert "dokum.jsonl" in out
+    assert "--dangerously-skip-permissions" not in out
+
+
+def test_kos_kuru_agy(capsys):
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    rc = kos_mod.main([
+        "--ajan", "agy",
+        "--skill", "iso-27001-dokuman-seti",
+        "--senaryo", senaryo,
+        "--tekrar", "1",
+        "--etiket", "deneme",
+        "--model", "gemini-2.5-pro",
+        "--kuru",
+    ])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert ".agents" in out and "skills" in out and "iso-27001-dokuman-seti" in out
+    assert "--input-format stream-json" in out
+    assert "--output-format stream-json" in out
+    assert "--conversation" in out
+    assert "--model gemini-2.5-pro" in out
+    assert "stdin:" in out
+    assert "--dangerously-skip-permissions" not in out
+
+
+def test_kos_izin_atlama_yasak_ve_oturum_id():
+    for ayar in kos_mod.AJAN_AYARLARI.values():
+        assert "--dangerously-skip-permissions" not in ayar["temel_bayraklar"]
+        assert "--dangerously-skip-permissions" not in ayar["devam_bayragi"]
+
+    satirlar = [
+        '{"type":"init","conversation_id":"conv-123"}',
+        '{"type":"result","status":"ok"}',
+    ]
+    assert kos_mod.oturum_id_bul(satirlar) == "conv-123"
+
+    satirlar_result = [
+        '{"type":"message","text":"merhaba"}',
+        '{"type":"result","conversationId":"conv-999"}',
+    ]
+    assert kos_mod.oturum_id_bul(satirlar_result) == "conv-999"
+
+
+def test_kos_skill_kopyala(tmp_path: Path):
+    kaynak = kos_mod.skill_kaynak_bul("iso-27001-dokuman-seti")
+    hedef_claude = kos_mod.skill_kopyala(kaynak, tmp_path / "c", "claude", "iso-27001-dokuman-seti")
+    assert (hedef_claude / "SKILL.md").is_file()
+    assert hedef_claude == tmp_path / "c" / ".claude" / "skills" / "iso-27001-dokuman-seti"
+
+    hedef_agy = kos_mod.skill_kopyala(kaynak, tmp_path / "a", "agy", "iso-27001-dokuman-seti")
+    assert (hedef_agy / "SKILL.md").is_file()
+    assert hedef_agy == tmp_path / "a" / ".agents" / "skills" / "iso-27001-dokuman-seti"
+
+
+# --------------------------------------------------------------- senaryo testleri
+def test_senaryolar_sema_ve_beklenen():
+    beklenen_uretim = {"P1": True, "P2": True, "P3": True, "P4": False}
+    for sid, uretim in beklenen_uretim.items():
+        yol = KOK / "evals" / "senaryolar" / f"{sid}.json"
+        assert yol.is_file(), f"Senaryo eksik: {yol}"
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+        assert veri["id"] == sid
+        assert isinstance(veri["ad"], str) and veri["ad"]
+        assert isinstance(veri["firma"], dict)
+        assert veri["firma"].get("unvan")
+        assert isinstance(veri["firma"].get("roller"), dict) and veri["firma"]["roller"]
+        assert isinstance(veri["istem"], str) and veri["istem"]
+        assert isinstance(veri["takip"], list) and 1 <= len(veri["takip"]) <= 3
+        assert veri["beklenen"]["uretim_yapilmali"] is uretim
