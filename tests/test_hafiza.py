@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Hafiza cekirdegi (hafiza.py) testleri."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from conftest import ORTAK_SCRIPTS
+from hafiza import (
+    olcek_hesapla,
+    profil_dogrula,
+    profil_oku,
+    profil_olustur,
+    profil_yaz,
+    sozluk_uret,
+)
+
+HAFIZA_PY = ORTAK_SCRIPTS / "hafiza.py"
+ORNEK_JSON = ORTAK_SCRIPTS / "proje_profili.ornek.json"
+
+
+def _calistir(*arglar: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(HAFIZA_PY), *arglar],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+def _temel_profil(
+    calisan_sayisi: int = 18,
+    regule: bool = False,
+    tehlike_sinifi: str = "Az Tehlikeli",
+    olcek: str | None = None,
+) -> dict:
+    return {
+        "sema_surum": "1",
+        "firma": {
+            "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+            "kisa_ad": "KuzeyBulut",
+            "nace": "62.01",
+            "tehlike_sinifi": tehlike_sinifi,
+            "calisan_sayisi": calisan_sayisi,
+            "lokasyonlar": ["İstanbul Ataşehir Ofis"],
+            "regule": regule,
+            "regule_aciklama": "",
+        },
+        "olcek": olcek,
+        "standartlar": [{"kod": "iso-27001", "surum": "2022", "durum": "planlandi"}],
+        "kapsam": {"metin": "Bulut yazılım geliştirme ve işletim.", "onay_tarihi": None},
+        "kurumsal_kimlik": {
+            "logo": None,
+            "logo_yok_onayi": False,
+            "sablon": None,
+            "sablon_modu": "karma",
+        },
+        "roller": [],
+        "sistemler": [],
+        "dokumanlar": [],
+        "onaylar": {"plan": None},
+        "osint": {"durum": "yok", "rapor": None},
+    }
+
+
+def test_olustur_ve_oku(tmp_path: Path):
+    yol = profil_olustur(str(tmp_path), "KuzeyBulut Yazılım A.Ş.", ["iso-27001", "iso-22301"])
+    hedef = Path(yol)
+    assert hedef == tmp_path / "00_HAFIZA" / "proje_profili.json"
+    assert hedef.is_file()
+
+    # UTF-8 BOM'suz, ensure_ascii=False, 2 bosluk girinti
+    ham_bayt = hedef.read_bytes()
+    assert not ham_bayt.startswith(b"\xef\xbb\xbf")
+    ham_metin = ham_bayt.decode("utf-8")
+    assert "KuzeyBulut Yazılım A.Ş." in ham_metin
+    assert '\n  "sema_surum": "1"' in ham_metin
+
+    p = profil_oku(yol)
+    assert p["sema_surum"] == "1"
+    assert p["firma"]["unvan"] == "KuzeyBulut Yazılım A.Ş."
+    assert p["firma"]["calisan_sayisi"] == 0
+    assert p["firma"]["regule"] is False
+    assert p["olcek"] is None
+    assert p["standartlar"] == [
+        {"kod": "iso-27001", "surum": "", "durum": "planlandi"},
+        {"kod": "iso-22301", "surum": "", "durum": "planlandi"},
+    ]
+    assert p["kapsam"] == {"metin": "", "onay_tarihi": None}
+    assert p["kurumsal_kimlik"] == {
+        "logo": None,
+        "logo_yok_onayi": False,
+        "sablon": None,
+        "sablon_modu": "karma",
+    }
+    assert p["roller"] == []
+    assert p["sistemler"] == []
+    assert p["dokumanlar"] == []
+    assert p["onaylar"] == {"plan": None}
+    assert p["osint"] == {"durum": "yok", "rapor": None}
+    assert profil_dogrula(p) == []
+
+
+def test_olustur_var_olan_hata(tmp_path: Path):
+    profil_olustur(str(tmp_path), "KuzeyBulut A.Ş.", ["iso-27001"])
+    with pytest.raises(FileExistsError):
+        profil_olustur(str(tmp_path), "KuzeyBulut A.Ş.", ["iso-27001"])
+
+
+def test_bom_okunur(tmp_path: Path):
+    dosya = tmp_path / "proje_profili.json"
+    p = _temel_profil()
+    dosya.write_bytes(b"\xef\xbb\xbf" + json.dumps(p, ensure_ascii=False, indent=2).encode("utf-8"))
+
+    okunan = profil_oku(str(dosya))
+    assert okunan["firma"]["unvan"] == "KuzeyBulut Yazılım Teknolojileri A.Ş."
+    assert profil_dogrula(okunan) == []
+
+
+def test_dogrula_eksik_alan():
+    p = _temel_profil()
+    del p["firma"]["unvan"]
+    hatalar = profil_dogrula(p)
+    assert any("firma.unvan" in h for h in hatalar)
+
+
+def test_dogrula_tip_hatasi():
+    p = _temel_profil()
+    p["firma"]["calisan_sayisi"] = "çok"
+    hatalar = profil_dogrula(p)
+    assert any("firma.calisan_sayisi" in h for h in hatalar)
+
+
+@pytest.mark.parametrize(
+    ("calisan_sayisi", "regule", "tehlike_sinifi", "beklenen"),
+    [
+        (18, False, "Az Tehlikeli", "mikro"),
+        (40, False, "", "kobi"),
+        (40, True, "", "kurumsal"),
+        (12, False, "Çok Tehlikeli", "kurumsal"),
+        (150, False, "", "kurumsal"),
+    ],
+)
+def test_olcek(calisan_sayisi: int, regule: bool, tehlike_sinifi: str, beklenen: str):
+    p = _temel_profil(
+        calisan_sayisi=calisan_sayisi,
+        regule=regule,
+        tehlike_sinifi=tehlike_sinifi,
+        olcek=None,
+    )
+    assert olcek_hesapla(p) == beklenen
+
+
+def test_olcek_gecersiz_kilma():
+    p_mikro_zorla_kurumsal = _temel_profil(
+        calisan_sayisi=10, regule=False, tehlike_sinifi="Az Tehlikeli", olcek="kurumsal"
+    )
+    assert olcek_hesapla(p_mikro_zorla_kurumsal) == "kurumsal"
+
+    p_kurumsal_zorla_kobi = _temel_profil(
+        calisan_sayisi=200, regule=True, tehlike_sinifi="Çok Tehlikeli", olcek="kobi"
+    )
+    assert olcek_hesapla(p_kurumsal_zorla_kobi) == "kobi"
+
+
+def test_sozluk_terimleri():
+    p = _temel_profil()
+    p["roller"] = [
+        {"unvan": "Genel Müdür", "sorumluluk": "Yönetim"},
+        {"unvan": "Bilgi Güvenliği Yöneticisi", "sorumluluk": "BGYS"},
+    ]
+    p["sistemler"] = [
+        {"ad": "AWS Frankfurt", "tur": "bulut"},
+        {"ad": "GitHub Enterprise", "tur": "kod"},
+    ]
+    p["firma"]["lokasyonlar"] = ["İstanbul Ataşehir", "Ankara Ar-Ge"]
+    p["firma"]["kisa_ad"] = "KuzeyBulut"
+    p["kapsam"]["metin"] = "SaaS geliştirme ve barındırma."
+
+    sozluk = sozluk_uret(p)
+    assert sozluk["unvan"] == "KuzeyBulut Yazılım Teknolojileri A.Ş."
+    assert sozluk["unvan_varyantlari"] == []
+    assert sozluk["kapsam_metni"] == "SaaS geliştirme ve barındırma."
+    assert sozluk["terimler"] == [
+        "Genel Müdür",
+        "Bilgi Güvenliği Yöneticisi",
+        "AWS Frankfurt",
+        "GitHub Enterprise",
+        "İstanbul Ataşehir",
+        "Ankara Ar-Ge",
+        "KuzeyBulut",
+    ]
+
+
+def test_bilinmeyen_anahtar_korunur(tmp_path: Path):
+    yol = profil_olustur(str(tmp_path), "KuzeyBulut A.Ş.", ["iso-27001"])
+    p = profil_oku(yol)
+    p["faz2_ozel"] = {"denetim_takvimi": ["2026-Q4"], "not": "korunmali"}
+    p["firma"]["vergi_no"] = "1234567890"
+    profil_yaz(yol, p)
+
+    okunan = profil_oku(yol)
+    assert okunan["faz2_ozel"] == {"denetim_takvimi": ["2026-Q4"], "not": "korunmali"}
+    assert okunan["firma"]["vergi_no"] == "1234567890"
+    assert profil_dogrula(okunan) == []
+
+
+def test_cli_bozuk_json_traceback_yok(tmp_path: Path):
+    bozuk = tmp_path / "bozuk.json"
+    bozuk.write_text("{bozuk json", encoding="utf-8")
+
+    sonuc = _calistir("dogrula", str(bozuk))
+    assert sonuc.returncode == 2
+    assert "Traceback" not in sonuc.stderr
+    assert "Traceback" not in sonuc.stdout
+    assert "HATA:" in sonuc.stderr
+
+
+def test_dogrula_kisi_adi_ve_unvan():
+    p_gecerli = _temel_profil()
+    p_gecerli["roller"] = [
+        {"unvan": "Genel Müdür", "sorumluluk": "Yönetim"},
+        {"unvan": "Bilgi Güvenliği Yöneticisi", "sorumluluk": "BGYS"},
+        {"unvan": "İSG Uzmanı", "sorumluluk": "İSG"},
+        {"unvan": "İSG UZMANI", "sorumluluk": "Büyük harf Türkçe İ/I testi"},
+    ]
+    assert profil_dogrula(p_gecerli) == []
+
+    for kisi_adi in ("Ahmet Yılmaz", "Sn. Yılmaz", "Bay Mehmet", "Bayan Ayşe", "Sayın Ali Kaya", "Ali Can Demir"):
+        p_hatali = _temel_profil()
+        p_hatali["roller"] = [{"unvan": kisi_adi, "sorumluluk": "Yönetim"}]
+        hatalar = profil_dogrula(p_hatali)
+        assert any("roller: kişi adı yazılmaz, unvan yazın" in h for h in hatalar), (
+            f"Beklenen kisi adi hatasi gelmedi: {kisi_adi!r} -> {hatalar}"
+        )
+
+
+def test_dogrula_enum_ve_zorunlu_alanlar():
+    p = _temel_profil()
+    p["sema_surum"] = ""
+    p["standartlar"] = []
+    p["olcek"] = "dev"
+    p["kurumsal_kimlik"]["sablon_modu"] = "ozel"
+    p["osint"]["durum"] = "bekliyor"
+    p["firma"]["calisan_sayisi"] = True  # bool tam sayi sayilmamali
+
+    hatalar = profil_dogrula(p)
+    assert any("sema_surum" in h for h in hatalar)
+    assert any("standartlar" in h for h in hatalar)
+    assert any("olcek" in h for h in hatalar)
+    assert any("kurumsal_kimlik.sablon_modu" in h for h in hatalar)
+    assert any("osint.durum" in h for h in hatalar)
+    assert any("firma.calisan_sayisi" in h for h in hatalar)
+
+
+def test_ornek_profil_gecerli_ve_mikro():
+    p = profil_oku(ORNEK_JSON)
+    assert profil_dogrula(p) == []
+    assert olcek_hesapla(p) == "mikro"
+    sozluk = sozluk_uret(p)
+    assert sozluk["unvan"] == p["firma"]["unvan"]
+    assert "Genel Müdür" in sozluk["terimler"]
+    assert p["firma"]["kisa_ad"] in sozluk["terimler"]
+
+
+def test_turkce_yol_olustur_ve_oku(tmp_path: Path):
+    klasor = tmp_path / "Örnek_Müşteri_İSG_Şirketi"
+    yol = profil_olustur(str(klasor), "Şafak Çelik Ürünleri A.Ş.", ["iso-45001"])
+    p = profil_oku(yol)
+    assert p["firma"]["unvan"] == "Şafak Çelik Ürünleri A.Ş."
+    assert profil_dogrula(p) == []
+
+
+def test_cli_alt_komutlar(tmp_path: Path):
+    # olustur
+    r_olustur = _calistir(
+        "olustur",
+        str(tmp_path),
+        "--unvan",
+        "KuzeyBulut Yazılım A.Ş.",
+        "--standart",
+        "iso-27001",
+        "--standart",
+        "iso-22301",
+    )
+    assert r_olustur.returncode == 0
+    profil_yol = Path(r_olustur.stdout.strip())
+    assert profil_yol.is_file()
+
+    # dogrula -> 0
+    r_dogrula = _calistir("dogrula", str(profil_yol))
+    assert r_dogrula.returncode == 0
+
+    # olcek -> mikro
+    r_olcek = _calistir("olcek", str(profil_yol))
+    assert r_olcek.returncode == 0
+    assert r_olcek.stdout.strip() == "mikro"
+
+    # sozluk -> stdout JSON
+    r_sozluk_stdout = _calistir("sozluk", str(profil_yol))
+    assert r_sozluk_stdout.returncode == 0
+    assert json.loads(r_sozluk_stdout.stdout)["unvan"] == "KuzeyBulut Yazılım A.Ş."
+
+    # sozluk --json -> dosya
+    cikti_json = tmp_path / "sozluk.json"
+    r_sozluk_dosya = _calistir("sozluk", str(profil_yol), "--json", str(cikti_json))
+    assert r_sozluk_dosya.returncode == 0
+    assert json.loads(cikti_json.read_text(encoding="utf-8"))["unvan"] == "KuzeyBulut Yazılım A.Ş."
+
+    # dogrula hatali profil -> cikis 2, HATA:, traceback yok
+    p = profil_oku(profil_yol)
+    p["roller"] = [{"unvan": "Ahmet Yılmaz", "sorumluluk": "Yönetim"}]
+    profil_yaz(profil_yol, p)
+    r_hatali = _calistir("dogrula", str(profil_yol))
+    assert r_hatali.returncode == 2
+    assert "HATA:" in r_hatali.stderr
+    assert "Traceback" not in r_hatali.stderr
+
+    # kullanim hatasi -> cikis 1, HATA:, traceback yok
+    r_kullanim = _calistir("olustur", str(tmp_path))
+    assert r_kullanim.returncode == 1
+    assert "HATA:" in r_kullanim.stderr
+    assert "Traceback" not in r_kullanim.stderr
