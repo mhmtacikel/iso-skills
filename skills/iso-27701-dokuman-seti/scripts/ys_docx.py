@@ -339,6 +339,8 @@ class YSBelge:
             raise ValueError(f"Bilinmeyen sablon_modu: {sablon_modu!r} (karma, birebir)")
         self.sablon_modu = sablon_modu
         self.uyarilar: list[str] = []
+        self.serit_var = False          # saha onay seridi altbilgide uretildi mi
+        self.kontrol_gerekli = False    # sablon anteti yer tutucusuz: govdede kontrol tablosu
         self.terim_cevir = terim_cevir
         self.sozluk = sozluk or {}
         self.logo = logo if (logo and os.path.exists(logo)) else None
@@ -540,8 +542,7 @@ class YSBelge:
                         self.uyarilar.append(
                             f"Sablon anteti '{unvan}' unvanini iceriyor; kimlik kurulusu "
                             f"'{k.kurulus}'. Antet korundu, kontrol edin.")
-                    if not bulundu:
-                        self._kontrol_tablosu_basa()
+                    self.kontrol_gerekli = not bulundu
                 return
             if self.birebir:
                 return
@@ -554,13 +555,32 @@ class YSBelge:
             self._antet(s.header)
             self._altbilgi(s.footer)
 
-    def _kontrol_tablosu_basa(self) -> None:
-        """Sablon anteti yer tutucu icermiyorsa kimlik bilgisini govde basinda verir."""
+    def kontrol_tablosu(self) -> "YSBelge":
+        """Sablon anteti yer tutucu icermiyorsa kimlik + metaveriyi govdede verir."""
         k = self.k
         self._sabit_baslik("Doküman Kontrol Tablosu")
-        self.tablo(["Doküman No", "Doküman Adı", "Rev. No", "Tarih", "Gizlilik"],
-                   [[("Yol Gösterici" if k.yol_gosterici else k.kod), k.ad, k.revizyon, k.tarih,
-                     k.gizlilik]], genislikler=[3.2, 5.8, 1.8, 2.8, 3.2])
+        satirlar = [["Doküman No", "Yol Gösterici" if k.yol_gosterici else k.kod],
+                    ["Doküman Adı", k.ad], ["Rev. No", k.revizyon], ["Tarih", k.tarih],
+                    ["Gizlilik", k.gizlilik]]
+        satirlar += [[a, b] for a, b in self._metaveri_satirlari()]
+        self.tablo(["Alan", "Değer"], satirlar, genislikler=[5.0, 11.8])
+        return self
+
+    def metaveri_seridi(self) -> "YSBelge":
+        """tek_sayfa: baslik altinda tek satirlik metaveri tablosu (bos alanlar atlanir)."""
+        k = self.k
+        alanlar = [("Sahip", k.sahip_rol), ("Gözden Geçirme", k.gozden_gecirme),
+                   ("Durum", k.durum), ("Erişim", k.erisim_grubu), ("Saklama", k.saklama_suresi)]
+        alanlar = [(a, b) for a, b in alanlar if b]
+        if alanlar:
+            self.tablo([a for a, _ in alanlar], [[b for _, b in alanlar]])
+        return self
+
+    def sahip_saklama_satiri(self) -> str:
+        k = self.k
+        parcalar = [f"Sahip: {k.sahip_rol}" if k.sahip_rol else "",
+                    f"Saklama: {k.saklama_suresi}" if k.saklama_suresi else ""]
+        return " | ".join(x for x in parcalar if x)
 
     def _antet(self, hdr) -> None:
         """Tek antet: logo/kurulus | dokuman adi | dokuman no + revizyon."""
@@ -618,6 +638,14 @@ class YSBelge:
             _kenarlik(tbl, "808080", 4)
             _tablo_bicim(tbl, baslik_satiri=False, genislikler=[GENISLIK_CM / 3] * 3)
             tbl._tbl.addnext(p0._p)
+            self.serit_var = True
+            satir = self.sahip_saklama_satiri()
+            if satir:
+                pm = ftr.add_paragraph()
+                rr = pm.add_run(satir)
+                rr.font.size = Pt(7.5)
+                pm.paragraph_format.space_after = Pt(0)
+                tbl._tbl.addnext(pm._p)
         ts = p0.paragraph_format.tab_stops
         for eski in (4680, 9360):   # Footer stilinin ortala/sagla duraklari
             ts.add_tab_stop(Twips(eski), WD_TAB_ALIGNMENT.CLEAR)
@@ -869,6 +897,10 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
             d.icindekiler()
         else:
             d.sayfa_sonu()
+    if d.kontrol_gerekli and not ayar["kapak"]:
+        d.kontrol_tablosu()
+    elif ayar["onay"] == "son_blok":
+        d.metaveri_seridi()
     for tip, veri in bolumler:
         if tip == "h1":
             d.h1(veri)
@@ -892,7 +924,13 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
             d.tanimlar(veri)
         elif tip == "sayfa":
             d.sayfa_sonu()
-    if ayar["onay"] in ("kontrol_tablosu", "son_blok"):
+    if ayar["onay"] == "altbilgi_serit" and not d.serit_var:
+        # Sablon altbilgisi serit uretmeyi engelledi: tek onay blogu govde sonuna duser.
+        satir = d.sahip_saklama_satiri()
+        if satir:
+            d.p(satir, stil="YS Not")
+        d.onay_blogu()
+    elif ayar["onay"] in ("kontrol_tablosu", "son_blok"):
         d.onay_blogu()
     return d
 

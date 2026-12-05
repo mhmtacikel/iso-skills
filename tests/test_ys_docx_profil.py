@@ -139,13 +139,53 @@ def test_karma_yer_tutucu_doldurulur(sablon_firma):
     assert "BGYS-PR-01" in h and "Doküman Kontrol" in h and "{{" not in h and "00" in h
 
 
-def test_karma_yer_tutucusuz_antet_korunur_ve_tablo_eklenir(tmp_path):
+def _yer_tutucusuz(tmp_path):
     doc = Document()
     doc.sections[0].header.paragraphs[0].text = "ACME A.Ş. Kurumsal Antet"
     doc.save(str(tmp_path / "s.docx"))
-    d = YSBelge(K(), sablon=str(tmp_path / "s.docx"))
+    return str(tmp_path / "s.docx")
+
+
+def test_karma_yer_tutucusuz_tek_sayfa_kontrol_tablosu_basta(tmp_path):
+    d = standart_belge(K(kod="BGYS-PL-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PL,
+                       sablon=_yer_tutucusuz(tmp_path))
     assert antet_metni(d) == "ACME A.Ş. Kurumsal Antet"
-    assert "Doküman Kontrol Tablosu" in tum_metin(d)
+    m = tum_metin(d)
+    assert m.startswith("Doküman Kontrol Tablosu") and "BGYS Yöneticisi" in m
+
+
+def test_karma_yer_tutucusuz_kapakli_tablo_kapaktan_sonra_tekrarsiz(tmp_path):
+    d = standart_belge(K(kod="BGYS-PR-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PR,
+                       sablon=_yer_tutucusuz(tmp_path))
+    m = tum_metin(d)
+    assert "Doküman Kontrol Tablosu" not in m and m.startswith(d.k.kurulus)
+    assert "BGYS Yöneticisi" in m
+
+
+@pytest.mark.parametrize("kod,mod,sablon_adi", [
+    ("İSGYS-TL-04", "karma", "firma"), ("İSGYS-TL-04", "birebir", "firma"),
+    ("İSGYS-TL-04", "karma", "bos"), ("BGYS-PL-01", "karma", "firma"),
+    ("BGYS-PR-01", "karma", "firma"), ("BGYS-PL-01", "birebir", "bos"),
+])
+def test_sablonla_tek_onay_blogu(tmp_path, sablon_firma, kod, mod, sablon_adi):
+    if sablon_adi == "bos":
+        Document().save(str(tmp_path / "b.docx"))
+        sablon = str(tmp_path / "b.docx")
+    else:
+        sablon = sablon_firma
+    d = standart_belge(K(kod=kod, sahip_rol="Rol X", saklama_suresi="3 Yıl"), BOLUMLER_PR,
+                       sablon=sablon, sablon_modu=mod)
+    assert sayi_onay_blogu(d) == 1
+    assert "Rol X" in tum_metin(d) + "".join(_metinler(t._tbl) for s in d.doc.sections
+                                              for t in s.footer.tables) + _metinler(
+        d.doc.sections[0].footer._element)
+
+
+@pytest.mark.parametrize("kod", ["BGYS-PL-01", "İSGYS-FR-01", "BGYS-PR-01"])
+def test_sahip_ve_saklama_gorunur(kod):
+    d = standart_belge(K(kod=kod, sahip_rol="Rol X", saklama_suresi="3 Yıl"), BOLUMLER_PR)
+    m = tum_metin(d) + _metinler(d.doc.sections[0].footer._element)
+    assert "Rol X" in m and "3 Yıl" in m
 
 
 def test_karma_yabanci_unvan_uyarir(sablon_firma):
