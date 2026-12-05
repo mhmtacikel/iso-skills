@@ -47,11 +47,26 @@ AJAN_AYARLARI: dict[str, dict[str, Any]] = {
         "temel_bayraklar": [
             "--output-format", "stream-json",
             "--verbose",
+            "--setting-sources", "project,local",
             "--permission-mode", "acceptEdits",
-            "--allowedTools", "Bash(py:*)", "Bash(python:*)",
         ],
         "devam_bayragi": ["--continue"],
         "model_bayragi": "--model",
+        # --allowedTools cok degerli oldugu icin diger bayraklari yutmamasi adina
+        # komutun en sonuna eklenir.
+        "son_bayraklar": [
+            "--allowedTools",
+            "Read",
+            "Glob",
+            "Grep",
+            "Write",
+            "Edit",
+            "Bash(py *)",
+            "Bash(python *)",
+            "Bash(python3 *)",
+            "Bash(mkdir *)",
+            "Bash(ls *)",
+        ],
     },
     "agy": {
         "komut": "agy",
@@ -253,6 +268,9 @@ def komut_olustur(
 
     if model:
         komut.extend([ayar["model_bayragi"], model])
+
+    if ayar.get("son_bayraklar"):
+        komut.extend(ayar["son_bayraklar"])
 
     return komut, stdin_metni
 

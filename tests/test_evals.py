@@ -181,14 +181,38 @@ def test_kos_kuru_claude(capsys):
     assert ".claude" in out and "skills" in out and "iso-27001-dokuman-seti" in out
     assert "--output-format stream-json" in out
     assert "--verbose" in out
+    assert "--setting-sources project,local" in out
     assert "--permission-mode acceptEdits" in out
     assert "--allowedTools" in out
-    assert "Bash(py:*)" in out
-    assert "Bash(python:*)" in out
+    assert "Read" in out
+    assert "Bash(py *)" in out
+    assert "Bash(python *)" in out
     assert "--continue" in out
     assert "--model claude-sonnet-4-6" in out
     assert "dokum.jsonl" in out
     assert "--dangerously-skip-permissions" not in out
+
+    # --allowedTools komuttaki son secenek olmali (sonrasinda baska -- bayragi gelmemeli)
+    tur_satirlari = [s for s in out.splitlines() if s.strip().startswith("Tur ")]
+    assert len(tur_satirlari) >= 2
+    for satir in tur_satirlari:
+        assert "--allowedTools" in satir
+        sonrasi = satir.split("--allowedTools", 1)[1]
+        assert " --" not in sonrasi
+        assert satir.index("--model claude-sonnet-4-6") < satir.index("--allowedTools")
+
+    komut, _ = kos_mod.komut_olustur(
+        ajan="claude",
+        istem="Test",
+        devam=True,
+        model="claude-sonnet-4-6",
+    )
+    idx = komut.index("--allowedTools")
+    assert not any(parca.startswith("--") for parca in komut[idx + 1:])
+    assert komut[idx + 1:] == [
+        "Read", "Glob", "Grep", "Write", "Edit",
+        "Bash(py *)", "Bash(python *)", "Bash(python3 *)", "Bash(mkdir *)", "Bash(ls *)",
+    ]
 
 
 def test_kos_kuru_agy(capsys):
@@ -217,6 +241,7 @@ def test_kos_izin_atlama_yasak_ve_oturum_id():
     for ayar in kos_mod.AJAN_AYARLARI.values():
         assert "--dangerously-skip-permissions" not in ayar["temel_bayraklar"]
         assert "--dangerously-skip-permissions" not in ayar["devam_bayragi"]
+        assert "--dangerously-skip-permissions" not in ayar.get("son_bayraklar", [])
 
     satirlar_step_ve_result = [
         '{"event":"step_update","step_update":{"conversation_id":"step-111","text_delta":"merhaba"}}',
