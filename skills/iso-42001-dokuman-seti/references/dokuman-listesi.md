@@ -13,21 +13,40 @@
 - 07 — Denetim Hazırlık
 - Sayısal beklenti
 
-`Z` = zorunlu dokümante bilgi. `U` = denetimde beklenen.
-Sade set: az sayıda YZ sistemi, çoğunlukla üçüncü taraf kullanıcı rolü.
+Doküman mimarisi eski ikili *Tam / Sade* ayrımı yerine **üç ölçek kademesine**
+oturur (**Mikro**, **KOBİ**, **Kurumsal**); hesaplama kuralı, bayrak tanımları ve
+mikro sadeleştirme ilkeleri için `references/olcek-ve-bayraklar.md` dosyasını esas al.
+Kademe `scripts/hafiza.py` içindeki `olcek_hesapla()` işleviyle belirlenir (`mikro`:
+`< 20` çalışan, regüle değil, çok tehlikeli değil; `kobi`: `20–99` çalışan, regüle
+değil, çok tehlikeli değil; `kurumsal`: `≥ 100` çalışan veya regüle sektör veya çok
+tehlikeli sınıf). 42001'de ölçeğe ek olarak kuruluşun **YZ rolü** (yalnız müşteri vs.
+üretici/sağlayıcı) geliştirme ve müşteri bilgilendirme dokümanlarının uygulanabilirliğini
+belirler.
+
+**Bayraklar (`olcek-ve-bayraklar.md` §2):**
+- `Z` — **Standart zorunlu:** ISO/IEC 42001:2023'ün açıkça muhafaza edilmesini veya saklanmasını istediği doküman/kayıt.
+- `M` — **Mevzuat zorunlu:** 6698 sayılı KVKK, AB YZ Yasası veya sektörel düzenlemeler kapsamındaki uyum/bildirim dokümanları; kısa dayanak parantezde verilir.
+- `İ` — **İyi uygulama:** Ayrı belge zorunluluğu olmayan destekleyici doküman; mikro ölçekte ilgili `Z` dokümanına veya El Kitabına birleştirilir ya da rol/kapsam gereği yoksa üretilmez.
+
+**Kademe hücreleri:** `✓` ayrı kontrollü doküman olarak üretilir · `B→<KOD>` belirtilen dokümanın alt bölümü/sekmesi olarak birleştirilir · `–` bu kademede üretilmez.
+
+**Kodlama (`references/ideal-sablon.md` §4):** Madde 4–10'daki ortak Annex SL
+dokümanları tek standartlı kurulumda bile **`YS-`** ön ekiyle kodlanır; ISO/IEC
+42001'e özgü YZ politikaları, etki değerlendirmesi, yaşam döngüsü prosedürleri,
+envanter ve formlar **`YZYS-`** ön ekini korur.
 
 ---
 
 ## 00 — Kapsam ve El Kitabı
 
-| Kod | Doküman | Format | Madde | Tam | Sade |
-|---|---|---|---|---|---|
-| YZYS-EK-01 | YZYS El Kitabı | Word | 4.4 | U | U |
-| YZYS-PL-00 | YZYS Kapsam Dokümanı | Word | **4.3 Z** | Z | Z |
-| YZYS-FR-01 | Bağlam Analizi ve YZ Rol Tanımı | Word | 4.1 | U | U |
-| YZYS-LS-05 | İlgili Taraflar ve Etkilenen Gruplar Analizi | Excel | 4.2 | U | U |
+| Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| YS-EK-01 | YZYS El Kitabı | Word | 4.4 | İ | ✓ | ✓ | ✓ |
+| YZYS-PL-00 | YZYS Kapsam Dokümanı | Word | **4.3 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-FR-01 | Bağlam Analizi ve YZ Rol Tanımı | Word | 4.1 | İ | B→YS-LS-01 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar ve Etkilenen Gruplar Analizi | Excel | 4.2 | İ | ✓ | ✓ | ✓ |
 
-Bağlam analizinde **kuruluşun YZ rolü** (geliştirici/sağlayıcı/kullanıcı) sistem
+Bağlam analizinde **kuruluşun YZ rolü** (sağlayıcı/üretici/müşteri/ortak) sistem
 bazında tanımlanmalı. İlgili taraflar listesinde **kararın muhatabı olan kişiler**
 mutlaka yer almalı — 42001'in ayırt edici beklentisi budur.
 
@@ -35,13 +54,13 @@ mutlaka yer almalı — 42001'in ayırt edici beklentisi budur.
 
 ## 01 — Politikalar
 
-| Kod | Doküman | Format | Madde / Kontrol | Tam | Sade |
-|---|---|---|---|---|---|
-| YZYS-PL-01 | **YZ Politikası** | Word | **5.2 Z**, A.2.2–A.2.4 | Z | Z |
-| YZYS-PL-02 | Sorumlu YZ Geliştirme İlkeleri ve Hedefleri | Word | A.6.1.2 | U | geliştirici ise |
-| YZYS-PL-03 | Sorumlu YZ Kullanım Politikası | Word | A.9.2, A.9.3 | U | U |
-| YZYS-PL-04 | YZ Veri Yönetişimi Politikası | Word | A.7.2 | U | U |
-| YZYS-LS-08 | Politika Uyum Matrisi (diğer kurumsal politikalarla) | Excel | **A.2.3** | U | U |
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| YZYS-PL-01 | **YZ Politikası** | Word | **5.2 Z**, A.2.2–A.2.4 | Z | ✓ | ✓ | ✓ |
+| YZYS-PL-02 | Sorumlu YZ Geliştirme İlkeleri ve Hedefleri | Word | A.6.1.2 | İ | – *(geliştirici ise ✓)* | ✓ *(geliştirici ise)* | ✓ |
+| YZYS-PL-03 | Sorumlu YZ Kullanım Politikası | Word | A.9.2, A.9.3 | İ | B→YZYS-PL-01 | ✓ | ✓ |
+| YZYS-PL-04 | YZ Veri Yönetişimi Politikası | Word | A.7.2 | İ | B→YZYS-PL-01 | B→YZYS-PL-01 | ✓ |
+| YZYS-LS-08 | Politika Uyum Matrisi (diğer kurumsal politikalarla) | Excel | **A.2.3** | İ | ✓ | ✓ | ✓ |
 
 Politika uyum matrisi küçük ama yüksek getirili bir çıktı: bilgi güvenliği,
 KVKK, kalite ve etik politikalarıyla çelişki taramasını görünür kılar (A.2.3).
@@ -50,45 +69,47 @@ KVKK, kalite ve etik politikalarıyla çelişki taramasını görünür kılar (
 
 ## 02 — Prosedürler
 
-| Kod | Doküman | Format | Madde / Kontrol | Tam | Sade |
-|---|---|---|---|---|---|
-| YZYS-PR-01 | YZ Risk Yönetimi Prosedürü (metodoloji) | Word | **6.1.2, 6.1.3 Z** | Z | Z |
-| YZYS-PR-02 | **YZ Sistemi Etki Değerlendirme Prosedürü** | Word | **6.1.4, 8.4 Z**, A.5.2 | Z | Z |
-| YZYS-PR-03 | Sorumlu Tasarım ve Geliştirme Prosedürü | Word | A.6.1.3, A.6.2.2, A.6.2.3 | U | geliştirici ise |
-| YZYS-PR-04 | Doğrulama ve Geçerleme (V&V) Prosedürü | Word | A.6.2.4 | U | geliştirici ise |
-| YZYS-PR-05 | Devreye Alma Prosedürü | Word | A.6.2.5 | U | U |
-| YZYS-PR-06 | İşletim, İzleme ve Olay Günlüğü Prosedürü | Word | A.6.2.6, A.6.2.8 | U | U |
-| YZYS-PR-07 | Veri Yönetişimi Prosedürü | Word | **A.7.2–A.7.6** | U | U |
-| YZYS-PR-08 | Şeffaflık ve Raporlama Prosedürü | Word | A.8.3, A.8.5 | U | U |
-| YZYS-PR-09 | Endişe Bildirim Prosedürü | Word | **A.3.3** | U | U |
-| YZYS-PR-10 | YZ Olay Yönetimi Prosedürü | Word | A.8.4 | U | U |
-| YZYS-PR-11 | Sorumlu Kullanım ve İnsan Gözetimi Prosedürü | Word | A.9.2 | U | U |
-| YZYS-PR-12 | Üçüncü Taraf ve Model Sağlayıcı Yönetimi Prosedürü | Word | **A.10.2–A.10.4** | U | U |
-| YZYS-PR-13 | Değişiklik Yönetimi Prosedürü (**altı unsur**) | Word | 6.3, 8.1 | U | U |
-| YZYS-PR-14 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5 Z** | Z | Z |
-| YZYS-PR-15 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z** | Z | Z |
-| YZYS-PR-16 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | Word | **10.2 Z** | Z | Z |
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| YS-PR-01 | YZ Risk Yönetimi Prosedürü (metodoloji) | Word | **6.1.2, 6.1.3 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-PR-02 | **YZ Sistemi Etki Değerlendirme Prosedürü** | Word | **6.1.4, 8.4 Z**, A.5.2 | Z | ✓ | ✓ | ✓ |
+| YZYS-PR-03 | Sorumlu Tasarım ve Geliştirme Prosedürü | Word | A.6.1.3, A.6.2.2, A.6.2.3 | İ | – *(geliştirici ise ✓)* | ✓ *(geliştirici ise)* | ✓ |
+| YZYS-PR-04 | Doğrulama ve Geçerleme (V&V) Prosedürü | Word | A.6.2.4 | İ | – *(geliştirici ise ✓)* | ✓ *(geliştirici ise)* | ✓ |
+| YZYS-PR-05 | Devreye Alma Prosedürü | Word | A.6.2.5 | İ | B→YS-PR-02 | B→YS-PR-02 | ✓ |
+| YZYS-PR-06 | İşletim, İzleme ve Olay Günlüğü Prosedürü | Word | A.6.2.6, A.6.2.8 | İ | ✓ | ✓ | ✓ |
+| YZYS-PR-07 | Veri Yönetişimi Prosedürü | Word | **A.7.2–A.7.6** | İ | ✓ | ✓ | ✓ |
+| YZYS-PR-08 | Şeffaflık ve Raporlama Prosedürü | Word | A.8.3, A.8.5 | İ | B→YZYS-PR-10 | B→YZYS-PR-10 | ✓ |
+| YZYS-PR-09 | Endişe Bildirim Prosedürü | Word | **A.3.3** | İ | B→YZYS-PR-10 | ✓ | ✓ |
+| YZYS-PR-10 | YZ Olay Yönetimi Prosedürü | Word | A.8.4 | İ | ✓ | ✓ | ✓ |
+| YZYS-PR-11 | Sorumlu Kullanım ve İnsan Gözetimi Prosedürü | Word | A.9.2 | İ | ✓ | ✓ | ✓ |
+| YZYS-PR-12 | Üçüncü Taraf ve Model Sağlayıcı Yönetimi Prosedürü | Word | **A.10.2–A.10.4** | İ | ✓ | ✓ | ✓ |
+| YS-PR-02 | Değişiklik Yönetimi Prosedürü (**altı unsur**) | Word | 6.3, 8.1 | İ | ✓ | ✓ | ✓ |
+| YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5 Z** | Z | ✓ | ✓ | ✓ |
+| YS-PR-07 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | Word | **10.2 Z** | Z | ✓ | ✓ | ✓ |
 
 A.3.3 endişe bildirimi (raising concerns) 42001'e özgüdür: çalışanların bir YZ
 sistemiyle ilgili kaygılarını misilleme korkusu olmadan bildirebileceği bir kanal
-gerekir. Küçük bir prosedür ama denetçi bunu sorar.
+gerekir. Küçük bir prosedür ama denetçi bunu sorar; mikro ölçekte `YZYS-PR-10`
+içinde ayrı bir bölüm olarak kurulabilir.
 
 ---
 
 ## 03 — Envanterler ve Değerlendirmeler (Excel)
 
-| Kod | Doküman | Madde / Kontrol | Tam | Sade |
-|---|---|---|---|---|
-| YZYS-LS-04 | **YZ Sistem Envanteri** | 4.3, 8.1 | Z | Z |
-| YZYS-FR-03 | **YZ Risk Envanteri ve Risk İşleme Planı** | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | Z |
-| YZYS-LS-01 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1.3 Z** | Z | Z |
-| YZYS-FR-04 | **YZ Sistemi Etki Değerlendirmesi** | **6.1.4, 8.4 Z** | Z | Z |
-| YZYS-LS-03 | Veri Kaynakları ve Köken Envanteri | **A.4.3, A.7.3, A.7.5** | U | U |
-| YZYS-LS-02 | YZ Kaynak Envanteri (araç, donanım, hesaplama) | A.4.2, A.4.4, A.4.5 | U | birleşir→LS-04 |
-| YZYS-LS-06 | Üçüncü Taraf ve Model Sağlayıcı Envanteri | A.10.3 | U | U |
-| YZYS-LS-07 | Yetkinlik ve Eğitim Matrisi | **7.2 Z**, A.4.6 | Z | Z |
-| YZYS-LS-09 | Doküman Ana Listesi | 7.5.3 | U | U |
-| YZYS-LS-10 | **Yasal Uyum ve Yükümlülük Matrisi** | 4.1, 4.2, A.2.3, A.10.2 | U | U |
+| Kod | Doküman | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|
+| YZYS-LS-04 | **YZ Sistem Envanteri** | 4.3, 8.1 | Z | ✓ | ✓ | ✓ |
+| YZYS-FR-03 | **YZ Risk Envanteri ve Risk İşleme Planı** | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-LS-01 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1.3 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-FR-04 | **YZ Sistemi Etki Değerlendirmesi** | **6.1.4, 8.4 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-LS-03 | Veri Kaynakları ve Köken Envanteri | **A.4.3, A.7.3, A.7.5** | İ | ✓ | ✓ | ✓ |
+| YZYS-LS-02 | YZ Kaynak Envanteri (araç, donanım, hesaplama) | A.4.2, A.4.4, A.4.5 | İ | B→YZYS-LS-04 | B→YZYS-LS-04 | ✓ |
+| YZYS-LS-06 | Üçüncü Taraf ve Model Sağlayıcı Envanteri | A.10.3 | İ | ✓ | ✓ | ✓ |
+| YS-FR-01 | Yetkinlik ve Eğitim Matrisi | **7.2 Z**, A.4.6 | Z | ✓ | ✓ | ✓ |
+| YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ |
+| YZYS-LS-10 | **Yasal Uyum ve Yükümlülük Matrisi** | 4.1, 4.2, A.2.3, A.10.2 | M (KVKK / AB YZ Yasası) | ✓ | ✓ | ✓ |
+| YS-LS-02 | Rol ve Sorumluluk (RACI) Matrisi | 5.3, A.3.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 `YZYS-LS-10` yasal yükümlülükleri 42001 dokümanlarından **ayrı** izler. Yapısı,
 doldurma kuralları ve "uydurma yasak" listesi için `mevzuat-kesisimi.md` §4.
@@ -138,25 +159,25 @@ bir satır + ayrıntılı Word raporu şeklinde ikili yapı en kullanışlısıd
 
 ## 04 — Formlar ve Planlar
 
-| Kod | Doküman | Format | Madde / Kontrol |
-|---|---|---|---|
-| YZYS-FR-02 | YZ Hedefleri ve İzleme Tablosu (adillik metrikleri dahil) | Excel | **6.2, 9.1 Z** |
-| YZYS-FR-05 | Uygunsuzluk ve Düzeltici Faaliyet Takip Formu | Excel | **10.2 Z** |
-| YZYS-FR-06 | Yönetimin Gözden Geçirmesi Formu | Word | **9.3 Z** |
-| YZYS-FR-07 | **Teknik Dokümantasyon / Model Kartı** | Word | **A.6.2.7** |
-| YZYS-FR-08 | Veri Kalitesi Değerlendirme Formu | Excel | **A.7.4** |
-| YZYS-FR-09 | Kullanıcı Dokümantasyonu ve Sınırlılıklar Beyanı | Word | **A.8.2** |
-| YZYS-FR-10 | Amaçlanan Kullanım Beyanı | Word | **A.9.4** |
-| YZYS-FR-11 | Müşteri Bilgilendirme ve Yükümlülük Formu | Word | A.10.4 |
-| YZYS-FR-12 | YZ Olay Kayıt Formu | Excel | A.8.4 |
-| YZYS-FR-13 | Endişe Bildirim Kayıt Formu | Excel | A.3.3 |
-| YZYS-FR-14 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 |
-| YZYS-PN-01 | Yaşam Döngüsü Yönetim Planı | Word | 8.1, A.6 |
-| YZYS-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.4.6 |
-| YZYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** |
-| YZYS-PN-04 | İletişim Planı | Word | 7.4, A.8.5 |
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| YZYS-FR-02 | YZ Hedefleri ve İzleme Tablosu (adillik metrikleri dahil) | Excel | **6.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-04 | Uygunsuzluk ve Düzeltici Faaliyet Takip Formu | Excel | **10.2 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-03 | Yönetimin Gözden Geçirmesi Formu | Word | **9.3 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-FR-07 | **Teknik Dokümantasyon / Model Kartı** | Word | **A.6.2.7** | İ | – *(geliştirici ise ✓)* | ✓ *(geliştirici ise)* | ✓ |
+| YZYS-FR-08 | Veri Kalitesi Değerlendirme Formu | Excel | **A.7.4** | İ | B→YZYS-LS-03 | B→YZYS-LS-03 | ✓ |
+| YZYS-FR-09 | Kullanıcı Dokümantasyonu ve Sınırlılıklar Beyanı | Word | **A.8.2** | İ | B→YZYS-FR-10 | ✓ | ✓ |
+| YZYS-FR-10 | Amaçlanan Kullanım Beyanı | Word | **A.9.4** | İ | ✓ | ✓ | ✓ |
+| YZYS-FR-11 | Müşteri Bilgilendirme ve Yükümlülük Formu | Word | A.10.4 | İ | – *(sağlayıcı ise ✓)* | ✓ *(sağlayıcı ise)* | ✓ |
+| YZYS-FR-12 | YZ Olay Kayıt Formu | Excel | A.8.4 | İ | ✓ | ✓ | ✓ |
+| YZYS-FR-13 | Endişe Bildirim Kayıt Formu | Excel | A.3.3 | İ | B→YZYS-FR-12 | ✓ | ✓ |
+| YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
+| YZYS-PN-01 | Yaşam Döngüsü Yönetim Planı | Word | 8.1, A.6 | İ | B→YS-EK-01 | ✓ | ✓ |
+| YZYS-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.4.6 | İ | B→YS-FR-01 | ✓ | ✓ |
+| YZYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** | Z | ✓ | ✓ | ✓ |
+| YZYS-PN-04 | İletişim Planı | Word | 7.4, A.8.5 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ |
 
-**Model kartı (FR-07)** A.6.2.7'yi karşılamanın en temiz yoludur. İçermesi
+**Model kartı (YZYS-FR-07)** A.6.2.7'yi karşılamanın en temiz yoludur. İçermesi
 gerekenler: model amacı ve kapsamı, eğitim verisi tanımı, performans metrikleri
 ve ölçüm koşulları, bilinen sınırlılıklar, uygun olmayan kullanımlar, adillik
 değerlendirmesi, sürüm ve tarih, iletişim noktası.
@@ -165,7 +186,7 @@ A.6.2.7 teknik dokümantasyonun **her ilgili taraf kategorisi için ayrı**
 belirlenmesini ve o tarafın ihtiyacına uygun formatta sunulmasını ister. Tek bir
 model kartı üç farklı muhataba (son kullanıcı · kurumsal müşteri · denetim
 otoritesi) aynı anda hitap etmeyebilir. Pratik çözüm: tek kaynak model kartı +
-muhatap bazlı özet çıkarımlar; hangi muhataba hangi sürümün verildiği FR-07'nin
+muhatap bazlı özet çıkarımlar; hangi muhataba hangi sürümün verildiği `YZYS-FR-07`'nin
 dağıtım tablosunda izlenir.
 
 ---
@@ -221,10 +242,16 @@ risk hem etki zincirinin tamamlandığını gösterir. Denetçinin yapacağı te
 
 ## Sayısal beklenti
 
-| Ölçek | Word | Excel | Toplam |
-|---|---|---|---|
-| Sadeleştirilmiş (üçüncü taraf kullanıcı) | ~16 | ~10 | ~26 |
-| Tam set (geliştirici + sağlayıcı) | ~27 | ~15 | ~42 |
+Aşağıdaki sayılar yukarıdaki 51 tekil kodlu doküman satırındaki `✓` işaretlerinin
+tam toplamıdır (`07 — Denetim Hazırlık` kodsuz yol göstericileri hariç; `YZYS-PN-02`
+tek kalem sayılmıştır):
 
-Kuruluş yalnızca YZ **kullanıcısı** ise geliştirme prosedürleri (PR-03, PR-04)
-ve ilgili Ek A.6 kontrolleri hariç tutulabilir — ama SoA'da gerekçesi yazılmalı.
+| Ölçek | Word | Excel | Toplam | Not |
+|---|---|---|---|---|
+| Mikro (`< 20`, müşteri ağırlıklı) | 16 | 16 | 32 | Geliştirici/sağlayıcı rolü varsa +5 belge eklenir (37) |
+| KOBİ (`20–99`, regüle değil) | 27 | 18 | 45 | Yalnız YZ müşterisi ise geliştirme/sağlayıcı belgeleri düşer (40) |
+| Kurumsal (`≥ 100` veya regüle) | 31 | 20 | 51 | Tam set (üretici + sağlayıcı + müşteri) |
+
+Kuruluş yalnızca YZ **müşterisi** ise geliştirme prosedürleri (`YZYS-PR-03`,
+`YZYS-PR-04`) ve ilgili Ek A.6 kontrolleri hariç tutulabilir — ama Uygulanabilirlik
+Bildirgesi'nde (`YZYS-LS-01`) gerekçesi yazılmalı.

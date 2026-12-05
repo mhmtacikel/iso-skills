@@ -75,26 +75,41 @@ biridir; kullanıcıya geçişi düşünmesini önerebilirsin.
 
 ## 2. Doküman listesi (2019)
 
-`Z` = zorunlu dokümante bilgi. `U` = denetimde beklenen.
-27001 setiyle **birlikte** çalışır; 27001 dokümanları (BGYS-xx) tekrar üretilmez,
-genişletilir. Ortak dokümanlarda `EYS-` öneki kullanılabilir.
+Doküman mimarisi **üç ölçek kademesine** oturur (**Mikro**, **KOBİ**,
+**Kurumsal**); hesaplama kuralı, bayrak tanımları ve mikro sadeleştirme ilkeleri
+için `references/olcek-ve-bayraklar.md` dosyasını esas al (`mikro`: `< 20`
+çalışan, regüle değil; `kobi`: `20–99` çalışan, regüle değil; `kurumsal`:
+`≥ 100` çalışan veya regüle sektör). 2019 sürümü 27001 setiyle **birlikte**
+çalışır; ortak Annex SL dokümanları (`YS-`) ve BGYS dokümanları tekrar üretilmez,
+genişletilir.
+
+**Bayraklar (`olcek-ve-bayraklar.md` §2):**
+- `Z` — **Standart zorunlu:** ISO/IEC 27701:2019'un açıkça gerektirdiği doküman/kayıt.
+- `M` — **Mevzuat zorunlu:** 6698 sayılı KVKK ve ikincil düzenlemeleri (Aydınlatma Tebliği, Başvuru Tebliği, İmha Yönetmeliği vb.) gereği; kısa dayanak parantezde verilir.
+- `İ` — **İyi uygulama:** Ayrı belge zorunluluğu olmayan destekleyici doküman; mikro kademede birleştirilir ya da üretilmez.
+
+**Kademe hücreleri:** `✓` ayrı kontrollü doküman · `B→<KOD>` belirtilen dokümana birleştirilir · `–` bu kademede üretilmez.
+
+**Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları
+**`YS-`** ön ekiyle, 27701'e özgü gizlilik dokümanları **`KVYS-`** ön ekiyle
+kodlanır.
 
 ### 00 — Kapsam ve çerçeve
 
-| Kod | Doküman | Format | Madde | Not |
-|---|---|---|---|---|
-| KVYS-PL-00 | KVYS Kapsam Dokümanı (BGYS kapsamına atıflı) | Word | **5.2.3 Z** | BGYS kapsamını aşamaz |
-| KVYS-EK-01 | KVYS El Kitabı / BGYS El Kitabı Eki | Word | 5.2.4 | Mevcut BGYS el kitabına ek bölüm de olabilir |
-| KVYS-FR-00 | Rol Belirleme Beyanı (sorumlu/işleyen) | Word | **5.2.1** | Faaliyet bazında rol |
-| KVYS-LS-05 | İlgili Taraflar Analizi (ilgili kişi dahil) | Excel | 5.2.2 | BGYS listesine ilgili kişi eklenir |
+| Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal | Not |
+|---|---|---|---|---|---|---|---|---|
+| KVYS-PL-00 | KVYS Kapsam Dokümanı (BGYS kapsamına atıflı) | Word | **5.2.3 Z** | Z | ✓ | ✓ | ✓ | BGYS kapsamını aşamaz |
+| YS-EK-01 | KVYS El Kitabı / BGYS El Kitabı Eki | Word | 5.2.4 | İ | B→KVYS-PL-00 | ✓ | ✓ | Mevcut BGYS el kitabına ek bölüm de olabilir |
+| KVYS-FR-00 | Rol Belirleme Beyanı (sorumlu/işleyen) | Word | **5.2.1** | Z | ✓ | ✓ | ✓ | Faaliyet bazında rol |
+| YS-LS-01 | İlgili Taraflar Analizi (ilgili kişi dahil) | Excel | 5.2.2 | İ | ✓ | ✓ | ✓ | Ortak ilgili taraf listesine ilgili kişi eklenir |
 
 ### 01 — Politikalar
 
-| Kod | Doküman | Format | Madde |
-|---|---|---|---|
-| KVYS-PL-01 | Kişisel Veri Koruma / Gizlilik Politikası | Word | **5.3.2 Z** |
-| KVYS-PL-02 | Veri İşleyen Politikası (işleyen rolü varsa) | Word | 8.2 |
-| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | 7.4.7–7.4.8 |
+| Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-PL-01 | Kişisel Veri Koruma / Gizlilik Politikası | Word | **5.3.2 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-PL-02 | Veri İşleyen Politikası *(işleyen rolü varsa)* | Word | 8.2 | İ | B→KVYS-PL-01 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | 7.4.7–7.4.8 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 
 BGYS'nin bilgi güvenliği politikası kişisel veri koruma taahhüdünü içerecek
 şekilde **revize edilmeli** (5.3.2) — ayrı politika yazmak yetmez, mevcut
@@ -102,39 +117,40 @@ politikanın revizyonu da gerekir. Bu, denetimde sıkça atlanan bir noktadır.
 
 ### 02 — Prosedürler
 
-| Kod | Doküman | Format | Kontrol |
-|---|---|---|---|
-| KVYS-PR-01 | Kişisel Veri İşleme Envanteri Yönetim Prosedürü | Word | 7.2.8 / 8.2.6 |
-| KVYS-PR-02 | Rıza Yönetimi Prosedürü | Word | 7.2.3, 7.2.4, 7.3.4 |
-| KVYS-PR-03 | Gizlilik Etki Değerlendirme (DPIA) Prosedürü | Word | **7.2.5** |
-| KVYS-PR-04 | İlgili Kişi Başvuru Prosedürü | Word | 7.3.1–7.3.9 |
-| KVYS-PR-05 | Veri Kalitesi Prosedürü | Word | 7.4.3 |
-| KVYS-PR-06 | Saklama ve İmha Prosedürü | Word | 7.4.5–7.4.8 / 8.4.1 |
-| KVYS-PR-07 | Kişisel Veri Aktarım Prosedürü | Word | 7.4.9, 7.5.x / 8.4.3, 8.5.x |
-| KVYS-PR-08 | Talimat Değerlendirme Prosedürü (işleyen) | Word | 8.2.4 |
-| KVYS-PR-09 | Sözleşme Sonu İade/İmha Prosedürü (işleyen) | Word | 8.4.2 |
-| KVYS-PR-10 | Yasal Talep ve İfşa Prosedürü (işleyen) | Word | 8.5.4–8.5.5 |
-| KVYS-PR-11 | Alt Yüklenici Yönetimi Prosedürü (işleyen) | Word | 8.5.6–8.5.8 |
-| KVYS-PR-13 | Veri İhlali Yönetim Prosedürü | Word | Madde 6 (ihlal yönetimi eklemesi) |
+| Kod | Doküman | Format | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-PR-01 | Kişisel Veri İşleme Envanteri Yönetim Prosedürü | Word | 7.2.8 / 8.2.6 | İ | B→KVYS-PL-01 | ✓ | ✓ |
+| KVYS-PR-02 | Rıza Yönetimi Prosedürü | Word | 7.2.3, 7.2.4, 7.3.4 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| KVYS-PR-03 | Gizlilik Etki Değerlendirme (DPIA) Prosedürü | Word | **7.2.5** | Z | ✓ | ✓ | ✓ |
+| KVYS-PR-04 | İlgili Kişi Başvuru Prosedürü | Word | 7.3.1–7.3.9 | M (KVKK m.13) | ✓ | ✓ | ✓ |
+| KVYS-PR-05 | Veri Kalitesi Prosedürü | Word | 7.4.3 | İ | B→KVYS-PL-01 | B→KVYS-PR-01 | ✓ |
+| KVYS-PR-06 | Saklama ve İmha Prosedürü | Word | 7.4.5–7.4.8 / 8.4.1 | M (KVKK İmha Yön.) | B→KVYS-LS-02 | ✓ | ✓ |
+| KVYS-PR-07 | Kişisel Veri Aktarım Prosedürü | Word | 7.4.9, 7.5.x / 8.4.3, 8.5.x | M (KVKK m.8–9) | ✓ | ✓ | ✓ |
+| KVYS-PR-08 | Talimat Değerlendirme Prosedürü *(işleyen)* | Word | 8.2.4 | İ | B→KVYS-PL-01 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-09 | Sözleşme Sonu İade/İmha Prosedürü *(işleyen)* | Word | 8.4.2 | İ | B→KVYS-LS-02 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-10 | Yasal Talep ve İfşa Prosedürü *(işleyen)* | Word | 8.5.4–8.5.5 | İ | B→KVYS-PR-07 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-11 | Alt Yüklenici Yönetimi Prosedürü *(işleyen)* | Word | 8.5.6–8.5.8 | İ | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-13 | Veri İhlali Yönetim Prosedürü | Word | Madde 6 (ihlal yönetimi eklemesi) | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 
-Doküman kontrol, iç tetkik, YGG, DÖF, yetkinlik prosedürleri **BGYS'den gelir**;
+Doküman kontrol (`YS-PR-05`), iç tetkik (`YS-PR-07`), YGG (`YS-PR-08`), DÖF
+(`YS-PR-09`) ve yetkinlik (`YS-FR-01`) ortak `YS-` / BGYS setinden gelir;
 yeniden yazma, kişisel veri boyutunu ekleyecek şekilde revize et.
 
 ### 03 — Envanterler ve kayıtlar (Excel)
 
-| Kod | Doküman | Kontrol |
-|---|---|---|
-| KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **7.2.8 / 8.2.6 Z** |
-| KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (KVYS eki)** | 27001 6.1.3 d) uzantısı |
-| KVYS-LS-03 | KVKK / Mevzuat Uyum Matrisi | Madde 6 uygunluk |
-| KVYS-LS-04 | Yurt Dışı Aktarım Envanteri | 7.5.x / 8.5.x |
-| KVYS-LS-05 | Rıza Kayıt Defteri | 7.2.4 |
-| KVYS-LS-06 | İlgili Kişi Başvuru Kayıt Defteri | 7.3.9 |
-| KVYS-LS-07 | İfşa / Paylaşım Kayıt Defteri | 7.5.4 / 8.5.3 |
-| KVYS-LS-08 | Veri İşleyen İşleme Kayıtları (işleyen) | 8.2.6 |
-| KVYS-LS-09 | Alt Yüklenici Envanteri (işleyen) | 8.5.6 |
-| KVYS-LS-10 | Veri İhlali Kayıt Defteri | Madde 6 |
-| KVYS-FR-10 | Otomatik Karar Envanteri | 7.3.10 |
+| Kod | Doküman | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|
+| KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **7.2.8 / 8.2.6 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (KVYS eki)** | 27001 6.1.3 d) uzantısı | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-03 | KVKK / Mevzuat Uyum Matrisi | Madde 6 uygunluk | M (6698 KVKK) | ✓ | ✓ | ✓ |
+| KVYS-LS-04 | Yurt Dışı Aktarım Envanteri | 7.5.x / 8.5.x | M (KVKK m.9) | ✓ | ✓ | ✓ |
+| KVYS-LS-05 | Rıza Kayıt Defteri | 7.2.4 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| KVYS-LS-06 | İlgili Kişi Başvuru Kayıt Defteri | 7.3.9 | M (KVKK m.13) | ✓ | ✓ | ✓ |
+| KVYS-LS-07 | İfşa / Paylaşım Kayıt Defteri | 7.5.4 / 8.5.3 | İ | B→KVYS-LS-04 | ✓ | ✓ |
+| KVYS-LS-08 | Veri İşleyen İşleme Kayıtları *(işleyen)* | 8.2.6 | Z | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-LS-09 | Alt Yüklenici Envanteri *(işleyen)* | 8.5.6 | İ | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-LS-10 | Veri İhlali Kayıt Defteri | Madde 6 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| KVYS-FR-10 | Otomatik Karar Envanteri | 7.3.10 | İ | – *(varsa ✓)* | ✓ *(varsa)* | ✓ *(varsa)* |
 
 **SoA notu (2019):** Kuruluşun mevcut BGYS SoA'sı 27001 Ek A'nın 93 kontrolünü
 içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
@@ -143,17 +159,17 @@ içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
 
 ### 04 — Formlar
 
-| Kod | Doküman | Format | Kontrol |
-|---|---|---|---|
-| KVYS-FR-01 | Aydınlatma Metinleri (gruplara göre ayrı) | Word | 7.3.2–7.3.3 |
-| KVYS-FR-02 | Açık Rıza Metni | Word | 7.2.4 |
-| KVYS-FR-03 | Gizlilik Etki Değerlendirme (DPIA) Formu | Word + Excel | 7.2.5 |
-| KVYS-FR-08 | Veri İşleyen Sözleşme Eki | Word | 7.2.6 |
-| KVYS-FR-09 | Ortak Veri Sorumlusu Mutabakatı | Word | 7.2.7 |
-| KVYS-FR-11 | Veri İşleyen Hizmet Sözleşmesi (işleyen) | Word | 8.2.1 |
-| KVYS-FR-12 | Müşteri Bilgilendirme Formu (işleyen) | Word | 8.2.5 |
-| KVYS-FR-13 | Gizlilik Taahhütnamesi | Word | Madde 6 (İK) |
-| KVYS-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | Madde 6 |
+| Kod | Doküman | Format | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-FR-01 | Aydınlatma Metinleri (gruplara göre ayrı) | Word | 7.3.2–7.3.3 | M (KVKK m.10) | ✓ | ✓ | ✓ |
+| KVYS-FR-02 | Açık Rıza Metni | Word | 7.2.4 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| KVYS-FR-03 | Gizlilik Etki Değerlendirme (DPIA) Formu | Word + Excel | 7.2.5 | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-08 | Veri İşleyen Sözleşme Eki | Word | 7.2.6 | M (KVKK m.12/2) | ✓ | ✓ | ✓ |
+| KVYS-FR-09 | Ortak Veri Sorumlusu Mutabakatı | Word | 7.2.7 | İ | – *(varsa ✓)* | ✓ *(varsa)* | ✓ *(varsa)* |
+| KVYS-FR-11 | Veri İşleyen Hizmet Sözleşmesi *(işleyen)* | Word | 8.2.1 | İ | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-FR-12 | Müşteri Bilgilendirme Formu *(işleyen)* | Word | 8.2.5 | İ | B→KVYS-FR-11 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-FR-13 | Gizlilik Taahhütnamesi | Word | Madde 6 (İK) | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
+| KVYS-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | Madde 6 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 
 ### 07 — Denetim hazırlık
 
@@ -168,11 +184,16 @@ içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
 
 ## 3. Sayısal beklenti
 
-| Rol | Word | Excel | Toplam |
-|---|---|---|---|
-| Yalnız veri sorumlusu | ~16 | ~9 | ~25 |
-| Yalnız veri işleyen | ~14 | ~8 | ~22 |
-| Her ikisi | ~22 | ~12 | ~34 |
+Aşağıdaki sayılar 2019 sürümündeki 39 tekil kodlu doküman satırı içindir (her iki
+rol kapsamda; `KVYS-LS-02` ve `KVYS-FR-03` çift formatlı olup tek kalem sayılmıştır;
+`07 — Denetim hazırlık` yol göstericileri hariç):
 
-BGYS dokümanları bu sayıya dahil değildir; 2019'da onlar zaten var kabul edilir.
-Var olmayan BGYS dokümanına atıf verme — 27001 seti yoksa kullanıcıya söyle.
+| Ölçek | Word | Excel | Toplam | Rol notu |
+|---|---|---|---|---|
+| Mikro (`< 20`, regüle değil) | 17 | 10 | 27 | Yalnız veri sorumlusu ise ~22; yalnız veri işleyen ise ~19 |
+| KOBİ (`20–99`, regüle değil) | 26 | 12 | 38 | Koşullu belgeler (`KVYS-FR-09`, `KVYS-FR-10`) yoksa 36 |
+| Kurumsal (`≥ 100` veya regüle) | 27 | 12 | 39 | Her iki rol tam set |
+
+BGYS ve ortak `YS-` dokümanları bu sayıya dahil değildir; 2019'da onlar zaten var
+kabul edilir. Var olmayan BGYS dokümanına atıf verme — 27001 seti yoksa kullanıcıya
+söyle.

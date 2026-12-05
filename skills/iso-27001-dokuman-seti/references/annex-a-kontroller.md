@@ -33,11 +33,11 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | Kontrol | Başlık | İlgili doküman | Denetimde istenen kanıt |
 |---|---|---|---|
 | A.5.1 | Bilgi güvenliği politikaları | BGYS-PL-01, konuya özgü politikalar | Onaylı politika, yayım/duyuru kaydı, yıllık gözden geçirme tutanağı |
-| A.5.2 | Bilgi güvenliği rolleri ve sorumlulukları | BGYS-EK-01 §6, BGYS-FR-01 Görev Tanımları | Organizasyon şeması, imzalı görev tanımları, atama yazıları |
+| A.5.2 | Bilgi güvenliği rolleri ve sorumlulukları | YS-EK-01 §6, BGYS-FR-01 Görev Tanımları | Organizasyon şeması, imzalı görev tanımları, atama yazıları |
 | A.5.3 | Görevlerin ayrılığı | BGYS-PR-05 Erişim Kontrol Prosedürü §Görev Ayrılığı | Görev ayrılığı matrisi, çakışan yetki analizi |
 | A.5.4 | Yönetim sorumlulukları | BGYS-PL-01 §Yönetim Sorumlulukları | YGG tutanağı, yönetim taahhüt beyanı |
 | A.5.5 | Yetkililerle iletişim | BGYS-PR-09 İhlal Olayı Yönetimi §Yetkili İletişimi | Yetkili kurum iletişim listesi (USOM, KVKK, kolluk), bildirim kayıtları |
-| A.5.6 | Özel ilgi gruplarıyla iletişim | BGYS-LS-06 İlgili Taraf ve İletişim Listesi | Üyelik/abonelik kayıtları, forum katılım kanıtı |
+| A.5.6 | Özel ilgi gruplarıyla iletişim | YS-LS-01 İlgili Taraf ve İletişim Listesi | Üyelik/abonelik kayıtları, forum katılım kanıtı |
 | A.5.7 | Tehdit istihbaratı | BGYS-PR-14 Tehdit İstihbaratı Prosedürü | İstihbarat kaynak listesi, periyodik istihbarat raporları |
 | A.5.8 | Proje yönetiminde bilgi güvenliği | BGYS-PR-12 Proje Yönetiminde Bilgi Güvenliği | Proje kontrol listesi, proje risk değerlendirmeleri |
 | A.5.9 | Bilgi envanteri ve diğer ilgili varlıklar | BGYS-LS-01 Varlık Envanteri | Güncel varlık envanteri, varlık sahibi atamaları |
@@ -64,9 +64,9 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | A.5.30 | İş sürekliliği için BİT hazırlığı | BGYS-PN-04 §BİT Hazırlığı | RTO/RPO tanımları, yedekleme/geri dönüş testleri |
 | A.5.31 | Yasal, meşru, düzenleyici ve sözleşmeye tabi gereklilikler | BGYS-LS-03 Yasal ve Sözleşmesel Yükümlülükler Matrisi | Mevzuat listesi, uyum değerlendirme kayıtları |
 | A.5.32 | Fikri Mülkiyet Hakları | BGYS-PL-03 §Fikri Mülkiyet | Lisans envanteri, yazılım uyum denetimi kayıtları |
-| A.5.33 | Kayıtların korunması | BGYS-PR-01 Doküman ve Kayıt Kontrol Prosedürü | Saklama planı, arşiv/imha kayıtları |
+| A.5.33 | Kayıtların korunması | YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü | Saklama planı, arşiv/imha kayıtları |
 | A.5.34 | Kişiyi tespit bilgisinin (PII) gizliliği ve korunması | BGYS-PL-07 Kişisel Veri Koruma Politikası | VERBİS kaydı, aydınlatma metinleri, işleme envanteri |
-| A.5.35 | Bilgi güvenliğinin bağımsız gözden geçirilmesi | BGYS-PR-10 İç Tetkik Prosedürü, bağımsız gözden geçirme | Bağımsız gözden geçirme raporu, sızma testi raporu |
+| A.5.35 | Bilgi güvenliğinin bağımsız gözden geçirilmesi | YS-PR-07 İç Tetkik Prosedürü, bağımsız gözden geçirme | Bağımsız gözden geçirme raporu, sızma testi raporu |
 | A.5.36 | Bilgi güvenliğine yönelik politikalar, kurallar ve standartlara uygunluk | BGYS-PR-13 Uygunluk Gözden Geçirme | Uyum kontrol listeleri, teknik uyum tarama raporları |
 | A.5.37 | Dokümante edilmiş işletim prosedürleri | BGYS-TL-xx İşletim Talimatları | Yayımlanmış işletim talimatları, personel erişim kanıtı |
 
@@ -137,6 +137,6 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | A.8.29 | Geliştirme ve kabul aşamasında güvenlik testleri | BGYS-PR-20 §Test | Güvenlik test planı ve raporları, sızma testi |
 | A.8.30 | Dış kaynak yoluyla geliştirme | BGYS-PR-08 §Dış Kaynaklı Geliştirme | Sözleşme güvenlik maddeleri, kabul testleri |
 | A.8.31 | Geliştirme, test ve canlı (gerçek) ortamlarının ayrılması | BGYS-PR-20 §Ortam Ayrımı | Ortam ayrım şeması, canlı veriyi test ortamında kullanmama kanıtı |
-| A.8.32 | Değişiklik yönetimi | BGYS-PR-21 Değişiklik Yönetimi Prosedürü | Değişiklik talep/onay kayıtları, CAB tutanakları, geri alma planları |
+| A.8.32 | Değişiklik yönetimi | YS-PR-02 Değişiklik Yönetimi Prosedürü | Değişiklik talep/onay kayıtları, CAB tutanakları, geri alma planları |
 | A.8.33 | Test bilgisi | BGYS-PL-12 §Test Bilgisi | Test verisi seçim ve koruma kayıtları |
-| A.8.34 | Tetkik testi sırasında bilgi sistemlerinin korunması | BGYS-PR-10 §Tetkik Sırasında Sistem Koruması | Tetkik erişim planı, salt okunur erişim kanıtı |
+| A.8.34 | Tetkik testi sırasında bilgi sistemlerinin korunması | YS-PR-07 §Tetkik Sırasında Sistem Koruması | Tetkik erişim planı, salt okunur erişim kanıtı |

@@ -126,26 +126,26 @@ eşlemektir. 'İlgili doküman' sütununda kendi BGYS doküman kodlarını kulla
 | 2025 | ISO 27002:2022 | Başlık | İlgili doküman | Denetimde istenen kanıt |
 |---|---|---|---|---|
 | A.3.3 | 5.1 | Bilgi güvenliği politikaları | KVYS-PL-03 Bilgi Güvenliği Politikası | Onaylı politika, duyuru kaydı |
-| A.3.4 | 5.2 | Bilgi güvenliği rolleri ve sorumlulukları | KVYS-EK-01 §Roller | Görev tanımları, atama yazıları |
+| A.3.4 | 5.2 | Bilgi güvenliği rolleri ve sorumlulukları | YS-EK-01 §Roller | Görev tanımları, atama yazıları |
 | A.3.5 | 5.12 | Bilgilerin sınıflandırılması | KVYS-PL-04 Sınıflandırma Politikası | Sınıflandırma şeması; kişisel veri ayrı sınıf |
 | A.3.6 | 5.13 | Bilgilerin etiketlenmesi | KVYS-TL-01 Etiketleme Talimatı | Etiketlenmiş örnekler |
 | A.3.7 | 5.14 | Bilgi transferi | KVYS-PR-07 Aktarım Prosedürü | Transfer kuralları ve anlaşmaları |
-| A.3.8 | 5.16 | Kimlik yönetimi | KVYS-PR-12 Erişim ve Kimlik Yönetimi | Kimlik yaşam döngüsü kayıtları |
-| A.3.9 | 5.18 | Erişim hakları | KVYS-PR-12 §Erişim Hakları | Periyodik erişim gözden geçirme; kişisel veriye erişim log'u |
+| A.3.8 | 5.16 | Kimlik yönetimi | YS-PR-02 Erişim ve Kimlik Yönetimi | Kimlik yaşam döngüsü kayıtları |
+| A.3.9 | 5.18 | Erişim hakları | YS-PR-02 §Erişim Hakları | Periyodik erişim gözden geçirme; kişisel veriye erişim log'u |
 | A.3.10 | 5.20 | Tedarikçi sözleşmelerinde bilgi güvenliğinin ele alınması | KVYS-FR-08 / FR-11 Sözleşme Ekleri | İmzalı güvenlik ve gizlilik maddeleri |
 | A.3.11 | 5.24 | Bilgi güvenliği ihlal olayı yönetimi planlaması ve hazırlığı | KVYS-PR-13 Veri İhlali Yönetim Prosedürü | Rol atamaları, 72 saat Kurul bildirim akışı |
 | A.3.12 | 5.26 | Bilgi güvenliği ihlal olaylarına müdahale | KVYS-PR-13 §Müdahale, KVYS-LS-10 İhlal Kayıt Defteri | İhlal kayıtları, Kurul ve ilgili kişi bildirimleri |
 | A.3.13 | 5.31 | Yasal, meşru, düzenleyici ve sözleşmeye tabi gereklilikler | KVYS-LS-03 Mevzuat ve Yükümlülük Matrisi | KVKK, ikincil mevzuat, sektörel düzenleme takibi |
-| A.3.14 | 5.33 | Kayıtların korunması | KVYS-PR-14 Doküman ve Kayıt Kontrol | Saklama planı, erişim kısıtları |
-| A.3.15 | 5.35 | Bilgi güvenliğinin bağımsız gözden geçirilmesi | KVYS-PR-15 İç Tetkik Prosedürü | Bağımsız gözden geçirme raporu |
-| A.3.16 | 5.36 | Bilgi güvenliğine yönelik politikalar, kurallar ve standartlara uygunluk | KVYS-PR-16 Uygunluk Gözden Geçirme | Uyum kontrol listeleri ve sonuçları |
+| A.3.14 | 5.33 | Kayıtların korunması | YS-PR-05 Doküman ve Kayıt Kontrol | Saklama planı, erişim kısıtları |
+| A.3.15 | 5.35 | Bilgi güvenliğinin bağımsız gözden geçirilmesi | YS-PR-07 İç Tetkik Prosedürü | Bağımsız gözden geçirme raporu |
+| A.3.16 | 5.36 | Bilgi güvenliğine yönelik politikalar, kurallar ve standartlara uygunluk | YS-PR-09 Uygunluk Gözden Geçirme | Uyum kontrol listeleri ve sonuçları |
 | A.3.17 | 6.3 | Bilgi güvenliği farkındalığı, eğitim ve öğretim | KVYS-PN-02 Farkındalık ve Eğitim Planı | Eğitim kayıtları; kişisel veri farkındalık içeriği |
 | A.3.18 | 6.6 | Gizlilik veya ifşa etmeme anlaşmaları | KVYS-FR-13 Gizlilik Taahhütnamesi | İmzalı taahhütnameler (çalışan ve tedarikçi) |
 | A.3.19 | 7.7 | Temiz masa ve temiz ekran | KVYS-PL-05 Kabul Edilebilir Kullanım | Periyodik denetim kayıtları |
 | A.3.20 | 7.10 | Depolama ortamı | KVYS-PR-17 Ortam Yönetimi | Ortam envanteri, taşıma ve imha kayıtları |
 | A.3.21 | 7.14 | Ekipmanın güvenli bir şekilde yok edilmesi veya tekrar kullanılması | KVYS-PR-17 §Güvenli İmha | İmha tutanakları, veri silme sertifikaları |
 | A.3.22 | 8.1 | Kullanıcı uç nokta cihazları | KVYS-PL-06 Uç Nokta Politikası | MDM/şifreleme yapılandırması |
-| A.3.23 | 8.5 | Güvenli kimlik doğrulama | KVYS-PR-12 §Kimlik Doğrulama | MFA yapılandırma kanıtı |
+| A.3.23 | 8.5 | Güvenli kimlik doğrulama | YS-PR-02 §Kimlik Doğrulama | MFA yapılandırma kanıtı |
 | A.3.24 | 8.13 | Bilgi yedekleme | KVYS-PR-18 Yedekleme Prosedürü | Yedek kayıtları, geri dönüş testi; yedekte saklama süresi uyumu |
 | A.3.25 | 8.15 | Kaydetme (log tutma) | KVYS-PR-19 Log Yönetimi | Kişisel veriye erişim log'ları, saklama süresi, bütünlük |
 | A.3.26 | 8.24 | Kriptografi (şifreleme) kullanımı | KVYS-PL-07 Kriptografi Politikası | Şifreleme standartları, anahtar yönetimi |

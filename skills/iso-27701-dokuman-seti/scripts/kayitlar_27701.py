@@ -580,7 +580,7 @@ def hedefler(bilgi: dict, cikti: str) -> str:
 
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
-               bilgi.get("kod_dof", "KVYS-FR-07"))
+               bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(aciklama="Uygunsuzluk ve düzeltici faaliyet kayıtları.")
     k.sayfa("DÖF Takip",
             ["DÖF No", "Tespit Tarihi", "Kaynak", "Uygunsuzluk Tanımı",
@@ -603,7 +603,7 @@ def dof(bilgi: dict, cikti: str) -> str:
 
 
 def yetkinlik(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "KVYS-LS-12"))
+    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YS-FR-01"))
     k.bilgi_sayfasi(aciklama="Yetkinlik ve farkındalık kayıtları.",
                     kullanim_notu="Kişisel veri yetkinliği hukuki + teknik + süreç boyutludur.")
     k.sayfa("Yetkinlik Matrisi",
@@ -623,7 +623,7 @@ def yetkinlik(bilgi: dict, cikti: str) -> str:
 
 
 def dokuman_listesi(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "KVYS-LS-13"))
+    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(aciklama="Dokümante bilgilerin kontrol listesi.")
     k.sayfa("İç Dokümanlar",
             ["Doküman No", "Doküman Adı", "Tip", "Revizyon", "Yayın Tarihi",
@@ -814,9 +814,9 @@ URETICILER = {
     "ifsa": (ifsa, "KVYS-LS-07 Ifsa ve Paylasim Kayit Defteri.xlsx"),
     "altyuklenici": (altyuklenici, "KVYS-LS-09 Tedarikci ve Alt Yuklenici Envanteri.xlsx"),
     "hedef": (hedefler, "KVYS-FR-04 KVYS Hedefleri.xlsx"),
-    "dof": (dof, "KVYS-FR-07 DOF Takip Formu.xlsx"),
-    "yetkinlik": (yetkinlik, "KVYS-LS-12 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "dokuman": (dokuman_listesi, "KVYS-LS-13 Dokuman Ana Listesi.xlsx"),
+    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
     "zincir": (zincir, "Envanter Zincir Kontrolu.xlsx"),
     "kvkk": (kvkk, "KVYS-LS-03 KVKK Uyum Matrisi.xlsx"),
     "gecis": (gecis, "Gecis Bosluk Analizi.xlsx"),

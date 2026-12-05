@@ -1,21 +1,25 @@
 # Entegrasyon Kodlama ve Klasör Şeması
 
-Bu, her `iso-*-dokuman-seti` skill'inin kendi `dokuman-mimarisi.md`'sinde
-zaten tanımlı olan `EYS-` önek kuralının (bkz. o dosyanın §2'si) **çok
-standartlı kurulumda nasıl uygulanacağının** açılımıdır. Tek başına bir standart
-kurarken bu dosyaya gerek yok; iki veya daha fazla standart aynı sette
-birleşiyorsa buradan ilerle.
+Bu dosya, `references/ideal-sablon.md` §4'te tanımlı **`YS-`** ortak Annex SL
+önek kuralının **çok standartlı kurulumda nasıl uygulanacağının** açılımıdır.
+Tek standartlı kurulumda da ortak Madde 4–10 dokümanları `YS-` ön ekiyle
+üretildiğinden, ileride ikinci bir ISO standardı eklendiğinde yeniden kodlama
+gerekmez. Yeni kurulumlarda eski `EYS-` yerine `YS-` kullanılır; mevcut müşteri
+setini koruyan `brownfield` çalışmalarda firmanın mevcut kodları değiştirilmez.
+
+Ölçek kademeleri (**Mikro / KOBİ / Kurumsal**) ve bayrak kuralları (`Z / M / İ`)
+için `references/olcek-ve-bayraklar.md` dosyasını esas al.
 
 ## Önek kuralı
 
 | Önek | Ne zaman kullanılır |
 |---|---|
-| `EYS-` | Katman 1 dokümanları (bkz. `annex-sl-cekirdek-haritasi.md`) — birden fazla standarda hizmet eden her doküman |
-| `BGYS-` / `İSYS-` / `HYYS-` / `KVYS-` / `YZYS-` | Katman 3 dokümanları — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
-| Standarda özgü önek + `EYS-` çapraz referansı | Katman 2 dokümanları — çerçeve `EYS-` ile, standarda özgü kayıt seti kendi önekiyle, ikisi birbirine "İlgili dokümanlar" bölümünden bağlanır |
+| `YS-` | Katman 1 dokümanları (bkz. `annex-sl-cekirdek-haritasi.md`) — tek veya çoklu standartta ortak Annex SL Madde 4–10 dokümanları |
+| `BGYS-` / `İSYS-` / `HYYS-` / `KVYS-` / `YZYS-` / `İSGYS-` | Katman 3 dokümanları ve standarda özgü politikalar — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
+| Standarda özgü önek + `YS-` çapraz referansı | Katman 2 dokümanları — çerçeve `YS-PR-01` ile, standarda özgü kayıt seti kendi önekiyle, ikisi birbirine "İlgili dokümanlar" bölümünden bağlanır |
 
 Kullanıcının kendi kurumsal kodlama kuralı varsa (görüşmede sorulur, bkz.
-`kapsam-belirleme-ve-gorusme.md`) o kural `EYS-` yerine geçer, mantık aynı kalır.
+`kapsam-belirleme-ve-gorusme.md`) o kural `YS-` yerine geçer, mantık aynı kalır.
 
 **Hangi standartlar kapsamdaysa, önek kısaltmasını görüşmenin başında bir kez
 sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS" bir kez
@@ -26,32 +30,37 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 ```
 [Kuruluş] - Entegre Yönetim Sistemi Doküman Seti/
 ├── 00_Kapsam_ve_ElKitabi/
-│   ├── EYS-PL-00 Entegre Kapsam Dokümanı (ana kapsam + standarda özgü ekler)
-│   └── EYS-EK-01 El Kitabı
+│   ├── YS-PL-00 Entegre Kapsam Dokümanı (ana kapsam + standarda özgü ekler)
+│   └── YS-EK-01 El Kitabı
 ├── 01_Politikalar/
-│   ├── EYS-PL-01 Ana Politika (taahhüt, ilkeler — tüm standartlara atıfla)
+│   ├── YS-PL-01 Ana Politika (taahhüt, ilkeler — tüm standartlara atıfla)
 │   └── [standarda özgü politikalar kendi önekiyle, örn. BGYS-PL-02 Erişim Kontrol Politikası]
 ├── 02_Prosedurler/
-│   ├── EYS-PR-01 Doküman Kontrol
-│   ├── EYS-PR-03 Düzeltici Faaliyet
-│   ├── EYS-PR-10 İç Tetkik
-│   ├── EYS-PR-21 Değişiklik Yönetimi (EYS düzeyinde)
-│   ├── EYS-PR-22 Yönetimin Gözden Geçirmesi
+│   ├── YS-PR-01 Genel Risk ve Fırsat Yönetimi Çerçevesi
+│   ├── YS-PR-02 Değişiklik Yönetimi (YS düzeyinde)
+│   ├── YS-PR-03 Yetkinlik, Eğitim ve Farkındalık (Kurumsal; Mikro/KOBİ birleşir)
+│   ├── YS-PR-04 İletişim (Kurumsal; Mikro/KOBİ birleşir)
+│   ├── YS-PR-05 Doküman ve Kayıt Kontrolü
+│   ├── YS-PR-06 Performans İzleme ve Ölçme (Kurumsal; Mikro/KOBİ birleşir)
+│   ├── YS-PR-07 İç Tetkik
+│   ├── YS-PR-08 Yönetimin Gözden Geçirmesi (Mikro'da YS-PR-07 ile birleşir)
+│   ├── YS-PR-09 Uygunsuzluk ve Düzeltici Faaliyet
 │   └── [standarda özgü prosedürler kendi önekiyle — Katman 3, madde 8]
 ├── 03_Talimatlar/
 ├── 04_Formlar_ve_Listeler/
-│   ├── EYS-LS-01 İlgili Taraflar Analizi
-│   ├── EYS-LS-02 Yetkinlik Matrisi
-│   ├── EYS-LS-03 Doküman Ana Listesi (tüm setin tek listesi, "ilgili standart" sütunuyla filtrelenir)
-│   ├── EYS-FR-01 Bağlam Analizi
-│   ├── EYS-FR-04 Hedef ve Performans Göstergeleri (standarda özgü göstergeler ayrı satır)
-│   ├── EYS-FR-12 DÖF Formu
-│   ├── EYS-FR-13 YGG Tutanağı
+│   ├── YS-LS-01 Bağlam ve İlgili Taraflar Analizi
+│   ├── YS-LS-02 Rol ve Sorumluluklar Matrisi (Mikro'da YS-EK-01 ile birleşir)
+│   ├── YS-FR-01 Yetkinlik ve Eğitim Kayıt Matrisi
+│   ├── YS-FR-02 İç Tetkik Planı, Soru Listesi ve Raporu
+│   ├── YS-FR-03 YGG Tutanağı Formu
+│   ├── YS-FR-04 DÖF Takip Formu
+│   ├── YS-FR-05 Doküman Ana Listesi (tüm setin tek listesi, "ilgili standart" sütunuyla filtrelenir)
+│   ├── YS-FR-06 Hedef ve Performans Göstergeleri (standarda özgü göstergeler ayrı satır)
 │   └── [standarda özgü form/liste kendi önekiyle — SoA, BIA, DPIA, hizmet kataloğu, YZ sistem envanteri…]
 ├── 05_Planlar/
-│   ├── EYS-PN-01 Farkındalık Planı
-│   ├── EYS-PN-02 İletişim Planı
-│   ├── EYS-PN-03 Tetkik Programı (tek program, "hangi standart(lar)" sütunu)
+│   ├── YS-PN-01 Farkındalık ve Eğitim Planı (Mikro'da YS-FR-01 ile birleşir)
+│   ├── YS-PN-02 İletişim Planı (Mikro'da YS-EK-01 ile birleşir)
+│   ├── YS-PN-03 Yıllık İç Tetkik Programı (tek program, "hangi standart(lar)" sütunu)
 │   └── [standarda özgü planlar — süreklilik/tatbikat planı, risk işleme planı…]
 ├── 06_Kayitlar_ORNEK/          ← yalnızca kullanıcı açıkça isterse (bkz. dokuman-mimarisi.md §3)
 ├── 07_Denetim_Hazirlik/
@@ -63,12 +72,12 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 **Standart başına ayrı üst klasör açma.** `00_BGYS/`, `00_İSYS/` gibi bir yapı
 tam olarak önlemeye çalıştığımız şeyi yeniden yaratır: beş ayrı sistem görüntüsü.
 Klasörler doküman **tipine** göre ayrılır (politika, prosedür, form…), standarda
-göre değil; standart ayrımı dosya önekinde ve `EYS-LS-03`'ün "ilgili standart"
+göre değil; standart ayrımı dosya önekinde ve `YS-FR-05`'in "ilgili standart"
 sütununda yaşar.
 
 ## Doküman ana listesi — tek tablo, filtrelenebilir sütun
 
-`EYS-LS-03 Doküman Ana Listesi` şu sütunları taşımalı:
+`YS-FR-05 Doküman Ana Listesi` şu sütunları taşımalı:
 
 ```
 Kod | Doküman Adı | Format | Tip | İlgili Standart(lar) | İlgili Madde(ler) | Rev No | Rev Tarihi | Onaylayan

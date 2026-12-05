@@ -69,7 +69,7 @@ Sorun, hiçbir alanın **isimsiz** kalmasıdır.
 
 ### Başlangıç rol matrisi
 
-Aşağıdaki tablo YZYS-EK-01 §Roller bölümünün ve A.3.2 kanıtının iskeletidir.
+Aşağıdaki tablo YS-EK-01 §Roller bölümünün ve A.3.2 kanıtının iskeletidir.
 Kuruluşun ölçeğine göre birleştirilir — 12 kişilik şirkete 20 rol yazmak
 denetimde "yaşamayan sistem" bulgusu üretir. Unvanlar `[DOLDURULACAK]`
 bırakılabilir ama **sorumluluk alanı boş kalamaz**.
@@ -132,7 +132,7 @@ kaynak. Denetçi bunu doğrudan sorar.
 
 ## 3. RACI iskeleti
 
-Aşağıdaki tablo YZYS-EK-01 ekine konur. Hücreleri kuruluş doldurur;
+Aşağıdaki tablo YS-EK-01 ekine konur. Hücreleri kuruluş doldurur;
 **her satırda tam olarak bir `A` (hesap veren) bulunmalıdır** — birden fazla
 `A` sorumluluk boşluğu demektir.
 
@@ -156,7 +156,7 @@ Aşağıdaki tablo YZYS-EK-01 ekine konur. Hücreleri kuruluş doldurur;
 
 42001'de yetkinlik **yalnızca teknik değildir**. Etki değerlendirmesi yapacak
 kişinin etik, hukuk ve alan bilgisine de ihtiyacı vardır. Yetkinlik matrisi
-(YZYS-LS-07) dört boyutu ayırmalı:
+(YS-FR-01) dört boyutu ayırmalı:
 
 | Boyut | Ne kapsar | Kanıt tipi |
 |---|---|---|

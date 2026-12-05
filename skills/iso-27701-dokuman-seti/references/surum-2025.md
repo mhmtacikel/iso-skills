@@ -53,9 +53,9 @@ uygularken B.1/B.2/B.3'teki kılavuza uyulması beklenir.
 | Alt madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 4.1 | İç ve dış hususlar; **kuruluşun rolü** (veri sorumlusu / veri işleyen / her ikisi) | KVYS-FR-00 Rol Beyanı + Bağlam Analizi | "Bu işleme faaliyetinde hangi roldesiniz?" |
-| 4.2 | İlgili taraflar ve gereklilikleri — **ilgili kişiler ve denetim otoritesi dahil** | KVYS-LS-05 | "İlgili kişiler listenizde var mı? Beklentileri ne?" |
+| 4.2 | İlgili taraflar ve gereklilikleri — **ilgili kişiler ve denetim otoritesi dahil** | YS-LS-01 | "İlgili kişiler listenizde var mı? Beklentileri ne?" |
 | 4.3 **Z** | KVYS kapsamı | KVYS-PL-00 | "Hangi işleme faaliyetleri kapsam dışı, neden?" |
-| 4.4 | KVYS'nin kurulması ve sürekli iyileştirilmesi | KVYS-EK-01 | "Süreç haritanız?" |
+| 4.4 | KVYS'nin kurulması ve sürekli iyileştirilmesi | YS-EK-01 | "Süreç haritanız?" |
 
 ### Madde 5 — Liderlik
 
@@ -71,7 +71,7 @@ uygularken B.1/B.2/B.3'teki kılavuza uyulması beklenir.
 |---|---|---|
 | 6.1 **Z** | Risk ve fırsatlar; risk değerlendirme ve işleme; **Ek A ile karşılaştırma**; **SoA** | KVYS-FR-05 Risk Envanteri + KVYS-LS-11 SoA |
 | 6.2 **Z** | Kişisel veri koruma hedefleri — ölçülebilir, izlenen, duyurulan | KVYS-FR-04 |
-| 6.3 | Değişikliklerin planlı yapılması | KVYS-PR-12 |
+| 6.3 | Değişikliklerin planlı yapılması | YS-PR-02 |
 
 **İki risk boyutu:** Risk değerlendirmesi hem kuruluşa yönelik riski hem
 **ilgili kişiye yönelik riski** kapsamalıdır. Bunlar farklı sorulardır ve
@@ -89,10 +89,10 @@ ve eşik kriterlerini karşılayan faaliyetler için ayrıca yapılır.
 | Alt madde | Gereklilik | Doküman |
 |---|---|---|
 | 7.1 | Kaynaklar | Bütçe, kadro |
-| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | KVYS-LS-12 Yetkinlik Matrisi |
+| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi |
 | 7.3 | Farkındalık | KVYS-PN-02 |
 | 7.4 | İletişim — iç ve dış; **ilgili kişilerle iletişim** dahil | KVYS-PN-04 |
-| 7.5 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | KVYS-PR-14 |
+| 7.5 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | YS-PR-05 |
 
 Yetkinlik matrisinde kişisel veri koruma yetkinliği ayrı izlenmeli: hukuki
 bilgi (KVKK), teknik bilgi (anonimleştirme, şifreleme), süreç bilgisi.
@@ -109,8 +109,8 @@ bilgi (KVKK), teknik bilgi (anonimleştirme, şifreleme), süreç bilgisi.
 | Alt madde | Gereklilik | Doküman |
 |---|---|---|
 | 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim; **sonuçların kaydı** | KVYS-FR-04 + periyodik raporlar |
-| 9.2 **Z** | İç tetkik ve program; tarafsızlık | KVYS-PR-15 + KVYS-PN-03 |
-| 9.3 **Z** | YGG girdileri ve kararları | KVYS-FR-06 |
+| 9.2 **Z** | İç tetkik ve program; tarafsızlık | YS-PR-07 + KVYS-PN-03 |
+| 9.3 **Z** | YGG girdileri ve kararları | YS-FR-03 |
 
 YGG girdilerine 27701'e özgü başlıklar eklenmeli: ilgili kişi başvuru
 istatistikleri ve süre uyumu, veri ihlalleri ve Kurul bildirimleri, DPIA
@@ -126,101 +126,117 @@ etkinlik doğrulama) + sürekli iyileştirme. Kaynaklar arasına **ilgili kişi
 
 ## 2. Doküman listesi (2025)
 
-`Z` = zorunlu dokümante bilgi. Sade set: az sayıda işleme faaliyeti, tek rol,
-< 50 çalışan.
+Doküman mimarisi eski ikili *Tam / Sade* ayrımı yerine **üç ölçek kademesine**
+oturur (**Mikro**, **KOBİ**, **Kurumsal**); hesaplama kuralı, bayrak tanımları ve
+mikro sadeleştirme ilkeleri için `references/olcek-ve-bayraklar.md` dosyasını esas al
+(`mikro`: `< 20` çalışan, regüle değil; `kobi`: `20–99` çalışan, regüle değil;
+`kurumsal`: `≥ 100` çalışan veya regüle sektör). 27701:2025'te ölçeğe ek olarak
+kuruluşun **rolü** (veri sorumlusu / veri işleyen) ve **ISO 27001 belgesinin
+varlığı** (A.3 kontrollerine atıf) üretilecek dosya sayısını doğrudan etkiler.
+
+**Bayraklar (`olcek-ve-bayraklar.md` §2):**
+- `Z` — **Standart zorunlu:** ISO/IEC 27701:2025'in açıkça muhafaza edilmesini veya saklanmasını istediği doküman/kayıt.
+- `M` — **Mevzuat zorunlu:** 6698 sayılı KVKK (m.5/1, m.7, m.9, m.10, m.12, m.13), 7499 sayılı Kanun, İmha Yönetmeliği ve 5651 sayılı Kanun kapsamındaki zorunlu doküman/kayıt; kısa dayanak parantezde verilir.
+- `İ` — **İyi uygulama:** Ayrı belge zorunluluğu olmayan destekleyici doküman; mikro ölçekte ilgili `Z` dokümanına veya El Kitabına birleştirilir ya da üretilmez.
+
+**Kademe hücreleri:** `✓` ayrı kontrollü doküman · `B→<KOD>` belirtilen dokümana birleştirilir · `–` bu kademede üretilmez.
+
+**Kodlama (`references/ideal-sablon.md` §4):** Madde 4–10'daki ortak Annex SL
+dokümanları tek standartlı kurulumda bile **`YS-`** ön ekiyle kodlanır; 27701'e
+özgü gizlilik ve kişisel veri dokümanları **`KVYS-`** ön ekini korur.
 
 ### 00 — Kapsam ve çerçeve
 
-| Kod | Doküman | Format | Madde | Tam | Sade |
-|---|---|---|---|---|---|
-| KVYS-PL-00 | KVYS Kapsam Dokümanı | Word | **4.3 Z** | Z | Z |
-| KVYS-EK-01 | KVYS El Kitabı | Word | 4.4 | U | U |
-| KVYS-FR-00 | Rol Belirleme Beyanı ve Bağlam Analizi | Word | **4.1** | Z | Z |
-| KVYS-LS-05 | İlgili Taraflar Analizi (ilgili kişi dahil) | Excel | 4.2 | U | U |
+| Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-PL-00 | KVYS Kapsam Dokümanı | Word | **4.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-EK-01 | KVYS El Kitabı | Word | 4.4 | İ | ✓ | ✓ | ✓ |
+| KVYS-FR-00 | Rol Belirleme Beyanı ve Bağlam Analizi | Word | **4.1** | Z | ✓ | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar Analizi (ilgili kişi dahil) | Excel | 4.2 | İ | ✓ | ✓ | ✓ |
 
 ### 01 — Politikalar
 
-| Kod | Doküman | Format | Madde / Kontrol | Tam | Sade |
-|---|---|---|---|---|---|
-| KVYS-PL-01 | Kişisel Veri Koruma Politikası | Word | **5.2 Z** | Z | Z |
-| KVYS-PL-02 | Veri İşleyen Politikası | Word | A.2.2 | işleyen ise | işleyen ise |
-| KVYS-PL-03 | Bilgi Güvenliği Politikası | Word | **A.3.3** | Z | 27001 varsa atıf |
-| KVYS-PL-04 | Bilgi Sınıflandırma Politikası | Word | A.3.5–A.3.6 | U | U |
-| KVYS-PL-05 | Kabul Edilebilir Kullanım / Temiz Masa | Word | A.3.19 | U | birleşir |
-| KVYS-PL-06 | Uç Nokta Güvenliği Politikası | Word | A.3.22 | U | birleşir |
-| KVYS-PL-07 | Kriptografi Politikası | Word | A.3.26 | U | U |
-| KVYS-PL-08 | Test Verisi ve Maskeleme Politikası | Word | A.3.31 | U | — |
-| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | A.1.4.8–A.1.4.9 | Z | Z |
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-PL-01 | Kişisel Veri Koruma Politikası | Word | **5.2 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-PL-02 | Veri İşleyen Politikası | Word | A.2.2 | İ | B→KVYS-PL-01 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PL-03 | Bilgi Güvenliği Politikası | Word | **A.3.3** | Z | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| KVYS-PL-04 | Bilgi Sınıflandırma Politikası | Word | A.3.5–A.3.6 | İ | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| KVYS-PL-05 | Kabul Edilebilir Kullanım / Temiz Masa | Word | A.3.19 | İ | B→KVYS-PL-03 | B→KVYS-PL-03 | ✓ *(27001 varsa atıf)* |
+| KVYS-PL-06 | Uç Nokta Güvenliği Politikası | Word | A.3.22 | İ | B→KVYS-PL-03 | B→KVYS-PL-03 | ✓ *(27001 varsa atıf)* |
+| KVYS-PL-07 | Kriptografi Politikası | Word | A.3.26 | İ | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| KVYS-PL-08 | Test Verisi ve Maskeleme Politikası | Word | A.3.31 | İ | – | B→KVYS-PL-04 | ✓ *(27001 varsa atıf)* |
+| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | A.1.4.8–A.1.4.9 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 
-**27001 belgesi olan kuruluşta** PL-03…PL-08'i yeniden yazma; mevcut BGYS
-politikalarına atıf ver ve SoA'nın "uygulayan doküman" sütununa BGYS kodlarını
-yaz. A.3 kontrolleri bu şekilde karşılanır.
+**27001 belgesi olan kuruluşta** `KVYS-PL-03`…`KVYS-PL-08`'i yeniden yazma; mevcut
+BGYS politikalarına atıf ver ve SoA'nın "uygulayan doküman" sütununa BGYS
+kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 
 ### 02 — Prosedürler
 
-| Kod | Doküman | Format | Kontrol / Madde | Tam | Sade |
-|---|---|---|---|---|---|
-| KVYS-PR-01 | Kişisel Veri İşleme Envanteri Yönetimi | Word | A.1.2.9 / A.2.2.7 | Z | Z |
-| KVYS-PR-02 | Rıza Yönetimi Prosedürü | Word | A.1.2.4–A.1.2.5, A.1.3.5 | Z | sorumlu ise |
-| KVYS-PR-03 | Gizlilik Etki Değerlendirme (DPIA) Prosedürü | Word | **A.1.2.6** | Z | Z |
-| KVYS-PR-04 | İlgili Kişi Başvuru Prosedürü | Word | A.1.3.2–A.1.3.10 / A.2.3.2 | Z | Z |
-| KVYS-PR-05 | Veri Kalitesi Prosedürü | Word | A.1.4.4 | U | birleşir |
-| KVYS-PR-06 | Saklama ve İmha Prosedürü | Word | A.1.4.6–A.1.4.9 | Z | Z |
-| KVYS-PR-07 | Kişisel Veri Aktarım Prosedürü | Word | A.1.4.10, A.1.5.x, A.3.7 | Z | Z |
-| KVYS-PR-08 | Talimat Değerlendirme Prosedürü | Word | A.2.2.5 | işleyen ise | işleyen ise |
-| KVYS-PR-09 | Sözleşme Sonu İade/İmha Prosedürü | Word | A.2.4.3 | işleyen ise | işleyen ise |
-| KVYS-PR-10 | Yasal Talep ve İfşa Prosedürü | Word | A.2.5.5–A.2.5.6 | işleyen ise | işleyen ise |
-| KVYS-PR-11 | Alt Yüklenici / Tedarikçi Yönetimi | Word | A.2.5.7–A.2.5.9, A.3.10, A.3.30 | Z | Z |
-| KVYS-PR-12 | Değişiklik Yönetimi Prosedürü | Word | 6.3 | U | birleşir |
-| KVYS-PR-13 | Veri İhlali Yönetim Prosedürü | Word | **A.3.11–A.3.12** | Z | Z |
-| KVYS-PR-14 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5 Z**, A.3.14 | Z | Z |
-| KVYS-PR-15 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z**, A.3.15 | Z | Z |
-| KVYS-PR-16 | Uygunsuzluk ve Düzeltici Faaliyet | Word | **10 Z**, A.3.16 | Z | Z |
-| KVYS-PR-12b | Erişim ve Kimlik Yönetimi | Word | A.3.8–A.3.9, A.3.23 | Z | 27001 varsa atıf |
-| KVYS-PR-17 | Ortam Yönetimi ve Güvenli İmha | Word | A.3.20–A.3.21 | U | 27001 varsa atıf |
-| KVYS-PR-18 | Yedekleme Prosedürü | Word | A.3.24 | U | 27001 varsa atıf |
-| KVYS-PR-19 | Log Yönetimi ve İzleme | Word | A.3.25 | U | 27001 varsa atıf |
-| KVYS-PR-20 | Güvenli Geliştirme Prosedürü | Word | A.3.27–A.3.29 | geliştirme varsa | — |
+| Kod | Doküman | Format | Kontrol / Madde | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-PR-01 | Kişisel Veri İşleme Envanteri Yönetimi | Word | A.1.2.9 / A.2.2.7 | Z | ✓ | ✓ | ✓ |
+| KVYS-PR-02 | Rıza Yönetimi Prosedürü | Word | A.1.2.4–A.1.2.5, A.1.3.5 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| KVYS-PR-03 | Gizlilik Etki Değerlendirme (DPIA) Prosedürü | Word | **A.1.2.6** | Z | ✓ | ✓ | ✓ |
+| KVYS-PR-04 | İlgili Kişi Başvuru Prosedürü | Word | A.1.3.2–A.1.3.10 / A.2.3.2 | M (KVKK m.13) | ✓ | ✓ | ✓ |
+| KVYS-PR-05 | Veri Kalitesi Prosedürü | Word | A.1.4.4 | İ | B→KVYS-PR-01 | B→KVYS-PR-01 | ✓ |
+| KVYS-PR-06 | Saklama ve İmha Prosedürü | Word | A.1.4.6–A.1.4.9 | M (KVKK İmha Yön.) | ✓ | ✓ | ✓ |
+| KVYS-PR-07 | Kişisel Veri Aktarım Prosedürü | Word | A.1.4.10, A.1.5.x, A.3.7 | M (KVKK m.8–9) | ✓ | ✓ | ✓ |
+| KVYS-PR-08 | Talimat Değerlendirme Prosedürü | Word | A.2.2.5 | İ | B→KVYS-PL-01 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-09 | Sözleşme Sonu İade/İmha Prosedürü | Word | A.2.4.3 | İ | B→KVYS-PR-06 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-10 | Yasal Talep ve İfşa Prosedürü | Word | A.2.5.5–A.2.5.6 | İ | B→KVYS-PR-07 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-PR-11 | Alt Yüklenici / Tedarikçi Yönetimi | Word | A.2.5.7–A.2.5.9, A.3.10, A.3.30 | Z | ✓ | ✓ | ✓ |
+| YS-PR-02 | Değişiklik Yönetimi Prosedürü | Word | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ |
+| KVYS-PR-13 | Veri İhlali Yönetim Prosedürü | Word | **A.3.11–A.3.12** | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5 Z**, A.3.14 | Z | ✓ | ✓ | ✓ |
+| YS-PR-07 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z**, A.3.15 | Z | ✓ | ✓ | ✓ |
+| YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet | Word | **10 Z**, A.3.16 | Z | ✓ | ✓ | ✓ |
+| KVYS-PR-12b | Erişim ve Kimlik Yönetimi | Word | A.3.8–A.3.9, A.3.23 | Z | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| KVYS-PR-17 | Ortam Yönetimi ve Güvenli İmha | Word | A.3.20–A.3.21 | İ | B→KVYS-PR-06 | B→KVYS-PR-06 | ✓ *(27001 varsa atıf)* |
+| KVYS-PR-18 | Yedekleme Prosedürü | Word | A.3.24 | İ | B→KVYS-PL-03 | B→KVYS-PL-03 | ✓ *(27001 varsa atıf)* |
+| KVYS-PR-19 | Log Yönetimi ve İzleme | Word | A.3.25 | M (5651 s. Kanun) | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| KVYS-PR-20 | Güvenli Geliştirme Prosedürü | Word | A.3.27–A.3.29 | İ | – | ✓ *(geliştirme varsa)* | ✓ *(geliştirme varsa)* |
 
 ### 03 — Envanterler ve kayıtlar (Excel)
 
-| Kod | Doküman | Kontrol / Madde | Tam | Sade |
-|---|---|---|---|---|
-| KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **A.1.2.9 / A.2.2.7 Z** | Z | Z |
-| KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1 Z** | Z | Z |
-| KVYS-FR-05 | **Risk Envanteri** (kuruluş + ilgili kişi etkisi) | **6.1, 8 Z** | Z | Z |
-| KVYS-FR-03 | **DPIA Kayıtları** | **A.1.2.6 Z** | Z | Z |
-| KVYS-LS-03 | KVKK / Mevzuat Uyum Matrisi | A.3.13 | Z | Z |
-| KVYS-LS-04 | Yurt Dışı Aktarım Envanteri | A.1.5.x / A.2.5.x | Z | Z |
-| KVYS-LS-05 | Rıza Kayıt Defteri | A.1.2.5 | sorumlu ise | sorumlu ise |
-| KVYS-LS-06 | İlgili Kişi Başvuru Kayıt Defteri | A.1.3.10 | Z | Z |
-| KVYS-LS-07 | İfşa / Paylaşım Kayıt Defteri | A.1.5.5 / A.2.5.4 | U | U |
-| KVYS-LS-08 | Veri İşleyen İşleme Kayıtları | A.2.2.7 | işleyen ise | işleyen ise |
-| KVYS-LS-09 | Alt Yüklenici Envanteri | A.2.5.7 | işleyen ise | işleyen ise |
-| KVYS-LS-10 | Veri İhlali Kayıt Defteri | A.3.11–A.3.12 | Z | Z |
-| KVYS-LS-12 | Yetkinlik ve Eğitim Matrisi | **7.2 Z** | Z | Z |
-| KVYS-LS-13 | Doküman Ana Listesi | 7.5 | U | U |
-| KVYS-FR-04 | KVYS Hedefleri ve İzleme Tablosu | **6.2, 9.1 Z** | Z | Z |
-| KVYS-FR-10 | Otomatik Karar Envanteri | A.1.3.11 | varsa | varsa |
+| Kod | Doküman | Kontrol / Madde | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|
+| KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **A.1.2.9 / A.2.2.7 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-05 | **Risk Envanteri** (kuruluş + ilgili kişi etkisi) | **6.1, 8 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-03 | **DPIA Kayıtları** | **A.1.2.6 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-03 | KVKK / Mevzuat Uyum Matrisi | A.3.13 | M (6698 KVKK) | ✓ | ✓ | ✓ |
+| KVYS-LS-04 | Yurt Dışı Aktarım Envanteri | A.1.5.x / A.2.5.x | M (KVKK m.9) | ✓ | ✓ | ✓ |
+| KVYS-LS-05 | Rıza Kayıt Defteri | A.1.2.5 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| KVYS-LS-06 | İlgili Kişi Başvuru Kayıt Defteri | A.1.3.10 | M (KVKK m.13) | ✓ | ✓ | ✓ |
+| KVYS-LS-07 | İfşa / Paylaşım Kayıt Defteri | A.1.5.5 / A.2.5.4 | İ | B→KVYS-LS-04 | ✓ | ✓ |
+| KVYS-LS-08 | Veri İşleyen İşleme Kayıtları | A.2.2.7 | Z | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-LS-09 | Alt Yüklenici Envanteri | A.2.5.7 | İ | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-LS-10 | Veri İhlali Kayıt Defteri | A.3.11–A.3.12 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| YS-FR-01 | Yetkinlik ve Eğitim Matrisi | **7.2 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-05 | Doküman Ana Listesi | 7.5 | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-04 | KVYS Hedefleri ve İzleme Tablosu | **6.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-10 | Otomatik Karar Envanteri | A.1.3.11 | İ | – *(varsa ✓)* | ✓ *(varsa)* | ✓ *(varsa)* |
 
 ### 04 — Formlar ve planlar
 
-| Kod | Doküman | Format | Kontrol |
-|---|---|---|---|
-| KVYS-FR-01 | Aydınlatma Metinleri (grup bazında ayrı) | Word | A.1.3.3–A.1.3.4 |
-| KVYS-FR-02 | Açık Rıza Metni | Word | A.1.2.5 |
-| KVYS-FR-06 | Yönetimin Gözden Geçirmesi Formu | Word | **9.3 Z** |
-| KVYS-FR-07 | Uygunsuzluk ve DÖF Takip Formu | Excel | **10 Z** |
-| KVYS-FR-08 | Veri İşleyen Sözleşme Eki | Word | A.1.2.7 |
-| KVYS-FR-09 | Ortak Veri Sorumlusu Mutabakatı | Word | A.1.2.8 |
-| KVYS-FR-11 | Veri İşleyen Hizmet Sözleşmesi | Word | A.2.2.2 |
-| KVYS-FR-12 | Müşteri Bilgilendirme Formu | Word | A.2.2.6 |
-| KVYS-FR-13 | Gizlilik Taahhütnamesi | Word | A.3.18 |
-| KVYS-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | A.3.11–A.3.12 |
-| KVYS-FR-15 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 |
-| KVYS-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.3.17 |
-| KVYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** |
-| KVYS-PN-04 | İletişim Planı | Word | 7.4 |
+| Kod | Doküman | Format | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| KVYS-FR-01 | Aydınlatma Metinleri (grup bazında ayrı) | Word | A.1.3.3–A.1.3.4 | M (KVKK m.10) | ✓ | ✓ | ✓ |
+| KVYS-FR-02 | Açık Rıza Metni | Word | A.1.2.5 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| YS-FR-03 | Yönetimin Gözden Geçirmesi Formu | Word | **9.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | Excel | **10 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-FR-08 | Veri İşleyen Sözleşme Eki | Word | A.1.2.7 | M (KVKK m.12/2) | ✓ | ✓ | ✓ |
+| KVYS-FR-09 | Ortak Veri Sorumlusu Mutabakatı | Word | A.1.2.8 | İ | – *(varsa ✓)* | ✓ *(varsa)* | ✓ *(varsa)* |
+| KVYS-FR-11 | Veri İşleyen Hizmet Sözleşmesi | Word | A.2.2.2 | İ | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-FR-12 | Müşteri Bilgilendirme Formu | Word | A.2.2.6 | İ | B→KVYS-FR-11 | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
+| KVYS-FR-13 | Gizlilik Taahhütnamesi | Word | A.3.18 | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
+| KVYS-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | A.3.11–A.3.12 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
+| KVYS-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.3.17 | İ | B→YS-FR-01 | ✓ | ✓ |
+| KVYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-PN-04 | İletişim Planı | Word | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 ### 07 — Denetim hazırlık
 
@@ -235,12 +251,17 @@ yaz. A.3 kontrolleri bu şekilde karşılanır.
 
 ## 3. Sayısal beklenti
 
-| Senaryo | Word | Excel | Toplam |
-|---|---|---|---|
-| 27001 belgeli, yalnız sorumlu (sade) | ~16 | ~11 | ~27 |
-| 27001 belgeli, her iki rol | ~22 | ~14 | ~36 |
-| 27001 yok, bağımsız, her iki rol (tam) | ~34 | ~16 | ~50 |
+Aşağıdaki sayılar 2025 sürümündeki 64 tekil kodlu doküman satırı içindir
+(bağımsız kurulum, her iki rol kapsamda; `KVYS-LS-02` ve `KVYS-PN-02` çift
+formatlı olup tek kalem sayılmıştır; `07 — Denetim hazırlık` yol göstericileri
+hariç):
 
-Son satır en büyüğüdür çünkü A.3'ün 29 bilgi güvenliği kontrolü için doküman
-üretmek gerekir. 27001 belgesi varsa bu yük büyük ölçüde ortadan kalkar —
-kullanıcıya bunu söyle, gereksiz doküman üretme.
+| Ölçek | Word | Excel | Toplam | 27001 belgeli / tek rol notu |
+|---|---|---|---|---|
+| Mikro (`< 20`, regüle değil) | 28 | 18 | 46 | 27001 belgeli ise ~41; yalnız sorumlu + 27001 belgeli ise ~34 |
+| KOBİ (`20–99`, regüle değil) | 38 | 20 | 58 | 27001 belgeli ise ~52; yalnız sorumlu + 27001 belgeli ise ~41 |
+| Kurumsal (`≥ 100` veya regüle) | 44 | 20 | 64 | 27001 belgeli ise ~53 (A.3 dokümanları BGYS'ye atıfla karşılanır) |
+
+Bağımsız kurulumda sayı daha büyüktür çünkü A.3'ün 29 bilgi güvenliği kontrolü
+için doküman üretmek gerekir. 27001 belgesi varsa bu yük büyük ölçüde ortadan
+kalkar — kullanıcıya bunu söyle, gereksiz doküman üretme.

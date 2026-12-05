@@ -104,12 +104,12 @@ YZYS-FR-12 olay kaydında bu alanlar bulunmalı (betik sürümü bunları üretm
 | AB YZ Yasası okuryazarlık hükmü | Sağlayıcı ve uygulayıcıların, çalışanları ve kendi adlarına YZ sistemleriyle uğraşan kişiler için yeterli YZ okuryazarlığını destekleyecek önlemler alması. Digital Omnibus sonrası yükümlülük sürüyor; ancak her bireyin belirli bir yetkinlik düzeyine ulaştığını **garanti etme** beklentisi kaldırıldı `[teyit]` — guncellik-izleme.md |
 
 AB bağlantısı olan kuruluşta tek bir **Yetkinlik ve YZ Okuryazarlığı Matrisi**
-(YZYS-LS-07 genişletilmiş) iki yükümlülüğün kanıtını birlikte üretir. Ayrı
+(YS-FR-01 genişletilmiş) iki yükümlülüğün kanıtını birlikte üretir. Ayrı
 eğitim sistemi kurma.
 
 ### 2b. Matrise eklenecek sütunlar
 
-YZYS-LS-07 matrisinde bu sütunlar bulunmalı (betik sürümü bunları üretmiyorsa ekle):
+YS-FR-01 matrisinde bu sütunlar bulunmalı (betik sürümü bunları üretmiyorsa ekle):
 
 - **Kişi grubu** — YZ sistemi kullanıcısı / sistem sahibi / geliştirici /
   insan gözetimi yapan / üst yönetim / kendi adına çalışan dış kişi

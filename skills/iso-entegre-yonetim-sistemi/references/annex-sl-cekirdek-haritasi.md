@@ -7,45 +7,71 @@ nerede **ortak çerçeve + standarda özgü içerik** gerektirdiğini ve nerede
 dosyasını beşer kez okuyup beşer ayrı doküman yazmak yerine, tek geçişte doğru
 kararı vermek.
 
+Ölçek kademeleri (**Mikro**, **KOBİ**, **Kurumsal**) ile bayrak tanımları
+(`Z` standart zorunlu / `M` mevzuat zorunlu / `İ` iyi uygulama) için
+`references/olcek-ve-bayraklar.md`, ortak **`YS-`** kodlama kuralı için
+`references/ideal-sablon.md` §4 esas alınır. Eski `EYS-` ön eki yerine yeni
+kurulumlarda tüm ortak Annex SL dokümanları tek standartlı kurulumda da çoklu
+standartta da aynı **`YS-`** ön ekini taşır.
+
 **Bu dosya bir kısayoldur, kaynak değildir.** Kesin gereklilik metni, madde
-numarası ve "Z" (zorunlu dokümante bilgi) işaretleri için her zaman kapsamdaki
+numarası ve `Z` (zorunlu dokümante bilgi) işaretleri için her zaman kapsamdaki
 standardın kendi `iso-*-dokuman-seti` skill'indeki referans dosyasına git ve
 oradan doğrula — burada anlatılan "hangi madde nereye gider" mantığıdır, madde
 metninin kendisi değil.
 
 ---
 
-## Katman 1 — Doğrudan birleşir (tek `EYS-` dokümanı, çoklu madde referansı)
+## Katman 1 — Doğrudan birleşir (tek `YS-` dokümanı, çoklu madde referansı)
 
 Bu maddelerin çekirdek metni Annex SL'de neredeyse birebir aynıdır. Kapsamdaki
 standart sayısı kaç olursa olsun **tek** doküman yaz, "Standart madde ilişkisi"
 bölümünde her standardın kendi numarasını ayrı satırda listele.
 
-| Annex SL maddesi | Tipik EYS dokümanı | Standartlar arası fark |
-|---|---|---|
-| 4.1 İç/dış hususlar | EYS-FR-01 Bağlam Analizi | İklim değişikliği satırı (Amd 1:2024) tüm standartlar için ortak tek satırdır; 27701:2019 eklenti olduğundan 27001 üzerinden gelir. Bunun dışında yok — hususların listesi ortak, yalnızca bazı dış hususlar (mevzuat) standarda göre çeşitlenir; aynı tabloya ek sütun olarak eklenebilir |
-| 4.2 İlgili taraflar | EYS-LS-01 İlgili Taraflar Analizi | İklimle ilgili gereklilik sütunu (Amd 1:2024 notu) ortak. Bunun dışında yok — hangi tarafın hangi standartla ilgili olduğu bir sütunla işaretlenir |
-| 4.4 Sistemin kurulması | EYS-EK-01 El Kitabı | Yok, tek kitap tüm sistemi anlatır |
-| 5.1 Liderlik ve taahhüt | YGG tutanakları, taahhüt beyanı | Yok |
-| 5.3 Rol ve sorumluluk | Organizasyon şeması, görev tanımları | Yok — roller genelde ortak (Üst Yönetim, EYS Yöneticisi); standarda özgü rol varsa (örn. Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi) ek satır |
-| 6.3 Değişikliklerin planlanması | EYS-PR-21 Değişiklik Yönetimi (EYS düzeyinde) | Yok |
-| 7.1 Kaynaklar | Bütçe/kadro kayıtları | Yok |
-| 7.2 Yetkinlik | EYS-LS-02 Yetkinlik Matrisi | Standarda özgü yetkinlikler (örn. YZ okuryazarlığı — 42001 madde 7'nin kendine özgü eki, aşağıya bak) matrise ek sütun/satır olarak girer, ayrı doküman değil |
-| 7.3 Farkındalık | EYS-PN-01 Farkındalık Planı + eğitim kayıtları | Standarda özgü içerik (KVKK, bilgi güvenliği, iş sürekliliği, sorumlu YZ) aynı planın farklı modülleri olarak |
-| 7.4 İletişim | EYS-PN-02 İletişim Planı | Yok |
-| 7.5.1–7.5.3 Dokümante bilgi | EYS-PR-01 Doküman Kontrol Prosedürü + EYS-LS-03 Doküman Ana Listesi | Yok — ana liste tüm standartların dokümanlarını tek tabloda tutar, "ilgili standart" sütunuyla filtrelenir |
-| 9.1 İzleme, ölçme, analiz | EYS-FR-04 Hedef ve Performans Göstergeleri | Standarda özgü göstergeler (oltalama tıklama oranı, RTO gerçekleşme oranı, model sapma oranı, hizmet seviyesi uyum oranı) aynı tabloda ayrı satırlar |
-| 9.2.1–9.2.2 İç tetkik | EYS-PR-10 İç Tetkik Prosedürü + EYS-PN-03 Tetkik Programı | Tek program, tek denetim döneminde tüm kapsamdaki standartlar birlikte tetkik edilebilir (kaynak tasarrufu) — programda "hangi standart(lar)" sütunu |
-| 9.3.1–9.3.3 YGG | EYS-PR-22 YGG Prosedürü + EYS-FR-13 YGG Tutanağı | On girdi başlığı ortak; her standardın kendi performans özeti (BGYS özeti, İSYS özeti, YZYS özeti…) YGG gündeminde ayrı alt madde olarak yer alır, ayrı toplantı değil |
-| 10.1 / 10.2 Uygunsuzluk ve iyileştirme | EYS-PR-03 Düzeltici Faaliyet Prosedürü + EYS-FR-12 DÖF Formu | **Alt madde sırası (10.1/10.2) standarda ve sürüme göre değişir** — birleştirilmiş dokümanda madde numarasını değil madde **adını** ("Uygunsuzluk ve Düzeltici Faaliyet" / "Sürekli İyileştirme") esas al, sonra "Standart madde ilişkisi" tablosunda her standart için doğru numarayı ayrı ayrı yaz |
+**Kademe hücreleri (`olcek-ve-bayraklar.md`):** `✓` ayrı kontrollü doküman ·
+`B→<KOD>` belirtilen dokümana birleştirilir · `–` bu kademede üretilmez.
+
+| Kod | Doküman | Annex SL Maddesi | Bayrak | Mikro | KOBİ | Kurumsal | Standartlar arası fark |
+|---|---|---|---|---|---|---|---|
+| YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen) |
+| YS-EK-01 | Entegre Yönetim Sistemi El Kitabı | 4.4 | İ | ✓ | ✓ | ✓ | Tek kitap tüm sistemi anlatır; mikroda birleştirilen `İ` konular için çapa dokümandır |
+| YS-PL-01 | Entegre Yönetim Sistemi Ana Politikası | 5.2 | Z | ✓ | ✓ | ✓ | Ortak taahhüt + standart bazlı ayrı ilkeler (politika standarda özgü de ayrılabilir) |
+| YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | ✓ | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
+| YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi vb.) ek satır |
+| YS-PR-01 | Genel Risk ve Fırsat Yönetimi Çerçeve Prosedürü | 6.1 | Z | ✓ | ✓ | ✓ | Ortak kriter ve ölçek çerçevesi; standarda özgü envanterler Katman 2'de kendi ön ekiyle yaşar |
+| YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir |
+| YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-FR-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
+| YS-PR-04 | İletişim Prosedürü | 7.4 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ | İç/dış iletişim kuralları ortak; standarda özgü bildirim kanalları (KVKK 72 saat, 22301 acil iletişim) ek satır |
+| YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | 7.5 | Z | ✓ | ✓ | ✓ | Tüm standartların doküman yaşam döngüsü tek prosedürde yönetilir |
+| YS-PR-06 | Performans İzleme ve Ölçme Prosedürü | 9.1 | İ | B→YS-FR-06 | B→YS-FR-06 | ✓ | Ölçüm ve analiz yöntemi ortak; göstergeler `YS-FR-06` tablosunda standart bazında ayrılır |
+| YS-PR-07 | İç Tetkik Prosedürü | 9.2 | Z | ✓ | ✓ | ✓ | Tek prosedür ve tek dönem; tetkikçi bağımsızlığı/yetkinliği kapsamdaki her standart için tanımlanır |
+| YS-PR-08 | Yönetimin Gözden Geçirmesi Prosedürü | 9.3 | Z | B→YS-PR-07 | ✓ | ✓ | Ortak girdi başlıkları + her standardın performans özeti YGG gündeminde alt madde |
+| YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | 10.1–10.2 | Z | ✓ | ✓ | ✓ | **Alt madde sırası (10.1/10.2) sürüme göre değişir** — madde adını esas al, "Standart madde ilişkisi" tablosunda her standart için doğru numarayı ayrı yaz |
+| YS-FR-01 | Yetkinlik ve Eğitim Kayıt Matrisi | 7.2 | Z | ✓ | ✓ | ✓ | Standarda özgü yetkinlik boyutları (YZ okuryazarlığı, KVKK hukuki/teknik yetkinlik) ek sütun/satır olarak girer |
+| YS-FR-02 | İç Tetkik Planı, Soru Listesi ve Raporu | 9.2 | Z | ✓ | ✓ | ✓ | Kapsamdaki standartların kontrol soruları tek raporda bölümlenir |
+| YS-FR-03 | YGG Tutanağı Formu | 9.3 | Z | ✓ | ✓ | ✓ | Tüm standartların YGG girdi ve kararları tek tutanakta kaydedilir |
+| YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | 10.1–10.2 | Z | ✓ | ✓ | ✓ | "İlgili Standart" sütunu ile tüm DÖF kayıtları tek defterde izlenir |
+| YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ | Tüm setin tek listesi; "İlgili Standart(lar)" sütunuyla filtrelenir |
+| YS-FR-06 | Hedef ve Performans Göstergeleri Tablosu | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu) ayrı satırlar |
+| YS-PN-01 | Farkındalık ve Eğitim Planı | 7.3 | İ | B→YS-FR-01 | ✓ | ✓ | Standarda özgü farkındalık içerikleri (KVKK, BGYS, İSYS, sorumlu YZ) aynı planın modülleri olarak |
+| YS-PN-02 | İletişim Planı | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ | İç/dış paydaş iletişim matrisi tek planda toplanır |
+| YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
+
+**Katman 1 sayısal özet (23 ortak Annex SL dokümanı):**
+- **Mikro:** 15 ayrı doküman (8 `İ`/`Z` başlık birleştirilir)
+- **KOBİ:** 20 ayrı doküman (`YS-PR-03`, `YS-PR-04`, `YS-PR-06` birleştirilir)
+- **Kurumsal:** 23 ayrı doküman (tam ortak çekirdek)
+
+*(Not: Madde 5.1 Liderlik ve Taahhüt ile Madde 7.1 Kaynaklar ayrı şablon yerine `YS-FR-03` YGG tutanakları, bütçe/kadro kararları ve atama yazıları üzerinden kanıtlanır.)*
 
 ## Katman 2 — Ortak çerçeve, standarda özgü içerik (bağlı ama ayrı belgeler olabilir)
 
 Madde numarası ve üst düzey gereklilik (kriter belirle, değerlendir, işle, kaydet)
 ortaktır ama **neyin** değerlendirildiği standarttan standarda kökten değişir. Tek
-tabloya sıkıştırmayı zorlama; ortak bir "Risk ve Fırsat Yönetimi Çerçevesi"
-dokümanında kriterleri/ölçeği/rolleri bir kez tanımla, sonra her standardın kendi
-kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı sesle** yaz.
+tabloya sıkıştırmayı zorlama; ortak bir "Genel Risk ve Fırsat Yönetimi Çerçevesi"
+(`YS-PR-01`) dokümanında kriterleri/ölçeği/rolleri bir kez tanımla, sonra her
+standardın kendi kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı
+sesle** yaz.
 
 | Madde | Ortak olan | 27001 | 22301 | 27701 | 42001 | 20000-1 |
 |---|---|---|---|---|---|---|
@@ -54,11 +80,11 @@ kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı sesle** 
 | 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri |
 
 **42001'e özgü not:** ISO/IEC 42001 madde 6'ya ek olarak kendi Annex A'sı yanında
-**etki değerlendirmesi**yi risk değerlendirmesinden ayrı bir kayıt olarak ister
+**etki değerlendirmesini** risk değerlendirmesinden ayrı bir kayıt olarak ister
 (kuruluşa etki vs. kişilere/topluma etki). Bunu 27001'in tek risk envanteri
 kalıbına sıkıştırma — `iso-42001-dokuman-seti` skill'inin kendi ürettiği ayrı etki
-değerlendirmesi kaydını oldğu gibi bırak, yalnızca çerçeve (kriter, ölçek, rol)
-düzeyinde ortak dokümana bağla.
+değerlendirmesi kaydını olduğu gibi bırak, yalnızca çerçeve (kriter, ölçek, rol)
+düzeyinde ortak dokümana (`YS-PR-01`) bağla.
 
 ## Katman 3 — Neredeyse tamamen standarda özgü (Madde 8, ayrı belgeler)
 
@@ -80,9 +106,9 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
 ## Kararı hızlı vermek için
 
 1. Doküman "kim yapar, ne sıklıkla, nasıl kaydedilir" sorusuna standarttan
-   bağımsız aynı cevabı veriyorsa → **Katman 1, birleştir.**
+   bağımsız aynı cevabı veriyorsa → **Katman 1, birleştir (`YS-`).**
 2. Süreç zorunluluğu ortak ama girdi/çıktı verisi standarda göre kökten
-   değişiyorsa → **Katman 2, ortak çerçeve + ayrı kayıt seti, aynı sesle.**
+   değişiyorsa → **Katman 2, ortak çerçeve (`YS-PR-01`) + ayrı kayıt seti, aynı sesle.**
 3. Doküman doğrudan bir standardın kendi Ek A'sından, kendi teknik alanından
    doğuyorsa (SoA, BIA, DPIA, model kartı, hizmet kataloğu) → **Katman 3,
    ayrı doküman, standardın kendi öneki.**
@@ -93,4 +119,4 @@ yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata gizlenmi
 
 ## İklim değişikliği tadilatı (Amd 1:2024)
 
-Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. EYS'de bu iki ekleme **bir kez**, ortak Bağlam Analizi ve İlgili Taraflar Analizi'nde karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.
+Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. Entegre sistemde bu iki ekleme **bir kez**, ortak Bağlam ve İlgili Taraflar Analizi'nde (`YS-LS-01`) karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.

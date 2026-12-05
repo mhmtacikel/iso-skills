@@ -73,9 +73,9 @@ SADE_ESLEME = {
     "BGYS-PL-10": "BGYS-PL-03", "BGYS-PL-11": "BGYS-PL-14",
     "BGYS-PL-12": "BGYS-PL-04", "BGYS-PL-13": "BGYS-PL-14",
     "BGYS-PR-06": "BGYS-PL-09", "BGYS-PR-11": "BGYS-PL-04",
-    "BGYS-PR-12": "BGYS-PR-20", "BGYS-PR-13": "BGYS-PR-10",
+    "BGYS-PR-12": "BGYS-PR-20", "BGYS-PR-13": "YS-PR-07",
     "BGYS-PR-14": "BGYS-PR-16", "BGYS-PR-15": "BGYS-PR-19",
-    "BGYS-PR-17": "BGYS-PR-21", "BGYS-PR-22": "BGYS-PR-10",
+    "BGYS-PR-17": "YS-PR-02", "YS-PR-08": "YS-PR-07",
 }
 
 
@@ -172,7 +172,7 @@ def risk_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) 
                bilgi.get("kod_risk", "BGYS-FR-03"))
     k.bilgi_sayfasi(
         aciklama=("Madde 6.1.2 (risk değerlendirmesi), 6.1.3 (risk işleme), 8.2 ve 8.3 "
-                  "kapsamındaki ana kayıt. Risk kriterleri BGYS-PR-02 Risk Yönetimi "
+                  "kapsamındaki ana kayıt. Risk kriterleri YS-PR-01 Risk Yönetimi "
                   "Prosedürü'nde tanımlıdır."),
         kullanim_notu=("Yılda en az bir kez, ayrıca önemli değişiklik ve ciddi ihlal "
                        "olayı sonrasında güncellenir. 'Risk Sahibi Onayı' sütunu "
@@ -195,7 +195,7 @@ def risk_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) 
             isi_haritasi=["Risk Skoru", "Artık Risk"], durum_sutunu="Durum",
             bos_satir=60,
             notlar={"Risk Skoru": "Otomatik: Olasılık × Etki",
-                    "Risk Seviyesi": "≥15 Yüksek, 8–14 Orta, <8 Düşük (BGYS-PR-02'ye göre ayarlanır)",
+                    "Risk Seviyesi": "≥15 Yüksek, 8–14 Orta, <8 Düşük (YS-PR-01'ye göre ayarlanır)",
                     "Risk Sahibi Onayı": "Madde 6.1.3 f) — risk sahibi işleme planını onaylar ve artık riski kabul eder."})
     k.sayfa("Risk Kriterleri",
             ["Parametre", "Değer / Tanım", "Açıklama"],
@@ -270,7 +270,7 @@ def hedefler(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) -> str
 
 # ------------------------------------------------------------- dokuman listesi
 def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None) -> str:
-    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "BGYS-LS-04"))
+    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(
         aciklama="Madde 7.5.3 gereği yürürlükteki dokümante bilgilerin kontrol listesi.",
         kullanim_notu="Her yeni doküman ve revizyon burada kayıt altına alınır.")
@@ -299,7 +299,7 @@ def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None) -> 
 
 # ------------------------------------------------------------------ yetkinlik
 def yetkinlik(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "BGYS-LS-07"))
+    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YS-FR-01"))
     k.bilgi_sayfasi(
         aciklama="Madde 7.2 (yetkinlik) ve 7.3 (farkındalık) kapsamındaki kayıt.",
         kullanim_notu="İşe giriş, görev değişikliği ve yıllık eğitim planı sonrası güncellenir.")
@@ -324,7 +324,7 @@ def yetkinlik(bilgi: dict, cikti: str) -> str:
 # ----------------------------------------------------------------------- DOF
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
-               bilgi.get("kod_dof", "BGYS-FR-12"))
+               bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(
         aciklama="Madde 10.2 kapsamındaki uygunsuzluk ve düzeltici faaliyet kaydı.",
         kullanim_notu=("Kök neden analizi, benzer uygunsuzluk taraması ve etkinlik "
@@ -387,9 +387,9 @@ URETICILER = {
     "risk": (risk_envanteri, "BGYS-FR-03 Risk Envanteri ve Risk Isleme Plani.xlsx"),
     "varlik": (varlik_envanteri, "BGYS-LS-01 Varlik Envanteri.xlsx"),
     "hedef": (hedefler, "BGYS-FR-04 Bilgi Guvenligi Hedefleri.xlsx"),
-    "dokuman": (dokuman_listesi, "BGYS-LS-04 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "BGYS-LS-07 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "dof": (dof, "BGYS-FR-12 DOF Takip Formu.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
+    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
     "tetkik": (tetkik_programi, "BGYS-PN-03 Yillik Ic Tetkik Programi.xlsx"),
 }
 

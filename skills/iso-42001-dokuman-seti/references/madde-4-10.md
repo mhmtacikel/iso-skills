@@ -24,9 +24,9 @@ Ek A kontrolleri gerekçeyle hariç tutulabilir.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 4.1 | İç ve dış hususlar; **kuruluşun YZ ile ilgili rolü/rolleri**; **iklim değişikliğinin ilgili bir husus olup olmadığı** | YZYS-FR-01 Bağlam Analizi | "Bu sistemde üretici misiniz, müşteri mi? Yükümlülük farkını nasıl ele aldınız?" · "İklim değişikliğini değerlendirdiniz mi?" |
-| 4.2 | İlgili taraflar ve gereklilikleri; **ilgili tarafların iklimle ilgili gereklilikleri** | YZYS-LS-05 | "YZ sisteminizin kararına maruz kalan kişiler ilgili taraf listenizde var mı?" |
+| 4.2 | İlgili taraflar ve gereklilikleri; **ilgili tarafların iklimle ilgili gereklilikleri** | YS-LS-01 | "YZ sisteminizin kararına maruz kalan kişiler ilgili taraf listenizde var mı?" |
 | 4.3 **Z** | YZYS kapsamı; hangi YZ sistemleri, hangi yaşam döngüsü aşamaları | YZYS-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız YZ sistemi var mı, neden?" |
-| 4.4 | YZYS'nin kurulması ve sürekli iyileştirilmesi | YZYS-EK-01 | "Süreç haritanız?" |
+| 4.4 | YZYS'nin kurulması ve sürekli iyileştirilmesi | YS-EK-01 | "Süreç haritanız?" |
 
 ### İklim değişikliği — atlanırsa kesin bulgu
 
@@ -73,7 +73,7 @@ bu 42001'in ayırt edici beklentisidir.
 |---|---|---|
 | 5.1 | Üst yönetimin liderlik ve taahhüdü; YZ hedeflerinin stratejiyle uyumu | YGG tutanakları, bütçe, kaynak kararları |
 | 5.2 **Z** | **YZ politikası**: amaca uygun, hedeflere çerçeve, uygulanabilir gereklilikleri karşılama ve sürekli iyileştirme taahhüdü; dokümante, duyurulmuş, erişilebilir | YZYS-PL-01 |
-| 5.3 | Rol, sorumluluk ve yetkiler | YZYS-EK-01 §Roller, görev tanımları |
+| 5.3 | Rol, sorumluluk ve yetkiler | YS-EK-01 §Roller, görev tanımları |
 
 **Yazarken:** YZ politikası (Ek A.2.3 gereği) **diğer kurumsal politikalarla
 uyumlu** olmalı — bilgi güvenliği, kişisel veri, kalite, etik politikalarıyla
@@ -86,12 +86,12 @@ arar ve bulduğunda politikanın gerçekten yönetilmediği sonucuna varır.
 
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
-| 6.1.1 | Risk ve fırsatların belirlenmesi; **tek bir risk kriteri seti** | YZYS-PR-01 | "Kabul edilebilir ve edilemez riski nasıl ayırıyorsunuz?" |
-| 6.1.2 **Z** | **YZ risk değerlendirmesi**: risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama, analiz, değerlendirme; **süreç hakkında yazılı bilgi** | YZYS-PR-01 + YZYS-FR-03 | "Risk kabul kriteriniz nedir?" |
+| 6.1.1 | Risk ve fırsatların belirlenmesi; **tek bir risk kriteri seti** | YS-PR-01 | "Kabul edilebilir ve edilemez riski nasıl ayırıyorsunuz?" |
+| 6.1.2 **Z** | **YZ risk değerlendirmesi**: risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama, analiz, değerlendirme; **süreç hakkında yazılı bilgi** | YS-PR-01 + YZYS-FR-03 | "Risk kabul kriteriniz nedir?" |
 | 6.1.3 **Z** | **YZ risk işleme**: seçenekler, kontroller, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, risk sahibi onayı | YZYS-LS-01 SoA + risk işleme planı | "SoA'daki bu kontrol neden gerekli? Hangi riskten geliyor?" |
 | 6.1.4 **Z** | **YZ sistemi etki değerlendirmesi süreci** — kişiler, kişi grupları ve toplum üzerindeki potansiyel sonuçların değerlendirilmesi | YZYS-PR-02 + YZYS-FR-04 | "Bu sistem kime zarar verebilir? Nasıl değerlendirdiniz?" |
 | 6.2 **Z** | YZ hedefleri: ölçülebilir, izlenen, duyurulan, güncellenen; **hedefe ulaşma planı** | YZYS-FR-02 | "Bu yılki YZ hedefleriniz ve mevcut durumunuz?" |
-| 6.3 | Değişikliklerin planlı yapılması — **altı unsur** | YZYS-PR-13 | "Son model güncellemesinde geri alma planınız neydi?" |
+| 6.3 | Değişikliklerin planlı yapılması — **altı unsur** | YS-PR-02 | "Son model güncellemesinde geri alma planınız neydi?" |
 
 **6.1.4 diğer hiçbir Annex SL standardında yoktur.** Bu madde 42001'in varlık
 sebebidir; ayrıntı için `etki-degerlendirmesi.md` dosyasını oku. Risk
@@ -146,10 +146,10 @@ en azından bu altı başlıklı bir bölüm üret.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 7.1 | Kaynaklar | Bütçe, kadro, hesaplama kaynağı envanteri |
-| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | YZYS-LS-07 Yetkinlik Matrisi |
+| 7.2 **Z** | Yetkinlik ve **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi |
 | 7.3 | Farkındalık: politika, katkı, uygunsuzluğun sonuçları | YZYS-PN-02 |
 | 7.4 | İletişim: ne, ne zaman, kime, nasıl | YZYS-PN-04 İletişim Planı |
-| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | YZYS-PR-14 |
+| 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol | YS-PR-05 |
 
 **Yazarken:** 7.2 yetkinlik 42001'de özel ağırlık taşır — YZ yetkinliği yalnızca
 teknik değildir. Etki değerlendirmesi yapacak kişinin etik, hukuk ve alan
@@ -193,9 +193,9 @@ adlandırılmalı, tespit yöntemi ve müdahale eşiği yazılmalıdır.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 9.1 **Z** | İzleme, ölçme, analiz ve değerleme: ne, yöntem, ne zaman, kim; **sonuçların kaydı** | YZYS-FR-02 + izleme raporları |
-| 9.2.1–9.2.2 **Z** | İç tetkik ve tetkik programı; **tetkikçi yetkinliği ve bağımsızlığı**; sonuçların raporlanması | YZYS-PR-15 + YZYS-PN-03 |
-| 9.3.2 | YGG girdileri: önceki YGG, değişen hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları, hedeflere ulaşma), ilgili taraf geri bildirimi, risk değerlendirme sonuçları, **etki değerlendirme sonuçları**, iyileştirme fırsatları | YZYS-FR-06 |
-| 9.3.3 **Z** | Kararlar ve **sonuçların kaydı** | YZYS-FR-06 |
+| 9.2.1–9.2.2 **Z** | İç tetkik ve tetkik programı; **tetkikçi yetkinliği ve bağımsızlığı**; sonuçların raporlanması | YS-PR-07 + YZYS-PN-03 |
+| 9.3.2 | YGG girdileri: önceki YGG, değişen hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları, hedeflere ulaşma), ilgili taraf geri bildirimi, risk değerlendirme sonuçları, **etki değerlendirme sonuçları**, iyileştirme fırsatları | YS-FR-03 |
+| 9.3.3 **Z** | Kararlar ve **sonuçların kaydı** | YS-FR-03 |
 
 **Yazarken:** 9.1'de YZ'ye özgü izleme metrikleri ayrılmalı: model performansı
 (doğruluk, gecikme), **adillik metrikleri**, model kayması (drift) göstergeleri,
@@ -207,7 +207,7 @@ performans izleyen bir ölçüm sistemi 42001'in beklentisini karşılamaz.
 - **Yetkinlik** — YZYS tetkikçisi neyi bilmek zorunda? Yönetim sistemi tetkik
   tekniği yetmez; YZ yaşam döngüsü, veri yönetişimi ve etki değerlendirmesi
   mantığı da gerekir. Tetkikçi yetkinlik kriterini PR-15'te yaz, kanıtını
-  YZYS-LS-07'ye bağla.
+  YS-FR-01'ye bağla.
 - **Bağımsızlık** — tetkikçi, tetkik ettiği faaliyetten sorumlu olamaz. Modeli
   geliştiren kişi o modelin tetkikini yapamaz. Küçük kuruluşta çözüm çapraz
   tetkik veya dış kaynaktır; prosedürde hangisinin kullanılacağı yazılmalıdır.
@@ -223,7 +223,7 @@ için `assets/denetim_sorulari_42001.json` doğrudan kullanılabilir.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 10.1 | Sürekli iyileştirme: YZYS'nin uygunluğu, yeterliliği ve etkinliği | YGG kararları, iyileştirme kayıtları |
-| 10.2 **Z** | Uygunsuzluk ve düzeltici faaliyet: tepki, kök neden, benzerinin araştırılması, etkinlik gözden geçirmesi; **kayıt** | YZYS-PR-16 + YZYS-FR-05 |
+| 10.2 **Z** | Uygunsuzluk ve düzeltici faaliyet: tepki, kök neden, benzerinin araştırılması, etkinlik gözden geçirmesi; **kayıt** | YS-PR-09 + YS-FR-04 |
 
 > **Numaralandırma uyarısı.** Bazı belgelendirme kuruluşlarının tetkik kontrol
 > listeleri sürekli iyileştirmeyi 10.3 olarak numaralandırır. Denetim öncesi

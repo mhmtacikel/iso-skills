@@ -44,7 +44,7 @@ hariç tutulamaz. Hariç tutma gerekçesi hem 'neden uygulanabilir değil' hem d
 
 | Kontrol | Başlık | İlgili doküman | Denetimde istenen kanıt |
 |---|---|---|---|
-| A.3.2 | YZ rolleri ve sorumlulukları | YZYS-EK-01 §Roller, YZYS-FR-01 Görev Tanımları | Organizasyon şeması, YZ sorumlusu ataması, RACI matrisi |
+| A.3.2 | YZ rolleri ve sorumlulukları | YS-EK-01 §Roller, YZYS-FR-01 Görev Tanımları | Organizasyon şeması, YZ sorumlusu ataması, RACI matrisi |
 | A.3.3 | Endişelerin raporlanması | YZYS-PR-09 Endişe Bildirim Prosedürü | Bildirim kanalı kanıtı, gelen bildirim kayıtları, gizlilik güvencesi |
 
 ## A.4 — YZ sistemleri için kaynaklar
@@ -55,7 +55,7 @@ hariç tutulamaz. Hariç tutma gerekçesi hem 'neden uygulanabilir değil' hem d
 | A.4.3 | Veri kaynakları | YZYS-LS-03 Veri Kaynakları Envanteri | Veri seti listesi, kaynak, izin/lisans durumu |
 | A.4.4 | Araç ve donanım kaynakları | YZYS-LS-02 §Araç ve Donanım | Kullanılan çerçeve, kütüphane, GPU/hesaplama kaynağı listesi |
 | A.4.5 | Sistem ve bilgi işlem kaynakları | YZYS-LS-02 §Sistem ve Bilgi İşlem | Eğitim/çıkarım altyapısı, kapasite kayıtları |
-| A.4.6 | İnsan kaynakları | YZYS-LS-07 Yetkinlik Matrisi | YZ yetkinlik gereksinimleri, eğitim kayıtları |
+| A.4.6 | İnsan kaynakları | YS-FR-01 Yetkinlik Matrisi | YZ yetkinlik gereksinimleri, eğitim kayıtları |
 
 ## A.5 — YZ sistemlerinin etkilerinin değerlendirilmesi
 
@@ -74,8 +74,8 @@ hariç tutulamaz. Hariç tutma gerekçesi hem 'neden uygulanabilir değil' hem d
 | A.6.1.2 | YZ sisteminin sorumlu geliştirilmesi için hedefler | YZYS-PL-02 Sorumlu YZ Geliştirme Hedefleri | Adillik, şeffaflık, güvenlik, açıklanabilirlik hedefleri ve ölçümleri |
 | A.6.1.3 | YZ sorumlu sistem tasarımı ve geliştirme süreçleri | YZYS-PR-03 Sorumlu Tasarım ve Geliştirme Prosedürü | Tasarım gözden geçirme kayıtları, etik kontrol noktaları |
 | **A.6.2** | *YZ sistem yaşam döngüsü* (alt grup) | | |
-| A.6.2.2 | YZ sistem gereklilikleri ve özellikleri | YZYS-FR-05 YZ Sistem Gereksinim Formu | Fonksiyonel ve fonksiyonel olmayan gereksinimler, kabul kriterleri |
-| A.6.2.3 | YZ sistem tasarımı ve geliştirmesinin dokümantasyonu | YZYS-FR-06 Tasarım ve Geliştirme Dokümantasyonu | Mimari, model seçim gerekçesi, hiperparametre kayıtları |
+| A.6.2.2 | YZ sistem gereklilikleri ve özellikleri | YS-FR-04 YZ Sistem Gereksinim Formu | Fonksiyonel ve fonksiyonel olmayan gereksinimler, kabul kriterleri |
+| A.6.2.3 | YZ sistem tasarımı ve geliştirmesinin dokümantasyonu | YS-FR-03 Tasarım ve Geliştirme Dokümantasyonu | Mimari, model seçim gerekçesi, hiperparametre kayıtları |
 | A.6.2.4 | YZ sistem doğrulaması ve geçerliliği | YZYS-PR-04 Doğrulama ve Geçerleme Prosedürü | Test planı, performans metrikleri, yanlılık testi sonuçları |
 | A.6.2.5 | YZ sisteminin devreye alınması | YZYS-PR-05 Devreye Alma Prosedürü | Dağıtım planı, kabul onayı, geri alma planı |
 | A.6.2.6 | YZ sistemi işletimi ve izlenmesi | YZYS-PR-06 İşletim ve İzleme Prosedürü | İzleme metrikleri, model kayması (drift) takibi, uyarı kayıtları |
@@ -133,7 +133,7 @@ maddelerdir. Doküman üretirken her birinin karşılığını açıkça yaz.
 | A.4.3 | **Merkezi veri envanteri** · eğitim/doğrulama/test/üretim **kategorizasyonu** · **etiketleme** · **saklama ve imha politikası** | YZYS-LS-03 + YZYS-PR-07 |
 | A.4.4 | Kullanılan **makine öğrenmesi model tiplerinin** dokümante edilmesi; veri hazırlama araçlarının ayrıca sayılması | YZYS-LS-02 |
 | A.4.5 | Donanımın **maliyet ve çevresel etkisinin nicelendirilmesi**; gelecekteki kaynak ihtiyacı projeksiyonu | YZYS-LS-02 §Hesaplama — 4.1 iklim ve A.5.5 ile bağlanır |
-| A.4.6 | Yetkinliğin **yaşam döngüsü aşaması bazında** eşlenmesi (geliştirme, devreye alma, işletim, değişiklik, bakım, transfer, hizmetten çıkarma, doğrulama, entegrasyon) | YZYS-LS-07 |
+| A.4.6 | Yetkinliğin **yaşam döngüsü aşaması bazında** eşlenmesi (geliştirme, devreye alma, işletim, değişiklik, bakım, transfer, hizmetten çıkarma, doğrulama, entegrasyon) | YS-FR-01 |
 | A.5.2 | Etki değerlendirmesinin **hangi koşullarda** yapılacağının ve **hangi unsurları içereceğinin** belirlenmiş olması | YZYS-PR-02 §Tetikleyiciler |
 | A.5.3 | **Olumlu etkiler** · **öngörülebilir hatalar** · **demografik gruplar** · **sistem karmaşıklığı** · **istihdam ve beceri etkisi** · **saklama süresi** | `etki-degerlendirmesi.md` §3 |
 | A.5.4 | **Erişilebilirlik** ve **insan hakları** alanlarının ayrı değerlendirilmesi | YZYS-FR-04 §3a |
@@ -147,7 +147,7 @@ maddelerdir. Doküman üretirken her birinin karşılığını açıkça yaz.
 | A.7.2 | Veri tarafında **şeffaflık ve açıklanabilirlik önlemleri**; **doğruluk ve bütünlüğün korunması**; eğitim verisinin **temsil ediciliği** | YZYS-PR-07 |
 | A.7.5 | Köken kaydının **oluşturma, güncelleme, aktarım, soyutlama, doğrulama ve kontrolün devri** adımlarını içermesi | YZYS-LS-03 §Köken |
 | A.8.2 | Kullanıcıya verilen bilginin **eksiksiz, güncel ve doğru olduğunun doğrulanması** | YZYS-FR-09 |
-| A.8.3 | Bildirimlerin **kayda geçirilmesi, kategorize edilmesi, gözden geçirilmesi** ve gerektiğinde **düzeltici faaliyete dönüşmesi** | YZYS-PR-08 + YZYS-FR-05 bağlantısı |
+| A.8.3 | Bildirimlerin **kayda geçirilmesi, kategorize edilmesi, gözden geçirilmesi** ve gerektiğinde **düzeltici faaliyete dönüşmesi** | YZYS-PR-08 + YS-FR-04 bağlantısı |
 | A.8.4 | İletilecek **olay tipleri**, **bildirim süresi** ve **iletilecek ayrıntıların** önceden belirlenmiş olması | YZYS-PR-10 |
 | A.9.3 | Hedefler tanımlanırken **etki değerlendirmesi sonuçlarının**, özellikle insan gözetimi açısından, dikkate alınması | YZYS-PL-03 — FR-04'e atıf zorunlu |
 | A.9.4 | Amaçlanan kullanıma uygunluğu **göstermek için olay günlüğü tutulması** | YZYS-PR-06 + YZYS-FR-10 |

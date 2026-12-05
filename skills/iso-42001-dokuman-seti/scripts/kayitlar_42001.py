@@ -422,7 +422,7 @@ def endise(bilgi: dict, cikti: str) -> str:
 
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
-               bilgi.get("kod_dof", "YZYS-FR-05"))
+               bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(aciklama="Madde 10.2 kapsamındaki kayıt.")
     k.sayfa("DÖF Takip",
             ["DÖF No", "Tespit Tarihi", "Kaynak", "Uygunsuzluk Tanımı", "İlgili Madde",
@@ -500,7 +500,7 @@ def politika_uyum(bilgi: dict, cikti: str) -> str:
 
 
 def dokuman_listesi(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YZYS-LS-09"))
+    k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(aciklama="Madde 7.5.3 gereği dokümante bilgilerin kontrol listesi.")
     k.sayfa("İç Dokümanlar",
             ["Doküman No", "Doküman Adı", "Tip", "Revizyon", "Yayın Tarihi",
@@ -516,7 +516,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
 
 
 def yetkinlik(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YZYS-LS-07"))
+    k = _kayit(bilgi, "Yetkinlik ve Eğitim Matrisi", bilgi.get("kod_yet", "YS-FR-01"))
     k.bilgi_sayfasi(
         aciklama="Madde 7.2, 7.3 ve Ek A.4.6 kapsamındaki kayıt.",
         kullanim_notu=("YZ yetkinliği yalnızca teknik değildir. Etki değerlendirmesi "
@@ -559,7 +559,7 @@ def soru_bankasi(bilgi: dict, cikti: str) -> str:
                          "", "", "", "", "", "", "", "Açık"])
 
     k = _kayit(bilgi, "Denetim Soru Bankası ve Öz Değerlendirme",
-               bilgi.get("kod_soru", "YZYS-FR-14"))
+               bilgi.get("kod_soru", "YS-FR-02"))
     k.bilgi_sayfasi(
         aciklama=("Belgelendirme kuruluşu tetkik kontrol listesinden uyarlanmış "
                   f"{sum(len(b['sorular']) for b in veri['bolumler'])} denetçi sorusu. "
@@ -671,7 +671,7 @@ def raci(bilgi: dict, cikti: str) -> str:
                 for i, (ad, ref) in enumerate(RACI_FAALIYETLER, start=1)]
 
     k = _kayit(bilgi, "YZYS Rol ve Sorumluluk (RACI) Matrisi",
-               bilgi.get("kod_raci", "YZYS-LS-11"))
+               bilgi.get("kod_raci", "YS-LS-02"))
     k.bilgi_sayfasi(
         aciklama=("Madde 5.3 ve Ek A.3.2 kapsamındaki rol ve sorumluluk kaydı. "
                   "A.3.2 rol tanımlarının şu on alanı kapsamasını ister: risk yönetimi, "
@@ -701,14 +701,14 @@ URETICILER = {
     "saglayici": (saglayici, "YZYS-LS-06 Ucuncu Taraf ve Model Saglayici Envanteri.xlsx"),
     "olay": (olay, "YZYS-FR-12 YZ Olay Kayit Defteri.xlsx"),
     "endise": (endise, "YZYS-FR-13 Endise Bildirim Kayit Formu.xlsx"),
-    "dof": (dof, "YZYS-FR-05 DOF Takip Formu.xlsx"),
+    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
     "zincir": (zincir, "YZYS-FR-15 Cift Zincir Kontrolu.xlsx"),
     "politika": (politika_uyum, "YZYS-LS-08 Politika Uyum Matrisi.xlsx"),
-    "dokuman": (dokuman_listesi, "YZYS-LS-09 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "YZYS-LS-07 Yetkinlik ve Egitim Matrisi.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
     "soru_bankasi": (soru_bankasi, "Denetim-Soru-Bankasi.xlsx"),
     "yasal": (yasal_uyum, "YZYS-LS-10 Yasal Uyum ve Yukumluluk Matrisi.xlsx"),
-    "raci": (raci, "YZYS-LS-11 Rol ve Sorumluluk RACI Matrisi.xlsx"),
+    "raci": (raci, "YS-LS-02 Rol ve Sorumluluk RACI Matrisi.xlsx"),
 }
 
 
