@@ -30,6 +30,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hafiza  # noqa: E402
 from ys_xlsx import YSKayit  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
@@ -66,7 +67,10 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    standart=STANDART[bilgi.get("surum", "2025")], sistem="KVYS",
                    revizyon=bilgi.get("revizyon", "00"), tarih=bilgi.get("tarih", ""),
                    gizlilik=bilgi.get("gizlilik", "İç Kullanım"),
-                   hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""))
+                   hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""),
+                   sahip_rol=bilgi.get("sahip_rol", ""),
+                   saklama_suresi=bilgi.get("saklama_suresi", ""),
+                   durum=bilgi.get("durum", "Taslak"))
 
 
 def _kontroller() -> dict:
@@ -821,11 +825,39 @@ VARSAYILAN = ("envanter,soa,risk,dpia,basvuru,saklama,aktarim,ihlal,riza,ifsa,"
               "altyuklenici,hedef,dof,yetkinlik,dokuman,zincir,kvkk")
 
 
+def _utf8_konsol() -> None:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            try:
+                akis.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+class _ArgParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        print(f"HATA: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+def _profil_27701_surum(profil: dict) -> str | None:
+    standartlar = profil.get("standartlar")
+    if isinstance(standartlar, list):
+        for st in standartlar:
+            if isinstance(st, dict) and "27701" in str(st.get("kod", "")):
+                surum = str(st.get("surum", "")).strip()
+                if surum in ("2019", "2025"):
+                    return surum
+    return None
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="KVYS Excel kayitlarini uretir.")
-    ap.add_argument("--kurulus", required=True)
+    _utf8_konsol()
+    ap = _ArgParser(description="KVYS Excel kayitlarini uretir.")
+    ap.add_argument("--kurulus", default="")
+    ap.add_argument("--profil", default=None, help="proje_profili.json dosya yolu")
     ap.add_argument("--cikti", required=True)
-    ap.add_argument("--surum", choices=["2019", "2025"], default="2025",
+    ap.add_argument("--surum", choices=["2019", "2025"], default=None,
                     help="27701 surumu. SoA numaralandirmasini ve kontrol setini belirler.")
     ap.add_argument("--rol", choices=["sorumlu", "isleyen", "her-ikisi"],
                     default="her-ikisi", help="Kurulusun rolu.")
@@ -835,13 +867,36 @@ def main() -> None:
     ap.add_argument("--onaylayan", default="")
     ap.add_argument("--hangi", default=VARSAYILAN,
                     help="Uretilecek kayitlar. Gecis analizi icin 'gecis' ekleyin.")
+    ap.add_argument("--sade", action="store_true", help="Sadelestirilmis set modu")
     a = ap.parse_args()
 
-    bilgi = dict(kurulus=a.kurulus, tarih=a.tarih, revizyon=a.revizyon,
+    profil = None
+    olcek = None
+    if a.profil:
+        try:
+            profil = hafiza.profil_oku(a.profil)
+            olcek = hafiza.olcek_hesapla(profil)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"HATA: Profil okunamadı: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+
+    kurulus = a.kurulus
+    if not kurulus and profil is not None:
+        firma = profil.get("firma") if isinstance(profil.get("firma"), dict) else {}
+        unvan = firma.get("unvan")
+        if isinstance(unvan, str):
+            kurulus = unvan.strip()
+    if not kurulus:
+        print("HATA: --kurulus veya --profil (firma.unvan dolu) verilmelidir.", file=sys.stderr)
+        raise SystemExit(1)
+
+    surum = a.surum or (_profil_27701_surum(profil) if profil is not None else None) or "2025"
+    sade = a.sade or (olcek == "mikro")
+    bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
-                 surum=a.surum, rol=a.rol)
+                 surum=surum, rol=a.rol, sade=sade)
     os.makedirs(a.cikti, exist_ok=True)
-    print(f"Sürüm: {a.surum} | Rol: {a.rol}")
+    print(f"Sürüm: {surum} | Rol: {a.rol}")
     for ad in [x.strip() for x in a.hangi.split(",") if x.strip()]:
         if ad not in URETICILER:
             print(f"  ! bilinmeyen: {ad}")

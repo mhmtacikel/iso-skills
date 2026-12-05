@@ -37,6 +37,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hafiza  # noqa: E402
 from ys_xlsx import YSKayit  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +52,10 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    tarih=bilgi.get("tarih", ""),
                    gizlilik=bilgi.get("gizlilik", "İç Kullanım"),
                    hazirlayan=bilgi.get("hazirlayan", ""),
-                   onaylayan=bilgi.get("onaylayan", ""))
+                   onaylayan=bilgi.get("onaylayan", ""),
+                   sahip_rol=bilgi.get("sahip_rol", ""),
+                   saklama_suresi=bilgi.get("saklama_suresi", ""),
+                   durum=bilgi.get("durum", "Taslak"))
 
 
 def _annex() -> list:
@@ -389,9 +393,26 @@ URETICILER = {
 }
 
 
+def _utf8_konsol() -> None:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            try:
+                akis.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+class _ArgParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        print(f"HATA: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="BGYS Excel kayitlarini uretir.")
-    ap.add_argument("--kurulus", required=True)
+    _utf8_konsol()
+    ap = _ArgParser(description="BGYS Excel kayitlarini uretir.")
+    ap.add_argument("--kurulus", default="")
+    ap.add_argument("--profil", default=None, help="proje_profili.json dosya yolu")
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--tarih", default="")
     ap.add_argument("--revizyon", default="00")
@@ -404,7 +425,28 @@ def main() -> None:
                          "karsiliklarina cevrilir (var olmayan dokumana atif olmaz).")
     a = ap.parse_args()
 
-    bilgi = dict(kurulus=a.kurulus, tarih=a.tarih, revizyon=a.revizyon,
+    profil = None
+    olcek = None
+    if a.profil:
+        try:
+            profil = hafiza.profil_oku(a.profil)
+            olcek = hafiza.olcek_hesapla(profil)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"HATA: Profil okunamadı: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+
+    kurulus = a.kurulus
+    if not kurulus and profil is not None:
+        firma = profil.get("firma") if isinstance(profil.get("firma"), dict) else {}
+        unvan = firma.get("unvan")
+        if isinstance(unvan, str):
+            kurulus = unvan.strip()
+    if not kurulus:
+        print("HATA: --kurulus veya --profil (firma.unvan dolu) verilmelidir.", file=sys.stderr)
+        raise SystemExit(1)
+
+    sade = a.sade or (olcek == "mikro")
+    bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan, gizlilik=a.gizlilik)
     os.makedirs(a.cikti, exist_ok=True)
     for ad in [x.strip() for x in a.hangi.split(",") if x.strip()]:
@@ -412,7 +454,7 @@ def main() -> None:
             print(f"  ! bilinmeyen: {ad}")
             continue
         fn, dosya = URETICILER[ad]
-        ek = {"sade": True} if (ad == "soa" and a.sade) else {}
+        ek = {"sade": True} if (ad == "soa" and sade) else {}
         print(" ->", fn(bilgi, os.path.join(a.cikti, dosya), **ek))
 
 

@@ -29,6 +29,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hafiza  # noqa: E402
 from ys_xlsx import YSKayit  # noqa: E402
 
 STANDART = "TS EN ISO 45001:2018 (+ Amd 1:2024)"
@@ -73,7 +74,10 @@ def _kayit(bilgi, anahtar):
                    standart=STANDART, sistem="İSG Yönetim Sistemi",
                    revizyon=bilgi.get("revizyon", "00"), tarih=bilgi.get("tarih", ""),
                    gizlilik=bilgi.get("gizlilik", "İç Kullanım"),
-                   hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""))
+                   hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""),
+                   sahip_rol=bilgi.get("sahip_rol", ""),
+                   saklama_suresi=bilgi.get("saklama_suresi", ""),
+                   durum=bilgi.get("durum", "Taslak"))
 
 
 def _dosya(bilgi, anahtar, cikti):
@@ -542,27 +546,81 @@ URETICI = {"risk": risk, "riskfirsat": riskfirsat, "baglam": baglam, "yasal": ya
            "katilim": katilim, "acil": acil, "kimyasal": kimyasal, "ekipman": ekipman}
 
 
+def _utf8_konsol() -> None:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            try:
+                akis.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+class _ArgParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        print(f"HATA: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--kurulus", required=True)
+    _utf8_konsol()
+    ap = _ArgParser()
+    ap.add_argument("--kurulus", default="")
+    ap.add_argument("--profil", default=None, help="proje_profili.json dosya yolu")
     ap.add_argument("--cikti", required=True)
     ap.add_argument("--tarih", default="")
     ap.add_argument("--hazirlayan", default="")
     ap.add_argument("--onaylayan", default="")
     ap.add_argument("--yontem", default="l-matris", choices=["l-matris", "fine-kinney"])
-    ap.add_argument("--tehlike-sinifi", default="[DOLDURULACAK]")
+    ap.add_argument("--tehlike-sinifi", default=None)
     ap.add_argument("--onek", default="İSGYS")
     ap.add_argument("--kodlar", default="{}", help='JSON: {"risk": "1000-11-FR-022", ...}')
     ap.add_argument("--hangi", default="", help="virgüllü anahtar listesi; boşsa hepsi")
     ap.add_argument("--sade", action="store_true", help="küçük kuruluş: yardımcı kayıtları atla")
     a = ap.parse_args()
-    bilgi = dict(kurulus=a.kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
-                 yontem=a.yontem, tehlike_sinifi=a.tehlike_sinifi, onek=a.onek,
-                 kodlar=json.loads(a.kodlar))
+
+    profil = None
+    olcek = None
+    if a.profil:
+        try:
+            profil = hafiza.profil_oku(a.profil)
+            olcek = hafiza.olcek_hesapla(profil)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"HATA: Profil okunamadı: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+
+    firma = profil.get("firma") if (profil is not None and isinstance(profil.get("firma"), dict)) else {}
+    kurulus = a.kurulus
+    if not kurulus and isinstance(firma.get("unvan"), str):
+        kurulus = firma["unvan"].strip()
+    if not kurulus:
+        print("HATA: --kurulus veya --profil (firma.unvan dolu) verilmelidir.", file=sys.stderr)
+        raise SystemExit(1)
+
+    tehlike_sinifi = a.tehlike_sinifi
+    if tehlike_sinifi is None:
+        ts = firma.get("tehlike_sinifi")
+        tehlike_sinifi = ts.strip() if isinstance(ts, str) and ts.strip() else "[DOLDURULACAK]"
+
+    try:
+        kodlar = json.loads(a.kodlar)
+        if not isinstance(kodlar, dict):
+            raise ValueError("--kodlar JSON nesnesi olmalı")
+    except (json.JSONDecodeError, ValueError) as exc:
+        print(f"HATA: Geçersiz --kodlar: {exc}", file=sys.stderr)
+        raise SystemExit(1)
+
+    sade = a.sade or (olcek == "mikro")
+    bilgi = dict(kurulus=kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
+                 yontem=a.yontem, tehlike_sinifi=tehlike_sinifi, onek=a.onek,
+                 kodlar=kodlar)
     secim = [x.strip() for x in a.hangi.split(",") if x.strip()] or list(URETICI)
-    if a.sade:
+    if sade:
         secim = [x for x in secim if x not in SADE_DISI]
+    os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
+        if anahtar not in URETICI:
+            print(f"  ! bilinmeyen: {anahtar}")
+            continue
         print(URETICI[anahtar](bilgi, _dosya(bilgi, anahtar, a.cikti)))
 
 

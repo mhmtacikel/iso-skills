@@ -21,7 +21,7 @@ import sys
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KAYNAK = os.path.join(KOK, "_ortak", "scripts")
 ORTAK = ["ys_docx.py", "ys_sablon.py", "iskeletler.json", "ys_xlsx.py", "sablon_analiz.py",
-         "tutarlilik_tarama.py"]
+         "tutarlilik_tarama.py", "hafiza.py"]
 
 
 def main() -> int:

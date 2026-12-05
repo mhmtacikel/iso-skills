@@ -63,10 +63,12 @@ KENAR = Border(left=_ince, right=_ince, top=_ince, bottom=_ince)
 class YSKayit:
     def __init__(self, kurulus: str, ad: str, kod: str, standart: str = "",
                  sistem: str = "", revizyon: str = "00", tarih: str = "",
-                 gizlilik: str = "İç Kullanım", hazirlayan: str = "", onaylayan: str = ""):
+                 gizlilik: str = "İç Kullanım", hazirlayan: str = "", onaylayan: str = "",
+                 sahip_rol: str = "", saklama_suresi: str = "", durum: str = "Taslak"):
         self.meta = dict(kurulus=kurulus, ad=ad, kod=kod, standart=standart, sistem=sistem,
                          revizyon=revizyon, tarih=tarih, gizlilik=gizlilik,
-                         hazirlayan=hazirlayan, onaylayan=onaylayan)
+                         hazirlayan=hazirlayan, onaylayan=onaylayan,
+                         sahip_rol=sahip_rol, saklama_suresi=saklama_suresi, durum=durum)
         self.wb = Workbook()
         self.wb.remove(self.wb.active)
 
@@ -90,7 +92,10 @@ class YSKayit:
             ("Yönetim Sistemi", m["sistem"]),
             ("Revizyon No", m["revizyon"]),
             ("Yayın / Revizyon Tarihi", m["tarih"]),
+            ("Durum", m["durum"]),
             ("Gizlilik Derecesi", m["gizlilik"]),
+            ("Sahip (Rol)", m["sahip_rol"]),
+            ("Saklama Süresi", m["saklama_suresi"]),
             ("Hazırlayan", m["hazirlayan"]),
             ("Onaylayan", m["onaylayan"]),
         ]

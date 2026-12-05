@@ -95,16 +95,25 @@ def test_olc_turkce_yol_ve_bulgu_sayimi(tmp_path: Path):
     assert o["uyari"] == 0
 
 
-def test_olc_json_bulgu_say_v3_uyumu():
-    assert olc_mod._json_bulgu_say({"bloker": 2, "uyari": 5}) == (2, 5)
-    assert olc_mod._json_bulgu_say({"ozet": {"bloker": 1, "uyari": 3}}) == (1, 3)
-    assert olc_mod._json_bulgu_say({
-        "bulgular": [
-            {"seviye": "bloker", "mesaj": "kirik kod"},
-            {"seviye": "uyari", "mesaj": "klishe"},
-            {"seviye": "uyari", "mesaj": "olculemez"},
-        ]
-    }) == (1, 2)
+def test_olc_json_bulgu_say_v3_semasi():
+    sonuc = {
+        "dosya_sayisi": 2,
+        "kodlu": 2,
+        "yol_gosterici": 0,
+        "bloker": {
+            "6 Kirik dokuman kodu atfi": ["a.docx: BGYS-PR-99 sette yok"],
+            "4 Olculemez ifade": ["a.docx: 'düzenli olarak'", "b.docx: 'zamanında'"],
+        },
+        "uyari": {
+            "3 Yasakli klishe": ["a.docx: 'titizlikle'"],
+            "17 Jenerik bolum": ["b.docx [1. Amaç]: profil terimlerinden hicbiri gecmiyor"],
+        },
+        "bosluk": {
+            "a.docx": {"DOLDURULACAK": 3},
+        },
+    }
+    assert olc_mod._json_bulgu_say(sonuc) == (3, 2)
+    assert olc_mod._json_bulgu_say({"bloker": {}, "uyari": {}, "bosluk": {"a.docx": {"ÖRNEK": 1}}}) == (0, 0)
 
 
 def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):

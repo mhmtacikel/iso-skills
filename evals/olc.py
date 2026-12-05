@@ -33,50 +33,17 @@ ISKELET_BASLIKLAR = {
 }
 ATLANACAK_DIZINLER = {"_to_delete", "__pycache__", ".git", ".claude", ".agents"}
 BELGE_UZANTILARI = {".docx", ".xlsx", ".xlsm"}
-V2_BULGU_BASLIK_RE = re.compile(r"^###\s+\d+\s+.+?—\s*(\d+)\s*$", re.MULTILINE)
 
 
-def _sayi(deger: Any) -> int:
-    if isinstance(deger, bool):
-        return int(deger)
-    if isinstance(deger, int):
-        return deger
-    if isinstance(deger, (list, tuple)):
-        return len(deger)
-    if isinstance(deger, dict):
-        toplam = 0
-        for v in deger.values():
-            toplam += _sayi(v)
-        return toplam
-    return 0
+def _kategori_say(bolum: Any) -> int:
+    if not isinstance(bolum, dict):
+        return 0
+    return sum(len(satirlar) for satirlar in bolum.values() if isinstance(satirlar, list))
 
 
 def _json_bulgu_say(veri: dict[str, Any]) -> tuple[int, int]:
-    """v3 tutarlilik_tarama.py JSON ciktisindan (bloker, uyari) sayilarini okur."""
-    if "bloker" in veri or "uyari" in veri:
-        return _sayi(veri.get("bloker", 0)), _sayi(veri.get("uyari", 0))
-    if "bloker_sayisi" in veri or "uyari_sayisi" in veri:
-        return _sayi(veri.get("bloker_sayisi", 0)), _sayi(veri.get("uyari_sayisi", 0))
-    ozet = veri.get("ozet")
-    if isinstance(ozet, dict) and ("bloker" in ozet or "uyari" in ozet):
-        return _sayi(ozet.get("bloker", 0)), _sayi(ozet.get("uyari", 0))
-    bulgular = veri.get("bulgular")
-    if isinstance(bulgular, list):
-        bloker = sum(1 for b in bulgular if isinstance(b, dict) and b.get("seviye") == "bloker")
-        uyari = sum(1 for b in bulgular if isinstance(b, dict) and b.get("seviye") == "uyari")
-        if bloker or uyari:
-            return bloker, uyari
-        return len(bulgular), 0
-    if isinstance(bulgular, dict):
-        return _sayi(bulgular), 0
-    return 0, 0
-
-
-def _v2_bulgu_say(stdout: str, cikis_kodu: int) -> int:
-    toplam = sum(int(n) for n in V2_BULGU_BASLIK_RE.findall(stdout or ""))
-    if cikis_kodu != 0 and toplam == 0:
-        return 1
-    return toplam
+    """tutarlilik_tarama.py v3 JSON ciktisindan (bloker, uyari) sayilarini okur."""
+    return _kategori_say(veri.get("bloker")), _kategori_say(veri.get("uyari"))
 
 
 def _tarama_calistir(kok: Path) -> tuple[int, int]:
@@ -88,7 +55,7 @@ def _tarama_calistir(kok: Path) -> tuple[int, int]:
 
     with tempfile.TemporaryDirectory(prefix="iso_olc_") as gecici:
         json_yol = Path(gecici) / "tarama.json"
-        r = subprocess.run(
+        subprocess.run(
             [sys.executable, str(TARAMA_BETIGI), str(kok), "--json", str(json_yol)],
             capture_output=True,
             text=True,
@@ -96,54 +63,15 @@ def _tarama_calistir(kok: Path) -> tuple[int, int]:
             errors="replace",
             env=env,
         )
-        if json_yol.exists() and json_yol.stat().st_size > 0:
-            try:
-                veri = json.loads(json_yol.read_text(encoding="utf-8"))
-                if isinstance(veri, dict):
-                    return _json_bulgu_say(veri)
-            except json.JSONDecodeError:
-                pass
-
-        stdout_temiz = (r.stdout or "").strip()
-        if stdout_temiz.startswith("{"):
-            try:
-                veri = json.loads(stdout_temiz)
-                if isinstance(veri, dict):
-                    return _json_bulgu_say(veri)
-            except json.JSONDecodeError:
-                pass
-
-        stderr = r.stderr or ""
-        if "unrecognized arguments" in stderr and "--json" not in stderr:
-            # v3 --json argumansiz bayrak olarak tanimlandiysa
-            r_bayrak = subprocess.run(
-                [sys.executable, str(TARAMA_BETIGI), str(kok), "--json"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                env=env,
-            )
-            try:
-                veri = json.loads((r_bayrak.stdout or "").strip())
-                if isinstance(veri, dict):
-                    return _json_bulgu_say(veri)
-            except json.JSONDecodeError:
-                pass
-
-        if "unrecognized arguments" in stderr:
-            # v2 tarama betigi --json desteklemez; standart calistir
-            r_v2 = subprocess.run(
-                [sys.executable, str(TARAMA_BETIGI), str(kok)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                env=env,
-            )
-            return _v2_bulgu_say(r_v2.stdout, r_v2.returncode), 0
-
-        return _v2_bulgu_say(r.stdout, r.returncode), 0
+        if not json_yol.exists() or json_yol.stat().st_size == 0:
+            return 0, 0
+        try:
+            veri = json.loads(json_yol.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return 0, 0
+        if not isinstance(veri, dict):
+            return 0, 0
+        return _json_bulgu_say(veri)
 
 
 def _docx_incele(yol: Path) -> tuple[list[str], list[float] | None]:
