@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-senkron.py — Ortak motoru (_ortak/scripts) tum iso-*-dokuman-seti skill'lerine kopyalar
-ve sapma olup olmadigini dogrular. Bu dosya skill paketine girmez; bakim aracidir.
+senkron.py — Ortak motoru (_ortak/scripts) tum iso-*-dokuman-seti skill'lerine ve
+ortak referanslari (_ortak/references/*.md) tum iso-*-dokuman-seti +
+iso-entegre-yonetim-sistemi skill'lerine kopyalar; sapma olup olmadigini dogrular.
+Bu dosya skill paketine girmez; bakim aracidir.
 
     python _ortak/senkron.py           # kopyala
     python _ortak/senkron.py --kontrol  # yalniz dogrula (sapma varsa cikis kodu 1)
@@ -12,6 +14,8 @@ motor her skill'de kopya olarak durmak zorunda. Kopyalar elle duzenlenirse
 ayrisir (2.0.0 oncesinde 45001'in motoru digerlerinden farkliydi). Tek kaynak
 burasidir; motoru yalniz _ortak/scripts icinde degistir, sonra bunu calistir.
 """
+from __future__ import annotations
+
 import filecmp
 import glob
 import os
@@ -20,27 +24,114 @@ import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KAYNAK = os.path.join(KOK, "_ortak", "scripts")
-ORTAK = ["ys_docx.py", "ys_sablon.py", "iskeletler.json", "ys_xlsx.py", "sablon_analiz.py",
-         "tutarlilik_tarama.py", "hafiza.py"]
+KAYNAK_REF = os.path.join(KOK, "_ortak", "references")
+ORTAK = [
+    "ys_docx.py",
+    "ys_sablon.py",
+    "ys_xlsx.py",
+    "sablon_analiz.py",
+    "tutarlilik_tarama.py",
+    "belge_dogrula.py",
+    "render.py",
+    "hafiza.py",
+    "kapi.py",
+    "denetim_paketi.py",
+    "iskeletler.json",
+    "proje_profili.ornek.json",
+]
 
 
-def main() -> int:
-    kontrol = "--kontrol" in sys.argv
-    hedefler = sorted(glob.glob(os.path.join(KOK, "skills", "iso-*-dokuman-seti", "scripts")))
+def _utf8_cikti() -> None:
+    for akim in (sys.stdout, sys.stderr):
+        if hasattr(akim, "reconfigure"):
+            try:
+                akim.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
+    """Ortak betik ve referanslari senkronlar veya sapmalari denetler."""
+    kaynak_betik = os.path.join(kok, "_ortak", "scripts")
+    kaynak_ref = os.path.join(kok, "_ortak", "references")
+    dokuman_setleri = sorted(
+        d for d in glob.glob(os.path.join(kok, "skills", "iso-*-dokuman-seti"))
+        if os.path.isdir(d)
+    )
+    betik_hedefleri = [os.path.join(d, "scripts") for d in dokuman_setleri]
+
+    entegre_dir = os.path.join(kok, "skills", "iso-entegre-yonetim-sistemi")
+    ref_skillleri = list(dokuman_setleri)
+    if os.path.isdir(entegre_dir):
+        ref_skillleri.append(entegre_dir)
+    ref_skillleri.sort()
+
+    satirlar: list[str] = []
     sapma = 0
-    for h in hedefler:
-        for f in ORTAK:
-            src, dst = os.path.join(KAYNAK, f), os.path.join(h, f)
+
+    for f in ORTAK:
+        src = os.path.join(kaynak_betik, f)
+        if not os.path.isfile(src):
+            sapma += 1
+            satirlar.append(f"HATA: ortak kaynak dosya yok: {os.path.relpath(src, kok)}")
+            continue
+        for h in betik_hedefleri:
+            dst = os.path.join(h, f)
             ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
             if kontrol:
                 if not ayni:
                     sapma += 1
-                    print(f"SAPMA: {os.path.relpath(dst, KOK)}")
+                    satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
             elif not ayni:
+                os.makedirs(h, exist_ok=True)
                 shutil.copy2(src, dst)
-                print(f"guncellendi: {os.path.relpath(dst, KOK)}")
-    print(f"{len(hedefler)} skill, {len(ORTAK)} ortak dosya; sapma: {sapma}" if kontrol
-          else f"{len(hedefler)} skill senkron.")
+                satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+
+    ref_dosyalar: list[str] = []
+    if os.path.isdir(kaynak_ref):
+        ref_dosyalar = sorted(
+            r for r in glob.glob(os.path.join(kaynak_ref, "*.md"))
+            if os.path.isfile(r)
+        )
+        for src in ref_dosyalar:
+            ad = os.path.basename(src)
+            for sd in ref_skillleri:
+                ref_hedef = os.path.join(sd, "references")
+                dst = os.path.join(ref_hedef, ad)
+                ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
+                if kontrol:
+                    if not ayni:
+                        sapma += 1
+                        satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
+                elif not ayni:
+                    os.makedirs(ref_hedef, exist_ok=True)
+                    shutil.copy2(src, dst)
+                    satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+
+    if kontrol:
+        satirlar.append(
+            f"{len(betik_hedefleri)} skill, {len(ORTAK)} ortak betik, "
+            f"{len(ref_dosyalar)} ortak referans; sapma: {sapma}"
+        )
+    else:
+        satirlar.append(
+            f"{len(betik_hedefleri)} skill senkron "
+            f"({len(ORTAK)} ortak betik, {len(ref_dosyalar)} ortak referans)."
+        )
+    return sapma, satirlar
+
+
+def main(argv: list[str] | None = None) -> int:
+    _utf8_cikti()
+    args = sys.argv[1:] if argv is None else list(argv)
+    bilinmeyen = [a for a in args if a != "--kontrol"]
+    if bilinmeyen:
+        print(f"HATA: bilinmeyen arguman: {' '.join(bilinmeyen)}", file=sys.stderr)
+        return 1
+    kontrol = "--kontrol" in args
+    sapma, satirlar = senkronla(KOK, kontrol=kontrol)
+    for s in satirlar:
+        print(s)
     return 1 if sapma else 0
 
 

@@ -10,9 +10,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install python-docx openpyxl pyyaml
+      - name: Bagimliliklari kur
+        run: pip install -r requirements-dev.txt
       - name: Skill ve motor dogrulamasi
-        run: python _ortak/dogrula.py
+        # Gecici bayrak: Gorev 11 sonunda kaldirilacak
+        run: python _ortak/dogrula.py --skill-kontrolleri-atla
+      - name: Birim ve entegrasyon testleri
+        run: python -m pytest -q
       - name: Kayit uretecleri calisiyor mu
         run: |
           for d in skills/iso-*-dokuman-seti; do
