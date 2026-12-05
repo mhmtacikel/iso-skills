@@ -152,7 +152,7 @@ edilmeli** ve iyileştirmeye dönüşmeli.
 | Madde | Gereklilik | Doküman |
 |---|---|---|
 | 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim; sonuçların ne zaman ve kim tarafından analiz ve değerlendirileceği; **sonuçların kaydı** | İSYS-FR-04 + periyodik rapor |
-| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | YS-PR-07 + İSYS-PN-04 |
+| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | YS-PR-07 + İSYS-PN-07 |
 | 9.3.2 | YGG girdileri: önceki YGG durumu, değişen iç/dış hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları), ilgili taraf geri bildirimi, **BIA ve risk değerlendirmesi güncellik durumu**, **tatbikat sonuçları**, iyileştirme fırsatları | YS-FR-03 |
 | 9.3.3 **Z** | Kararlar: sürekli iyileştirme fırsatları, İSYS değişiklik ihtiyaçları; **sonuçların kaydı** | YS-FR-03 |
 

@@ -559,7 +559,7 @@ def soru_bankasi(bilgi: dict, cikti: str) -> str:
                          "", "", "", "", "", "", "", "Açık"])
 
     k = _kayit(bilgi, "Denetim Soru Bankası ve Öz Değerlendirme",
-               bilgi.get("kod_soru", "YS-FR-02"))
+               bilgi.get("kod_soru", ""))
     k.bilgi_sayfasi(
         aciklama=("Belgelendirme kuruluşu tetkik kontrol listesinden uyarlanmış "
                   f"{sum(len(b['sorular']) for b in veri['bolumler'])} denetçi sorusu. "

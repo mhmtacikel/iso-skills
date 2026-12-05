@@ -1,5 +1,12 @@
 # Entegrasyon Kodlama ve Klasör Şeması
 
+## İçindekiler
+
+- Önek kuralı
+- Klasör ağacı
+- Doküman ana listesi — tek tablo, filtrelenebilir sütun
+- Kanıt matrisi — birleşik format
+
 Bu dosya, `references/ideal-sablon.md` §4'te tanımlı **`YS-`** ortak Annex SL
 önek kuralının **çok standartlı kurulumda nasıl uygulanacağının** açılımıdır.
 Tek standartlı kurulumda da ortak Madde 4–10 dokümanları `YS-` ön ekiyle
@@ -48,7 +55,7 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 │   └── [standarda özgü prosedürler kendi önekiyle — Katman 3, madde 8]
 ├── 03_Talimatlar/
 ├── 04_Formlar_ve_Listeler/
-│   ├── YS-LS-01 Bağlam ve İlgili Taraflar Analizi
+│   ├── YS-LS-01 Bağlam ve İlgili Taraflar Analizi (Mikro'da YS-EK-01 ile birleşir)
 │   ├── YS-LS-02 Rol ve Sorumluluklar Matrisi (Mikro'da YS-EK-01 ile birleşir)
 │   ├── YS-FR-01 Yetkinlik ve Eğitim Kayıt Matrisi
 │   ├── YS-FR-02 İç Tetkik Planı, Soru Listesi ve Raporu

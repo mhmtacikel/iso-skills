@@ -8,7 +8,7 @@ Burada her İSGYS dokümanının **gövdesinde mutlaka olması gerekenler** var.
 
 1. Kapsam ve El Kitabı
 2. İSG Politikası
-3. Prosedürler (PR-01 … PR-19)
+3. Prosedürler (`YS-PR-*` ve `İSGYS-PR-*`)
 4. Acil Durum Planı
 5. Talimatlar ve makine güvenlik talimatı şablonu
 6. Formlar
@@ -16,7 +16,7 @@ Burada her İSGYS dokümanının **gövdesinde mutlaka olması gerekenler** var.
 
 ---
 
-## 1. Kapsam (PL-00) ve El Kitabı (EK-01)
+## 1. Kapsam (İSGYS-PL-00) ve El Kitabı (YS-EK-01)
 
 Kapsam beyanı kalıbı (sertifikaya yazılacak cümle):
 
@@ -35,7 +35,7 @@ El Kitabı: kuruluş tanıtımı (2 paragraf, gerçek veriler), süreç haritas�
 sorumluları, çalışanlar, yükleniciler), İSG kurulu yapısı, doküman listesine atıf.
 El kitabı standardı yeniden anlatmaz — "kuruluş bu maddeyi şu dokümanla karşılar" der.
 
-## 2. İSG Politikası (PL-01)
+## 2. İSG Politikası (İSGYS-PL-01)
 
 Bir sayfa. Kuruluşun kendi cümleleri; jenerik slogan değil. İçermesi gerekenler:
 
@@ -58,91 +58,91 @@ taahhütleri birbirine karışmamalı ve denetçi her birinin listesini bulabilm
 Her prosedürde akış tablosu (Adım | Faaliyet | Sorumlu | Girdi | Çıktı/Kayıt | Süre)
 ve "Ölçüm ve izleme" bölümü bulunur. Aşağıdakiler prosedüre özgü zorunlu içeriktir.
 
-**PR-02 Bağlam ve Risk/Fırsat:** PESTLE + iç kaynaklar; ilgili taraf → beklenti →
+**YS-PR-01 Bağlam ve Risk/Fırsat:** PESTLE + iç kaynaklar; ilgili taraf → beklenti →
 yasal şart mı → nasıl karşılanıyor zinciri; iklim kararı; risk/fırsat puanlama ve
 YGG'ye aktarım. 6.1.2 tehlike RD'sinden farkını bir paragrafla açıkla.
 
-**PR-03 Tehlike Belirleme ve RD:** `risk-degerlendirme.md`'nin tamamı burada yaşar:
+**İSGYS-PR-03 Tehlike Belirleme ve RD:** `risk-degerlendirme.md`'nin tamamı burada yaşar:
 ekip, hazırlık girdileri (önceki RD, olaylar, ramak kala bildirimleri, ölçüm
-sonuçları, SDS'ler, mevzuat, şikâyetler), yöntem ve eşikler (LS-01 Yöntem sayfasıyla
+sonuçları, SDS'ler, mevzuat, şikâyetler), yöntem ve eşikler (İSGYS-LS-01 Yöntem sayfasıyla
 aynı), rutin dışı/yüklenici/özel politika grupları, kontrol hiyerarşisi, kalan risk,
 yenileme periyodu ve tetikleyiciler, sonuçların çalışanlara duyurulması.
 
-**PR-04 Yasal Şartlar:** kaynak (mevzuat.gov.tr, Resmî Gazete takibi, abonelik),
+**İSGYS-PR-04 Yasal Şartlar:** kaynak (mevzuat.gov.tr, Resmî Gazete takibi, abonelik),
 takip sıklığı (haftalık tarama), değişiklik → etki analizi → ilgili doküman
 revizyonu → bilgilendirme zinciri, uygunluk değerlendirmesi (yılda bir + değişiklikte),
 "Uygun Değil" → DÖF.
 
-**PR-05 Danışma ve Katılım:** 5.4 d (danışma) ve e (katılım) konularının **tablosu**:
+**İSGYS-PR-05 Danışma ve Katılım:** 5.4 d (danışma) ve e (katılım) konularının **tablosu**:
 konu | kanal | kim | sıklık | kayıt. İSG kurulu (üyeler, sıklık, sekretarya, karar
 takibi), çalışan temsilcisi (seçim, eğitim, görevlendirme), öneri/bildirim sistemi
-(FR-03; anonim seçenek), çalışmaktan kaçınma hakkı (FR-15; kurul kararı süreci),
+(İSGYS-FR-03; anonim seçenek), çalışmaktan kaçınma hakkı (İSGYS-FR-15; kurul kararı süreci),
 **misillemeye karşı koruma** cümlesi, katılımın önündeki engellerin (dil, vardiya,
 okuryazarlık) nasıl kaldırıldığı.
 
-**PR-06 Yetkinlik ve Eğitim:** görev bazlı yetkinlik şartları (MYK belgeleri,
+**YS-PR-03 Yetkinlik ve Eğitim:** görev bazlı yetkinlik şartları (MYK belgeleri,
 sertifikalar: forklift, kaynakçı, yüksekte çalışma, ilk yardım), 2026 eğitim
 yönetmeliği kuralları (`mevzuat-kesisimi.md` §2), işe başlama / iş değişikliği /
 kaza sonrası / uzun süreli devamsızlık sonrası eğitimler, yüklenici eğitimi,
-etkinlik değerlendirmesi (FR-06), farkındalık konuları (7.3, çalışmaktan kaçınma hakkı dahil).
+etkinlik değerlendirmesi (İSGYS-FR-06), farkındalık konuları (7.3, çalışmaktan kaçınma hakkı dahil).
 
-**PR-07 İletişim:** iletişim matrisi (ne | kime | kim | ne zaman | nasıl) — iç (pano,
+**YS-PR-04 İletişim:** iletişim matrisi (ne | kime | kim | ne zaman | nasıl) — iç (pano,
 vardiya toplantısı, kurul), dış (SGK, müfettiş, itfaiye, OSGB, komşu işletmeler,
 basın — ciddi kazada kim konuşur), yabancı uyruklu ve engelli çalışanlar için düzenleme.
 
-**PR-08 Operasyonel Kontrol ve İş İzni:** iş izni gerektiren işler listesi (sıcak iş,
+**İSGYS-PR-08 Operasyonel Kontrol ve İş İzni:** iş izni gerektiren işler listesi (sıcak iş,
 yüksekte, kapalı alan, elektrik, kazı, kimyasal hat açma, ağır kaldırma), izin
 veren/alan/onaylayan rolleri, geçerlilik süresi (vardiya ile sınırlı), devir-teslim,
-kapanış ve alan teslimi; yüklenici işlerinde izin; LOTO'ya (PR-09) bağlantı.
+kapanış ve alan teslimi; yüklenici işlerinde izin; LOTO'ya (İSGYS-PR-09) bağlantı.
 
-**PR-09 LOTO:** enerji türleri, kilit/etiket sahipliği, sıfır enerji doğrulaması,
+**İSGYS-PR-09 LOTO:** enerji türleri, kilit/etiket sahipliği, sıfır enerji doğrulaması,
 grup kilitleme, kilidin zorla açılması prosedürü, makine bazlı izolasyon noktaları listesi.
 
-**PR-10 Değişiklik Yönetimi:** değişiklik türleri (makine, proses, kimyasal, yerleşim,
+**İSGYS-PR-10 Değişiklik Yönetimi:** değişiklik türleri (makine, proses, kimyasal, yerleşim,
 organizasyon/kilit personel, vardiya düzeni, mevzuat, yazılım/otomasyon, geçici
 değişiklikler), talep → RD → önlem → eğitim → doküman güncelleme → İSG onayı →
 devreye alma → sonrası gözden geçirme; **plansız değişikliklerin** sonuçlarının ele alınması.
 
-**PR-11 Satın Alma ve Yükleniciler:** satın almada İSG şartları (KKD standardı,
-makine CE + uygunluk beyanı, kimyasal SDS), yüklenici seçim kriterleri (LS-10
+**İSGYS-PR-11 Satın Alma ve Yükleniciler:** satın almada İSG şartları (KKD standardı,
+makine CE + uygunluk beyanı, kimyasal SDS), yüklenici seçim kriterleri (İSGYS-LS-10
 ağırlıkları), işe başlamadan önce evrak (SGK girişleri, eğitim, sağlık raporu,
 MYK, ekipman periyodik kontrolleri), giriş eğitimi, ortak RD/koordinasyon
 (6331 m.23), saha denetimi, ihlal-yaptırım (varsa ceza şartnamesi ek olarak), yıllık
 değerlendirme. Dış kaynaklı İSG hizmeti (OSGB) kontrolü.
 
-**PR-12 Acil Durum:** acil durum türleri (RD'den), plan (PN-01) ile ilişki, ekipler,
+**İSGYS-PR-12 Acil Durum:** acil durum türleri (RD'den), plan (İSGYS-PN-01) ile ilişki, ekipler,
 tatbikat programı ve sonrası değerlendirme, ilk yardım, dış kurumlarla iletişim,
 gece/hafta sonu düzeni, ziyaretçi ve yükleniciler.
 
-**PR-13 İzleme-Ölçme:** proaktif (saha denetimi, periyodik kontrol, ortam ölçümü,
+**YS-PR-06 İzleme-Ölçme:** proaktif (saha denetimi, periyodik kontrol, ortam ölçümü,
 sağlık gözetimi, hedef takibi, eğitim kapsama oranı) ve reaktif (olay oranları,
 KSO/KAO, meslek hastalığı) göstergeler; kalibrasyon (ölçüm cihazları);
 sonuçların kurula ve YGG'ye aktarımı.
 
-**PR-14 İç Tetkik:** program (PN-06), tetkikçi yetkinliği ve tarafsızlık, sahada
+**YS-PR-07 İç Tetkik:** program (İSGYS-PN-06), tetkikçi yetkinliği ve tarafsızlık, sahada
 çalışanlarla görüşme, sonuçların **çalışanlara/temsilcilere** iletilmesi (9.2.2).
 
-**PR-15 YGG:** girdiler listesi (9.3 a–g'nin tamamı + danışma-katılım, olay eğilimleri,
+**YS-PR-08 YGG:** girdiler listesi (9.3 a–g'nin tamamı + danışma-katılım, olay eğilimleri,
 iklim dahil iç/dış hususlardaki değişiklikler), çıktılar, sonuçların çalışanlara
 iletilmesi. Entegre ise EYS YGG'ye İSG ek gündemi.
 
-**PR-16 Olay İncelemesi:** olay tanımları (kaza, ramak kala, tehlikeli durum,
+**İSGYS-PR-16 Olay İncelemesi:** olay tanımları (kaza, ramak kala, tehlikeli durum,
 meslek hastalığı), bildirim zinciri ve süreler (SGK 3 iş günü), olay yerinin
 korunması, inceleme ekibi (**çalışan katılımı**), kök neden yöntemi (5 Neden, balık
 kılçığı), RD güncelleme, öğrenilen derslerin paylaşımı, gece vardiyası düzeni.
 
-**PR-17 Uygunsuzluk ve DÖF:** kaynaklar, düzeltme vs düzeltici faaliyet, kök neden,
+**YS-PR-09 Uygunsuzluk ve DÖF:** kaynaklar, düzeltme vs düzeltici faaliyet, kök neden,
 etkinlik doğrulaması, RD/doküman güncelleme. **Önleyici faaliyet bölümü yok.**
 
-**PR-18 KKD:** seçim (RD → LS-05 matrisi), uygunluk (CE, kategori, standart),
+**İSGYS-PR-18 KKD:** seçim (RD → İSGYS-LS-05 matrisi), uygunluk (CE, kategori, standart),
 dağıtım ve zimmet, eğitim, bakım-değişim, denetim, ziyaretçi KKD'si.
 
-**PR-19 Sağlık Gözetimi ve Özel Politika Grupları:** işe giriş ve periyodik
+**İSGYS-PR-19 Sağlık Gözetimi ve Özel Politika Grupları:** işe giriş ve periyodik
 muayene sıklığı (tehlike sınıfına göre), maruziyete özgü tetkikler, işe dönüş
 muayenesi, gebe/emziren, genç, engelli, kronik hastalığı olan çalışanlar için
 değerlendirme ve uyarlamalar, sağlık verisinin gizliliği (yalnız işyeri hekimi erişir).
 
-## 4. Acil Durum Planı (PN-01)
+## 4. Acil Durum Planı (İSGYS-PN-01)
 
 İşyerlerinde Acil Durumlar Hakkında Yönetmelik'in plan içeriğini izle: işyeri
 bilgileri, belirlenen acil durumlar (RD'den; yangın, deprem, sel, kimyasal

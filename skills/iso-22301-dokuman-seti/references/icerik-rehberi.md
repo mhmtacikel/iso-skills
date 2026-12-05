@@ -132,7 +132,7 @@ ulaşılıp ulaşılmadığının kanıtı budur.
 > normale dönüş bildirimi gönderilir (Şablon-4).
 >
 > **8.3 Kapanış** — olay kaydı kapatılır; 5 iş günü içinde olay sonrası
-> değerlendirme toplantısı yapılır ve tespitler YS-FR-04'ye DÖF olarak işlenir.
+> değerlendirme toplantısı yapılır ve tespitler YS-FR-04'e DÖF olarak işlenir.
 
 ---
 

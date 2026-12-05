@@ -39,17 +39,18 @@ korur.
 
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| YS-EK-01 | BGYS El Kitabı | Word | 4.4 | İ | ✓ | ✓ | ✓ |
+| YS-EK-01 | BGYS El Kitabı | Word | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
 | BGYS-PL-00 | BGYS Kapsam Dokümanı | Word | **4.3 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-01 | Bağlam Analizi (SWOT / PESTLE) | Word | 4.1 | İ | B→YS-LS-01 | ✓ | ✓ |
-| YS-LS-01 | İlgili Taraflar ve Beklentileri Analizi | Excel | 4.2 | İ | ✓ | ✓ | ✓ |
+| BGYS-FR-01 | Bağlam Analizi (SWOT / PESTLE) | Word | 4.1 | İ | B→YS-EK-01 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar ve Beklentileri Analizi | Excel | 4.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 Kapsam dokümanı bu setin en kritik dosyasıdır. Şunları içermeli: sertifikada
 yazacak kapsam cümlesi, dahil edilen lokasyon/birim/süreç listesi, hariç tutulan
 alanlar **ve gerekçeleri**, arayüzler ve bağımlılıklar (4.3 c), dış kaynak
-kullanılan süreçler ve bunların kontrol biçimi. Mikro kademede `BGYS-FR-01`
-içeriği `YS-LS-01` ile tek "Bağlam ve İlgili Taraflar Analizi" dosyasında birleşir;
-`YS-EK-01` birleştirilen `İ` başlıkları için çapa doküman olarak korunur.
+kullanılan süreçler ve bunların kontrol biçimi. Mikro kademede `BGYS-FR-01` ve
+`YS-LS-01` içerikleri `YS-EK-01` (*Kuruluş ve Bağlamı* bölümü) altında birleşir;
+`YS-EK-01` (`olcek-ve-bayraklar.md` §3.1 gereği) birleştirilen `İ` başlıkları için
+çapa doküman olarak korunur.
 
 ---
 
@@ -58,20 +59,20 @@ içeriği `YS-LS-01` ile tek "Bağlam ve İlgili Taraflar Analizi" dosyasında b
 | Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | BGYS-PL-01 | Bilgi Güvenliği Politikası (ana) | Word | **5.2 Z**, A.5.1 | Z | ✓ | ✓ | ✓ |
-| BGYS-PL-02 | Erişim Kontrol Politikası | Word | A.5.15, A.8.3 | İ | ✓ | ✓ | ✓ |
-| BGYS-PL-03 | Kabul Edilebilir Kullanım Politikası | Word | A.5.10, A.7.7, A.5.32 | İ | ✓ | ✓ | ✓ |
-| BGYS-PL-04 | Bilgi Sınıflandırma Politikası | Word | A.5.12, A.5.13 | İ | ✓ | ✓ | ✓ |
-| BGYS-PL-05 | Parola ve Kimlik Doğrulama Politikası | Word | A.5.17, A.8.5 | İ | B→BGYS-PL-02 | ✓ | ✓ |
-| BGYS-PL-06 | Bulut Hizmetleri Güvenlik Politikası | Word | A.5.23 | İ | ✓ | ✓ | ✓ |
+| BGYS-PL-02 | Erişim Kontrol Politikası | Word | A.5.15, A.8.3 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-03 | Kabul Edilebilir Kullanım Politikası | Word | A.5.10, A.7.7, A.5.32 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-04 | Bilgi Sınıflandırma Politikası | Word | A.5.12, A.5.13 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-05 | Parola ve Kimlik Doğrulama Politikası | Word | A.5.17, A.8.5 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-06 | Bulut Hizmetleri Güvenlik Politikası | Word | A.5.23 | İ | B→BGYS-PL-01 | ✓ | ✓ |
 | BGYS-PL-07 | Kişisel Verilerin Korunması Politikası | Word | A.5.34 | M (6698 KVKK) | ✓ | ✓ | ✓ |
-| BGYS-PL-08 | Uzaktan Çalışma Politikası | Word | A.6.7 | İ | B→BGYS-PL-03 | ✓ | ✓ |
-| BGYS-PL-09 | Fiziksel ve Çevresel Güvenlik Politikası | Word | A.7.1–A.7.13 | İ | ✓ | ✓ | ✓ |
-| BGYS-PL-10 | Uç Nokta ve Taşınabilir Cihaz Politikası | Word | A.8.1, A.7.9 | İ | B→BGYS-PL-03 | ✓ | ✓ |
-| BGYS-PL-11 | Kötü Amaçlı Yazılımdan Korunma Politikası | Word | A.8.7 | İ | B→BGYS-PL-14 | B→BGYS-PL-14 | ✓ |
-| BGYS-PL-12 | Veri Maskeleme ve Test Verisi Politikası | Word | A.8.11, A.8.33 | İ | – | B→BGYS-PL-04 | ✓ |
-| BGYS-PL-13 | Veri Sızıntısı Önleme Politikası | Word | A.8.12 | İ | – | B→BGYS-PL-14 | ✓ |
-| BGYS-PL-14 | Ağ Güvenliği Politikası | Word | A.8.20–A.8.23 | İ | ✓ | ✓ | ✓ |
-| BGYS-PL-15 | Kriptografi ve Anahtar Yönetimi Politikası | Word | A.8.24 | İ | ✓ | ✓ | ✓ |
+| BGYS-PL-08 | Uzaktan Çalışma Politikası | Word | A.6.7 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-09 | Fiziksel ve Çevresel Güvenlik Politikası | Word | A.7.1–A.7.13 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-10 | Uç Nokta ve Taşınabilir Cihaz Politikası | Word | A.8.1, A.7.9 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-11 | Kötü Amaçlı Yazılımdan Korunma Politikası | Word | A.8.7 | İ | B→BGYS-PL-01 | B→BGYS-PL-14 | ✓ |
+| BGYS-PL-12 | Veri Maskeleme ve Test Verisi Politikası | Word | A.8.11, A.8.33 | İ | – *(uygulanıyorsa B→BGYS-PL-01)* | B→BGYS-PL-04 | ✓ |
+| BGYS-PL-13 | Veri Sızıntısı Önleme Politikası | Word | A.8.12 | İ | – *(uygulanıyorsa B→BGYS-PL-01)* | B→BGYS-PL-14 | ✓ |
+| BGYS-PL-14 | Ağ Güvenliği Politikası | Word | A.8.20–A.8.23 | İ | B→BGYS-PL-01 | ✓ | ✓ |
+| BGYS-PL-15 | Kriptografi ve Anahtar Yönetimi Politikası | Word | A.8.24 | İ | B→BGYS-PL-01 | ✓ | ✓ |
 
 Ana politika 2–4 sayfayı geçmemeli. Konuya özgü politikalar 2–6 sayfa. Uzun
 politika okunmaz; okunmayan politika denetimde "farkındalık yok" bulgusuna döner.
@@ -85,24 +86,24 @@ politika okunmaz; okunmayan politika denetimde "farkındalık yok" bulgusuna dö
 | YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5.2, 7.5.3 Z**, A.5.33 | Z | ✓ | ✓ | ✓ |
 | YS-PR-01 | Risk Yönetimi Prosedürü (metodoloji) | Word | **6.1.2, 6.1.3 Z** | Z | ✓ | ✓ | ✓ |
 | YS-PR-09 | Düzeltici Faaliyet ve Uygunsuzluk Prosedürü | Word | **10.2 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-PR-04 | İnsan Kaynakları Güvenliği Prosedürü | Word | 7.2, A.6.1–A.6.6 | İ | ✓ | ✓ | ✓ |
-| BGYS-PR-05 | Erişim ve Kimlik Yönetimi Prosedürü | Word | A.5.16–A.5.18, A.8.2 | İ | ✓ | ✓ | ✓ |
-| BGYS-PR-06 | Fiziksel Erişim Kontrol Prosedürü | Word | A.7.2, A.7.4 | İ | B→BGYS-PL-09 | B→BGYS-PL-09 | ✓ |
-| BGYS-PR-07 | Ortam ve Güvenli İmha Prosedürü | Word | A.7.10, A.7.14, A.8.10 | İ | ✓ | ✓ | ✓ |
-| BGYS-PR-08 | Tedarikçi Güvenliği Prosedürü | Word | A.5.19–A.5.22, A.8.30 | İ | ✓ | ✓ | ✓ |
+| BGYS-PR-04 | İnsan Kaynakları Güvenliği Prosedürü | Word | 7.2, A.6.1–A.6.6 | İ | B→YS-EK-01 | ✓ | ✓ |
+| BGYS-PR-05 | Erişim ve Kimlik Yönetimi Prosedürü | Word | A.5.16–A.5.18, A.8.2 | İ | B→YS-EK-01 | ✓ | ✓ |
+| BGYS-PR-06 | Fiziksel Erişim Kontrol Prosedürü | Word | A.7.2, A.7.4 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ |
+| BGYS-PR-07 | Ortam ve Güvenli İmha Prosedürü | Word | A.7.10, A.7.14, A.8.10 | İ | B→YS-PR-05 | ✓ | ✓ |
+| BGYS-PR-08 | Tedarikçi Güvenliği Prosedürü | Word | A.5.19–A.5.22, A.8.30 | İ | B→YS-EK-01 | ✓ | ✓ |
 | BGYS-PR-09 | Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü | Word | A.5.24–A.5.28, A.6.8 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 | YS-PR-07 | İç Tetkik Prosedürü | Word | **9.2 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-PR-11 | Bilgi Transferi Prosedürü | Word | A.5.14 | İ | B→BGYS-PL-04 | B→BGYS-PL-04 | ✓ |
-| BGYS-PR-12 | Proje Güvenliği Prosedürü | Word | A.5.8, A.8.4 | İ | – | B→BGYS-PR-20 | ✓ |
+| BGYS-PR-11 | Bilgi Transferi Prosedürü | Word | A.5.14 | İ | B→YS-PR-05 | B→YS-PR-05 | ✓ |
+| BGYS-PR-12 | Proje Güvenliği Prosedürü | Word | A.5.8, A.8.4 | İ | – *(uygulanıyorsa B→YS-EK-01)* | B→YS-PR-02 | ✓ |
 | BGYS-PR-13 | Uyum Gözden Geçirme Prosedürü | Word | A.5.31, A.5.35, A.5.36 | İ | B→YS-PR-07 | B→YS-PR-07 | ✓ |
-| BGYS-PR-14 | Tehdit İstihbaratı Prosedürü | Word | A.5.7 | İ | B→BGYS-PR-16 | B→BGYS-PR-16 | ✓ |
-| BGYS-PR-15 | Kapasite Yönetimi Prosedürü | Word | A.8.6 | İ | – | ✓ | ✓ |
-| BGYS-PR-16 | Teknik Açıklık ve Yama Yönetimi Prosedürü | Word | A.8.8 | İ | ✓ | ✓ | ✓ |
-| BGYS-PR-17 | Konfigürasyon Yönetimi Prosedürü | Word | A.8.9, A.8.19 | İ | B→YS-PR-02 | B→YS-PR-02 | ✓ |
-| BGYS-PR-18 | Yedekleme ve Geri Yükleme Prosedürü | Word | A.8.13, A.8.14 | İ | ✓ | ✓ | ✓ |
+| BGYS-PR-14 | Tehdit İstihbaratı Prosedürü | Word | A.5.7 | İ | B→BGYS-PR-09 | B→BGYS-PR-16 | ✓ |
+| BGYS-PR-15 | Kapasite Yönetimi Prosedürü | Word | A.8.6 | İ | B→BGYS-PR-19 | ✓ | ✓ |
+| BGYS-PR-16 | Teknik Açıklık ve Yama Yönetimi Prosedürü | Word | A.8.8 | İ | B→BGYS-PR-19 | ✓ | ✓ |
+| BGYS-PR-17 | Konfigürasyon Yönetimi Prosedürü | Word | A.8.9, A.8.19 | İ | B→BGYS-PR-19 | B→YS-PR-02 | ✓ |
+| BGYS-PR-18 | Yedekleme ve Geri Yükleme Prosedürü | Word | A.8.13, A.8.14 | İ | B→BGYS-PR-19 | ✓ | ✓ |
 | BGYS-PR-19 | Kayıt (Log) ve İzleme Prosedürü | Word | A.8.15–A.8.17 | M (5651 s. Kanun) | ✓ | ✓ | ✓ |
-| BGYS-PR-20 | Güvenli Yazılım Geliştirme Prosedürü | Word | A.8.25–A.8.31 | İ | – *(geliştirme varsa ✓)* | ✓ *(geliştirme varsa)* | ✓ |
-| YS-PR-02 | Değişiklik Yönetimi Prosedürü | Word | 6.3, A.8.32 | İ | ✓ | ✓ | ✓ |
+| BGYS-PR-20 | Güvenli Yazılım Geliştirme Prosedürü | Word | A.8.25–A.8.31 | İ | – *(geliştirme varsa B→YS-EK-01)* | ✓ *(geliştirme varsa)* | ✓ |
+| YS-PR-02 | Değişiklik Yönetimi Prosedürü | Word | 6.3, A.8.32 | İ | B→YS-EK-01 | ✓ | ✓ |
 | YS-PR-08 | Yönetimin Gözden Geçirmesi Prosedürü | Word | **9.3 Z** | Z | B→YS-PR-07 | ✓ | ✓ |
 
 ---
@@ -111,10 +112,10 @@ politika okunmaz; okunmayan politika denetimde "farkındalık yok" bulgusuna dö
 
 | Kod | Doküman | Format | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| BGYS-TL-01 | Bilgi Etiketleme Talimatı | Word | A.5.13 | İ | B→BGYS-PL-04 | ✓ | ✓ |
+| BGYS-TL-01 | Bilgi Etiketleme Talimatı | Word | A.5.13 | İ | B→YS-PR-05 | ✓ | ✓ |
 | BGYS-TL-02 | Adli Kanıt Toplama Talimatı | Word | A.5.28 | İ | B→BGYS-PR-09 | B→BGYS-PR-09 | ✓ |
-| BGYS-TL-03 | Güvenli Alanlarda Çalışma Talimatı | Word | A.7.6 | İ | B→BGYS-PL-09 | ✓ | ✓ |
-| BGYS-TL-04 | Güvenli Kodlama Talimatı | Word | A.8.28 | İ | – | ✓ *(geliştirme varsa)* | ✓ |
+| BGYS-TL-03 | Güvenli Alanlarda Çalışma Talimatı | Word | A.7.6 | İ | B→YS-EK-01 | ✓ | ✓ |
+| BGYS-TL-04 | Güvenli Kodlama Talimatı | Word | A.8.28 | İ | – *(geliştirme varsa B→YS-EK-01)* | ✓ *(geliştirme varsa)* | ✓ |
 
 Talimatlar sektöre göre değişir; kuruluşun gerçek işine karşılık gelmiyorsa üretme.
 
@@ -124,25 +125,25 @@ Talimatlar sektöre göre değişir; kuruluşun gerçek işine karşılık gelmi
 
 | Kod | Doküman | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|
-| BGYS-LS-01 | Varlık Envanteri | A.5.9 | İ | ✓ | ✓ | ✓ |
+| BGYS-LS-01 | Varlık Envanteri | A.5.9 | İ | B→BGYS-FR-03 | ✓ | ✓ |
 | BGYS-LS-02 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
 | BGYS-LS-03 | Yasal ve Sözleşmesel Yükümlülükler Matrisi | A.5.31 | M (KVKK, 5651, sektörel) | ✓ | ✓ | ✓ |
 | YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ |
-| BGYS-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | A.5.19 | İ | ✓ | ✓ | ✓ |
-| YS-LS-01 | İlgili Taraflar Analizi *(bkz. 00)* | 4.2 | İ | ✓ *(00'da sayıldı)* | ✓ *(00'da sayıldı)* | ✓ *(00'da sayıldı)* |
+| BGYS-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | A.5.19 | İ | B→BGYS-FR-03 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar Analizi *(bkz. 00)* | 4.2 | İ | B→YS-EK-01 *(00'da sayıldı)* | ✓ *(00'da sayıldı)* | ✓ *(00'da sayıldı)* |
 | YS-FR-01 | Yetkinlik ve Eğitim Matrisi | **7.2 Z** | Z | ✓ | ✓ | ✓ |
 | BGYS-FR-03 | **Risk Envanteri ve Risk İşleme Planı** | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | ✓ | ✓ | ✓ |
 | BGYS-FR-04 | Bilgi Güvenliği Hedefleri ve İzleme Tablosu | **6.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-05 | Erişim Talep ve Yetkilendirme Formu | A.5.18 | İ | ✓ | ✓ | ✓ |
+| BGYS-FR-05 | Erişim Talep ve Yetkilendirme Formu | A.5.18 | İ | B→YS-FR-01 | ✓ | ✓ |
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | 9.2 | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-07 | İşe Giriş / Çıkış Güvenlik Kontrol Formu | A.6.5, A.5.11 | İ | ✓ | ✓ | ✓ |
-| BGYS-FR-08 | İş Sözleşmesi Bilgi Güvenliği Eki | A.6.2 | İ | ✓ | ✓ | ✓ |
+| BGYS-FR-07 | İşe Giriş / Çıkış Güvenlik Kontrol Formu | A.6.5, A.5.11 | İ | B→YS-FR-01 | ✓ | ✓ |
+| BGYS-FR-08 | İş Sözleşmesi Bilgi Güvenliği Eki | A.6.2 | İ | B→BGYS-FR-09 | ✓ | ✓ |
 | BGYS-FR-09 | Gizlilik Taahhütnamesi (NDA) | A.6.6 | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
-| BGYS-FR-10 | Tedarikçi Güvenlik Sözleşme Eki | A.5.20 | İ | ✓ | ✓ | ✓ |
-| BGYS-FR-11 | Bilgi Güvenliği Olay Bildirim ve Kayıt Formu | A.6.8, A.5.25 | İ | ✓ | ✓ | ✓ |
+| BGYS-FR-10 | Tedarikçi Güvenlik Sözleşme Eki | A.5.20 | İ | B→BGYS-FR-09 | ✓ | ✓ |
+| BGYS-FR-11 | Bilgi Güvenliği Olay Bildirim ve Kayıt Formu | A.6.8, A.5.25 | İ | B→YS-FR-04 | ✓ | ✓ |
 | YS-FR-04 | Düzeltici Faaliyet Formu / DÖF Takip | **10.2 Z** | Z | ✓ | ✓ | ✓ |
 | YS-FR-03 | Yönetimin Gözden Geçirmesi Toplantı Formu | **9.3 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-14 | Değişiklik Talep ve Onay Formu | A.8.32 | İ | B→YS-PR-02 | ✓ | ✓ |
+| BGYS-FR-14 | Değişiklik Talep ve Onay Formu | A.8.32 | İ | B→YS-FR-05 | ✓ | ✓ |
 
 ### SoA'nın zorunlu sütunları (6.1.3 d)
 
@@ -171,8 +172,8 @@ ve artık riski kabul etmesini açıkça ister. Onay sütunu yoksa bu kanıt yok
 | BGYS-PN-01 | Risk İşleme Planı | Excel (`BGYS-FR-03` ile aynı dosyada sekme) | **6.1.3 e) Z** | Z | B→BGYS-FR-03 | B→BGYS-FR-03 | ✓ *(sekme/ayrı)* |
 | BGYS-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.6.3 | İ | B→YS-FR-01 | ✓ | ✓ |
 | BGYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2.2 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-PN-04 | İş Sürekliliği ve BİT Süreklilik Planı | Word | A.5.29, A.5.30, A.8.14 | İ | ✓ | ✓ | ✓ |
-| BGYS-PN-05 | Bakım ve Test Planı | Excel | A.7.13, A.8.13 | İ | B→BGYS-PR-18 | ✓ | ✓ |
+| BGYS-PN-04 | İş Sürekliliği ve BİT Süreklilik Planı | Word | A.5.29, A.5.30, A.8.14 | İ | B→BGYS-PR-09 | ✓ | ✓ |
+| BGYS-PN-05 | Bakım ve Test Planı | Excel | A.7.13, A.8.13 | İ | B→BGYS-FR-04 | ✓ | ✓ |
 | BGYS-PN-06 | İletişim Planı | Word | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 ---
@@ -204,13 +205,13 @@ yalnız bir kez sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 25 | 19 | 44 | Yazılım geliştirme varsa `BGYS-PR-20` eklenir (45) |
+| Mikro (`< 20`, regüle değil) | 10 | 11 | 21 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
 | KOBİ (`20–99`, regüle değil) | 37 | 21 | 58 | Yazılım geliştirme yoksa `BGYS-PR-20`/`BGYS-TL-04` düşer (56); `BGYS-PN-02` tek kalem sayılmıştır |
 | Kurumsal (`≥ 100` veya regüle) | 47 | 22 | 69 | `BGYS-PN-01`, `BGYS-FR-03` içinde sekme tutulursa 68 |
 
 Çelişki görürsen **tablolar esastır**. Mikro kademede azalma gereklilik silmekten
-değil *birleştirmeden* gelir: 22 prosedür 13'e (geliştirme varsa 14'e), 15 politika
-9'a iner.
+değil *birleştirmeden* gelir: 22 prosedür 6'ya, 15 politika 2'ye iner; tüm `İ`
+başlıkları `Z`/`M` dokümanlarına veya `YS-EK-01` çapa el kitabına bağlanır.
 
 Kullanıcı "hepsini üret" derse ve set büyükse, üretimi gruplar hâlinde yap ve
 her grup sonunda kısa durum bildir. Tek seferde 50+ dosya üretip sessiz kalmak

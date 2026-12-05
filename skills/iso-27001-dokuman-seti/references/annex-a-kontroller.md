@@ -15,11 +15,11 @@ karşılıklarıdır.
 **Hariç tutma:** Ek A kontrolleri gerekçelendirilerek hariç tutulabilir. Madde 4–10
 gereklilikleri hariç tutulamaz. Her hariç tutmanın SoA'da yazılı gerekçesi olmalı.
 
-**Doküman kodları TAM sete göredir.** Sadeleştirilmiş set üretiyorsan bu
-tablodaki bazı kodların (PL-05, PL-08, PL-10, PL-11, PL-12, PL-13, PR-06,
-PR-11, PR-12, PR-13, PR-14, PR-15, PR-17, PR-22) karşılığı olan doküman
-üretilmez — bunları olduğu gibi SoA'ya yazarsan **var olmayan dokümana atıf**
-bulgusu alırsın. `scripts/kayitlar_27001.py` bunu otomatik çözer:
+**Doküman kodları Kurumsal (tam) sete göredir.** Mikro (`--sade`) set üretiyorsan
+`İ` bayraklı politika, prosedür, talimat, envanter ve planlar ayrı dosya olarak
+üretilmez (`dokuman-listesi.md` Mikro sütunu `B→` hedeflerinde birleşir) — bunları
+olduğu gibi SoA'ya yazarsan **var olmayan dokümana atıf** bulgusu alırsın.
+`scripts/kayitlar_27001.py` bunu otomatik çözer:
 
 ```bash
 python3 scripts/kayitlar_27001.py --kurulus "..." --cikti "..." --hangi soa --sade
@@ -33,7 +33,7 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | Kontrol | Başlık | İlgili doküman | Denetimde istenen kanıt |
 |---|---|---|---|
 | A.5.1 | Bilgi güvenliği politikaları | BGYS-PL-01, konuya özgü politikalar | Onaylı politika, yayım/duyuru kaydı, yıllık gözden geçirme tutanağı |
-| A.5.2 | Bilgi güvenliği rolleri ve sorumlulukları | YS-EK-01 §6, BGYS-FR-01 Görev Tanımları | Organizasyon şeması, imzalı görev tanımları, atama yazıları |
+| A.5.2 | Bilgi güvenliği rolleri ve sorumlulukları | YS-EK-01 §6 (Roller ve Görev Tanımları) | Organizasyon şeması, imzalı görev tanımları, atama yazıları |
 | A.5.3 | Görevlerin ayrılığı | BGYS-PR-05 Erişim Kontrol Prosedürü §Görev Ayrılığı | Görev ayrılığı matrisi, çakışan yetki analizi |
 | A.5.4 | Yönetim sorumlulukları | BGYS-PL-01 §Yönetim Sorumlulukları | YGG tutanağı, yönetim taahhüt beyanı |
 | A.5.5 | Yetkililerle iletişim | BGYS-PR-09 İhlal Olayı Yönetimi §Yetkili İletişimi | Yetkili kurum iletişim listesi (USOM, KVKK, kolluk), bildirim kayıtları |

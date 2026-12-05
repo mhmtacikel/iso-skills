@@ -38,15 +38,15 @@ ve tatbikat kayıtları **`İSYS-`** ön ekini korur.
 
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| YS-EK-01 | İSYS El Kitabı | Word | 4.4 | İ | ✓ | ✓ | ✓ |
+| YS-EK-01 | İSYS El Kitabı | Word | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
 | İSYS-PL-00 | İSYS Kapsam Dokümanı | Word | **4.3.1 Z**, 4.3.2 | Z | ✓ | ✓ | ✓ |
-| İSYS-FR-01 | Bağlam Analizi | Word | 4.1 | İ | B→YS-LS-01 | ✓ | ✓ |
-| YS-LS-01 | İlgili Taraflar Analizi | Excel | 4.2.1 | İ | ✓ | ✓ | ✓ |
+| İSYS-FR-01 | Bağlam Analizi | Word | 4.1 | İ | B→YS-EK-01 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar Analizi | Excel | 4.2.1 | İ | B→YS-EK-01 | ✓ | ✓ |
 | İSYS-LS-03 | Yasal ve Düzenleyici Yükümlülükler Matrisi | Excel | **4.2.2 Z** | Z *(regüle ise M: BDDK/EPDK/BTK/AFAD)* | ✓ | ✓ | ✓ |
 
-Mikro kademede `İSYS-FR-01` içeriği `YS-LS-01` ile tek "Bağlam ve İlgili Taraflar
-Analizi" dosyasında birleşir; `YS-EK-01` birleştirilen `İ` başlıkları için çapa
-doküman olarak korunur.
+Mikro kademede `İSYS-FR-01` ve `YS-LS-01` içerikleri `YS-EK-01` (*Kuruluş ve
+Bağlamı* bölümü) altında birleşir; `YS-EK-01` (`olcek-ve-bayraklar.md` §3.1
+gereği) birleştirilen `İ` başlıkları için çapa doküman olarak korunur.
 
 ---
 
@@ -71,7 +71,7 @@ doküman olarak korunur.
 | YS-PR-08 | Yönetimin Gözden Geçirmesi Prosedürü | Word | **9.3 Z** | Z | B→YS-PR-07 | ✓ | ✓ |
 | İSYS-PR-07 | Tatbikat (Alıştırma) Prosedürü | Word | **8.5 Z** | Z | ✓ | ✓ | ✓ |
 | YS-PR-02 | Değişiklik Yönetimi Prosedürü | Word | 6.3, 8.1 | İ | B→YS-PR-05 | ✓ | ✓ |
-| İSYS-PR-09 | Tedarikçi Süreklilik Yönetimi Prosedürü | Word | 8.1, 8.3.4 | İ | ✓ | ✓ | ✓ |
+| İSYS-PR-09 | Tedarikçi Süreklilik Yönetimi Prosedürü | Word | 8.1, 8.3.4 | İ | B→YS-EK-01 | ✓ | ✓ |
 | İSYS-PR-10 | Dokümantasyon ve Yetenek Değerlendirme Prosedürü | Word | **8.6 Z** | Z | B→İSYS-PR-07 | B→İSYS-PR-07 | ✓ |
 
 ---
@@ -85,7 +85,7 @@ doküman olarak korunur.
 | İSYS-FR-05 | Strateji Seçimi ve Boşluk Analizi | **8.3.2, 8.3.3 Z** | Z | ✓ | ✓ | ✓ |
 | İSYS-FR-06 | Kaynak Gereksinimleri Tablosu | **8.3.4 Z** | Z | ✓ | ✓ | ✓ |
 | İSYS-LS-01 | Kritik Kaynak ve Sistem Envanteri | 8.3.4 | İ | B→İSYS-FR-06 | ✓ | ✓ |
-| İSYS-LS-02 | Tedarikçi Kritiklik ve Süreklilik Envanteri | 8.3.4 | İ | ✓ | ✓ | ✓ |
+| İSYS-LS-02 | Tedarikçi Kritiklik ve Süreklilik Envanteri | 8.3.4 | İ | B→İSYS-FR-06 | ✓ | ✓ |
 
 ### BIA'nın zorunlu sütunları
 Ayrıntı için `bia-ve-strateji.md` §2. Özetle: faaliyet, sahip, zaman dilimlerine
@@ -121,7 +121,7 @@ personel kaybı, (4) tedarikçi kesintisi. Kullanıcının BIA'sına göre belir
 |---|---|---|---|---|---|---|---|
 | İSYS-FR-04 | İş Sürekliliği Hedefleri ve İzleme Tablosu | Excel | **6.2.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
 | İSYS-FR-07 | Tatbikat Planlama ve Sonuç Raporu Formu | Word | **8.5 Z** | Z | ✓ | ✓ | ✓ |
-| İSYS-FR-08 | Olay Kayıt ve Müdahale Formu | Excel | 8.4.2 | İ | ✓ | ✓ | ✓ |
+| İSYS-FR-08 | Olay Kayıt ve Müdahale Formu | Excel | 8.4.2 | İ | B→YS-FR-04 | ✓ | ✓ |
 | İSYS-FR-09 | Acil Durum İletişim Listesi (çağrı ağacı) | Excel | **8.4.3 Z** | Z | ✓ | ✓ | ✓ |
 | İSYS-FR-10 | İletişim Şablonları (çalışan/müşteri/medya/yetkili) | Word | 8.4.3 | İ | B→İSYS-PN-06 | B→İSYS-PN-06 | ✓ |
 | İSYS-FR-11 | Dokümantasyon ve Yetenek Değerlendirme Formu | Excel | **8.6 Z** | Z | B→İSYS-PN-04 | B→İSYS-PN-04 | ✓ |
@@ -166,6 +166,6 @@ tam toplamıdır (`07 — Denetim Hazırlık` kodsuz yol göstericileri hariç; 
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 14 | 16 | 30 | Tek lokasyon; yardımcı plan ve formlar birleştirilir |
+| Mikro (`< 20`, regüle değil) | 13 | 13 | 26 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
 | KOBİ (`20–99`, regüle değil) | 20 | 17 | 37 | `İSYS-FR-11`, `İSYS-PN-04` içinde sekme olarak tutulur |
 | Kurumsal (`≥ 100` veya regüle) | 24 | 18 | 42 | Tam set; çoklu lokasyon / regüle sektör |

@@ -44,7 +44,7 @@ hariç tutulamaz. Hariç tutma gerekçesi hem 'neden uygulanabilir değil' hem d
 
 | Kontrol | Başlık | İlgili doküman | Denetimde istenen kanıt |
 |---|---|---|---|
-| A.3.2 | YZ rolleri ve sorumlulukları | YS-EK-01 §Roller, YZYS-FR-01 Görev Tanımları | Organizasyon şeması, YZ sorumlusu ataması, RACI matrisi |
+| A.3.2 | YZ rolleri ve sorumlulukları | YS-EK-01 §Roller, YS-LS-02 Rol ve Sorumluluk Matrisi | Organizasyon şeması, YZ sorumlusu ataması, RACI matrisi |
 | A.3.3 | Endişelerin raporlanması | YZYS-PR-09 Endişe Bildirim Prosedürü | Bildirim kanalı kanıtı, gelen bildirim kayıtları, gizlilik güvencesi |
 
 ## A.4 — YZ sistemleri için kaynaklar
@@ -74,8 +74,8 @@ hariç tutulamaz. Hariç tutma gerekçesi hem 'neden uygulanabilir değil' hem d
 | A.6.1.2 | YZ sisteminin sorumlu geliştirilmesi için hedefler | YZYS-PL-02 Sorumlu YZ Geliştirme Hedefleri | Adillik, şeffaflık, güvenlik, açıklanabilirlik hedefleri ve ölçümleri |
 | A.6.1.3 | YZ sorumlu sistem tasarımı ve geliştirme süreçleri | YZYS-PR-03 Sorumlu Tasarım ve Geliştirme Prosedürü | Tasarım gözden geçirme kayıtları, etik kontrol noktaları |
 | **A.6.2** | *YZ sistem yaşam döngüsü* (alt grup) | | |
-| A.6.2.2 | YZ sistem gereklilikleri ve özellikleri | YS-FR-04 YZ Sistem Gereksinim Formu | Fonksiyonel ve fonksiyonel olmayan gereksinimler, kabul kriterleri |
-| A.6.2.3 | YZ sistem tasarımı ve geliştirmesinin dokümantasyonu | YS-FR-03 Tasarım ve Geliştirme Dokümantasyonu | Mimari, model seçim gerekçesi, hiperparametre kayıtları |
+| A.6.2.2 | YZ sistem gereklilikleri ve özellikleri | YZYS-PR-03 §Gereksinimler | Fonksiyonel ve fonksiyonel olmayan gereksinimler, kabul kriterleri |
+| A.6.2.3 | YZ sistem tasarımı ve geliştirmesinin dokümantasyonu | YZYS-PR-03 §Tasarım ve Geliştirme | Mimari, model seçim gerekçesi, hiperparametre kayıtları |
 | A.6.2.4 | YZ sistem doğrulaması ve geçerliliği | YZYS-PR-04 Doğrulama ve Geçerleme Prosedürü | Test planı, performans metrikleri, yanlılık testi sonuçları |
 | A.6.2.5 | YZ sisteminin devreye alınması | YZYS-PR-05 Devreye Alma Prosedürü | Dağıtım planı, kabul onayı, geri alma planı |
 | A.6.2.6 | YZ sistemi işletimi ve izlenmesi | YZYS-PR-06 İşletim ve İzleme Prosedürü | İzleme metrikleri, model kayması (drift) takibi, uyarı kayıtları |

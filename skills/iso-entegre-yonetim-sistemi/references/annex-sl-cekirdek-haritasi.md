@@ -1,5 +1,13 @@
 # Annex SL Çekirdek Haritası — Madde 4–10 Standartlar Arası Eşleme
 
+## İçindekiler
+
+- Katman 1 — Doğrudan birleşir (tek `YS-` dokümanı, çoklu madde referansı)
+- Katman 2 — Ortak çerçeve, standarda özgü içerik
+- Katman 3 — Neredeyse tamamen standarda özgü (Madde 8, ayrı belgeler)
+- Kararı hızlı vermek için
+- İklim değişikliği tadilatı (Amd 1:2024)
+
 Bu dosya, kapsamdaki standartların Madde 4–10'unun nerede **birleştirilebileceğini**,
 nerede **ortak çerçeve + standarda özgü içerik** gerektirdiğini ve nerede
 **tamamen ayrışacağını** gösterir. Amaç: her standardın kendi `madde-4-10.md`
@@ -34,16 +42,16 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | Kod | Doküman | Annex SL Maddesi | Bayrak | Mikro | KOBİ | Kurumsal | Standartlar arası fark |
 |---|---|---|---|---|---|---|---|
 | YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen) |
-| YS-EK-01 | Entegre Yönetim Sistemi El Kitabı | 4.4 | İ | ✓ | ✓ | ✓ | Tek kitap tüm sistemi anlatır; mikroda birleştirilen `İ` konular için çapa dokümandır |
+| YS-EK-01 | Entegre Yönetim Sistemi El Kitabı | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ | Tek kitap tüm sistemi anlatır; mikroda birleştirilen `İ` konular için çapa dokümandır |
 | YS-PL-01 | Entegre Yönetim Sistemi Ana Politikası | 5.2 | Z | ✓ | ✓ | ✓ | Ortak taahhüt + standart bazlı ayrı ilkeler (politika standarda özgü de ayrılabilir) |
-| YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | ✓ | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
+| YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | B→YS-EK-01 | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
 | YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi vb.) ek satır |
 | YS-PR-01 | Genel Risk ve Fırsat Yönetimi Çerçeve Prosedürü | 6.1 | Z | ✓ | ✓ | ✓ | Ortak kriter ve ölçek çerçevesi; standarda özgü envanterler Katman 2'de kendi ön ekiyle yaşar |
 | YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir |
-| YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-FR-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
+| YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-EK-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
 | YS-PR-04 | İletişim Prosedürü | 7.4 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ | İç/dış iletişim kuralları ortak; standarda özgü bildirim kanalları (KVKK 72 saat, 22301 acil iletişim) ek satır |
 | YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | 7.5 | Z | ✓ | ✓ | ✓ | Tüm standartların doküman yaşam döngüsü tek prosedürde yönetilir |
-| YS-PR-06 | Performans İzleme ve Ölçme Prosedürü | 9.1 | İ | B→YS-FR-06 | B→YS-FR-06 | ✓ | Ölçüm ve analiz yöntemi ortak; göstergeler `YS-FR-06` tablosunda standart bazında ayrılır |
+| YS-PR-06 | Performans İzleme ve Ölçme Prosedürü | 9.1 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ | Ölçüm ve analiz yöntemi ortak; göstergeler `YS-FR-06` tablosunda standart bazında ayrılır |
 | YS-PR-07 | İç Tetkik Prosedürü | 9.2 | Z | ✓ | ✓ | ✓ | Tek prosedür ve tek dönem; tetkikçi bağımsızlığı/yetkinliği kapsamdaki her standart için tanımlanır |
 | YS-PR-08 | Yönetimin Gözden Geçirmesi Prosedürü | 9.3 | Z | B→YS-PR-07 | ✓ | ✓ | Ortak girdi başlıkları + her standardın performans özeti YGG gündeminde alt madde |
 | YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | 10.1–10.2 | Z | ✓ | ✓ | ✓ | **Alt madde sırası (10.1/10.2) sürüme göre değişir** — madde adını esas al, "Standart madde ilişkisi" tablosunda her standart için doğru numarayı ayrı yaz |
@@ -58,7 +66,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
 
 **Katman 1 sayısal özet (23 ortak Annex SL dokümanı):**
-- **Mikro:** 15 ayrı doküman (8 `İ`/`Z` başlık birleştirilir)
+- **Mikro:** 14 ayrı doküman (yalnız `Z` + `YS-EK-01` çapa; 9 `İ`/`Z` başlık birleştirilir)
 - **KOBİ:** 20 ayrı doküman (`YS-PR-03`, `YS-PR-04`, `YS-PR-06` birleştirilir)
 - **Kurumsal:** 23 ayrı doküman (tam ortak çekirdek)
 

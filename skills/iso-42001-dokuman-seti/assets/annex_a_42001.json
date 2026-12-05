@@ -20,7 +20,7 @@
  [
   "3.2",
   "YZ rolleri ve sorumlulukları",
-  "YZYS-EK-01 §Roller, YZYS-FR-01 Görev Tanımları",
+  "YS-EK-01 §Roller, YS-LS-02 Rol ve Sorumluluk Matrisi",
   "Organizasyon şeması, YZ sorumlusu ataması, RACI matrisi"
  ],
  [
@@ -56,7 +56,7 @@
  [
   "4.6",
   "İnsan kaynakları",
-  "YZYS-LS-07 Yetkinlik Matrisi",
+  "YS-FR-01 Yetkinlik Matrisi",
   "YZ yetkinlik gereksinimleri, eğitim kayıtları"
  ],
  [
@@ -98,13 +98,13 @@
  [
   "6.2.2",
   "YZ sistem gereklilikleri ve özellikleri",
-  "YZYS-FR-05 YZ Sistem Gereksinim Formu",
+  "YZYS-PR-03 §Gereksinimler",
   "Fonksiyonel ve fonksiyonel olmayan gereksinimler, kabul kriterleri"
  ],
  [
   "6.2.3",
   "YZ sistem tasarımı ve geliştirmesinin dokümantasyonu",
-  "YZYS-FR-06 Tasarım ve Geliştirme Dokümantasyonu",
+  "YZYS-PR-03 §Tasarım ve Geliştirme",
   "Mimari, model seçim gerekçesi, hiperparametre kayıtları"
  ],
  [

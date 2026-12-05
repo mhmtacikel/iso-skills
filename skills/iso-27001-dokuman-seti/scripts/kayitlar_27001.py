@@ -64,18 +64,45 @@ def _annex() -> list:
         return json.load(fh)
 
 
-# Sade sette birlestirilen dokumanlarin kod esleme tablosu.
-# Neden var: annex_a_93.json TAM set kodlarina atif verir. Sade sette PL-05,
-# PL-08, PL-10, PL-11, PR-06, PR-11, PR-13, PR-14, PR-17, PR-22 uretilmez;
-# bu kodlarla dolu bir SoA "var olmayan dokumana atif" bulgusu uretir.
+# Mikro (--sade) sette birlestirilen dokumanlarin kod esleme tablosu.
+# Neden var: annex_a_93.json Kurumsal (tam) set kodlarina atif verir. Mikro
+# kademede I bayrakli dokumanlar ayri dosya uretilmez (references/dokuman-listesi.md
+# Mikro sutunu B-> hedefleriyle birebir hizali); eski kodlarla dolu bir SoA
+# "var olmayan dokumana atif" bulgusu uretir.
 SADE_ESLEME = {
-    "BGYS-PL-05": "BGYS-PL-02", "BGYS-PL-08": "BGYS-PL-03",
-    "BGYS-PL-10": "BGYS-PL-03", "BGYS-PL-11": "BGYS-PL-14",
-    "BGYS-PL-12": "BGYS-PL-04", "BGYS-PL-13": "BGYS-PL-14",
-    "BGYS-PR-06": "BGYS-PL-09", "BGYS-PR-11": "BGYS-PL-04",
-    "BGYS-PR-12": "BGYS-PR-20", "BGYS-PR-13": "YS-PR-07",
-    "BGYS-PR-14": "BGYS-PR-16", "BGYS-PR-15": "BGYS-PR-19",
-    "BGYS-PR-17": "YS-PR-02", "YS-PR-08": "YS-PR-07",
+    # 00 — Baglam ve Ilgili Taraflar
+    "BGYS-FR-01": "YS-EK-01",
+    "YS-LS-01": "YS-EK-01",
+    # 01 — Politikalar (PL -> PL)
+    "BGYS-PL-02": "BGYS-PL-01", "BGYS-PL-03": "BGYS-PL-01",
+    "BGYS-PL-04": "BGYS-PL-01", "BGYS-PL-05": "BGYS-PL-01",
+    "BGYS-PL-06": "BGYS-PL-01", "BGYS-PL-08": "BGYS-PL-01",
+    "BGYS-PL-09": "BGYS-PL-01", "BGYS-PL-10": "BGYS-PL-01",
+    "BGYS-PL-11": "BGYS-PL-01", "BGYS-PL-12": "BGYS-PL-01",
+    "BGYS-PL-13": "BGYS-PL-01", "BGYS-PL-14": "BGYS-PL-01",
+    "BGYS-PL-15": "BGYS-PL-01",
+    # 02 — Prosedurler (PR -> kapakli PR/EK)
+    "BGYS-PR-04": "YS-EK-01",   "BGYS-PR-05": "YS-EK-01",
+    "BGYS-PR-06": "YS-EK-01",   "BGYS-PR-07": "YS-PR-05",
+    "BGYS-PR-08": "YS-EK-01",   "BGYS-PR-11": "YS-PR-05",
+    "BGYS-PR-12": "YS-EK-01",   "BGYS-PR-13": "YS-PR-07",
+    "BGYS-PR-14": "BGYS-PR-09", "BGYS-PR-15": "BGYS-PR-19",
+    "BGYS-PR-16": "BGYS-PR-19", "BGYS-PR-17": "BGYS-PR-19",
+    "BGYS-PR-18": "BGYS-PR-19", "BGYS-PR-20": "YS-EK-01",
+    "YS-PR-02": "YS-EK-01",     "YS-PR-08": "YS-PR-07",
+    # 03 — Talimatlar (TL -> kapakli PR/EK)
+    "BGYS-TL-01": "YS-PR-05",   "BGYS-TL-02": "BGYS-PR-09",
+    "BGYS-TL-03": "YS-EK-01",   "BGYS-TL-04": "YS-EK-01",
+    "BGYS-TL-xx": "YS-EK-01",
+    # 04 — Formlar ve Listeler
+    "BGYS-LS-01": "BGYS-FR-03", "BGYS-LS-05": "BGYS-FR-03",
+    "BGYS-FR-05": "YS-FR-01",   "BGYS-FR-07": "YS-FR-01",
+    "BGYS-FR-08": "BGYS-FR-09", "BGYS-FR-10": "BGYS-FR-09",
+    "BGYS-FR-11": "YS-FR-04",   "BGYS-FR-14": "YS-FR-05",
+    # 05 — Planlar
+    "BGYS-PN-01": "BGYS-FR-03", "BGYS-PN-02": "YS-FR-01",
+    "BGYS-PN-04": "BGYS-PR-09", "BGYS-PN-05": "BGYS-FR-04",
+    "BGYS-PN-06": "YS-EK-01",
 }
 
 
@@ -195,7 +222,7 @@ def risk_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) 
             isi_haritasi=["Risk Skoru", "Artık Risk"], durum_sutunu="Durum",
             bos_satir=60,
             notlar={"Risk Skoru": "Otomatik: Olasılık × Etki",
-                    "Risk Seviyesi": "≥15 Yüksek, 8–14 Orta, <8 Düşük (YS-PR-01'ye göre ayarlanır)",
+                    "Risk Seviyesi": "≥15 Yüksek, 8–14 Orta, <8 Düşük (YS-PR-01'e göre ayarlanır)",
                     "Risk Sahibi Onayı": "Madde 6.1.3 f) — risk sahibi işleme planını onaylar ve artık riski kabul eder."})
     k.sayfa("Risk Kriterleri",
             ["Parametre", "Değer / Tanım", "Açıklama"],

@@ -31,15 +31,15 @@ Tehlike sınıfına göre değişen değerler. Kuruluşun sınıfını görüşm
 
 | Konu | Az tehlikeli | Tehlikeli | Çok tehlikeli | Dayanak (teyit et) | Doküman |
 |---|---|---|---|---|---|
-| Risk değerlendirmesi yenileme (en geç) | 6 yıl | 4 yıl | 2 yıl | RD Yön. | PR-03, LS-01 |
-| İSG kurulu toplantı sıklığı (50+ çalışan, 6 aydan uzun süreli işler) | 3 ayda bir | 2 ayda bir | ayda bir | İSG Kurulları Yön. | PR-05, FR-12 |
-| Destek elemanı (her bir ekip için, çalışan sayısına göre) | 50'ye kadar 1 | 30'a kadar 1 | 20'ye kadar 1 | Acil Durumlar Yön. | PN-01, LS-12 |
-| İlk yardımcı | 20 çalışana 1 | 15 çalışana 1 | 10 çalışana 1 | İlkyardım Yön. | PN-01, LS-12 |
-| Periyodik sağlık muayenesi | 5 yılda bir | 3 yılda bir | yılda bir | İSG Hizmetleri Yön. | PR-19 |
-| Tatbikat | en az yılda bir | en az yılda bir | en az yılda bir | Acil Durumlar Yön. | PR-12, PN-01 |
-| Çalışan temsilcisi sayısı | 2–50: 1 · 51–100: 2 · 101–500: 3 · 501–1000: 4 · 1001–2000: 5 · 2001+: 6 | | | 6331 m.20 | PR-05, FR-17 |
-| İş kazası SGK bildirimi | kazadan sonraki en geç 3 iş günü | | | 5510 m.13, 6331 m.14 | PR-16 |
-| Meslek hastalığı bildirimi | öğrenildiği tarihten itibaren 3 iş günü | | | 5510 m.14 | PR-16 |
+| Risk değerlendirmesi yenileme (en geç) | 6 yıl | 4 yıl | 2 yıl | RD Yön. | İSGYS-PR-03, İSGYS-LS-01 |
+| İSG kurulu toplantı sıklığı (50+ çalışan, 6 aydan uzun süreli işler) | 3 ayda bir | 2 ayda bir | ayda bir | İSG Kurulları Yön. | İSGYS-PR-05, İSGYS-FR-12 |
+| Destek elemanı (her bir ekip için, çalışan sayısına göre) | 50'ye kadar 1 | 30'a kadar 1 | 20'ye kadar 1 | Acil Durumlar Yön. | İSGYS-PN-01, İSGYS-LS-12 |
+| İlk yardımcı | 20 çalışana 1 | 15 çalışana 1 | 10 çalışana 1 | İlkyardım Yön. | İSGYS-PN-01, İSGYS-LS-12 |
+| Periyodik sağlık muayenesi | 5 yılda bir | 3 yılda bir | yılda bir | İSG Hizmetleri Yön. | İSGYS-PR-19 |
+| Tatbikat | en az yılda bir | en az yılda bir | en az yılda bir | Acil Durumlar Yön. | İSGYS-PR-12, İSGYS-PN-01 |
+| Çalışan temsilcisi sayısı | 2–50: 1 · 51–100: 2 · 101–500: 3 · 501–1000: 4 · 1001–2000: 5 · 2001+: 6 | | | 6331 m.20 | İSGYS-PR-05, İSGYS-FR-17 |
+| İş kazası SGK bildirimi | kazadan sonraki en geç 3 iş günü | | | 5510 m.13, 6331 m.14 | İSGYS-PR-16 |
+| Meslek hastalığı bildirimi | öğrenildiği tarihten itibaren 3 iş günü | | | 5510 m.14 | İSGYS-PR-16 |
 
 ## 2. 2026 değişiklikleri (skill yazılırken bilinenler)
 
@@ -55,10 +55,10 @@ Tehlike sınıfına göre değişen değerler. Kuruluşun sınıfını görüşm
 - Uzaktan eğitimde giriş-çıkış saatleri, tamamlama oranı ve ölçme-değerlendirme sonuçları kayıt altına alınır
 - Temel eğitim belgesinde eğitimin türü (ilk/tekrar), şekli (uzaktan/yüz yüze) ve konu başlığı süreleri yazılır
 
-Etkilenen dokümanlar: PR-06, PN-03 (Eğitim Matrisi "3 ay" formülü), FR-05 (yöntem ve ders saati alanları).
+Etkilenen dokümanlar: YS-PR-03, YS-FR-01 (Eğitim Matrisi "3 ay" formülü), İSGYS-FR-05 (yöntem ve ders saati alanları).
 
 **21 Temmuz 2026, 33316 sayılı Resmî Gazete:** İşyerlerinde İşin Durdurulmasına
-Dair Yönetmelik'te değişiklik (ve maden İSG değişikliği). PR-04'te izleme kaydı
+Dair Yönetmelik'te değişiklik (ve maden İSG değişikliği). İSGYS-PR-04'te izleme kaydı
 olarak geç; tehlikeli/çok tehlikeli işyerlerinde iş durdurma riskini YGG girdisine al.
 
 **ISO 45001 revizyonu:** ISO/DIS 45001 2026'da yayımlandı; nihai standardın 2027'de
@@ -78,8 +78,8 @@ Mühendisi" gibi üç ayrı unvan görülür — denetçi bunu tutarsızlık ola
 |---|---|---|
 | İşveren / işveren vekili | Üst yönetim (5.1) | Sorumluluk devredilemez |
 | İş güvenliği uzmanı (A/B/C sınıfı — tehlike sınıfına uygun) | İSGYS koordinasyonu, RD liderliği | OSGB'den hizmet alınıyorsa 8.1.4.3 dış kaynak |
-| İşyeri hekimi, diğer sağlık personeli | Sağlık gözetimi (9.1, PR-19) | |
-| Çalışan temsilcisi | 5.4'ün birincil kanalı | Seçim/atama kaydı FR-17 |
+| İşyeri hekimi, diğer sağlık personeli | Sağlık gözetimi (9.1, İSGYS-PR-19) | |
+| Çalışan temsilcisi | 5.4'ün birincil kanalı | Seçim/atama kaydı İSGYS-FR-17 |
 | Destek elemanı | 8.2 acil durum ekipleri | |
 | İSG kurulu | 5.4 kanalı + 5.1 e | 5.4'ün tamamı değil |
 | Yönetim temsilcisi (OHSAS mirası) | Zorunlu değil | İsteğe bağlı "İSGYS Koordinatörü" |

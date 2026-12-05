@@ -136,7 +136,7 @@ her uygulanan değişiklik için altı unsurun izini arar:
 
 YZ bağlamında 4. unsur özellikle önemlidir: model yeniden eğitildiğinde önceki
 sürüme dönebilmek teknik bir yetenek meselesidir; prosedürde yazılı olması
-yetmez, MLOps tarafında karşılığı olmalıdır. PR-13'ü "birleşir" diye geçme;
+yetmez, MLOps tarafında karşılığı olmalıdır. YS-PR-02'yi "birleşir" diye geçme;
 en azından bu altı başlıklı bir bölüm üret.
 
 ---
@@ -183,7 +183,7 @@ malzemeyi kullanır; iki kez yazma, 8.1'den YZYS-PR-12'ye atıf ver.
 **istenmeyen** değişikliğin sonuçlarının gözden geçirilmesini ister. YZ
 bağlamında bunun en tipik örneği sağlayıcının haber vermeden yaptığı model
 güncellemesi ve verinin dağılımının zamanla kaymasıdır (drift). İkisi de
-"planlanmamış değişiklik" olarak PR-06 İşletim ve İzleme Prosedürü'nde
+"planlanmamış değişiklik" olarak YZYS-PR-06 İşletim ve İzleme Prosedürü'nde
 adlandırılmalı, tespit yöntemi ve müdahale eşiği yazılmalıdır.
 
 ---
@@ -206,13 +206,13 @@ performans izleyen bir ölçüm sistemi 42001'in beklentisini karşılamaz.
 
 - **Yetkinlik** — YZYS tetkikçisi neyi bilmek zorunda? Yönetim sistemi tetkik
   tekniği yetmez; YZ yaşam döngüsü, veri yönetişimi ve etki değerlendirmesi
-  mantığı da gerekir. Tetkikçi yetkinlik kriterini PR-15'te yaz, kanıtını
-  YS-FR-01'ye bağla.
+  mantığı da gerekir. Tetkikçi yetkinlik kriterini YS-PR-07'de yaz, kanıtını
+  YS-FR-01'e bağla.
 - **Bağımsızlık** — tetkikçi, tetkik ettiği faaliyetten sorumlu olamaz. Modeli
   geliştiren kişi o modelin tetkikini yapamaz. Küçük kuruluşta çözüm çapraz
   tetkik veya dış kaynaktır; prosedürde hangisinin kullanılacağı yazılmalıdır.
 
-Tetkik programı (PN-03), tetkik planı, soru listesi ve tetkik raporu ayrı
+Tetkik programı (YZYS-PN-03), tetkik planı, soru listesi ve tetkik raporu ayrı
 çıktılardır — "tetkik yaptık" beyanı dördünü birden karşılamaz. Soru listesi
 için `assets/denetim_sorulari_42001.json` doğrudan kullanılabilir.
 

@@ -55,18 +55,18 @@ genelleştirilmiş desenleri ve izlenecek yolu verir.
 |---|---|---|
 | Prosedürlerde "OHSAS 18001", "Yönetimin Çevre ve İSG Temsilcisi" zorunlu rol, "Düzeltici ve **Önleyici** Faaliyet" | Genel, 10.2 | Revizyon rehberinde işaretle; yeni sürümde 45001 terimleri |
 | YGG prosedürü 27001/9001/22000 için ortak ama İSG girdileri (danışma-katılım, olay eğilimleri, yasal uygunluk, iklim) yok | 9.3 | EYS YGG'ye İSG girdi listesi ekle |
-| Çalışan danışma ve katılımı için süreç yok; yalnız kurul | 5.4 | PR-05 + LS-11 |
-| Değişiklik yönetimi yalnız "yeni makine devreye alma" | 8.1.3 | PR-10 (tüm değişiklik türleri) |
-| Yükleniciler yalnız ceza şartnamesi/tebliğ tutanağıyla yönetiliyor | 8.1.4 | PR-11 + LS-10 (seçim kriteri, RD koordinasyonu, izleme); ceza şartnamesi prosedür eki olarak korunur |
-| SWOT var, ilgili taraf ihtiyaç-beklenti analizi ve iklim kararı yok | 4.1, 4.2 | LS-03 |
+| Çalışan danışma ve katılımı için süreç yok; yalnız kurul | 5.4 | İSGYS-PR-05 + İSGYS-LS-11 |
+| Değişiklik yönetimi yalnız "yeni makine devreye alma" | 8.1.3 | İSGYS-PR-10 (tüm değişiklik türleri) |
+| Yükleniciler yalnız ceza şartnamesi/tebliğ tutanağıyla yönetiliyor | 8.1.4 | İSGYS-PR-11 + İSGYS-LS-10 (seçim kriteri, RD koordinasyonu, izleme); ceza şartnamesi prosedür eki olarak korunur |
+| SWOT var, ilgili taraf ihtiyaç-beklenti analizi ve iklim kararı yok | 4.1, 4.2 | YS-LS-01 |
 | Risk ve fırsat listesi var ama tehlike RD'siyle aynı kavramlar karışmış | 6.1.1 / 6.1.2 | İkisini ayır |
-| RD prosedüründe kontrol hiyerarşisi yok; matris tablosunda tutarsız seviye | 8.1.2, 6.1.2.2 | PR-03 yeniden; seviyeler formülle |
+| RD prosedüründe kontrol hiyerarşisi yok; matris tablosunda tutarsız seviye | 8.1.2, 6.1.2.2 | İSGYS-PR-03 yeniden; seviyeler formülle |
 | RD dosyaları yenileme süresini geçmiş / pandemi ağırlıklı | 6.1.2, yasal | Boşluk raporunda **ilk sıra** (yasal risk) |
 | Politika 5.2 taahhütlerinden "tehlikeleri ortadan kaldırma ve riskleri azaltma" eksik; "gerektiğinde gözden geçirir" | 5.2 | Revize metin öner; gözden geçirme sıklığını sayıyla yaz |
-| Mevzuat listesinde mülga tüzükler, eski RG tarihleri, Excel tarih seri no'ları (44193 gibi) görünüyor | 6.1.3 | Yeni LS-04 |
+| Mevzuat listesinde mülga tüzükler, eski RG tarihleri, Excel tarih seri no'ları (44193 gibi) görünüyor | 6.1.3 | Yeni İSGYS-LS-04 |
 | Excel kayıtlarında `#VALUE!`, ağırlıklar 100'e toplanmıyor | 9.1 | Yeni kayıtlar formül kontrollü |
-| Rol unvanları dokümandan dokümana farklı | 5.3 | Rol tablosu (EK-01 eki), tüm sette tek ad |
-| Eğitim prosedürü 2026 değişikliğini (3 ay, ders saati, yüz yüze 4. başlık) içermiyor | 7.2, yasal | PR-06 revizyonu |
+| Rol unvanları dokümandan dokümana farklı | 5.3 | Rol tablosu (YS-EK-01 eki), tüm sette tek ad |
+| Eğitim prosedürü 2026 değişikliğini (3 ay, ders saati, yüz yüze 4. başlık) içermiyor | 7.2, yasal | YS-PR-03 revizyonu |
 
 ### Kayıtlarda veri gizliliği
 

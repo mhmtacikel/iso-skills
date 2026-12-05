@@ -130,8 +130,8 @@ eşlemektir. 'İlgili doküman' sütununda kendi BGYS doküman kodlarını kulla
 | A.3.5 | 5.12 | Bilgilerin sınıflandırılması | KVYS-PL-04 Sınıflandırma Politikası | Sınıflandırma şeması; kişisel veri ayrı sınıf |
 | A.3.6 | 5.13 | Bilgilerin etiketlenmesi | KVYS-TL-01 Etiketleme Talimatı | Etiketlenmiş örnekler |
 | A.3.7 | 5.14 | Bilgi transferi | KVYS-PR-07 Aktarım Prosedürü | Transfer kuralları ve anlaşmaları |
-| A.3.8 | 5.16 | Kimlik yönetimi | YS-PR-02 Erişim ve Kimlik Yönetimi | Kimlik yaşam döngüsü kayıtları |
-| A.3.9 | 5.18 | Erişim hakları | YS-PR-02 §Erişim Hakları | Periyodik erişim gözden geçirme; kişisel veriye erişim log'u |
+| A.3.8 | 5.16 | Kimlik yönetimi | KVYS-PR-12b Erişim ve Kimlik Yönetimi | Kimlik yaşam döngüsü kayıtları |
+| A.3.9 | 5.18 | Erişim hakları | KVYS-PR-12b §Erişim Hakları | Periyodik erişim gözden geçirme; kişisel veriye erişim log'u |
 | A.3.10 | 5.20 | Tedarikçi sözleşmelerinde bilgi güvenliğinin ele alınması | KVYS-FR-08 / FR-11 Sözleşme Ekleri | İmzalı güvenlik ve gizlilik maddeleri |
 | A.3.11 | 5.24 | Bilgi güvenliği ihlal olayı yönetimi planlaması ve hazırlığı | KVYS-PR-13 Veri İhlali Yönetim Prosedürü | Rol atamaları, 72 saat Kurul bildirim akışı |
 | A.3.12 | 5.26 | Bilgi güvenliği ihlal olaylarına müdahale | KVYS-PR-13 §Müdahale, KVYS-LS-10 İhlal Kayıt Defteri | İhlal kayıtları, Kurul ve ilgili kişi bildirimleri |
@@ -145,7 +145,7 @@ eşlemektir. 'İlgili doküman' sütununda kendi BGYS doküman kodlarını kulla
 | A.3.20 | 7.10 | Depolama ortamı | KVYS-PR-17 Ortam Yönetimi | Ortam envanteri, taşıma ve imha kayıtları |
 | A.3.21 | 7.14 | Ekipmanın güvenli bir şekilde yok edilmesi veya tekrar kullanılması | KVYS-PR-17 §Güvenli İmha | İmha tutanakları, veri silme sertifikaları |
 | A.3.22 | 8.1 | Kullanıcı uç nokta cihazları | KVYS-PL-06 Uç Nokta Politikası | MDM/şifreleme yapılandırması |
-| A.3.23 | 8.5 | Güvenli kimlik doğrulama | YS-PR-02 §Kimlik Doğrulama | MFA yapılandırma kanıtı |
+| A.3.23 | 8.5 | Güvenli kimlik doğrulama | KVYS-PR-12b §Kimlik Doğrulama | MFA yapılandırma kanıtı |
 | A.3.24 | 8.13 | Bilgi yedekleme | KVYS-PR-18 Yedekleme Prosedürü | Yedek kayıtları, geri dönüş testi; yedekte saklama süresi uyumu |
 | A.3.25 | 8.15 | Kaydetme (log tutma) | KVYS-PR-19 Log Yönetimi | Kişisel veriye erişim log'ları, saklama süresi, bütünlük |
 | A.3.26 | 8.24 | Kriptografi (şifreleme) kullanımı | KVYS-PL-07 Kriptografi Politikası | Şifreleme standartları, anahtar yönetimi |

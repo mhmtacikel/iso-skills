@@ -4,13 +4,15 @@
 kod_gecir.py — Bir skill altindaki dokuman kodlarini esleme tablosuna gore gunceller.
 
 Kullanim:
-    py araclar/kod_gecir.py <skill> [--kuru]
+    py araclar/kod_gecir.py <skill> [--kuru] [--skill-dahil]
 
 Ne yapar:
   - araclar/kod_esleme/<skill>.json dosyasini okur ({eski_kod: yeni_kod}).
-  - skills/<skill>/ altindaki .md dosyalari ile scripts/kayitlar_*.py
-    dosyalarinda tam kelime eslesmesiyle ((?<![\\w-])KOD(?![\\w-])) tek geciste
-    kod degisimi yapar (Turkce buyuk harfli on ekler desteklenir).
+  - skills/<skill>/ altindaki .md dosyalari (varsayilan olarak kok SKILL.md
+    haric; --skill-dahil ile acilabilir), scripts/kayitlar_*.py dosyalari ve
+    assets/*.json dosyalari uzerinde tam kelime eslesmesiyle
+    ((?<![\\w-])KOD(?![\\w-])) tek geciste kod degisimi yapar (Turkce buyuk
+    harfli on ekler desteklenir).
   - Senkronlanan ortak dosyalara (_ortak/references/*.md kopyalari ve
     _ortak/scripts/* ortak betikleri) DOKUNMAZ.
   - UTF-8 okur/yazar, satir sonlarini (LF / CRLF) birebir korur.
@@ -31,6 +33,14 @@ import sys
 from collections import Counter
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+VARSAYILAN_ORTAK_REFERANSLAR = frozenset({
+    "calisma-ortami.md",
+    "denetci-rehberi.md",
+    "ideal-sablon.md",
+    "kaynak-yazimi.md",
+    "olcek-ve-bayraklar.md",
+})
 
 VARSAYILAN_ORTAK_BETIKLER = frozenset({
     "ys_docx.py",
@@ -67,7 +77,7 @@ class _ArgParser(argparse.ArgumentParser):
 
 def _ortak_dosya_adlari(kok: str) -> tuple[set[str], set[str]]:
     """Senkronlanan ortak referans (.md) ve ortak betik adlarini dondurur."""
-    ortak_ref: set[str] = set()
+    ortak_ref: set[str] = set(VARSAYILAN_ORTAK_REFERANSLAR)
     ref_dizin = os.path.join(kok, "_ortak", "references")
     if os.path.isdir(ref_dizin):
         for yol in glob.glob(os.path.join(ref_dizin, "*.md")):
@@ -110,13 +120,18 @@ def esleme_yukle(esleme_yolu: str) -> dict[str, str]:
     return esleme
 
 
-def hedef_dosyalari_bul(kok: str, skill: str) -> list[str]:
-    """Islenecek .md ve scripts/kayitlar_*.py dosyalarini sirali dondurur."""
+def hedef_dosyalari_bul(
+    kok: str,
+    skill: str,
+    skill_dahil: bool = False,
+) -> list[str]:
+    """Islenecek .md, scripts/kayitlar_*.py ve assets/*.json dosyalarini sirali dondurur."""
     skill_dizin = os.path.join(kok, "skills", skill)
     if not os.path.isdir(skill_dizin):
         raise ValueError(f"skill klasoru bulunamadi: {skill_dizin}")
 
     ortak_ref, ortak_betik = _ortak_dosya_adlari(kok)
+    skill_kok = os.path.normcase(os.path.abspath(skill_dizin))
     ref_kok = os.path.normcase(os.path.abspath(os.path.join(skill_dizin, "references")))
     hedefler: list[str] = []
 
@@ -125,6 +140,8 @@ def hedef_dosyalari_bul(kok: str, skill: str) -> list[str]:
         norm_root = os.path.normcase(os.path.abspath(root))
         for ad in sorted(files):
             if not ad.lower().endswith(".md"):
+                continue
+            if not skill_dahil and norm_root == skill_kok and ad.upper() == "SKILL.MD":
                 continue
             if norm_root == ref_kok and ad in ortak_ref:
                 continue
@@ -138,6 +155,15 @@ def hedef_dosyalari_bul(kok: str, skill: str) -> list[str]:
             if ad in ortak_betik:
                 continue
             tam = os.path.join(betik_dizin, ad)
+            if os.path.isfile(tam):
+                hedefler.append(tam)
+
+    varlik_dizin = os.path.join(skill_dizin, "assets")
+    if os.path.isdir(varlik_dizin):
+        for ad in sorted(os.listdir(varlik_dizin)):
+            if not ad.lower().endswith(".json"):
+                continue
+            tam = os.path.join(varlik_dizin, ad)
             if os.path.isfile(tam):
                 hedefler.append(tam)
 
@@ -159,11 +185,12 @@ def kod_gecir(
     kok: str,
     skill: str,
     kuru: bool = False,
+    skill_dahil: bool = False,
 ) -> tuple[list[tuple[str, int]], Counter[str]]:
     """Verilen skill icin kod gecisini uygular (veya kuru modda sayar)."""
     esleme_yolu = os.path.join(kok, "araclar", "kod_esleme", f"{skill}.json")
     esleme = esleme_yukle(esleme_yolu)
-    dosyalar = hedef_dosyalari_bul(kok, skill)
+    dosyalar = hedef_dosyalari_bul(kok, skill, skill_dahil=skill_dahil)
     desen = desen_derle(esleme)
 
     dosya_sonuclari: list[tuple[str, int]] = []
@@ -215,6 +242,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Dosyalari degistirmeden yalniz degisiklik sayilarini bas",
     )
     ap.add_argument(
+        "--skill-dahil",
+        action="store_true",
+        help="Kok SKILL.md dosyasini da taramaya dahil et (varsayilan: atlanir)",
+    )
+    ap.add_argument(
         "--kok",
         default=KOK,
         help="Depo kok dizini (varsayilan: betigin ust dizini)",
@@ -222,7 +254,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        dosya_sonuclari, kod_sayaci = kod_gecir(args.kok, args.skill, kuru=args.kuru)
+        dosya_sonuclari, kod_sayaci = kod_gecir(
+            args.kok,
+            args.skill,
+            kuru=args.kuru,
+            skill_dahil=args.skill_dahil,
+        )
     except ValueError as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1

@@ -8,7 +8,7 @@
  [
   "5.2",
   "Bilgi güvenliği rolleri ve sorumlulukları",
-  "BGYS-EK-01 §6, BGYS-FR-01 Görev Tanımları",
+  "YS-EK-01 §6 (Roller ve Görev Tanımları)",
   "Organizasyon şeması, imzalı görev tanımları, atama yazıları"
  ],
  [
@@ -32,7 +32,7 @@
  [
   "5.6",
   "Özel ilgi gruplarıyla iletişim",
-  "BGYS-LS-06 İlgili Taraf ve İletişim Listesi",
+  "YS-LS-01 İlgili Taraf ve İletişim Listesi",
   "Üyelik/abonelik kayıtları, forum katılım kanıtı"
  ],
  [
@@ -194,7 +194,7 @@
  [
   "5.33",
   "Kayıtların korunması",
-  "BGYS-PR-01 Doküman ve Kayıt Kontrol Prosedürü",
+  "YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü",
   "Saklama planı, arşiv/imha kayıtları"
  ],
  [
@@ -206,7 +206,7 @@
  [
   "5.35",
   "Bilgi güvenliğinin bağımsız gözden geçirilmesi",
-  "BGYS-PR-10 İç Tetkik Prosedürü, bağımsız gözden geçirme",
+  "YS-PR-07 İç Tetkik Prosedürü, bağımsız gözden geçirme",
   "Bağımsız gözden geçirme raporu, sızma testi raporu"
  ],
  [
@@ -542,7 +542,7 @@
  [
   "8.32",
   "Değişiklik yönetimi",
-  "BGYS-PR-21 Değişiklik Yönetimi Prosedürü",
+  "YS-PR-02 Değişiklik Yönetimi Prosedürü",
   "Değişiklik talep/onay kayıtları, CAB tutanakları, geri alma planları"
  ],
  [
@@ -554,7 +554,7 @@
  [
   "8.34",
   "Tetkik testi sırasında bilgi sistemlerinin korunması",
-  "BGYS-PR-10 §Tetkik Sırasında Sistem Koruması",
+  "YS-PR-07 §Tetkik Sırasında Sistem Koruması",
   "Tetkik erişim planı, salt okunur erişim kanıtı"
  ]
 ]

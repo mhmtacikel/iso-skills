@@ -15,7 +15,9 @@ Kullanım:
         [--yontem l-matris|fine-kinney] [--tehlike-sinifi "çok tehlikeli"] \\
         [--onek İSGYS] [--hangi risk,yasal,...] [--sade]
 
-Varsayılan kod öneki "İSGYS" (iso-*-dokuman-seti ailesi: [SİSTEM]-[TİP]-[SIRA]; PN=plan, LS=liste). Kuruluşun kendi kodlama kuralı varsa
+Varsayılan kod öneki "İSGYS" (iso-*-dokuman-seti ailesi: [SİSTEM]-[TİP]-[SIRA]; PN=plan, LS=liste).
+Ortak Annex SL kayıtları (baglam -> YS-LS-01, egitim -> YS-FR-01, dof -> YS-FR-04, dokuman -> YS-FR-05)
+varsayılan önekte "YS-" koduyla üretilir. Kuruluşun kendi kodlama kuralı varsa --onek veya
 --kodlar ile JSON verip kodları ezebilirsin: --kodlar '{"risk":"1000-11-FR-022"}'
 
 Örnek satırlar "ÖRNEK —" ile başlar; kuruluş doğrulamadan gerçek kayıt sayılmaz.
@@ -56,6 +58,15 @@ KAYITLAR = {
     "ekipman":    ("LS", "14", "Periyodik Kontrole Tabi İş Ekipmanları Envanteri"),
 }
 
+# Ortak Annex SL kayıtları varsayılan önekte ("İSGYS") ideal-sablon.md §4 gereği
+# YS- koduyla üretilir; kuruluş özel --onek veya --kodlar verirse onlar uygulanır.
+ORTAK_KODLAR = {
+    "baglam":  "YS-LS-01",
+    "egitim":  "YS-FR-01",
+    "dof":     "YS-FR-04",
+    "dokuman": "YS-FR-05",
+}
+
 # Sade sette birleştirilen kayıtlar başka bir dosyanın sayfası olur.
 SADE_DISI = {"katilim", "degisiklik", "kimyasal", "ekipman"}
 
@@ -64,8 +75,11 @@ def _kod(bilgi, anahtar):
     ozel = bilgi.get("kodlar", {})
     if anahtar in ozel:
         return ozel[anahtar]
+    onek = bilgi.get("onek", "İSGYS")
+    if onek == "İSGYS" and anahtar in ORTAK_KODLAR:
+        return ORTAK_KODLAR[anahtar]
     tur, sira, _ = KAYITLAR[anahtar]
-    return f"{bilgi.get('onek', 'İSGYS')}-{tur}-{sira}"
+    return f"{onek}-{tur}-{sira}"
 
 
 def _kayit(bilgi, anahtar):

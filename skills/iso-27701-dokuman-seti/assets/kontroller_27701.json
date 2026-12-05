@@ -358,7 +358,7 @@
    "v2025": "A.3.4",
    "iso27002": "5.2",
    "baslik": "Bilgi güvenliği rolleri ve sorumlulukları",
-   "dokuman": "KVYS-EK-01 §Roller",
+   "dokuman": "YS-EK-01 §Roller",
    "kanit": "Görev tanımları, atama yazıları"
   },
   {
@@ -386,14 +386,14 @@
    "v2025": "A.3.8",
    "iso27002": "5.16",
    "baslik": "Kimlik yönetimi",
-   "dokuman": "KVYS-PR-12 Erişim ve Kimlik Yönetimi",
+   "dokuman": "KVYS-PR-12b Erişim ve Kimlik Yönetimi",
    "kanit": "Kimlik yaşam döngüsü kayıtları"
   },
   {
    "v2025": "A.3.9",
    "iso27002": "5.18",
    "baslik": "Erişim hakları",
-   "dokuman": "KVYS-PR-12 §Erişim Hakları",
+   "dokuman": "KVYS-PR-12b §Erişim Hakları",
    "kanit": "Periyodik erişim gözden geçirme; kişisel veriye erişim log'u"
   },
   {
@@ -428,21 +428,21 @@
    "v2025": "A.3.14",
    "iso27002": "5.33",
    "baslik": "Kayıtların korunması",
-   "dokuman": "KVYS-PR-14 Doküman ve Kayıt Kontrol",
+   "dokuman": "YS-PR-05 Doküman ve Kayıt Kontrol",
    "kanit": "Saklama planı, erişim kısıtları"
   },
   {
    "v2025": "A.3.15",
    "iso27002": "5.35",
    "baslik": "Bilgi güvenliğinin bağımsız gözden geçirilmesi",
-   "dokuman": "KVYS-PR-15 İç Tetkik Prosedürü",
+   "dokuman": "YS-PR-07 İç Tetkik Prosedürü",
    "kanit": "Bağımsız gözden geçirme raporu"
   },
   {
    "v2025": "A.3.16",
    "iso27002": "5.36",
    "baslik": "Bilgi güvenliğine yönelik politikalar, kurallar ve standartlara uygunluk",
-   "dokuman": "KVYS-PR-16 Uygunluk Gözden Geçirme",
+   "dokuman": "YS-PR-09 Uygunluk Gözden Geçirme",
    "kanit": "Uyum kontrol listeleri ve sonuçları"
   },
   {
@@ -491,7 +491,7 @@
    "v2025": "A.3.23",
    "iso27002": "8.5",
    "baslik": "Güvenli kimlik doğrulama",
-   "dokuman": "KVYS-PR-12 §Kimlik Doğrulama",
+   "dokuman": "KVYS-PR-12b §Kimlik Doğrulama",
    "kanit": "MFA yapılandırma kanıtı"
   },
   {

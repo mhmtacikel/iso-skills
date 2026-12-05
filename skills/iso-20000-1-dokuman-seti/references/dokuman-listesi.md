@@ -38,15 +38,15 @@ katalog ve kayıtlar **`HYYS-`** ön ekini korur.
 
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| YS-EK-01 | HYYS El Kitabı | Word | 4.4 | İ | ✓ | ✓ | ✓ |
+| YS-EK-01 | HYYS El Kitabı | Word | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
 | HYYS-PL-00 | HYYS Kapsam Dokümanı | Word | **4.3 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-PN-01 | **Hizmet Yönetim Planı** | Word | **6.3 Z** | Z | ✓ | ✓ | ✓ |
-| HYYS-FR-01 | Bağlam Analizi | Word | 4.1 | İ | B→YS-LS-01 | ✓ | ✓ |
-| YS-LS-01 | İlgili Taraflar Analizi | Excel | 4.2 | İ | ✓ | ✓ | ✓ |
+| HYYS-FR-01 | Bağlam Analizi | Word | 4.1 | İ | B→YS-EK-01 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar Analizi | Excel | 4.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
-Mikro kademede `HYYS-FR-01` içeriği `YS-LS-01` ile tek "Bağlam ve İlgili Taraflar
-Analizi" dosyasında birleşir; `YS-EK-01` birleştirilen `İ` başlıkları için çapa
-doküman olarak korunur.
+Mikro kademede `HYYS-FR-01` ve `YS-LS-01` içerikleri `YS-EK-01` (*Kuruluş ve
+Bağlamı* bölümü) altında birleşir; `YS-EK-01` (`olcek-ve-bayraklar.md` §3.1
+gereği) birleştirilen `İ` başlıkları için çapa doküman olarak korunur.
 
 ---
 
@@ -55,7 +55,7 @@ doküman olarak korunur.
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | HYYS-PL-01 | Hizmet Yönetimi Politikası | Word | **5.2 Z** | Z | ✓ | ✓ | ✓ |
-| HYYS-PL-02 | Değişiklik ve Sürüm Politikası | Word | 8.5.1, 8.5.3 | İ | B→HYYS-PR-04 | ✓ | ✓ |
+| HYYS-PL-02 | Değişiklik ve Sürüm Politikası | Word | 8.5.1, 8.5.3 | İ | B→HYYS-PL-01 | ✓ | ✓ |
 | HYYS-PL-03 | Hizmet Bilgi Güvenliği Politikası | Word | 8.7.3 | İ | B→HYYS-PL-01 *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
 
 ---
@@ -74,7 +74,7 @@ doküman olarak korunur.
 | HYYS-PR-07 | Hizmet Erişilebilirliği Yönetimi Prosedürü | Word | 8.7.1 | İ | B→HYYS-PR-02 | B→HYYS-PR-02 | ✓ |
 | HYYS-PR-08 | Konfigürasyon Yönetimi Prosedürü | Word | **8.2.6** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-09 | Yeni/Değiştirilen Hizmetlerin Tasarımı ve Geçişi | Word | **8.5.2** | Z | ✓ | ✓ | ✓ |
-| HYYS-PR-10 | İş İlişkileri ve Müşteri Yönetimi Prosedürü | Word | 8.3.1, 8.3.2 | İ | ✓ | ✓ | ✓ |
+| HYYS-PR-10 | İş İlişkileri ve Müşteri Yönetimi Prosedürü | Word | 8.3.1, 8.3.2 | İ | B→HYYS-PR-02 | ✓ | ✓ |
 | HYYS-PR-11 | Tedarikçi Yönetimi Prosedürü | Word | **8.3.4, 8.2.3** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-12 | Bütçeleme ve Muhasebeleştirme Prosedürü | Word | 8.4.1 | İ | – | B→HYYS-PN-01 | ✓ |
 | HYYS-PR-13 | Hizmet Raporlama Prosedürü | Word | **8.4.2** | Z | ✓ | ✓ | ✓ |
@@ -82,9 +82,9 @@ doküman olarak korunur.
 | YS-PR-05 | Doküman ve Bilgi Yönetimi Prosedürü | Word | **7.5 Z**, 7.5.4 | Z | ✓ | ✓ | ✓ |
 | YS-PR-07 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z** | Z | ✓ | ✓ | ✓ |
 | YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | Word | **10.1 Z** | Z | ✓ | ✓ | ✓ |
-| HYYS-PN-04 | Hizmet Sürekliliği Planı | Word | 8.7.2 | İ | ✓ | ✓ | ✓ |
+| HYYS-PN-04 | Hizmet Sürekliliği Planı | Word | 8.7.2 | İ | B→HYYS-PN-01 | ✓ | ✓ |
 
-Mikro kademede 19 prosedür/plan 14'e, KOBİ kademesinde 16'ya iner. Birleştirme
+Mikro kademede 19 prosedür/plan 12'ye, KOBİ kademesinde 16'ya iner. Birleştirme
 yaparken **olay/problem ayrımını asla birleştirme** (`HYYS-PR-01` ve `HYYS-PR-03`
 tüm kademelerde ayrı süreç kalmalıdır).
 
@@ -96,7 +96,7 @@ tüm kademelerde ayrı süreç kalmalıdır).
 |---|---|---|---|---|---|---|
 | HYYS-LS-01 | **Hizmet Kataloğu** | **8.2.4 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-LS-04 | **SLA Kayıt Listesi ve Hedef Tablosu** | **8.3.3 Z** | Z | ✓ | ✓ | ✓ |
-| HYYS-LS-08 | OLA / UC Hizalama Tablosu | 8.3.3, 8.3.4 | İ | ✓ | ✓ | ✓ |
+| HYYS-LS-08 | OLA / UC Hizalama Tablosu | 8.3.3, 8.3.4 | İ | B→HYYS-LS-04 | ✓ | ✓ |
 | HYYS-LS-03 | **Konfigürasyon Öğeleri (CMDB)** | **8.2.6 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-LS-02 | Hizmet Varlık Envanteri | 8.2.5 | İ | B→HYYS-LS-03 | B→HYYS-LS-03 | ✓ |
 | HYYS-LS-05 | Tedarikçi ve Dış Proses Envanteri | **8.2.3, 8.3.4 Z** | Z | ✓ | ✓ | ✓ |
@@ -129,7 +129,7 @@ sütunlarını atlama** — 8.2.6'nın doğrulama gerekliliğinin tek kanıtıd�
 | YS-FR-03 | Yönetimin Gözden Geçirmesi Formu | Word | **9.3 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-FR-09 | İyileştirme Kayıt Defteri (CSI Register) | Excel | 10.2 | İ | B→YS-FR-04 | ✓ | ✓ |
 | HYYS-FR-10 | Kapasite Planı ve Trend Tablosu | Excel | **8.4.3 Z** | Z | ✓ | ✓ | ✓ |
-| HYYS-FR-11 | Müşteri Memnuniyeti ve Şikâyet Kayıt Formu | Excel | 8.3.1, 9.3.2 | İ | ✓ | ✓ | ✓ |
+| HYYS-FR-11 | Müşteri Memnuniyeti ve Şikâyet Kayıt Formu | Excel | 8.3.1, 9.3.2 | İ | B→HYYS-FR-02 | ✓ | ✓ |
 | HYYS-FR-12 | Sürüm ve Dağıtım Kayıt Defteri | Excel | **8.5.3 Z** | Z | B→HYYS-FR-05 | ✓ | ✓ |
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
 | HYYS-FR-14 | Hizmet Geçiş (Transition) Kontrol Listesi | Excel | **8.5.2 Z** | Z | ✓ | ✓ | ✓ |
@@ -167,6 +167,6 @@ ve `HYYS-PN-02` çift formatlı olup tek kalem sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 20 | 18 | 38 | Tek hizmet grubu, düşük karmaşıklık |
+| Mikro (`< 20`, regüle değil) | 18 | 15 | 33 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
 | KOBİ (`20–99`, regüle değil) | 26 | 21 | 47 | 27001 belgesi varsa `HYYS-PL-03` atıfla karşılanır (46) |
 | Kurumsal (`≥ 100` veya regüle) | 30 | 22 | 52 | Tam set; 27001 varsa `HYYS-PL-03` atıfla karşılanır (51) |
