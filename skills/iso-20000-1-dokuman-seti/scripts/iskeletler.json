@@ -1,0 +1,14 @@
+{
+  "PL": {"profil": "tek_sayfa", "bolumler": ["Amaç ve Kapsam", "Taahhütler", "Sorumluluklar ve Gözden Geçirme"]},
+  "EK": {"profil": "kapakli", "bolumler": ["Kuruluş ve Bağlamı", "Kapsam ve Hariç Tutmalar", "Süreçler ve Etkileşimleri", "Madde–Doküman Matrisi", "İlgili Dokümanlar"]},
+  "PR": {"profil": "kapakli", "bolumler": ["Amaç", "Kapsam", "Tanımlar", "Roller ve Sorumluluklar", "Uygulama", "Kayıtlar ve Saklama", "İlgili Dokümanlar"], "istege_bagli": ["Tanımlar"]},
+  "PN": {"profil": "kapakli", "bolumler": ["Amaç ve Kapsam", "Roller", "Takvim ve Senaryolar", "Kaynaklar", "İzleme ve Güncelleme", "İlgili Kayıtlar"]},
+  "TL": {"profil": "saha", "bolumler": ["Amaç", "Ön Koşullar ve KKD", "Adımlar", "Acil ve Hata Durumu", "İlgili Formlar"]},
+  "FR": {"profil": "saha", "bolumler": ["Kayıt Üst Bilgisi", "Veri Alanları", "Sonuç ve Onay"]},
+  "profiller": {
+    "kapakli": {"kapak": true, "icindekiler_min_sayfa": 4, "onay": "kontrol_tablosu", "ilk_sayfa_antet": false},
+    "tek_sayfa": {"kapak": false, "icindekiler_min_sayfa": null, "onay": "son_blok", "ilk_sayfa_antet": true},
+    "saha": {"kapak": false, "icindekiler_min_sayfa": null, "onay": "altbilgi_serit", "ilk_sayfa_antet": true},
+    "yol_gosterici": {"kapak": false, "icindekiler_min_sayfa": null, "onay": null, "ilk_sayfa_antet": true}
+  }
+}

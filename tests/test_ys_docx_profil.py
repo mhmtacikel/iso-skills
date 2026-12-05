@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Motor v3: profil secimi, metaveri, kodlama, firma sablonu modlari."""
+from __future__ import annotations
+
+import pytest
+from docx import Document
+from docx.oxml.ns import qn
+from docx.shared import Cm, RGBColor
+
+from conftest import _kimlik
+from ys_docx import Kimlik, YSBelge, profil_sec, sablon_temasi, standart_belge
+
+BOLUMLER_PL = [("h1", "1. Amaç ve Kapsam"), ("p", "Politika metni.")]
+BOLUMLER_PR = [("h1", "1. Amaç"), ("p", "Prosedür metni.")]
+
+
+def K(**kw) -> Kimlik:
+    kod = kw.pop("kod", "BGYS-PR-01")
+    ad = kw.pop("ad", "Doküman Kontrol")
+    k = _kimlik(kod, ad)
+    for a, v in kw.items():
+        setattr(k, a, v)
+    return k
+
+
+def _metinler(el):
+    return "".join(t.text or "" for t in el.iter(qn("w:t")))
+
+
+def tum_metin(d) -> str:
+    return _metinler(d.doc.element.body)
+
+
+def antet_metni(d) -> str:
+    return _metinler(d.doc.sections[0].header._element)
+
+
+def sayi_onay_blogu(d) -> int:
+    n = sum(1 for t in d.doc.tables if t.rows[0].cells[1].text == "Hazırlayan")
+    for s in d.doc.sections:
+        n += sum(1 for t in s.footer.tables if t.rows[0].cells[0].text == "Hazırlayan")
+    return n
+
+
+def kapak_var(d) -> bool:
+    return any(p.style.name == "YS Kapak Baslik" for p in d.doc.paragraphs)
+
+
+def baslik1_rengi(d) -> str:
+    return str(d.doc.styles["Heading 1"].font.color.rgb)
+
+
+def stil_adlari(d) -> list:
+    return [s.name for s in d.doc.styles]
+
+
+def _firma_sablonu(yol, genislik=21.0, yukseklik=29.7):
+    doc = Document()
+    doc.styles["Normal"].font.name = "Arial"
+    h1 = doc.styles["Heading 1"]
+    h1.font.name = "Arial"
+    h1.font.color.rgb = RGBColor.from_string("C00000")
+    s = doc.sections[0]
+    s.page_width, s.page_height = Cm(genislik), Cm(yukseklik)
+    doc.sections[0].header.paragraphs[0].text = "ACME A.Ş. | {{DOK_KOD}} | {{DOK_AD}} | Rev {{REV_NO}} {{TARIH}} {{GIZLILIK}}"
+    doc.save(str(yol))
+    return str(yol)
+
+
+@pytest.fixture
+def sablon_firma(tmp_path):
+    return _firma_sablonu(tmp_path / "sablon_firma.docx")
+
+
+@pytest.fixture
+def sablon_letter(tmp_path):
+    return _firma_sablonu(tmp_path / "sablon_letter.docx", 21.59, 27.94)
+
+
+def test_profil_sec_turden():
+    assert profil_sec(K(kod="BGYS-PL-01")) == "tek_sayfa"
+    assert profil_sec(K(kod="İSGYS-TL-04")) == "saha"
+    assert profil_sec(K(kod="BGYS-PR-01")) == "kapakli"
+    assert profil_sec(K(kod="YS-XX-01")) == "kapakli"
+    assert profil_sec(K(kod="", tur="yol_gosterici")) == "yol_gosterici"
+
+
+def test_tur_kodu():
+    assert K(kod="BGYS-PR-03").tur_kodu == "PR"
+    assert K(kod="İSGYS-TL-04").tur_kodu == "TL"
+    assert K(kod="YS-FR-01-02").tur_kodu == "FR"
+    assert K(kod="").tur_kodu == "" and K(kod="saçma").tur_kodu == ""
+
+
+def test_yeni_alan_varsayilanlari():
+    k = K()
+    assert (k.durum, k.sahip_rol, k.gozden_gecirme, k.erisim_grubu, k.saklama_suresi,
+            k.standart_maddeleri) == ("Taslak", "", "Yıllık", "", "", [])
+
+
+def test_politika_kapaksiz_tek_onay():
+    d = standart_belge(K(kod="BGYS-PL-01"), BOLUMLER_PL)
+    assert sayi_onay_blogu(d) == 1 and not kapak_var(d)
+
+
+def test_kapakli_tek_onay():
+    d = standart_belge(K(kod="BGYS-PR-01"), BOLUMLER_PR)
+    assert sayi_onay_blogu(d) == 1 and kapak_var(d)
+
+
+def test_saha_tek_onay():
+    assert sayi_onay_blogu(standart_belge(K(kod="İSGYS-TL-04"), BOLUMLER_PR)) == 1
+    assert sayi_onay_blogu(standart_belge(K(), BOLUMLER_PR, saha=True)) == 1
+
+
+def test_yol_gosterici_onaysiz():
+    d = standart_belge(K(kod="", tur="yol_gosterici"), BOLUMLER_PR)
+    assert sayi_onay_blogu(d) == 0 and "yönetim sistemi dokümanı değildir" in tum_metin(d)
+
+
+def test_metaveri_kontrol_tablosunda():
+    d = standart_belge(K(kod="BGYS-PR-01", sahip_rol="BGYS Yöneticisi", saklama_suresi="5 Yıl",
+                         standart_maddeleri=["7.5", "A.5.1"]), BOLUMLER_PR)
+    m = tum_metin(d)
+    assert "BGYS Yöneticisi" in m and "5 Yıl" in m and "7.5, A.5.1" in m and "Taslak" in m
+
+
+def test_karma_firma_rengi(sablon_firma):
+    d = YSBelge(K(), sablon=sablon_firma)
+    assert baslik1_rengi(d) == "C00000"
+    assert d.tema["ana_renk"] == "C00000" and d.tema["govde_font"] == "Arial"
+    assert "YS Govde" in stil_adlari(d)
+
+
+def test_karma_yer_tutucu_doldurulur(sablon_firma):
+    d = YSBelge(K(kod="BGYS-PR-01", ad="Doküman Kontrol"), sablon=sablon_firma)
+    h = antet_metni(d)
+    assert "BGYS-PR-01" in h and "Doküman Kontrol" in h and "{{" not in h and "00" in h
+
+
+def test_karma_yer_tutucusuz_antet_korunur_ve_tablo_eklenir(tmp_path):
+    doc = Document()
+    doc.sections[0].header.paragraphs[0].text = "ACME A.Ş. Kurumsal Antet"
+    doc.save(str(tmp_path / "s.docx"))
+    d = YSBelge(K(), sablon=str(tmp_path / "s.docx"))
+    assert antet_metni(d) == "ACME A.Ş. Kurumsal Antet"
+    assert "Doküman Kontrol Tablosu" in tum_metin(d)
+
+
+def test_karma_yabanci_unvan_uyarir(sablon_firma):
+    d = YSBelge(K(), sablon=sablon_firma)   # antette ACME A.Ş., kimlikte KuzeyBulut
+    assert any("ACME" in u for u in d.uyarilar)
+
+
+def test_birebir_stil_degismez(sablon_firma):
+    d = YSBelge(K(), sablon=sablon_firma, sablon_modu="birebir")
+    assert "YS Govde" not in stil_adlari(d)
+    assert "{{" not in antet_metni(d)
+    assert "Doküman Kontrol Tablosu" not in tum_metin(d)
+    d.h1("Başlık").p("Metin").tablo(["a"], [["b"]])   # YS stilsiz de yazabilmeli
+
+
+def test_birebir_bos_antet_eklenmez(tmp_path):
+    Document().save(str(tmp_path / "s.docx"))
+    d = YSBelge(K(), sablon=str(tmp_path / "s.docx"), sablon_modu="birebir")
+    assert not d.doc.sections[0].header.tables
+
+
+def test_letter_sablon_korunur_ve_uyarir(sablon_letter):
+    d = YSBelge(K(), sablon=sablon_letter)
+    assert round(d.doc.sections[0].page_width.cm, 1) == 21.6 and d.uyarilar
+
+
+def test_sablon_temasi(sablon_firma):
+    t = sablon_temasi(sablon_firma)
+    assert t["ana_renk"] == "C00000" and t["govde_font"] == "Arial" and t["baslik_font"] == "Arial"
+    assert t["sayfa"]["en"] == 21.0 and t["sayfa"]["boy"] == 29.7 and "sol" in t["sayfa"]
+
+
+def test_gecersiz_sablon_modu():
+    with pytest.raises(ValueError):
+        YSBelge(K(), sablon_modu="x")
+
+
+def test_geriye_uyum_antet_param():
+    with pytest.warns(DeprecationWarning):
+        YSBelge(K(), antet="klasik")
