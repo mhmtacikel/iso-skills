@@ -27,8 +27,10 @@ Cikis kodlari:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
+import re
 import sys
 from typing import Any
 
@@ -45,11 +47,26 @@ DENETIM_KLASORU = "_denetim"
 DENETIM_SONUCU_DOSYASI = "DENETIM_SONUCU.json"
 GECERLI_KARARLAR = ("GECTI", "KALDI")
 GECERLI_DENETCILER = ("alt-ajan", "ayri-oturum")
-GECERLI_ASAMA1_SONUCLARI = ("E", "H")
+GECERLI_ASAMA_SONUCLARI = ("E", "H")
+GECERLI_ASAMA1_SONUCLARI = GECERLI_ASAMA_SONUCLARI
+_TARIH_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _dolu_metin(deger: Any) -> bool:
     return isinstance(deger, str) and bool(deger.strip())
+
+
+def _gecerli_iso_tarih(deger: Any) -> bool:
+    if not isinstance(deger, str):
+        return False
+    temiz = deger.strip()
+    if not _TARIH_ISO_RE.fullmatch(temiz):
+        return False
+    try:
+        datetime.date.fromisoformat(temiz)
+    except ValueError:
+        return False
+    return True
 
 
 def _sozluk_al(deger: Any) -> dict[str, Any]:
@@ -119,11 +136,14 @@ def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
 
 
 def kapi_k2(profil: dict[str, Any]) -> list[str]:
-    """K2: kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1."""
+    """K2: profil gecerli; kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1."""
     if not isinstance(profil, dict):
         return ["profil: nesne (dict) olmalı"]
 
     ret: list[str] = []
+
+    for h in hafiza.profil_dogrula(profil):
+        ret.append(f"profil geçersiz: {h}")
 
     if not _dolu_metin(_sozluk_al(profil.get("kapsam")).get("onay_tarihi")):
         ret.append("kapsam.onay_tarihi: boş; kapsam kullanıcı tarafından onaylanmamış")
@@ -165,6 +185,35 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str]) -> list[str]:
 # ---------------------------------------------------------------- K4
 
 
+def _asama_ogelerini_dogrula(
+    asama_adi: str,
+    liste: list[Any],
+    ret: list[str],
+) -> list[str]:
+    """asama1/asama2 ogelerini dogrular; sonuc=='H' olan madde adlarini doner."""
+    karsilanmayan: list[str] = []
+    for i, oge in enumerate(liste):
+        if not isinstance(oge, dict):
+            ret.append(f"{DENETIM_SONUCU_DOSYASI}: {asama_adi}[{i}] nesne olmalı")
+            continue
+        madde = oge.get("madde")
+        if not _dolu_metin(madde):
+            ret.append(
+                f"{DENETIM_SONUCU_DOSYASI}: {asama_adi}[{i}].madde boş olmayan metin olmalı"
+            )
+        sonuc = oge.get("sonuc")
+        if not isinstance(sonuc, str) or sonuc not in GECERLI_ASAMA_SONUCLARI:
+            ret.append(
+                f"{DENETIM_SONUCU_DOSYASI}: {asama_adi}[{i}].sonuc 'E' veya 'H' olmalı "
+                f"(mevcut: {sonuc!r})"
+            )
+        elif sonuc == "H":
+            karsilanmayan.append(madde.strip() if _dolu_metin(madde) else f"#{i}")
+        if "not" in oge and not isinstance(oge["not"], str):
+            ret.append(f"{DENETIM_SONUCU_DOSYASI}: {asama_adi}[{i}].not metin (str) olmalı")
+    return karsilanmayan
+
+
 def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
     """DENETIM_SONUCU.json: bicim ve karar kurallari; ret nedenleri listesi."""
     hedef = os.fspath(yol)
@@ -190,16 +239,19 @@ def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
     if not karar_gecerli:
         ret.append(f"{DENETIM_SONUCU_DOSYASI}: karar 'GECTI' veya 'KALDI' olmalı (mevcut: {karar!r})")
 
-    if "denetci" in veri:
-        denetci = veri["denetci"]
-        if not isinstance(denetci, str) or denetci not in GECERLI_DENETCILER:
-            ret.append(
-                f"{DENETIM_SONUCU_DOSYASI}: denetci 'alt-ajan' veya 'ayri-oturum' olmalı "
-                f"(mevcut: {denetci!r})"
-            )
+    denetci = veri.get("denetci")
+    if not isinstance(denetci, str) or denetci not in GECERLI_DENETCILER:
+        ret.append(
+            f"{DENETIM_SONUCU_DOSYASI}: denetci 'alt-ajan' veya 'ayri-oturum' olmalı "
+            f"(mevcut: {denetci!r})"
+        )
 
-    if "tarih" in veri and not _dolu_metin(veri["tarih"]):
-        ret.append(f"{DENETIM_SONUCU_DOSYASI}: tarih boş olmayan metin (str) olmalı")
+    tarih = veri.get("tarih")
+    if not _gecerli_iso_tarih(tarih):
+        ret.append(
+            f"{DENETIM_SONUCU_DOSYASI}: tarih YYYY-AA-GG biçiminde geçerli tarih olmalı "
+            f"(mevcut: {tarih!r})"
+        )
 
     sert_ret = veri.get("sert_ret")
     sert_ret_gecerli = isinstance(sert_ret, list)
@@ -210,7 +262,10 @@ def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
     asama1_gecerli = isinstance(asama1, list)
     if not asama1_gecerli:
         ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama1 liste olmalı")
-    if not isinstance(veri.get("asama2"), list):
+
+    asama2 = veri.get("asama2")
+    asama2_gecerli = isinstance(asama2, list)
+    if not asama2_gecerli:
         ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama2 liste olmalı")
 
     if karar_gecerli and karar == "KALDI":
@@ -220,24 +275,21 @@ def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
         for madde in sert_ret:
             ret.append(f"sert ret: {madde}")
 
+    if karar_gecerli and karar == "GECTI":
+        if asama1_gecerli and len(asama1) < 1:
+            ret.append(f"{DENETIM_SONUCU_DOSYASI}: karar GECTI için asama1 en az 1 öğe içermeli")
+        if asama2_gecerli and len(asama2) < 1:
+            ret.append(f"{DENETIM_SONUCU_DOSYASI}: karar GECTI için asama2 en az 1 öğe içermeli")
+
     if asama1_gecerli:
-        karsilanmayan: list[str] = []
-        for i, oge in enumerate(asama1):
-            if not isinstance(oge, dict):
-                ret.append(f"{DENETIM_SONUCU_DOSYASI}: asama1[{i}] nesne olmalı")
-                continue
-            sonuc = oge.get("sonuc")
-            if not isinstance(sonuc, str) or sonuc not in GECERLI_ASAMA1_SONUCLARI:
-                ret.append(
-                    f"{DENETIM_SONUCU_DOSYASI}: asama1[{i}].sonuc 'E' veya 'H' olmalı "
-                    f"(mevcut: {sonuc!r})"
-                )
-            elif sonuc == "H":
-                karsilanmayan.append(str(oge.get("madde", f"#{i}")))
+        karsilanmayan = _asama_ogelerini_dogrula("asama1", asama1, ret)
         if karar_gecerli and karar == "GECTI" and karsilanmayan:
             ret.append(
                 "karar GECTI ama aşama 1 karşılanmamış madde var: " + ", ".join(karsilanmayan)
             )
+
+    if asama2_gecerli:
+        _asama_ogelerini_dogrula("asama2", asama2, ret)
 
     return ret
 
@@ -246,23 +298,30 @@ def kapi_k4(
     set_klasoru: str | os.PathLike[str],
     profil: dict[str, Any],
 ) -> list[str]:
-    """K4: tarama bloker = 0 ve DENETIM_SONUCU.json GECTI (sert_ret bos)."""
+    """K4: profil gecerli, tarama bloker = 0 ve DENETIM_SONUCU.json GECTI (sert_ret bos)."""
     klasor = os.fspath(set_klasoru)
     if not os.path.isdir(klasor):
         return [f"set klasörü bulunamadı: {klasor}"]
 
     ret: list[str] = []
 
-    sozluk = tutarlilik_tarama.profilden_sozluk(profil) if isinstance(profil, dict) else {}
-    try:
-        sonuc = tutarlilik_tarama.tara(klasor, sozluk)
-    except Exception as exc:
-        ret.append(f"tutarlılık taraması çalıştırılamadı: {exc}")
+    if not isinstance(profil, dict):
+        ret.append("profil: nesne (dict) olmalı")
     else:
-        bloker = sonuc.get("bloker", {})
-        for kategori in sorted(bloker, key=tutarlilik_tarama._kategori_sira):
-            for satir in bloker[kategori]:
-                ret.append(f"tarama bloker [{kategori}]: {satir}")
+        for h in hafiza.profil_dogrula(profil):
+            ret.append(f"profil geçersiz: {h}")
+
+        try:
+            sozluk = tutarlilik_tarama.profilden_sozluk(profil)
+            sonuc = tutarlilik_tarama.tara(klasor, sozluk)
+        except Exception as exc:
+            ret.append(f"tutarlılık taraması çalıştırılamadı: {exc}")
+        else:
+            bloker = sonuc.get("bloker", {})
+            sira = getattr(tutarlilik_tarama, "_kategori_sira", str)
+            for kategori in sorted(bloker, key=sira):
+                for satir in bloker[kategori]:
+                    ret.append(f"tarama bloker [{kategori}]: {satir}")
 
     ret.extend(
         denetim_sonucu_dogrula(os.path.join(klasor, DENETIM_KLASORU, DENETIM_SONUCU_DOSYASI))
@@ -304,7 +363,7 @@ def _ret_yaz(kapi: str, ret: list[str]) -> int:
     for neden in ret:
         tek_satir = " ".join(str(neden).split())
         print(f"RET: {tek_satir}", file=sys.stderr)
-    print(f"RET: {kapi} kapısı reddedildi ({len(ret)} neden).", file=sys.stderr)
+    print(f"OZET: {kapi} kapısı reddedildi ({len(ret)} neden).", file=sys.stderr)
     return 2
 
 
@@ -343,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
         raise
     except Exception as exc:
         print(f"HATA: Beklenmeyen hata: {exc}", file=sys.stderr)
-        return 1
+        return 2
 
 
 if __name__ == "__main__":

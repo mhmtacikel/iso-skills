@@ -19,6 +19,7 @@ Cikis kodlari:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -51,7 +52,12 @@ _SONUC_ORNEGI = {
         },
     ],
     "asama2": [
-        {"madde": "Rubrik: Firmaya özgülük", "puan": 4, "not": "Roller profildeki unvanlarla uyumlu"},
+        {
+            "madde": "Rubrik: Firmaya özgülük",
+            "sonuc": "E",
+            "puan": 4,
+            "not": "Roller profildeki unvanlarla uyumlu",
+        },
     ],
     "sert_ret": [],
     "tarih": "2026-12-05",
@@ -135,10 +141,11 @@ def _tarama_ozeti(sonuc: dict[str, Any]) -> list[str]:
         f"**Bloker: {bloker_n}**, Uyarı: {uyari_n}",
     ]
 
+    sira = getattr(tutarlilik_tarama, "_kategori_sira", str)
     if bloker:
         satirlar.append("")
         satirlar.append("### Bloker satırları (teslim engeli)")
-        for kategori in sorted(bloker, key=tutarlilik_tarama._kategori_sira):
+        for kategori in sorted(bloker, key=sira):
             kayitlar = bloker[kategori]
             satirlar.append("")
             satirlar.append(f"**{kategori} — {len(kayitlar)}**")
@@ -152,7 +159,7 @@ def _tarama_ozeti(sonuc: dict[str, Any]) -> list[str]:
     if uyari:
         satirlar.append("")
         satirlar.append("### Uyarılar")
-        for kategori in sorted(uyari, key=tutarlilik_tarama._kategori_sira):
+        for kategori in sorted(uyari, key=sira):
             kayitlar = uyari[kategori]
             satirlar.append("")
             satirlar.append(f"**{kategori} — {len(kayitlar)}**")
@@ -236,11 +243,11 @@ def istek_metni(
         f"`{DENETIM_KLASORU}/{SONUC_DOSYASI}` dosyasını UTF-8 JSON olarak yazın. Alanlar:",
         "",
         "- `karar`: `\"GECTI\"` veya `\"KALDI\"`",
-        "- `denetci`: `\"alt-ajan\"` veya `\"ayri-oturum\"`",
-        "- `asama1`: liste; her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}`",
-        "- `asama2`: liste; rubrik maddeleri (`madde`, `puan`, `not`)",
+        "- `denetci`: zorunlu; `\"alt-ajan\"` veya `\"ayri-oturum\"`",
+        "- `asama1`: liste (`GECTI` için en az 1 öğe); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}`",
+        "- `asama2`: liste (`GECTI` için en az 1 öğe); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}` (isteğe bağlı `puan`)",
         "- `sert_ret`: metin listesi (yoksa `[]`)",
-        "- `tarih`: denetim tarihi (`YYYY-AA-GG`)",
+        "- `tarih`: zorunlu denetim tarihi (`YYYY-AA-GG`)",
         "",
         "Örnek:",
         "",
@@ -259,6 +266,8 @@ def istek_metni(
 def hazirla(set_klasoru: str | os.PathLike[str], profil_yolu: str | os.PathLike[str]) -> str:
     """<set>/_denetim/DENETIM_ISTEGI.md dosyasini yazar ve yolunu doner.
 
+    Onceki turdan kalan _denetim/DENETIM_SONUCU.json varsa
+    DENETIM_SONUCU.eski-<zaman>.json olarak arsivler.
     Set klasoru yoksa FileNotFoundError, profil okunamaz/gecersizse ValueError.
     """
     klasor = os.fspath(set_klasoru)
@@ -281,6 +290,15 @@ def hazirla(set_klasoru: str | os.PathLike[str], profil_yolu: str | os.PathLike[
 
     hedef_klasor = os.path.join(klasor, DENETIM_KLASORU)
     os.makedirs(hedef_klasor, exist_ok=True)
+    sonuc_yolu = os.path.join(hedef_klasor, SONUC_DOSYASI)
+    if os.path.isfile(sonuc_yolu):
+        zaman = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        arsiv = os.path.join(hedef_klasor, f"DENETIM_SONUCU.eski-{zaman}.json")
+        sayac = 1
+        while os.path.exists(arsiv):
+            arsiv = os.path.join(hedef_klasor, f"DENETIM_SONUCU.eski-{zaman}-{sayac}.json")
+            sayac += 1
+        os.replace(sonuc_yolu, arsiv)
     hedef = os.path.join(hedef_klasor, ISTEK_DOSYASI)
     with open(hedef, "w", encoding="utf-8", newline="\n") as f:
         f.write(metin)

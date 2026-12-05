@@ -130,7 +130,12 @@ def _gecerli_denetim_sonucu(**ozel) -> dict:
             {"madde": "ISO/IEC 27001:2022 madde 7.5", "sonuc": "E", "not": "BGYS-PR-01 karşılıyor"},
         ],
         "asama2": [
-            {"madde": "Firmaya özgülük", "puan": 4, "not": "Roller ve sistemler profille uyumlu"},
+            {
+                "madde": "Firmaya özgülük",
+                "sonuc": "E",
+                "puan": 4,
+                "not": "Roller ve sistemler profille uyumlu",
+            },
         ],
         "sert_ret": [],
         "tarih": "2026-12-05",
@@ -450,7 +455,7 @@ def test_denetim_paketi_dosya_listesi_icerir(tmp_path: Path):
     set_dir = proje_dir / "01_BGYS_Seti"
     pl_rel, pr_rel = _kucuk_set_uret(
         set_dir,
-        bloker_metin="Genel Müdür politikayı düzenli olarak gözden geçirir.",
+        bloker_metin="Genel Müdür politikayı düzenli olarak titizlikle [DOLDURULACAK] gözden geçirir.",
         alt_klasor_pl="01_Politikalar",
     )
     # _to_delete altindaki dosya listeye girmemeli
@@ -483,10 +488,12 @@ def test_denetim_paketi_dosya_listesi_icerir(tmp_path: Path):
     assert "eski.docx" not in metin
     assert "DENETIM_ISTEGI.md" not in metin
 
-    # Tarama ozeti (bloker/uyari sayilari ve bloker satirlari)
+    # Tarama ozeti (bloker/uyari sayilari, bloker satirlari, uyari ve bosluk)
     assert "Bloker:" in metin
     assert "Uyarı:" in metin
     assert "4 Olculemez ifade" in metin
+    assert "3 Yasakli klishe" in metin
+    assert "DOLDURULACAK" in metin
 
     # Beklenen cikti bicimi ve ornegin kendi kurallariyla tutarliligi
     assert "_denetim/DENETIM_SONUCU.json" in metin
@@ -523,3 +530,155 @@ def test_denetim_paketi_hata_durumlari_traceback_yok(tmp_path: Path):
     assert r_kullanim.returncode == 1
     assert "HATA:" in r_kullanim.stderr
     assert "Traceback" not in r_kullanim.stderr
+
+
+# ===================================================== Duzeltme turu 1 testleri
+
+
+def test_k2_gecersiz_profil_ret(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kapsam"]["metin"] = "KuzeyBulut bulut yazılım hizmetleri."
+        p["kapsam"]["onay_tarihi"] = "2026-12-05"
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = [
+            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+        ]
+        p["firma"]["calisan_sayisi"] = "çok"
+
+    _, p = _profil_hazirla(tmp_path, duzenle)
+    ret = kapi.kapi_k2(p)
+    assert any("profil geçersiz" in r and "calisan_sayisi" in r for r in ret)
+
+
+def test_k4_gecersiz_ve_dict_olmayan_profil_ret(tmp_path: Path, monkeypatch, capsys):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu())
+
+    ret_tip = kapi.kapi_k4(set_dir, "dict-degil")  # type: ignore[arg-type]
+    assert any("profil: nesne (dict) olmalı" in r for r in ret_tip)
+
+    ret_bos = kapi.kapi_k4(set_dir, {})
+    assert any("profil geçersiz" in r for r in ret_bos)
+
+    def patlat(_profil):
+        raise RuntimeError("sozluk hatasi")
+
+    monkeypatch.setattr(kapi.tutarlilik_tarama, "profilden_sozluk", patlat)
+    ret_hata = kapi.kapi_k4(set_dir, p)
+    assert any("tutarlılık taraması çalıştırılamadı: sozluk hatasi" in r for r in ret_hata)
+
+    # Beklenmeyen calisma hatasinda CLI cikisi 2 olmali (kullanim hatasi 1 degil)
+    monkeypatch.setattr(
+        kapi, "kapi_k1", lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("beklenmeyen"))
+    )
+    kod = kapi.main(["K1", "--profil", str(yol)])
+    err = capsys.readouterr().err
+    assert kod == 2
+    assert "HATA:" in err
+    assert "Traceback" not in err
+
+
+def test_k4_bos_gecti_ve_eksik_ustveri_ret(tmp_path: Path):
+    _, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+
+    _denetim_sonucu_yaz(
+        set_dir,
+        {"karar": "GECTI", "asama1": [], "asama2": [], "sert_ret": []},
+    )
+    ret = kapi.kapi_k4(set_dir, p)
+    metin = "\n".join(ret)
+    assert "denetci" in metin
+    assert "tarih" in metin
+    assert "asama1 en az 1" in metin
+    assert "asama2 en az 1" in metin
+
+    for gecersiz_tarih in ("05.12.2026", "2026-02-29", "2026-13-01", ""):
+        _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(tarih=gecersiz_tarih))
+        ret_t = kapi.kapi_k4(set_dir, p)
+        assert any("tarih" in r for r in ret_t), f"Gecersiz tarih reddedilmedi: {gecersiz_tarih!r}"
+
+
+def test_k4_asama1_ve_asama2_oge_alanlari_dogrulanir(tmp_path: Path):
+    _, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+
+    _denetim_sonucu_yaz(
+        set_dir,
+        _gecerli_denetim_sonucu(
+            asama1=[
+                {"madde": None, "sonuc": "H", "not": 123},
+                {"madde": "   ", "sonuc": "X"},
+            ],
+            asama2=[
+                {"madde": "", "not": ["liste"]},
+            ],
+        ),
+    )
+    ret = kapi.kapi_k4(set_dir, p)
+    metin = "\n".join(ret)
+    assert "asama1[0].madde" in metin
+    assert "asama1[0].not" in metin
+    assert "asama1[1].madde" in metin
+    assert "asama1[1].sonuc" in metin
+    assert "asama2[0].madde" in metin
+    assert "asama2[0].sonuc" in metin
+    assert "asama2[0].not" in metin
+    assert "#0" in metin
+    assert "None" not in [r.split("var:")[-1] for r in ret if "karşılanmamış madde var" in r][0]
+
+    # not alani istege bagli; dolu madde + gecerli sonuc ile gecmeli
+    _denetim_sonucu_yaz(
+        set_dir,
+        _gecerli_denetim_sonucu(
+            asama1=[{"madde": "Madde 5.2", "sonuc": "E"}],
+            asama2=[{"madde": "Firmaya özgülük", "sonuc": "E"}],
+        ),
+    )
+    assert kapi.kapi_k4(set_dir, p) == []
+
+
+def test_cli_ret_satir_sayisi_ve_ozet_oneki(tmp_path: Path):
+    def duzenle(p: dict) -> None:
+        p["kapsam"]["onay_tarihi"] = None
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = []
+
+    yol, p = _profil_hazirla(tmp_path, duzenle)
+    beklenen_n = len(kapi.kapi_k2(p))
+    assert beklenen_n == 2
+
+    r = _cli(KAPI_PY, "K2", "--profil", str(yol))
+    assert r.returncode == 2
+    satirlar = r.stderr.splitlines()
+    ret_satirlari = [s for s in satirlar if s.startswith("RET:")]
+    ozet_satirlari = [s for s in satirlar if s.startswith("OZET:")]
+    assert len(ret_satirlari) == beklenen_n
+    assert len(ozet_satirlari) == 1
+
+
+def test_denetim_paketi_eski_sonucu_arsivler(tmp_path: Path):
+    profil_yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    eski_veri = _gecerli_denetim_sonucu(tarih="2026-12-01")
+    sonuc_yolu = _denetim_sonucu_yaz(set_dir, eski_veri)
+
+    assert kapi.kapi_k4(set_dir, p) == []
+
+    denetim_paketi.hazirla(set_dir, profil_yol)
+    assert not sonuc_yolu.exists()
+    arsivler = sorted((set_dir / "_denetim").glob("DENETIM_SONUCU.eski-*.json"))
+    assert len(arsivler) == 1
+    assert json.loads(arsivler[0].read_text(encoding="utf-8")) == eski_veri
+    assert any("DENETIM_SONUCU.json" in r for r in kapi.kapi_k4(set_dir, p))
+
+    # Ayni saniye icinde ikinci hazirla cagrisi mevcut arsivi ezmemeli
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(tarih="2026-12-02"))
+    denetim_paketi.hazirla(set_dir, profil_yol)
+    arsivler2 = sorted((set_dir / "_denetim").glob("DENETIM_SONUCU.eski-*.json"))
+    assert len(arsivler2) == 2
