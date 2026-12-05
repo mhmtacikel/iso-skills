@@ -83,8 +83,9 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
                 sayfa_a4 += 1
     sayfa_a4_orani = round(sayfa_a4 / sayfa_toplam, 4) if sayfa_toplam else 0.0
 
-    # 4. Maksimum bloker sayisi
-    bloker_max = max(int(o.get("bloker", 0)) for o in olcumler)
+    # 4. Maksimum bloker sayisi (-1 = tarama olculemedi; herhangi biri -1 ise sonuc -1)
+    bloker_degerleri = [int(o.get("bloker", 0)) for o in olcumler]
+    bloker_max = -1 if any(b < 0 for b in bloker_degerleri) else max(bloker_degerleri)
 
     # 5. Uretim yapilma orani
     uretim_sayisi = sum(1 for o in olcumler if bool(o.get("uretim_yapildi", False)))

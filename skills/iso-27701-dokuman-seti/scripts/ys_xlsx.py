@@ -64,11 +64,13 @@ class YSKayit:
     def __init__(self, kurulus: str, ad: str, kod: str, standart: str = "",
                  sistem: str = "", revizyon: str = "00", tarih: str = "",
                  gizlilik: str = "İç Kullanım", hazirlayan: str = "", onaylayan: str = "",
-                 sahip_rol: str = "", saklama_suresi: str = "", durum: str = "Taslak"):
+                 sahip_rol: str = "", saklama_suresi: str = "", durum: str = "Taslak",
+                 kapsam: str = ""):
         self.meta = dict(kurulus=kurulus, ad=ad, kod=kod, standart=standart, sistem=sistem,
                          revizyon=revizyon, tarih=tarih, gizlilik=gizlilik,
                          hazirlayan=hazirlayan, onaylayan=onaylayan,
-                         sahip_rol=sahip_rol, saklama_suresi=saklama_suresi, durum=durum)
+                         sahip_rol=sahip_rol, saklama_suresi=saklama_suresi, durum=durum,
+                         kapsam=kapsam)
         self.wb = Workbook()
         self.wb.remove(self.wb.active)
 
@@ -99,6 +101,9 @@ class YSKayit:
             ("Hazırlayan", m["hazirlayan"]),
             ("Onaylayan", m["onaylayan"]),
         ]
+        if m["kapsam"]:
+            # Profil kapsam metni birebir (tutarlilik taramasi Bloker 16 bunu arar)
+            alanlar.append(("Kapsam", m["kapsam"]))
         r = 6
         for etiket, deger in alanlar:
             ws.cell(r, 2, etiket).font = Font(bold=True, size=10)
@@ -106,6 +111,10 @@ class YSKayit:
             ws.cell(r, 2).border = KENAR
             ws.cell(r, 3, deger or "").font = Font(size=10)
             ws.cell(r, 3).border = KENAR
+            if etiket == "Kapsam":
+                ws.cell(r, 3).alignment = Alignment(wrap_text=True, vertical="top")
+                ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=7)
+                ws.row_dimensions[r].height = 60
             r += 1
 
         if aciklama:

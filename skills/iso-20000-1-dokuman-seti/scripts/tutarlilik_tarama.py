@@ -83,6 +83,8 @@ _TIRNAKLI_SAYFA_RE = re.compile(r"'((?:''|[^'])+)'!")
 _HATA_SABIT_RE = re.compile(r"#[A-Z0-9/]+!", re.IGNORECASE)
 _TIRNAKSIZ_SAYFA_RE = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü0-9_.'#])([A-Za-zÇĞİÖŞÜçğıöşü0-9_.]+)!")
 
+ATLANACAK_KLASORLER = frozenset({".git", ".claude", ".agents", "__pycache__"})
+
 TCKN_RE = re.compile(r"(?<!\d)(\d{11})(?!\d)")
 IBAN_RE = re.compile(r"(?<![A-Za-z0-9])(TR\d{2}\s?(?:\d{4}\s?){5}\d{2})(?!\d)")
 GSM_RE = re.compile(r"(?<!\d)(05\d{2}\s?\d{3}\s?\d{2}\s?\d{2})(?!\d)")
@@ -137,6 +139,27 @@ def _surum_27701_2019_secili_mi(sozluk: dict[str, Any]) -> bool:
         if str(sozluk.get(anahtar, "")).strip() == "2019":
             return True
     return False
+
+
+def _standart_secili_mi(sozluk: dict[str, Any], kod_parcasi: str) -> bool:
+    """Profilin standartlar[].kod listesinde kod_parcasi (or. '42001') geciyor mu?"""
+    standartlar = sozluk.get("standartlar")
+    if not isinstance(standartlar, list):
+        return False
+    for st in standartlar:
+        if isinstance(st, dict):
+            if kod_parcasi in str(st.get("kod", "")):
+                return True
+        elif isinstance(st, str) and kod_parcasi in st:
+            return True
+    return False
+
+
+def _metin_listesi(deger: Any) -> list[str]:
+    """Liste degilse bos, liste ise yalniz bos olmayan str ogeleri dondurur."""
+    if not isinstance(deger, list):
+        return []
+    return [x for x in deger if isinstance(x, str) and x]
 
 
 def _metinden_tarihler(metin: str) -> list[datetime.date]:
@@ -318,6 +341,9 @@ def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, li
             for ri, row in enumerate(ws.iter_rows(values_only=True), start=1):
                 # 13: Excel formul hatalari (tum sayfalarda, tum hucrelerde)
                 for ci, hucre in enumerate(row, start=1):
+                    # ArrayFormula / dinamik dizi formulleri: metin .text icinde
+                    if not isinstance(hucre, str) and isinstance(getattr(hucre, "text", None), str):
+                        hucre = hucre.text
                     if isinstance(hucre, str):
                         s = hucre.strip()
                         if s.startswith("="):
@@ -364,9 +390,9 @@ def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, li
 def dosyalari_oku(kok: str) -> dict[str, str]:
     metinler: dict[str, str] = {}
     for d, dirs, dosyalar in os.walk(kok):
-        dirs[:] = sorted(alt for alt in dirs if "_to_delete" not in alt)
-        if "_to_delete" in d:
-            continue
+        # Klasor ADI uzerinden ele (kok yolunun ust dizinleri etkilemesin)
+        dirs[:] = sorted(alt for alt in dirs
+                         if "_to_delete" not in alt and alt not in ATLANACAK_KLASORLER)
         for f in sorted(dosyalar):
             if f.startswith(("~$", ".")):
                 continue
@@ -384,7 +410,7 @@ def dosyalari_oku(kok: str) -> dict[str, str]:
 
 
 def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
-    sozluk = sozluk or {}
+    sozluk = sozluk if isinstance(sozluk, dict) else {}
     metinler = dosyalari_oku(kok)
     bloker: dict[str, list[str]] = defaultdict(list)
     uyari: dict[str, list[str]] = defaultdict(list)
@@ -401,6 +427,9 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             yol_gostericiler.append(ad)
 
     izinli_27701_2019 = _surum_27701_2019_secili_mi(sozluk)
+    izinli_a10 = _standart_secili_mi(sozluk, "42001")  # ISO 42001 Ek A'da A.10.x mesru
+    unvan_varyantlari = _metin_listesi(sozluk.get("unvan_varyantlari"))
+    hedef_unvan = sozluk.get("unvan") if isinstance(sozluk.get("unvan"), str) else "?"
     referans_tarih = _referans_tarih(sozluk)
     kapsam_ham = sozluk.get("kapsam_metni")
     kapsam_norm = _bosluk_normalize(kapsam_ham) if isinstance(kapsam_ham, str) else ""
@@ -410,7 +439,10 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         for t in (terimler_ham if isinstance(terimler_ham, list) else [])
         if isinstance(t, str) and t.strip()
     ]
-    roller_sozluk = sozluk.get("roller") if isinstance(sozluk.get("roller"), dict) else {}
+    roller_sozluk = {
+        k: v for k, v in (sozluk.get("roller") if isinstance(sozluk.get("roller"), dict) else {}).items()
+        if isinstance(k, str) and k
+    }
 
     tarihler: Counter[str] = Counter()
     for rel, metin in metinler.items():
@@ -418,9 +450,9 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         kucuk = _tr_lower(metin)
 
         # 1 unvan varyantlari (bloker)
-        for v in sozluk.get("unvan_varyantlari", []):
-            if v and v in metin:
-                bloker["1 Unvan varyanti"].append(f"{rel}: '{v}' -> '{sozluk.get('unvan', '?')}'")
+        for v in unvan_varyantlari:
+            if v in metin:
+                bloker["1 Unvan varyanti"].append(f"{rel}: '{v}' -> '{hedef_unvan}'")
 
         # 2 rol adlari (uyari)
         for yanlis, dogru in roller_sozluk.items():
@@ -467,6 +499,8 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             if kalip.search(metin):
                 bloker["11 Eski surum/mulga atif"].append(f"{rel}: '{etiket}'")
         for ek_a in sorted(set(ESKI_EK_A_RE.findall(metin))):
+            if izinli_a10 and ek_a.startswith("A.10."):
+                continue
             bloker["11 Eski surum/mulga atif"].append(f"{rel}: '{ek_a}'")
         if not izinli_27701_2019 and ESKI_27701_RE.search(metin):
             bloker["11 Eski surum/mulga atif"].append(f"{rel}: '27701:2019'")
@@ -524,6 +558,10 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
 
     # 9 yayin tarihi tutarliligi (uyari)
     beklenen = sozluk.get("yayin_tarihi")
+    if isinstance(beklenen, datetime.date):  # datetime.datetime de date alt sinifidir
+        beklenen = beklenen.isoformat()[:10]
+    elif not isinstance(beklenen, str):
+        beklenen = None
     if beklenen and tarihler:
         digerleri = {t: n for t, n in tarihler.items() if t != beklenen}
         if digerleri:

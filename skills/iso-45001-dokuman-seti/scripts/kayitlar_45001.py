@@ -578,23 +578,13 @@ def main():
     ap.add_argument("--sade", action="store_true", help="küçük kuruluş: yardımcı kayıtları atla")
     a = ap.parse_args()
 
-    profil = None
-    olcek = None
-    if a.profil:
-        try:
-            profil = hafiza.profil_oku(a.profil)
-            olcek = hafiza.olcek_hesapla(profil)
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            print(f"HATA: Profil okunamadı: {exc}", file=sys.stderr)
-            raise SystemExit(1)
+    try:
+        kurulus, sade, profil = hafiza.uretec_kimligi(a.kurulus, a.profil, a.sade)
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
 
     firma = profil.get("firma") if (profil is not None and isinstance(profil.get("firma"), dict)) else {}
-    kurulus = a.kurulus
-    if not kurulus and isinstance(firma.get("unvan"), str):
-        kurulus = firma["unvan"].strip()
-    if not kurulus:
-        print("HATA: --kurulus veya --profil (firma.unvan dolu) verilmelidir.", file=sys.stderr)
-        raise SystemExit(1)
 
     tehlike_sinifi = a.tehlike_sinifi
     if tehlike_sinifi is None:
@@ -609,7 +599,6 @@ def main():
         print(f"HATA: Geçersiz --kodlar: {exc}", file=sys.stderr)
         raise SystemExit(1)
 
-    sade = a.sade or (olcek == "mikro")
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
                  yontem=a.yontem, tehlike_sinifi=tehlike_sinifi, onek=a.onek,
                  kodlar=kodlar)

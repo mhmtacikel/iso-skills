@@ -435,6 +435,58 @@ def sozluk_uret(p: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def profil_kapsam_metni(p: dict[str, Any] | None) -> str:
+    """Profildeki kapsam.metin degerini birebir doner (bos/yok/hatali tipte ""). """
+    if not isinstance(p, dict):
+        return ""
+    kapsam = p.get("kapsam")
+    if not isinstance(kapsam, dict):
+        return ""
+    metin = kapsam.get("metin")
+    if isinstance(metin, str) and metin.strip():
+        return metin
+    return ""
+
+
+def uretec_kimligi(
+    kurulus: str | None,
+    profil_yolu: str | os.PathLike[str] | None,
+    sade: bool,
+) -> tuple[str, bool, dict[str, Any] | None]:
+    """Kayit ureteclerinin (kayitlar_*.py) --kurulus / --profil / --sade cozumlemesi.
+
+    Doner: (kurulus, sade, profil). Kurallar:
+      - kurulus strip edilir; bos/yalniz bosluk ise "verilmedi" sayilir.
+      - --kurulus doluysa o kullanilir; bossa profilin firma.unvan degeri kullanilir.
+      - ikisi de yoksa ValueError.
+      - profilde olcek (olcek_hesapla) "mikro" ise sade True olur; aksi halde
+        verilen sade degeri korunur.
+      - profil verilmediyse profil dondurulen degerde None'dur.
+    Profil okunamazsa / gecersizse ValueError (mesaj "Profil okunamadı: ...").
+    """
+    profil: dict[str, Any] | None = None
+    olcek: str | None = None
+    if profil_yolu:
+        try:
+            profil = profil_oku(profil_yolu)
+            olcek = olcek_hesapla(profil)
+        except OSError as exc:
+            raise ValueError(f"Profil okunamadı: {exc}") from exc
+        except ValueError as exc:  # JSONDecodeError / UnicodeDecodeError dahil
+            raise ValueError(f"Profil okunamadı: {exc}") from exc
+
+    ad = kurulus.strip() if isinstance(kurulus, str) else ""
+    if not ad and profil is not None:
+        firma = profil.get("firma") if isinstance(profil.get("firma"), dict) else {}
+        unvan = firma.get("unvan")
+        if isinstance(unvan, str):
+            ad = unvan.strip()
+    if not ad:
+        raise ValueError("--kurulus veya --profil (firma.unvan dolu) verilmelidir.")
+
+    return ad, bool(sade) or olcek == "mikro", profil
+
+
 def _utf8_konsol() -> None:
     for akis in (sys.stdout, sys.stderr):
         if hasattr(akis, "reconfigure"):

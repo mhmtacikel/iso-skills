@@ -46,32 +46,54 @@ def _json_bulgu_say(veri: dict[str, Any]) -> tuple[int, int]:
     return _kategori_say(veri.get("bloker")), _kategori_say(veri.get("uyari"))
 
 
-def _tarama_calistir(kok: Path) -> tuple[int, int]:
-    """_ortak/scripts/tutarlilik_tarama.py alt surecini calistirir."""
+def _stderr_ozeti(stderr: str | None, cikis_kodu: int | None = None) -> str:
+    """Alt surec stderr'ini tek satirlik kisa bir ozete indirger."""
+    ozet = re.sub(r"\s+", " ", stderr or "").strip()
+    if len(ozet) > 300:
+        ozet = ozet[:300] + "..."
+    if cikis_kodu is not None:
+        on_ek = f"cikis kodu {cikis_kodu}"
+        return f"{on_ek}: {ozet}" if ozet else on_ek
+    return ozet
+
+
+def _tarama_calistir(kok: Path) -> tuple[int, int, str | None]:
+    """_ortak/scripts/tutarlilik_tarama.py alt surecini calistirir.
+
+    Doner: (bloker, uyari, hata). Tarama calismazsa / cikis kodu 0 ya da 2 degilse /
+    JSON okunamazsa bloker -1 ("olculemedi") ve hata ozeti doner; bozuk tarama
+    asla "temiz" sayilmaz.
+    """
     if not TARAMA_BETIGI.exists():
-        return 0, 0
+        return -1, 0, f"tarama betigi bulunamadi: {TARAMA_BETIGI}"
 
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
 
     with tempfile.TemporaryDirectory(prefix="iso_olc_") as gecici:
         json_yol = Path(gecici) / "tarama.json"
-        subprocess.run(
-            [sys.executable, str(TARAMA_BETIGI), str(kok), "--json", str(json_yol)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            env=env,
-        )
+        try:
+            r = subprocess.run(
+                [sys.executable, str(TARAMA_BETIGI), str(kok), "--json", str(json_yol)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=env,
+            )
+        except OSError as exc:
+            return -1, 0, f"tarama calistirilamadi: {exc}"
+        if r.returncode not in (0, 2):
+            return -1, 0, _stderr_ozeti(r.stderr, r.returncode)
         if not json_yol.exists() or json_yol.stat().st_size == 0:
-            return 0, 0
+            return -1, 0, _stderr_ozeti(r.stderr) or "tarama JSON ciktisi uretmedi"
         try:
             veri = json.loads(json_yol.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return 0, 0
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+            return -1, 0, f"tarama JSON ciktisi okunamadi: {exc}"
         if not isinstance(veri, dict):
-            return 0, 0
-        return _json_bulgu_say(veri)
+            return -1, 0, "tarama JSON ciktisi nesne (dict) degil"
+        bloker, uyari = _json_bulgu_say(veri)
+        return bloker, uyari, None
 
 
 def _docx_incele(yol: Path) -> tuple[list[str], list[float] | None]:
@@ -136,9 +158,13 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
     dosyalar.sort()
     okunamayan.sort()
     uretim_yapildi = bool(dosyalar)
-    bloker, uyari = _tarama_calistir(kok) if uretim_yapildi else (0, 0)
+    tarama_hatasi: str | None = None
+    if uretim_yapildi:
+        bloker, uyari, tarama_hatasi = _tarama_calistir(kok)
+    else:
+        bloker, uyari = 0, 0
 
-    return {
+    sonuc: dict[str, Any] = {
         "dosyalar": dosyalar,
         "kodlar": sorted(kodlar_set),
         "basliklar": dict(sorted(basliklar.items())),
@@ -148,6 +174,9 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
         "uretim_yapildi": uretim_yapildi,
         "okunamayan": okunamayan,
     }
+    if tarama_hatasi is not None:
+        sonuc["tarama_hatasi"] = tarama_hatasi
+    return sonuc
 
 
 def _utf8_cikti() -> None:

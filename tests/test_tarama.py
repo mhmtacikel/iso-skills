@@ -579,3 +579,145 @@ def test_cli_kullanim_hatasi_cikis_1_traceback_yok(tmp_path: Path):
     assert r_json.returncode == 1
     assert "HATA:" in r_json.stderr
     assert "Traceback" not in r_json.stderr
+
+
+
+# ===================================================== Duzeltme turu 1 testleri
+# ----------------------------- Bloker 11: ISO 42001 Ek A'daki A.10.x mesrudur
+def test_bloker_11_42001_profilinde_a10_bloker_degil(tmp_path: Path):
+    _docx_yaz(tmp_path / "YZYS-PL-01 Politika.docx", [
+        "Kontroller A.10.2, A.10.3 ve A.10.4 ile eşlenir.",
+    ])
+    sozluk = tt.profilden_sozluk(_temel_profil(
+        standartlar=[{"kod": "iso-42001", "surum": "2023", "durum": "planlandi"}],
+    ))
+    sonuc = tt.tara(str(tmp_path), sozluk)
+    assert "11 Eski surum/mulga atif" not in sonuc["bloker"]
+
+
+def test_bloker_11_42001_profilinde_a11_a18_hala_bloker(tmp_path: Path):
+    _docx_yaz(tmp_path / "YZYS-PL-01 Politika.docx", [
+        "Eski numaralandırma A.11.1 ve A.18.2 ile birlikte A.10.2 kullanılır.",
+    ])
+    sozluk = {"standartlar": [{"kod": "iso-42001", "surum": "2023"}]}
+    sonuc = tt.tara(str(tmp_path), sozluk)
+    metin = "\n".join(sonuc["bloker"].get("11 Eski surum/mulga atif", []))
+    assert "A.11.1" in metin and "A.18.2" in metin
+    assert "A.10.2" not in metin
+
+
+def test_bloker_11_profilsiz_veya_baska_standartta_a10_bloker(tmp_path: Path):
+    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["Eski ek: A.10.1 kontrolü."])
+    # Profil yok -> mevcut davranis
+    sonuc = tt.tara(str(tmp_path), {})
+    assert any("A.10.1" in s for s in sonuc["bloker"].get("11 Eski surum/mulga atif", []))
+    # Profilde 42001 yok (yalniz 27001) -> bloker
+    sozluk = tt.profilden_sozluk(_temel_profil())
+    sonuc2 = tt.tara(str(tmp_path), sozluk)
+    assert any("A.10.1" in s for s in sonuc2["bloker"].get("11 Eski surum/mulga atif", []))
+
+
+# ----------------------------------------------- Sozluk alanlari tip koruması
+def test_sozluk_tip_korumasi_traceback_yok(tmp_path: Path):
+    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", [
+        "KuzeyBulut Ltd. metni. Genel Müdür onaylar.",
+    ])
+    bozuk_sozlukler = [
+        {"unvan_varyantlari": None},
+        {"unvan_varyantlari": [123, None, ""]},
+        {"unvan_varyantlari": "KuzeyBulut Ltd."},  # str: karakter karakter dolasilmamali
+        {"unvan_varyantlari": {"a": "b"}},
+        {"unvan": 42, "unvan_varyantlari": ["KuzeyBulut Ltd."]},
+        {"roller": ["Genel Müdür"]},
+        {"roller": {1: "x", None: "y", "": "z"}},
+        {"terimler": "Genel Müdür"},
+        {"terimler": [1, None, {"a": 1}]},
+        {"kapsam_metni": 123},
+        {"yayin_tarihi": 20261205},
+        {"standartlar": "iso-42001"},
+        {"standartlar": [1, None]},
+    ]
+    for sozluk in bozuk_sozlukler:
+        sonuc = tt.tara(str(tmp_path), sozluk)  # istisna firlatmamali
+        assert set(sonuc.keys()) == {
+            "dosya_sayisi", "kodlu", "yol_gosterici", "bloker", "uyari", "bosluk"
+        }
+
+    # str unvan_varyantlari yok sayilir: tek tek harfler bloker uretmez
+    sonuc_str = tt.tara(str(tmp_path), {"unvan_varyantlari": "KuzeyBulut Ltd."})
+    assert "1 Unvan varyanti" not in sonuc_str["bloker"]
+    # gecerli ogeler yine de calisir (unvan str degilse '?' ile)
+    sonuc_ok = tt.tara(str(tmp_path), {"unvan": 42, "unvan_varyantlari": ["KuzeyBulut Ltd."]})
+    assert any("KuzeyBulut Ltd." in s for s in sonuc_ok["bloker"]["1 Unvan varyanti"])
+
+
+def test_sozluk_tip_korumasi_cli_traceback_yok(tmp_path: Path):
+    set_dir = tmp_path / "set"
+    _docx_yaz(set_dir / "BGYS-PL-01 Politika.docx", ["Sade bir metin."])
+    sozluk_yol = tmp_path / "sozluk.json"
+    sozluk_yol.write_text(
+        json.dumps({"unvan_varyantlari": None, "terimler": 5, "roller": []}), encoding="utf-8"
+    )
+    r = _cli(str(set_dir), "--sozluk", str(sozluk_yol))
+    assert r.returncode == 0
+    assert "Traceback" not in r.stderr
+
+
+# -------------------------------------- dosyalari_oku: arac klasorleri atlanir
+def test_dosyalari_oku_arac_klasorlerini_atlar(tmp_path: Path):
+    set_dir = tmp_path / "set"
+    kotu = ["Yedekler düzenli olarak test edilir."]
+    for klasor in (".git", ".claude", ".agents", "__pycache__", "_to_delete", "eski_to_delete_arsiv"):
+        _docx_yaz(set_dir / klasor / "BGYS-PR-77 Gizli.docx", kotu)
+    _docx_yaz(set_dir / "alt" / "BGYS-PR-01 Prosedur.docx", kotu)
+
+    metinler = tt.dosyalari_oku(str(set_dir))
+    adlar = sorted(p.replace("\\", "/") for p in metinler)
+    assert adlar == ["alt/BGYS-PR-01 Prosedur.docx"]
+
+    sonuc = tt.tara(str(set_dir), {})
+    assert sonuc["dosya_sayisi"] == 1
+    assert len(sonuc["bloker"]["4 Olculemez ifade"]) == 1
+
+
+def test_dosyalari_oku_ust_dizin_to_delete_icerse_de_tarar(tmp_path: Path):
+    set_dir = tmp_path / "proje_to_delete_yedek" / "set"
+    _docx_yaz(set_dir / "BGYS-PR-01 Prosedur.docx", ["Yedekler düzenli olarak test edilir."])
+    sonuc = tt.tara(str(set_dir), {})
+    assert sonuc["dosya_sayisi"] == 1
+    assert "4 Olculemez ifade" in sonuc["bloker"]
+
+
+# ---------------------------------------------- Bloker 13: ArrayFormula (.text)
+def test_bloker_13_array_formula_var_olmayan_sayfa_yakalar(tmp_path: Path):
+    from openpyxl.worksheet.formula import ArrayFormula
+
+    yol = tmp_path / "BGYS-FR-01 Kayit.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Kayit"
+    ws["A1"] = 1
+    ws["B1"] = ArrayFormula("B1", "=SUM('Yok Sayfa'!A1:A3)")
+    wb.save(str(yol))
+    wb.close()
+
+    sonuc = tt.tara(str(tmp_path), {})
+    bulgular = sonuc["bloker"].get("13 Excel formul hatasi", [])
+    assert any("Yok Sayfa" in s and "B1" in s for s in bulgular)
+
+
+def test_bloker_13_array_formula_gecerli_sayfa_bloker_degil(tmp_path: Path):
+    from openpyxl.worksheet.formula import ArrayFormula
+
+    yol = tmp_path / "BGYS-FR-01 Kayit.xlsx"
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Kayit"
+    ws["A1"] = 1
+    ws2 = wb.create_sheet("Ozet")
+    ws2["A1"] = ArrayFormula("A1", "=SUM(Kayit!A1:A3)")
+    wb.save(str(yol))
+    wb.close()
+
+    sonuc = tt.tara(str(tmp_path), {})
+    assert "13 Excel formul hatasi" not in sonuc["bloker"]

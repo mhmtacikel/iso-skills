@@ -400,27 +400,12 @@ def main() -> None:
     ap.add_argument("--sade", action="store_true", help="Sadelestirilmis set modu")
     a = ap.parse_args()
 
-    profil = None
-    olcek = None
-    if a.profil:
-        try:
-            profil = hafiza.profil_oku(a.profil)
-            olcek = hafiza.olcek_hesapla(profil)
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            print(f"HATA: Profil okunamadı: {exc}", file=sys.stderr)
-            raise SystemExit(1)
-
-    kurulus = a.kurulus
-    if not kurulus and profil is not None:
-        firma = profil.get("firma") if isinstance(profil.get("firma"), dict) else {}
-        unvan = firma.get("unvan")
-        if isinstance(unvan, str):
-            kurulus = unvan.strip()
-    if not kurulus:
-        print("HATA: --kurulus veya --profil (firma.unvan dolu) verilmelidir.", file=sys.stderr)
+    try:
+        kurulus, sade, profil = hafiza.uretec_kimligi(a.kurulus, a.profil, a.sade)
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
         raise SystemExit(1)
 
-    sade = a.sade or (olcek == "mikro")
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan, sade=sade)
     os.makedirs(a.cikti, exist_ok=True)

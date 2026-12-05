@@ -18,6 +18,7 @@ from hafiza import (
     profil_olustur,
     profil_yaz,
     sozluk_uret,
+    uretec_kimligi,
 )
 
 HAFIZA_PY = ORTAK_SCRIPTS / "hafiza.py"
@@ -420,3 +421,75 @@ def test_sozluk_liste_olmayan_alanlari_yok_sayar():
 
     sozluk = sozluk_uret(p)
     assert sozluk["terimler"] == ["KuzeyBulut"]
+
+
+# ------------------------------------------------------------ uretec_kimligi
+def test_uretec_kimligi_yalniz_kurulus_profilsiz():
+    kurulus, sade, profil = uretec_kimligi("  ACME A.Ş.  ", None, False)
+    assert kurulus == "ACME A.Ş."
+    assert sade is False
+    assert profil is None
+    assert uretec_kimligi("ACME A.Ş.", None, True)[1] is True
+
+
+def test_uretec_kimligi_profilden_unvan_ve_profil_dondurur(tmp_path: Path):
+    yol = tmp_path / "p.json"
+    profil_yaz(yol, _temel_profil(calisan_sayisi=45))
+    kurulus, sade, profil = uretec_kimligi(None, str(yol), False)
+    assert kurulus == "KuzeyBulut Yazılım Teknolojileri A.Ş."
+    assert sade is False  # kobi
+    assert isinstance(profil, dict) and profil["firma"]["unvan"] == kurulus
+
+    # bosluk-yalniz kurulus profil unvanina duser
+    kurulus2, _, _ = uretec_kimligi("   ", str(yol), False)
+    assert kurulus2 == "KuzeyBulut Yazılım Teknolojileri A.Ş."
+
+    # acik kurulus profil unvanindan ustundur
+    kurulus3, _, _ = uretec_kimligi(" Baska A.Ş. ", str(yol), False)
+    assert kurulus3 == "Baska A.Ş."
+
+
+def test_uretec_kimligi_mikro_olcek_sadeyi_acar(tmp_path: Path):
+    mikro = tmp_path / "mikro.json"
+    profil_yaz(mikro, _temel_profil(calisan_sayisi=10))
+    assert uretec_kimligi(None, str(mikro), False)[1] is True
+
+    kobi = tmp_path / "kobi.json"
+    profil_yaz(kobi, _temel_profil(calisan_sayisi=45))
+    assert uretec_kimligi(None, str(kobi), False)[1] is False
+    assert uretec_kimligi(None, str(kobi), True)[1] is True
+
+    acik_mikro = tmp_path / "acik_mikro.json"
+    profil_yaz(acik_mikro, _temel_profil(calisan_sayisi=500, olcek="mikro"))
+    assert uretec_kimligi(None, str(acik_mikro), False)[1] is True
+
+
+@pytest.mark.parametrize("kurulus", [None, "", "   ", "\t\n"])
+def test_uretec_kimligi_ikisi_de_yoksa_value_error(kurulus):
+    with pytest.raises(ValueError, match="--kurulus veya --profil"):
+        uretec_kimligi(kurulus, None, False)
+
+
+def test_uretec_kimligi_profilde_bos_unvan_ve_yalniz_bosluk_kurulus(tmp_path: Path):
+    p = _temel_profil()
+    p["firma"]["unvan"] = "   "
+    yol = tmp_path / "bos_unvan.json"
+    profil_yaz(yol, p)
+    with pytest.raises(ValueError, match="--kurulus veya --profil"):
+        uretec_kimligi("   ", str(yol), False)
+
+
+def test_uretec_kimligi_bozuk_veya_eksik_profil_value_error(tmp_path: Path):
+    bozuk = tmp_path / "bozuk.json"
+    bozuk.write_text("{gecersiz", encoding="utf-8")
+    with pytest.raises(ValueError, match="Profil okunamadı"):
+        uretec_kimligi("ACME", str(bozuk), False)
+    with pytest.raises(ValueError, match="Profil okunamadı"):
+        uretec_kimligi("ACME", str(tmp_path / "yok.json"), False)
+
+    gecersiz_olcek = _temel_profil()
+    gecersiz_olcek["olcek"] = "dev"
+    yol = tmp_path / "olcek.json"
+    profil_yaz(yol, gecersiz_olcek)
+    with pytest.raises(ValueError, match="Profil okunamadı"):
+        uretec_kimligi("ACME", str(yol), False)

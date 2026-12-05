@@ -12,6 +12,7 @@ import pytest
 from openpyxl import load_workbook
 
 import hafiza
+import tutarlilik_tarama as tt
 from conftest import KOK
 from ys_xlsx import YSKayit
 
@@ -42,7 +43,9 @@ def _calistir(betik: Path, *arglar: str) -> subprocess.CompletedProcess[str]:
 
 def _profil_yaz(yol: Path, calisan_sayisi: int = 40, olcek: str | None = None,
                 unvan: str = "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-                tehlike_sinifi: str = "Az Tehlikeli") -> Path:
+                tehlike_sinifi: str = "Az Tehlikeli",
+                kapsam: str = "Bulut yazılım geliştirme ve işletim.",
+                standart: str = "iso-27001") -> Path:
     p = {
         "sema_surum": "1",
         "firma": {
@@ -56,8 +59,8 @@ def _profil_yaz(yol: Path, calisan_sayisi: int = 40, olcek: str | None = None,
             "regule_aciklama": "",
         },
         "olcek": olcek,
-        "standartlar": [{"kod": "iso-27001", "surum": "2022", "durum": "planlandi"}],
-        "kapsam": {"metin": "Bulut yazılım geliştirme ve işletim.", "onay_tarihi": None},
+        "standartlar": [{"kod": standart, "surum": "2022", "durum": "planlandi"}],
+        "kapsam": {"metin": kapsam, "onay_tarihi": None},
         "kurumsal_kimlik": {
             "logo": None,
             "logo_yok_onayi": True,
@@ -264,3 +267,102 @@ def test_bozuk_profil_hata_cikis_1(tmp_path: Path):
     assert r.returncode == 1
     assert "HATA:" in r.stderr
     assert "Traceback" not in r.stderr
+
+
+
+# ------------------------------------------ Fix-1: kimlik cozumleme (hafiza)
+def test_bosluk_yalniz_kurulus_profil_unvanina_duser(tmp_path: Path):
+    betik = _betik_yolu("iso-27001-dokuman-seti", "kayitlar_27001.py")
+    profil_yol = _profil_yaz(tmp_path / "p.json", calisan_sayisi=40)
+    cikti = tmp_path / "out"
+
+    r = _calistir(betik, "--kurulus", "   ", "--profil", str(profil_yol),
+                  "--cikti", str(cikti), "--hangi", "dof")
+    assert r.returncode == 0, r.stderr
+    xlsx = sorted(cikti.glob("*.xlsx"))[0]
+    kurulus, _ = _bilgi_alanlari(xlsx)
+    assert kurulus == "KuzeyBulut Yazılım Teknolojileri A.Ş."
+
+
+@pytest.mark.parametrize(("skill", "dosya", "hangi"), URETECLER)
+def test_bosluk_yalniz_kurulus_profilsiz_hata_cikis_1(skill: str, dosya: str, hangi: str, tmp_path: Path):
+    betik = _betik_yolu(skill, dosya)
+    r = _calistir(betik, "--kurulus", "   ", "--cikti", str(tmp_path / "out"), "--hangi", hangi)
+    assert r.returncode == 1
+    assert "HATA:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+@pytest.mark.parametrize(("skill", "dosya", "hangi"), URETECLER)
+def test_bozuk_profil_alti_uretecte_hata_cikis_1(skill: str, dosya: str, hangi: str, tmp_path: Path):
+    bozuk = tmp_path / "bozuk.json"
+    bozuk.write_text("{gecersiz", encoding="utf-8")
+    r = _calistir(_betik_yolu(skill, dosya), "--profil", str(bozuk),
+                  "--cikti", str(tmp_path / "out"), "--hangi", hangi)
+    assert r.returncode == 1
+    assert "HATA:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+# ------------------------------------- Fix-1: Bilgi sayfasi "Kapsam" satiri
+def test_ys_kayit_kapsam_satiri_yalniz_doluysa_yazilir(tmp_path: Path):
+    kapsam = "Bulut yazılım geliştirme\nve işletim  hizmetleri."
+    dolu = tmp_path / "dolu.xlsx"
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="BGYS-LS-02", kapsam=kapsam).bilgi_sayfasi().kaydet(str(dolu))
+    _, alanlar = _bilgi_alanlari(dolu)
+    assert alanlar["Kapsam"] == kapsam  # birebir
+
+    bos = tmp_path / "bos.xlsx"
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="BGYS-LS-02").bilgi_sayfasi().kaydet(str(bos))
+    _, alanlar_bos = _bilgi_alanlari(bos)
+    assert "Kapsam" not in alanlar_bos
+
+
+SOA_URETECLER = [
+    ("iso-27001-dokuman-seti", "kayitlar_27001.py", "iso-27001"),
+    ("iso-27701-dokuman-seti", "kayitlar_27701.py", "iso-27701"),
+    ("iso-42001-dokuman-seti", "kayitlar_42001.py", "iso-42001"),
+]
+
+
+@pytest.mark.parametrize(("skill", "dosya", "standart"), SOA_URETECLER)
+def test_soa_profil_kapsami_taramada_bloker_16_vermez(skill: str, dosya: str, standart: str, tmp_path: Path):
+    kapsam = "KuzeyBulut bulut yazılım geliştirme ve\nişletim hizmetleri  (İstanbul)."
+    profil_yol = _profil_yaz(tmp_path / "p.json", calisan_sayisi=40, kapsam=kapsam, standart=standart)
+    cikti = tmp_path / "set"
+
+    r = _calistir(_betik_yolu(skill, dosya), "--profil", str(profil_yol),
+                  "--cikti", str(cikti), "--tarih", "2026-12-05", "--hangi", "soa")
+    assert r.returncode == 0, r.stderr
+    soa_dosyalari = [p for p in cikti.glob("*.xlsx") if "Uygulanabilirlik" in p.name]
+    assert len(soa_dosyalari) == 1
+
+    _, alanlar = _bilgi_alanlari(soa_dosyalari[0])
+    assert alanlar["Kapsam"] == kapsam
+
+    sozluk = tt.profilden_sozluk(hafiza.profil_oku(str(profil_yol)))
+    sonuc = tt.tara(str(cikti), sozluk)
+    assert "16 Kapsam metni sapmasi" not in sonuc["bloker"]
+
+    # Test gucunu kanitla: farkli bir kapsam metniyle ayni set bloker 16 verir
+    sozluk_farkli = dict(sozluk, kapsam_metni="Tamamen başka bir kapsam metni.")
+    assert "16 Kapsam metni sapmasi" in tt.tara(str(cikti), sozluk_farkli)["bloker"]
+
+
+def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
+    profil_yol = _profil_yaz(tmp_path / "p.json", calisan_sayisi=40, kapsam="")
+    cikti = tmp_path / "set"
+    r = _calistir(_betik_yolu("iso-27001-dokuman-seti", "kayitlar_27001.py"),
+                  "--profil", str(profil_yol), "--cikti", str(cikti), "--hangi", "soa")
+    assert r.returncode == 0, r.stderr
+    soa = next(cikti.glob("*Uygulanabilirlik*.xlsx"))
+    _, alanlar = _bilgi_alanlari(soa)
+    assert "Kapsam" not in alanlar
+
+    # --profil verilmeden (yalniz --kurulus) de Kapsam satiri yazilmaz
+    cikti2 = tmp_path / "set2"
+    r2 = _calistir(_betik_yolu("iso-27001-dokuman-seti", "kayitlar_27001.py"),
+                   "--kurulus", "ACME A.Ş.", "--cikti", str(cikti2), "--hangi", "soa")
+    assert r2.returncode == 0, r2.stderr
+    _, alanlar2 = _bilgi_alanlari(next(cikti2.glob("*Uygulanabilirlik*.xlsx")))
+    assert "Kapsam" not in alanlar2

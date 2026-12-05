@@ -116,6 +116,76 @@ def test_olc_json_bulgu_say_v3_semasi():
     assert olc_mod._json_bulgu_say({"bloker": {}, "uyari": {}, "bosluk": {"a.docx": {"ÖRNEK": 1}}}) == (0, 0)
 
 
+def _sahte_tarama(yol: Path, govde: str) -> Path:
+    yol.write_text(govde, encoding="utf-8")
+    return yol
+
+
+def test_olc_tarama_basarili_hata_alani_yok(ornek_set):
+    o = olc(ornek_set)
+    assert "tarama_hatasi" not in o
+    assert o["bloker"] >= 0
+
+
+def test_olc_tarama_cikis_kodu_hatali_bloker_eksi_bir(ornek_set, tmp_path: Path, monkeypatch):
+    sahte = _sahte_tarama(
+        tmp_path / "sahte_tarama.py",
+        "import sys\nprint('kasitli tarama cokmesi', file=sys.stderr)\nsys.exit(1)\n",
+    )
+    monkeypatch.setattr(olc_mod, "TARAMA_BETIGI", sahte)
+    o = olc(ornek_set)
+    assert o["uretim_yapildi"] is True
+    assert o["bloker"] == -1
+    assert "kasitli tarama cokmesi" in o["tarama_hatasi"]
+    assert "1" in o["tarama_hatasi"]
+
+
+def test_olc_tarama_json_yoksa_bloker_eksi_bir(ornek_set, tmp_path: Path, monkeypatch):
+    sahte = _sahte_tarama(tmp_path / "sahte_tarama.py", "import sys\nsys.exit(0)\n")
+    monkeypatch.setattr(olc_mod, "TARAMA_BETIGI", sahte)
+    o = olc(ornek_set)
+    assert o["bloker"] == -1
+    assert o["tarama_hatasi"]
+
+
+def test_olc_tarama_bozuk_json_bloker_eksi_bir(ornek_set, tmp_path: Path, monkeypatch):
+    sahte = _sahte_tarama(
+        tmp_path / "sahte_tarama.py",
+        "import sys\n"
+        "i = sys.argv.index('--json')\n"
+        "open(sys.argv[i + 1], 'w', encoding='utf-8').write('{bozuk json')\n"
+        "sys.exit(0)\n",
+    )
+    monkeypatch.setattr(olc_mod, "TARAMA_BETIGI", sahte)
+    o = olc(ornek_set)
+    assert o["bloker"] == -1
+    assert "okunamadi" in o["tarama_hatasi"]
+
+
+def test_olc_tarama_cikis_2_gecerli_json_hata_degil(ornek_set, tmp_path: Path, monkeypatch):
+    sahte = _sahte_tarama(
+        tmp_path / "sahte_tarama.py",
+        "import sys, json\n"
+        "i = sys.argv.index('--json')\n"
+        "veri = {'dosya_sayisi': 1, 'kodlu': 1, 'yol_gosterici': 0,\n"
+        "        'bloker': {'4 Olculemez ifade': ['a.docx: x']}, 'uyari': {}, 'bosluk': {}}\n"
+        "open(sys.argv[i + 1], 'w', encoding='utf-8').write(json.dumps(veri))\n"
+        "sys.exit(2)\n",
+    )
+    monkeypatch.setattr(olc_mod, "TARAMA_BETIGI", sahte)
+    o = olc(ornek_set)
+    assert o["bloker"] == 1
+    assert "tarama_hatasi" not in o
+
+
+def test_karsilastir_eksi_bir_bloker_olculemedi_olarak_yayilir():
+    a = {"kodlar": ["A-PL-01"], "basliklar": {}, "sayfa": {}, "bloker": 5, "uyari": 0, "uretim_yapildi": True}
+    b = {**a, "bloker": -1}
+    assert karsilastir([a, b])["bloker_max"] == -1
+    assert karsilastir([b, a])["bloker_max"] == -1
+    assert karsilastir([a, {**a, "bloker": 2}])["bloker_max"] == 5
+
+
 def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):
     cikti = tmp_path / "alt" / "olc.json"
     assert olc_mod.main([ornek_set, "--json", str(cikti)]) == 0
