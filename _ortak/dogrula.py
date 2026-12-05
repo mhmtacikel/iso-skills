@@ -87,7 +87,7 @@ def _ajan_araci_kontrolleri(ad: str, icerik: str) -> list[str]:
                     baslik_metni = m_baslik.group(2).rstrip("#").strip()
                     if ortam_seviyesi is not None and seviye <= ortam_seviyesi:
                         ortam_seviyesi = None
-                    if seviye in (2, 3) and "çalışma ortamı" in _tr_lower(baslik_metni):
+                    if seviye in (2, 3) and _tr_lower(baslik_metni) == "çalışma ortamı":
                         ortam_seviyesi = seviye
 
         if ortam_seviyesi is None:
@@ -121,10 +121,17 @@ def dogrula(d: str, skill_kontrolleri_atla: bool = False) -> list[str]:
     ad = os.path.basename(d)
     with open(os.path.join(d, "SKILL.md"), encoding="utf-8") as f:
         s = f.read()
-    if not s.startswith("---\n"):
-        return [f"{ad}: frontmatter ilk satirda degil"]
-    _, fm_txt, govde = s.split("---", 2)
-    fm = yaml.safe_load(fm_txt)
+    m_fm = re.match(r"^---\n(.*?\n)?---(?:\n|$)(.*)$", s, flags=re.DOTALL)
+    if not m_fm:
+        if not s.startswith("---\n"):
+            return [f"{ad}: frontmatter ilk satirda degil"]
+        return [f"{ad}: frontmatter kapatilmamis"]
+    fm_txt, govde = m_fm.group(1) or "", m_fm.group(2)
+    try:
+        fm = yaml.safe_load(fm_txt)
+    except yaml.YAMLError as e:
+        ozet = str(e).splitlines()[0][:80]
+        return [f"{ad}: frontmatter YAML hatasi: {ozet}"]
     if not isinstance(fm, dict):
         return [f"{ad}: frontmatter gecerli YAML nesnesi degil"]
     fazla = set(fm) - IZINLI

@@ -52,8 +52,8 @@ def _utf8_cikti() -> None:
 
 def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
     """Ortak betik ve referanslari senkronlar veya sapmalari denetler."""
-    kaynak_betik = os.path.join(kok, "_ortak", "scripts")
-    kaynak_ref = os.path.join(kok, "_ortak", "references")
+    kaynak_betik = KAYNAK if kok == KOK else os.path.join(kok, "_ortak", "scripts")
+    kaynak_ref = KAYNAK_REF if kok == KOK else os.path.join(kok, "_ortak", "references")
     dokuman_setleri = sorted(
         d for d in glob.glob(os.path.join(kok, "skills", "iso-*-dokuman-seti"))
         if os.path.isdir(d)
@@ -112,6 +112,11 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
         satirlar.append(
             f"{len(betik_hedefleri)} skill, {len(ORTAK)} ortak betik, "
             f"{len(ref_dosyalar)} ortak referans; sapma: {sapma}"
+        )
+    elif sapma:
+        satirlar.append(
+            f"senkron tamamlanamadi: {sapma} hata "
+            f"({len(betik_hedefleri)} skill, {len(ORTAK)} ortak betik, {len(ref_dosyalar)} ortak referans)."
         )
     else:
         satirlar.append(

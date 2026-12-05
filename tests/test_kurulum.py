@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 import kurulum
 from conftest import KOK
 
@@ -277,6 +279,28 @@ kapi.py K1 kapi.py K2 kapi.py K3 kapi.py K4
     h3_hatalar = dogrula.dogrula(str(d_h3))
     assert any("AskUserQuestion" in h for h in h3_hatalar)
 
+    # Alt dize eslesmesi olmamali: "Çalışma ortamı gözetimi" muafiyet acmaz
+    alan_basligi = """# Deneme
+
+### Çalışma ortamı gözetimi
+`AskUserQuestion` burada yasak olmali.
+
+kapi.py K1 kapi.py K2 kapi.py K3 kapi.py K4
+"""
+    d_alan = _minimal_skill_olustur(tmp_path, "iso-alan-dokuman-seti", alan_basligi)
+    assert any("AskUserQuestion" in h for h in dogrula.dogrula(str(d_alan)))
+
+    # Kapanmamis frontmatter ve bozuk YAML traceback firlatmadan hata listesi donmeli
+    d_acik = tmp_path / "iso-acik-dokuman-seti"
+    d_acik.mkdir()
+    (d_acik / "SKILL.md").write_text("---\nname: iso-acik-dokuman-seti\n", encoding="utf-8")
+    assert any("kapatilmamis" in h for h in dogrula.dogrula(str(d_acik)))
+
+    d_yaml = tmp_path / "iso-yaml-dokuman-seti"
+    d_yaml.mkdir()
+    (d_yaml / "SKILL.md").write_text("---\nname: [bozuk\n---\n# Govde\n", encoding="utf-8")
+    assert any("YAML hatasi" in h for h in dogrula.dogrula(str(d_yaml)))
+
 
 def test_dogrula_kapi_kontrolleri(tmp_path: Path) -> None:
     dogrula = _modul_yukle("dogrula_test_kapi", KOK / "_ortak" / "dogrula.py")
@@ -355,3 +379,109 @@ def test_senkron_betikler_ve_ortak_referanslar(tmp_path: Path) -> None:
     assert (entegre_skill / "references" / "ortak-kurallar.md").is_file()
     assert not (tetkik_skill / "references" / "ortak-kurallar.md").exists()
     assert senkron.senkronla(str(tmp_path), kontrol=True)[0] == 0
+
+
+def test_hedef_dizin_sembolik_baglanti_degistirilir(tmp_path: Path, monkeypatch) -> None:
+    depo = tmp_path / "depo"
+    skill = depo / "skills" / "iso-deneme-dokuman-seti"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("# Yeni Kopya\n", encoding="utf-8")
+
+    harici = tmp_path / "harici_hedef"
+    harici.mkdir()
+    (harici / "korunan.txt").write_text("silinmemeli\n", encoding="utf-8")
+
+    ev = tmp_path / "ev"
+    hedef_kok = ev / ".claude" / "skills"
+    hedef_kok.mkdir(parents=True)
+    hedef_skill = hedef_kok / "iso-deneme-dokuman-seti"
+    try:
+        os.symlink(harici, hedef_skill, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"dizin sembolik baglantisi olusturulamiyor: {exc}")
+
+    monkeypatch.setenv("KURULUM_EV", str(ev))
+    assert kurulum.kur(["claude"], kok=depo) == 0
+    assert hedef_skill.is_dir() and not hedef_skill.is_symlink()
+    assert (hedef_skill / "SKILL.md").read_text(encoding="utf-8") == "# Yeni Kopya\n"
+    assert (hedef_skill / kurulum.DAMGA_DOSYASI).is_file()
+    assert (harici / "korunan.txt").read_text(encoding="utf-8") == "silinmemeli\n"
+
+
+def test_yeniden_adlandirma_hatasinda_eski_kurulum_korunur(tmp_path: Path, monkeypatch) -> None:
+    depo = tmp_path / "depo"
+    skill = depo / "skills" / "iso-deneme-dokuman-seti"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("# V1\n", encoding="utf-8")
+
+    ev = tmp_path / "ev"
+    monkeypatch.setenv("KURULUM_EV", str(ev))
+    assert kurulum.kur(["claude"], kok=depo) == 0
+
+    hedef_skill = ev / ".claude" / "skills" / "iso-deneme-dokuman-seti"
+    (skill / "SKILL.md").write_text("# V2\n", encoding="utf-8")
+
+    # 1) Ilk os.rename (hedef -> yedek) hata verirse eski kurulum bozulmamali
+    gercek_rename = os.rename
+    cagri_1 = {"n": 0}
+
+    def ilk_cagrida_hata(src, dst):
+        cagri_1["n"] += 1
+        if cagri_1["n"] == 1:
+            raise PermissionError("ilk rename kilitli")
+        return gercek_rename(src, dst)
+
+    monkeypatch.setattr(kurulum.os, "rename", ilk_cagrida_hata)
+    with pytest.raises(PermissionError):
+        kurulum.kur(["claude"], kok=depo)
+    assert (hedef_skill / "SKILL.md").read_text(encoding="utf-8") == "# V1\n"
+    assert not list(hedef_skill.parent.glob(".tmp-*"))
+    assert not list(hedef_skill.parent.glob(".bak-*"))
+
+    # 2) Ikinci os.rename (gecici -> hedef) hata verirse yedek geri yuklenmeli
+    cagri_2 = {"n": 0}
+
+    def ikinci_cagrida_hata(src, dst):
+        cagri_2["n"] += 1
+        if cagri_2["n"] == 2:
+            raise PermissionError("ikinci rename kilitli")
+        return gercek_rename(src, dst)
+
+    monkeypatch.setattr(kurulum.os, "rename", ikinci_cagrida_hata)
+    with pytest.raises(PermissionError):
+        kurulum.kur(["claude"], kok=depo)
+    assert (hedef_skill / "SKILL.md").read_text(encoding="utf-8") == "# V1\n"
+    assert not list(hedef_skill.parent.glob(".tmp-*"))
+    assert not list(hedef_skill.parent.glob(".bak-*"))
+
+
+def test_kaynak_guncellenince_zorlasiz_yukseltilir(tmp_path: Path, monkeypatch) -> None:
+    depo = tmp_path / "depo"
+    skill = depo / "skills" / "iso-deneme-dokuman-seti"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("# Surum 1\n", encoding="utf-8")
+
+    ev = tmp_path / "ev"
+    monkeypatch.setenv("KURULUM_EV", str(ev))
+    assert kurulum.kur(["claude"], kok=depo) == 0
+
+    (skill / "SKILL.md").write_text("# Surum 2\n", encoding="utf-8")
+    assert kurulum.kur(["claude"], zorla=False, kok=depo) == 0
+    hedef_md = ev / ".claude" / "skills" / "iso-deneme-dokuman-seti" / "SKILL.md"
+    assert hedef_md.read_text(encoding="utf-8") == "# Surum 2\n"
+    assert kurulum.kontrol_et(["claude"], kok=depo) == 0
+
+
+def test_kontrol_bozuk_damgayi_yakalar(tmp_path: Path, monkeypatch) -> None:
+    depo = tmp_path / "depo"
+    skill = depo / "skills" / "iso-deneme-dokuman-seti"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("# Deneme\n", encoding="utf-8")
+
+    ev = tmp_path / "ev"
+    monkeypatch.setenv("KURULUM_EV", str(ev))
+    assert kurulum.kur(["claude"], kok=depo) == 0
+
+    damga = ev / ".claude" / "skills" / "iso-deneme-dokuman-seti" / kurulum.DAMGA_DOSYASI
+    damga.write_text("{bozuk json", encoding="utf-8")
+    assert kurulum.kontrol_et(["claude"], kok=depo) == 1

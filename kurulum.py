@@ -158,11 +158,44 @@ def elle_degisen_dosyalar(hedef_skill: Path) -> list[str]:
     return degisen
 
 
+def _baglanti_mi(yol: Path) -> bool:
+    """Hedefin sembolik baglanti veya Windows junction (kirik dahil) olup olmadigini doner."""
+    if yol.is_symlink():
+        return True
+    is_junc = getattr(yol, "is_junction", None)
+    if callable(is_junc):
+        try:
+            if is_junc():
+                return True
+        except OSError:
+            pass
+    try:
+        st = os.lstat(yol)
+        if getattr(st, "st_reparse_tag", 0):
+            return True
+    except OSError:
+        pass
+    return False
+
+
+def _baglanti_kaldir(yol: Path) -> None:
+    """Sembolik baglanti veya junction'i hedef icerigine dokunmadan kaldirir."""
+    try:
+        os.rmdir(yol)
+    except OSError:
+        yol.unlink()
+
+
 def _skill_kopyala(kaynak_skill: Path, hedef_skill: Path, surum: str, git_kisa: str) -> None:
     hedef_skill.parent.mkdir(parents=True, exist_ok=True)
     gecici = hedef_skill.parent / f".tmp-{hedef_skill.name}-{os.getpid()}"
+    yedek = hedef_skill.parent / f".bak-{hedef_skill.name}-{os.getpid()}"
     if gecici.exists():
         shutil.rmtree(gecici)
+    if yedek.exists():
+        shutil.rmtree(yedek)
+
+    yedeklendi = False
     try:
         shutil.copytree(kaynak_skill, gecici, ignore=_kopya_haric)
         ozetler = klasor_ozetleri(gecici, damga_haric=True)
@@ -175,15 +208,26 @@ def _skill_kopyala(kaynak_skill: Path, hedef_skill: Path, surum: str, git_kisa: 
             json.dumps(damga, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-        if hedef_skill.is_symlink() or hedef_skill.is_file():
+        if _baglanti_mi(hedef_skill):
+            _baglanti_kaldir(hedef_skill)
+        elif hedef_skill.is_file():
             hedef_skill.unlink()
-        elif hedef_skill.exists():
-            shutil.rmtree(hedef_skill)
+        elif hedef_skill.is_dir():
+            os.rename(hedef_skill, yedek)
+            yedeklendi = True
         os.rename(gecici, hedef_skill)
     except Exception:
         if gecici.exists():
             shutil.rmtree(gecici, ignore_errors=True)
+        if yedeklendi and yedek.exists() and not hedef_skill.exists():
+            try:
+                os.rename(yedek, hedef_skill)
+            except OSError:
+                pass
         raise
+    else:
+        if yedeklendi and yedek.exists():
+            shutil.rmtree(yedek, ignore_errors=True)
 
 
 def cift_yukleme_uyarisi() -> str | None:
@@ -274,6 +318,14 @@ def kontrol_et(hedef_adlari: list[str], kok: Path = KOK) -> int:
             elif not (hedef_skill / DAMGA_DOSYASI).is_file():
                 sorun += 1
                 print(f"DAMGA EKSIK: {hedef_ad}/{kaynak_skill.name}")
+            else:
+                damga_fark = elle_degisen_dosyalar(hedef_skill)
+                if damga_fark:
+                    sorun += 1
+                    print(
+                        f"DAMGA UYUMSUZ: {hedef_ad}/{kaynak_skill.name} "
+                        f"({', '.join(damga_fark)})"
+                    )
 
     uyari = cift_yukleme_uyarisi()
     if uyari:
