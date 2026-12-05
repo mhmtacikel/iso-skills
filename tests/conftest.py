@@ -70,3 +70,98 @@ def ornek_set(tmp_path: Path) -> str:
     d2.kaydet(str(tmp_path / k2.dosya_adi()))
 
     return str(tmp_path)
+
+
+# ---------------------------------------------------------------- motor v3
+import os
+import struct
+import zlib
+
+from docx import Document as _Document
+from docx.oxml.ns import qn as _qn
+
+
+def png(klasor, genislik: int, yukseklik: int, ad: str = "logo.png") -> str:
+    """Bagimliliksiz, gecerli bir gri PNG yazar."""
+    def parca(tip: bytes, veri: bytes) -> bytes:
+        govde = tip + veri
+        return struct.pack(">I", len(veri)) + govde + struct.pack(">I", zlib.crc32(govde) & 0xFFFFFFFF)
+
+    ham = b"".join(b"\x00" + b"\x80" * genislik for _ in range(yukseklik))
+    veri = (b"\x89PNG\r\n\x1a\n"
+            + parca(b"IHDR", struct.pack(">IIBBBBB", genislik, yukseklik, 8, 0, 0, 0, 0))
+            + parca(b"IDAT", zlib.compress(ham))
+            + parca(b"IEND", b""))
+    yol = os.path.join(str(klasor), ad)
+    with open(yol, "wb") as f:
+        f.write(veri)
+    return yol
+
+
+def _kimlik(kod="BGYS-PR-01", ad="Doküman Kontrol") -> Kimlik:
+    return Kimlik(kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.", ad=ad, kod=kod,
+                  sistem="BGYS", standart="ISO/IEC 27001:2022", revizyon="00",
+                  tarih="2026-12-05", hazirlayan="Bilgi Güvenliği Sorumlusu",
+                  kontrol_eden="Teknoloji Direktörü", onaylayan="Genel Müdür")
+
+
+def belge_nesnesi(kimlik=None, svg_olustur=False, **kw):
+    """standart_belge ile uretilen YSBelge (kaydedilmeden)."""
+    kimlik = kimlik or _kimlik()
+    if svg_olustur and kw.get("logo"):
+        Path(kw["logo"]).write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
+    bolumler = [("h1", "1. Amaç"), ("p", "Bu prosedür kontrollü dokümanları düzenler.")]
+    bolumler += [("tablo", (["Rol", "Sorumluluk"], [["Genel Müdür", "Kaynak sağlar"],
+                                                    ["Sorumlu", "Sistemi işletir"]]))]
+    return standart_belge(kimlik, bolumler, **kw)
+
+
+def belge(**kw):
+    """Uretilip kaydedilen ve python-docx ile geri acilan belge."""
+    import tempfile
+    d = belge_nesnesi(**kw)
+    with tempfile.TemporaryDirectory() as tmp:
+        yol = d.kaydet(os.path.join(tmp, "b.docx"))
+        return _Document(yol)
+
+
+def belge_kaydet(klasor, kod="BGYS-PR-01", ad="Doküman Kontrol", **kw) -> str:
+    d = belge_nesnesi(_kimlik(kod, ad), **kw)
+    return d.kaydet(os.path.join(str(klasor), d.k.dosya_adi()))
+
+
+def toplam_genislik_cm(tablo) -> float:
+    grid = tablo._tbl.tblGrid
+    return sum(int(g.get(_qn("w:w"))) for g in grid) / 567.0
+
+
+def tr_has(satir, etiket: str) -> bool:
+    trPr = satir._tr.trPr
+    return trPr is not None and trPr.find(_qn(etiket)) is not None
+
+
+def styles_xml(doc) -> str:
+    from lxml import etree
+    return etree.tostring(doc.styles.element, encoding="unicode")
+
+
+def settings_xml(doc) -> str:
+    from lxml import etree
+    return etree.tostring(doc.settings.element, encoding="unicode")
+
+
+def heading_texts(doc) -> list:
+    return [p.text for p in doc.paragraphs if p.style.name.startswith("Heading")]
+
+
+def onay_tablosu(doc):
+    for t in doc.tables:
+        if t.rows[0].cells[1].text == "Hazırlayan":
+            return t
+    raise AssertionError("onay tablosu yok")
+
+
+def antet_logo_cm(doc) -> tuple:
+    hdr = doc.sections[0].header._element
+    ext = hdr.xpath(".//wp:extent")[0]
+    return int(ext.get("cx")) / 360000.0, int(ext.get("cy")) / 360000.0
