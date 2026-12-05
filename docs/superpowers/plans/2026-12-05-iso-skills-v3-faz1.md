@@ -63,7 +63,7 @@
 
 ---
 
-### Görev 1: Ölçüm altyapısı (`evals/`)
+### Task 1 (Görev 1): Ölçüm altyapısı (`evals/`)
 
 **Files:**
 - Create: `evals/olc.py`, `evals/karsilastir.py`, `evals/kos.py`, `evals/senaryolar/P1.json` … `P4.json`, `evals/README.md`
@@ -101,7 +101,7 @@
 - [ ] **Step 6: `kos.py`'yi yaz ve kuru çalıştır:** `py evals/kos.py --ajan claude --skill iso-27001-dokuman-seti --senaryo evals/senaryolar/P1.json --tekrar 1 --etiket deneme --kuru` → çalıştıracağı komutları ve çalışma klasörünü basar, ajan çağırmaz.
 - [ ] **Step 7:** `evals/README.md`: protokol (ne zaman koşulur, maliyet uyarısı, referans ajan Claude Code, sonuçların commit'lenmesi). Commit: `git add evals tests requirements-dev.txt && git commit -m "evals: olcum altyapisi"`.
 
-### Görev 2: v2 baseline kaydı
+### Task 2 (Görev 2): v2 baseline kaydı
 
 **Interfaces:** Consumes Görev 1 CLI'ları. Produces `evals/sonuclar/v2/<skill>/<senaryo>/kN/olc.json`, `evals/sonuclar/v2/ozet.md`, `evals/sonuclar/v2/gozlemler.md`.
 
@@ -111,7 +111,7 @@
 - [ ] **Step 3: Gözlem kaydı (writing-skills RED):** Her koşumun ajan dökümünden (kos.py `dokum.jsonl` saklar) kural ihlallerini ve ajanın gerekçelerini **kelimesi kelimesine** `gozlemler.md`'ye yaz: sormadan üretim, uydurma kayıt, "gerekçeyle listele" kaçışı, jenerik metin örnekleri, atlanan referans dosyaları. Görev 11'deki "Bunu düşünüyorsan dur" tablosu yalnız buradaki gözlemlerden beslenir.
 - [ ] **Step 4:** Commit: `git add evals/sonuclar/v2 && git commit -m "evals: v2 baseline"`.
 
-### Görev 3: Motor v3 — sayfa, tek antet, stiller, tablolar, logo
+### Task 3 (Görev 3): Motor v3 — sayfa, tek antet, stiller, tablolar, logo
 
 **Files:**
 - Modify: `_ortak/scripts/ys_docx.py` (`_sayfa_duzeni`, `_stilleri_kur`, `_antet_altbilgi`, `_antet_klasik` kaldırılır, `kapak`, `icindekiler`, `tablo`, `onay_blogu`, `kaydet`)
@@ -146,7 +146,7 @@
 - [ ] **Step 4:** `py -m pytest tests/test_ys_docx.py -v` → PASS; ayrıca `py _ortak/scripts/ys_docx.py` örnek üretimi hatasız.
 - [ ] **Step 5:** Commit `motor v3: A4, tek antet, tablo ve erisilebilirlik duzeltmeleri`.
 
-### Görev 4: Motor v3 — Kimlik metaverisi, profiller, kodlama, firma şablonu modları
+### Task 4 (Görev 4): Motor v3 — Kimlik metaverisi, profiller, kodlama, firma şablonu modları
 
 **Files:** Modify `_ortak/scripts/ys_docx.py` (`Kimlik`, `standart_belge`, şablon kurulumu, yeni `sablon_temasi`); Test `tests/test_ys_docx_profil.py`; fikstür `tests/fikstur/sablon_firma.docx` (testte python-docx ile üretilir: başlık rengi `C00000`, font "Arial", antette `{{DOK_KOD}}` ve `{{DOK_AD}}`).
 
@@ -175,7 +175,7 @@
 - [ ] **Step 2:** FAIL doğrula. **Step 3:** Uygula. **Step 4:** PASS + Görev 3 testleri hâlâ PASS.
 - [ ] **Step 5:** `py _ortak/senkron.py && py _ortak/dogrula.py` → `0 hata`; 6 `kayitlar_*.py` CI döngüsünü yerelde koştur (`.github/workflows/dogrula.yml` adımındaki for döngüsü) → hepsi hatasız. Commit `motor v3: profiller, metaveri, sablon modlari`.
 
-### Görev 5: Sözleşme + gövde doğrulama ve render
+### Task 5 (Görev 5): Sözleşme + gövde doğrulama ve render
 
 **Files:** Create `_ortak/scripts/belge_dogrula.py`, `_ortak/scripts/render.py`, `tests/test_render.py`, fikstürler `tests/fikstur/kaynak/BGYS-PR-03.json`, `BGYS-PR-03.md` (geçerli), `bozuk/` (eksik bölüm, sıra hatası, boş `olcutler`, ölçülemez ifade).
 
@@ -203,7 +203,7 @@
 - [ ] **Step 2–4:** FAIL → uygula → PASS.
 - [ ] **Step 5:** Commit `sozlesme+govde dogrulama ve render`.
 
-### Görev 6: Hafıza çekirdeği (`hafiza.py`)
+### Task 6 (Görev 6): Hafıza çekirdeği (`hafiza.py`)
 
 **Files:** Create `_ortak/scripts/hafiza.py`, `_ortak/scripts/proje_profili.ornek.json`, `tests/test_hafiza.py`.
 
@@ -220,7 +220,7 @@
 - [ ] **Step 1: Failing testler:** `test_olustur_ve_oku`, `test_olustur_var_olan_hata`, `test_bom_okunur`, `test_dogrula_eksik_alan` (`"firma.unvan"` mesajı), `test_dogrula_tip_hatasi` (`calisan_sayisi="çok"`), `test_olcek` (parametrize: (18,False,"Az Tehlikeli")→mikro, (40,False,"")→kobi, (40,True,"")→kurumsal, (12,False,"Çok Tehlikeli")→kurumsal, (150,False,"")→kurumsal), `test_olcek_gecersiz_kilma`, `test_sozluk_terimleri`, `test_bilinmeyen_anahtar_korunur`, `test_cli_bozuk_json_traceback_yok` (stderr'de "Traceback" yok, çıkış 2).
 - [ ] **Step 2–4:** FAIL → uygula → PASS. **Step 5:** Commit `hafiza cekirdegi`.
 
-### Görev 7: Kapılar ve bağımsız denetim paketi
+### Task 7 (Görev 7): Kapılar ve bağımsız denetim paketi
 
 **Files:** Create `_ortak/scripts/kapi.py`, `_ortak/scripts/denetim_paketi.py`, `tests/test_kapi.py`.
 
@@ -238,7 +238,7 @@
 - [ ] **Step 1: Failing testler:** her kapı için geçen ve reddeden en az bir durum (`test_k1_logo_yok_onaysiz_ret`, `test_k1_logo_yok_onayli_gecer`, `test_k2_plan_onaysiz_ret`, `test_k3_bozuk_kaynak_ret`, `test_k4_denetim_sonucu_yok_ret`, `test_k4_sert_ret_dolu_ret`, `test_k4_gecer`), `test_denetim_paketi_dosya_listesi_icerir`.
 - [ ] **Step 2–4:** FAIL → uygula → PASS. **Step 5:** Commit `kapilar ve denetim paketi`.
 
-### Görev 8: Tarama v3 ve Excel kimlik şeridi
+### Task 8 (Görev 8): Tarama v3 ve Excel kimlik şeridi
 
 **Files:** Modify `_ortak/scripts/tutarlilik_tarama.py`, `_ortak/scripts/ys_xlsx.py` (`YSKayit.__init__`, `bilgi_sayfasi`), `skills/*/scripts/kayitlar_*.py` (6 dosya: `--profil` bayrağı); Test `tests/test_tarama.py`, `tests/test_kayitlar.py`.
 
@@ -255,7 +255,7 @@
 - [ ] **Step 2–4:** FAIL → uygula → PASS (eski testler dahil tüm `tests/`).
 - [ ] **Step 5:** Commit `tarama v3 ve kayit ureteclerinde profil`.
 
-### Görev 9: Senkron, doğrulama, kurulum ve CI
+### Task 9 (Görev 9): Senkron, doğrulama, kurulum ve CI
 
 **Files:** Modify `_ortak/senkron.py`, `_ortak/dogrula.py`, `.github/workflows/dogrula.yml`; Create `kurulum.py`, `tests/test_kurulum.py`.
 
@@ -270,7 +270,7 @@
 - [ ] **Step 2–4:** FAIL → uygula → PASS; `py _ortak/senkron.py && py _ortak/dogrula.py` (bu aşamada SKILL.md kontrolleri henüz FAIL verebilir — Görev 11'e kadar `--skill-kontrolleri-atla` bayrağıyla geçici çalıştır; bayrak Görev 11 sonunda kaldırılır).
 - [ ] **Step 5:** Commit `kurulum, senkron ve CI`.
 
-### Görev 10: Ortak referanslar
+### Task 10 (Görev 10): Ortak referanslar
 
 **Files:** Create `_ortak/references/ideal-sablon.md`, `_ortak/references/olcek-ve-bayraklar.md`, `_ortak/references/denetci-rehberi.md`, `_ortak/references/calisma-ortami.md`, `_ortak/references/kaynak-yazimi.md`.
 
@@ -283,7 +283,7 @@
 - [ ] **Step 1:** Dosyaları yaz; 100 satırı aşanlara `## İçindekiler`.
 - [ ] **Step 2:** `py _ortak/senkron.py && py _ortak/senkron.py --kontrol` → sapma 0. Commit `ortak referanslar`.
 
-### Görev 11: SKILL.md'ler ve doküman listeleri (writing-skills döngüsüyle)
+### Task 11 (Görev 11): SKILL.md'ler ve doküman listeleri (writing-skills döngüsüyle)
 
 **REQUIRED SUB-SKILL:** superpowers:writing-skills (RED girdisi: `evals/sonuclar/v2/gozlemler.md`).
 
@@ -306,7 +306,7 @@
 - [ ] **Step 6:** Entegre skill: alt skill motorunu kullanma akışı, `YS-` ön eki, kapılar; `EYS-` geçen yer kalmadığını doğrula: `grep -rn "EYS-" skills/` → yalnız tarihsel not/değişiklik günlüğü. Commit.
 - [ ] **Step 7:** Görev 9'daki `--skill-kontrolleri-atla` bayrağını kaldır; `py _ortak/dogrula.py` → `8 skill, 0 hata`. Commit.
 
-### Görev 12: v3 ölçümü, kabul ve sürüm
+### Task 12 (Görev 12): v3 ölçümü, kabul ve sürüm
 
 **Files:** `evals/sonuclar/v3/...`, `DEGISIKLIKLER.md`, `README.md`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, tüm SKILL.md `metadata.surum` → `"3.0.0"`.
 
