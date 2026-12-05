@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -32,9 +33,29 @@ YERLESIK_TABLOLAR = ("roller", "olcutler", "kayitlar", "risk_baglari", "ilgili_d
 _ISKELETLER_YOL = os.path.join(_BU_KLASOR, "iskeletler.json")
 
 _BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
-_YER_TUTUCU_RE = re.compile(r"\{\{tablo:([^}]*)\}\}")
+_YER_TUTUCU_RE = re.compile(r"\{\{tablo:([^}]+)\}\}")
 _YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo(?![:}])[^}]*\}\}|\{\{\s*tablo\s*\}\}")
+_DOSYA_KOD_RE = re.compile(r"^[A-ZÇĞİÖŞÜ]{2,6}-(PL|EK|PR|PN|TL)-\d{2}$")
 _SAYI_RE = re.compile(r"\d")
+
+_KIMLIK_METIN_ALANLARI = (
+    "kurulus",
+    "sistem",
+    "standart",
+    "revizyon",
+    "durum",
+    "hazirlayan",
+    "kontrol_eden",
+    "onaylayan",
+    "sahip_rol",
+    "gozden_gecirme",
+    "erisim_grubu",
+    "gizlilik",
+    "kapsam_notu",
+    "yururluk",
+    "tur",
+    "saklama_suresi",
+)
 
 
 def _tr_upper(metin: Any) -> str:
@@ -61,6 +82,10 @@ def tur_kodu_coz(kod: str) -> str:
 
 def _bos_mu(deger: Any) -> bool:
     return not isinstance(deger, str) or not deger.strip()
+
+
+def _sayi_mi(deger: Any) -> bool:
+    return isinstance(deger, (int, float)) and not isinstance(deger, bool) and math.isfinite(deger)
 
 
 def _md_bolumleri_ayir(govde: str) -> list[tuple[str, list[str]]]:
@@ -128,6 +153,7 @@ def _liste_nesneleri_dogrula(
     veri: Any,
     gerekli_anahtarlar: tuple[str, ...],
     hatalar: list[str],
+    sayisal_olabilir: tuple[str, ...] = (),
 ) -> list[dict[str, Any]]:
     if veri is None:
         return []
@@ -142,8 +168,19 @@ def _liste_nesneleri_dogrula(
         gecerliler.append(oge)
         for anahtar in gerekli_anahtarlar:
             deger = oge.get(anahtar)
-            if deger is None or (isinstance(deger, str) and not deger.strip()):
+            if deger is None:
                 hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' boş olamaz")
+            elif anahtar in sayisal_olabilir:
+                if isinstance(deger, str):
+                    if not deger.strip():
+                        hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' boş olamaz")
+                elif not _sayi_mi(deger):
+                    hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' metin veya sayı olmalı")
+            else:
+                if not isinstance(deger, str):
+                    hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' metin (str) olmalı")
+                elif not deger.strip():
+                    hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' boş olamaz")
     return gecerliler
 
 
@@ -167,9 +204,21 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
         if _bos_mu(kimlik.get(alan)):
             hatalar.append(f"{kod}: 'kimlik.{alan}' alanı zorunlu")
 
+    for alan in _KIMLIK_METIN_ALANLARI:
+        deger = kimlik.get(alan)
+        if deger is not None and not isinstance(deger, str):
+            hatalar.append(f"{kod}: 'kimlik.{alan}' metin (str) olmalı")
+
     standart_maddeleri = kimlik.get("standart_maddeleri")
-    if standart_maddeleri is not None and not isinstance(standart_maddeleri, list):
-        hatalar.append(f"{kod}: 'kimlik.standart_maddeleri' liste olmalı")
+    if standart_maddeleri is not None:
+        if not isinstance(standart_maddeleri, list) or any(
+            not isinstance(m, str) for m in standart_maddeleri
+        ):
+            hatalar.append(f"{kod}: 'kimlik.standart_maddeleri' metin listesi olmalı")
+
+    ek_alanlar = kimlik.get("ek_alanlar")
+    if ek_alanlar is not None and not isinstance(ek_alanlar, dict):
+        hatalar.append(f"{kod}: 'kimlik.ek_alanlar' nesne olmalı")
 
     iskeletler = _iskeletleri_yukle()
     tur = tur_kodu_coz(kod) if kod != "<kodsuz>" else ""
@@ -184,7 +233,12 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
         kod, "roller", sozlesme.get("roller"), ("rol", "sorumluluk"), hatalar
     )
     olcutler = _liste_nesneleri_dogrula(
-        kod, "olcutler", sozlesme.get("olcutler"), ("ad", "deger", "birim", "siklik"), hatalar
+        kod,
+        "olcutler",
+        sozlesme.get("olcutler"),
+        ("ad", "deger", "birim", "siklik"),
+        hatalar,
+        sayisal_olabilir=("deger",),
     )
     _liste_nesneleri_dogrula(
         kod, "risk_baglari", sozlesme.get("risk_baglari"), ("risk_no", "kontrol"), hatalar
@@ -211,12 +265,10 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
     # Her olcutler.deger sayi icermeli
     for i, o in enumerate(olcutler):
         deger = o.get("deger")
-        if deger is not None and not isinstance(deger, bool):
-            metin = str(deger).strip()
+        if isinstance(deger, str):
+            metin = deger.strip()
             if metin and not _SAYI_RE.search(metin):
                 hatalar.append(f"{kod}: 'olcutler[{i}].deger' sayı içermeli (mevcut: '{metin}')")
-        elif isinstance(deger, bool):
-            hatalar.append(f"{kod}: 'olcutler[{i}].deger' sayı içermeli")
 
     # Ozel tablolar
     tablolar = sozlesme.get("tablolar")
@@ -231,11 +283,15 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
                     continue
                 basliklar = t_veri.get("basliklar")
                 satirlar = t_veri.get("satirlar")
-                if not isinstance(basliklar, list) or not basliklar:
+                genislikler = t_veri.get("genislikler")
+                baslik_gecerli = isinstance(basliklar, list) and len(basliklar) > 0
+                if not baslik_gecerli:
                     hatalar.append(f"{kod}: 'tablolar.{t_ad}.basliklar' boş olmayan liste olmalı")
+                elif any(not isinstance(b, str) for b in basliklar):
+                    hatalar.append(f"{kod}: 'tablolar.{t_ad}.basliklar' metinlerden oluşmalı")
                 if not isinstance(satirlar, list):
                     hatalar.append(f"{kod}: 'tablolar.{t_ad}.satirlar' liste olmalı")
-                elif isinstance(basliklar, list) and basliklar:
+                elif baslik_gecerli:
                     for si, satir in enumerate(satirlar):
                         if not isinstance(satir, list):
                             hatalar.append(f"{kod}: 'tablolar.{t_ad}.satirlar[{si}]' liste olmalı")
@@ -243,6 +299,19 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
                             hatalar.append(
                                 f"{kod}: 'tablolar.{t_ad}.satirlar[{si}]' sütun sayısı başlıkla "
                                 f"uyuşmuyor ({len(satir)} != {len(basliklar)})"
+                            )
+                if genislikler is not None:
+                    if not isinstance(genislikler, list):
+                        hatalar.append(f"{kod}: 'tablolar.{t_ad}.genislikler' sayı listesi olmalı")
+                    else:
+                        if any(not _sayi_mi(g) or g <= 0 for g in genislikler):
+                            hatalar.append(
+                                f"{kod}: 'tablolar.{t_ad}.genislikler' pozitif sayılardan oluşmalı"
+                            )
+                        if baslik_gecerli and len(genislikler) != len(basliklar):
+                            hatalar.append(
+                                f"{kod}: 'tablolar.{t_ad}.genislikler' uzunluğu başlık sayısıyla "
+                                f"uyuşmuyor ({len(genislikler)} != {len(basliklar)})"
                             )
     else:
         tablolar = {}
@@ -292,33 +361,56 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
                 f"beklenen sıra: {', '.join(beklenen_sirali)}"
             )
 
-        # PR: "Roller ve Sorumluluklar" bolumunde {{tablo:roller}} zorunlu
+        # PR: "Roller ve Sorumluluklar" bolumunde tek basina satirda {{tablo:roller}} zorunlu
         if tur == "PR" and "Roller ve Sorumluluklar" in bolum_haritasi:
-            roller_yer_tutuculari = [
-                t.strip() for t in _YER_TUTUCU_RE.findall(bolum_haritasi["Roller ve Sorumluluklar"])
-            ]
-            if "roller" not in roller_yer_tutuculari:
+            roller_var = False
+            kod_icinde = False
+            for s in bolum_haritasi["Roller ve Sorumluluklar"].splitlines():
+                if s.lstrip().startswith("```"):
+                    kod_icinde = not kod_icinde
+                    continue
+                if not kod_icinde:
+                    m_r = _YER_TUTUCU_RE.fullmatch(s.strip())
+                    if m_r and m_r.group(1).strip() == "roller":
+                        roller_var = True
+                        break
+            if not roller_var:
                 hatalar.append(
                     f"{kod}: PR türünde 'Roller ve Sorumluluklar' bölümünde "
                     "'{{tablo:roller}}' yer tutucusu zorunlu"
                 )
 
-    # Tablo yer tutucu dogrulamasi
-    kalan_govde = _YER_TUTUCU_RE.sub("", govde)
-    if _YER_TUTUCU_BOZUK_RE.search(kalan_govde) or "{{tablo" in kalan_govde:
-        hatalar.append(f"{kod}: geçersiz veya kapatılmamış tablo yer tutucusu bulundu")
-
-    for t_ad in _YER_TUTUCU_RE.findall(govde):
-        t_ad = t_ad.strip()
-        if not t_ad:
-            hatalar.append(f"{kod}: boş tablo yer tutucusu '{{{{tablo:}}}}'")
+    # Tablo yer tutucu dogrulamasi (yalniz kod blogu disinda ve tek basina bir satirda)
+    kod_icinde = False
+    bozuk_bulundu = False
+    for satir in govde.splitlines():
+        temiz = satir.strip()
+        if satir.lstrip().startswith("```"):
+            kod_icinde = not kod_icinde
             continue
-        if t_ad in YERLESIK_TABLOLAR:
-            veri = sozlesme.get(t_ad)
-            if not (isinstance(veri, list) and len(veri) > 0) and t_ad not in tablolar:
-                hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' için sözleşmede '{t_ad}' verisi yok")
-        elif t_ad not in tablolar:
-            hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' sözleşmede tanımlı değil")
+
+        m_tam = None if kod_icinde else _YER_TUTUCU_RE.fullmatch(temiz)
+        if m_tam:
+            t_ad = m_tam.group(1).strip()
+            if not t_ad:
+                hatalar.append(f"{kod}: boş tablo yer tutucusu '{{{{tablo:}}}}'")
+                continue
+            if t_ad in YERLESIK_TABLOLAR:
+                veri = sozlesme.get(t_ad)
+                if not (isinstance(veri, list) and len(veri) > 0) and t_ad not in tablolar:
+                    hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' için sözleşmede '{t_ad}' verisi yok")
+            elif t_ad not in tablolar:
+                hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' sözleşmede tanımlı değil")
+            continue
+
+        for m in _YER_TUTUCU_RE.finditer(satir):
+            t_ad = m.group(1).strip()
+            hatalar.append(f"{kod}: {{{{tablo:{t_ad}}}}} yer tutucusu tek başına bir satırda olmalı")
+
+        kalan_satir = _YER_TUTUCU_RE.sub("", satir)
+        if not bozuk_bulundu and (_YER_TUTUCU_BOZUK_RE.search(kalan_satir) or "{{tablo" in kalan_satir):
+            hatalar.append(f"{kod}: geçersiz veya kapatılmamış tablo yer tutucusu bulundu")
+            bozuk_bulundu = True
 
     # Olculemez ifadeler (govde + sozlesme metinleri)
     tum_metin = _tr_lower(govde + "\n" + "\n".join(_sozlesme_metinlerini_topla(sozlesme)))
@@ -342,6 +434,8 @@ def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
             alt_ad, uzanti = os.path.splitext(dosya)
             uz = uzanti.lower()
             if uz not in (".json", ".md"):
+                continue
+            if not _DOSYA_KOD_RE.fullmatch(alt_ad):
                 continue
             tam_yol = os.path.join(kok, dosya)
             goreli_kok = os.path.splitext(os.path.relpath(tam_yol, klasor))[0]

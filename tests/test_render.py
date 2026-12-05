@@ -14,6 +14,8 @@ from pathlib import Path
 import pytest
 from docx import Document
 
+import belge_dogrula
+import render
 from belge_dogrula import dogrula_belge, dogrula_klasor
 from conftest import KOK, ORTAK_SCRIPTS, antet_logo_cm, png
 from render import render_bir
@@ -239,7 +241,7 @@ def test_cli_render_karisik_klasor_hic_docx_yazmaz(tmp_path):
     karisik.mkdir()
     for uz in (".json", ".md"):
         shutil.copy(FIKSTUR / f"kaynak/BGYS-PR-03{uz}", karisik / f"BGYS-PR-03{uz}")
-        shutil.copy(FIKSTUR / f"bozuk/eksik_bolum{uz}", karisik / f"eksik_bolum{uz}")
+        shutil.copy(FIKSTUR / f"bozuk/BGYS-PR-91{uz}", karisik / f"BGYS-PR-91{uz}")
     cikti = tmp_path / "cikti"
     r = run_cli("render.py", str(karisik), "--cikti", str(cikti))
     assert r.returncode == 2
@@ -294,3 +296,116 @@ def test_turkce_klasor_yolu_ve_pl_profili(tmp_path):
         "2. Taahhütler",
         "3. Sorumluluklar ve Gözden Geçirme",
     ]
+
+
+@pytest.mark.parametrize(
+    "satir",
+    [
+        "- {{tablo:roller}}",
+        "1. {{tablo:roller}}",
+        "> {{tablo:roller}}",
+        "Ön metin {{tablo:roller}} son metin",
+        "```\n{{tablo:roller}}\n```",
+    ],
+)
+def test_madde_veya_blok_icinde_yer_tutucu_hata(satir):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    bozuk_govde = govde.replace("{{tablo:roller}}", satir)
+    hatalar = dogrula_belge(sozlesme, bozuk_govde)
+    assert any(
+        "BGYS-PR-03: {{tablo:roller}} yer tutucusu tek başına bir satırda olmalı" in h
+        for h in hatalar
+    )
+
+
+def test_render_guvencesi_kalan_yer_tutucu_value_error(tmp_path, monkeypatch):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    bozuk_govde = govde.replace("{{tablo:roller}}", "- {{tablo:roller}}")
+    j_yol = tmp_path / "BGYS-PR-03.json"
+    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+    m_yol.write_text(bozuk_govde, encoding="utf-8")
+
+    monkeypatch.setattr(render, "dogrula_belge", lambda *a, **kw: [])
+    cikti = tmp_path / "out"
+    with pytest.raises(ValueError, match=r"\{\{tablo"):
+        render_bir(str(j_yol), str(m_yol), str(cikti))
+    assert not cikti.exists() or not list(cikti.glob("*.docx"))
+
+
+def test_yanlis_uzunlukta_genislikler_hata():
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    bozuk = copy.deepcopy(sozlesme)
+    bozuk["tablolar"]["oncelik_matrisi"]["genislikler"] = [5.0, 5.0]
+    hatalar = dogrula_belge(bozuk, govde)
+    assert any("genislikler" in h and "uyuşmuyor" in h for h in hatalar)
+
+    # Toplam 16.8'i asabilir (motor olcekler); uzunluk ve pozitif sayi yeterlidir.
+    gecerli = copy.deepcopy(sozlesme)
+    gecerli["tablolar"]["oncelik_matrisi"]["genislikler"] = [6.0, 6.0, 6.0, 6.0]
+    assert dogrula_belge(gecerli, govde) == []
+
+
+def test_sayi_olan_rol_ve_metin_alanlari_hata():
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    bozuk_rol = copy.deepcopy(sozlesme)
+    bozuk_rol["roller"][0]["rol"] = 123
+    assert any("roller[0].rol" in h and "str" in h for h in dogrula_belge(bozuk_rol, govde))
+
+    bozuk_kimlik = copy.deepcopy(sozlesme)
+    bozuk_kimlik["kimlik"]["hazirlayan"] = 42
+    assert any("kimlik.hazirlayan" in h for h in dogrula_belge(bozuk_kimlik, govde))
+
+    # olcutler.deger sayisal olabilir
+    sayisal_deger = copy.deepcopy(sozlesme)
+    sayisal_deger["olcutler"][0]["deger"] = 30
+    assert dogrula_belge(sayisal_deger, govde) == []
+
+
+def test_cli_beklenmeyen_render_hatasi_traceback_yok(tmp_path):
+    svg_logo = tmp_path / "logo.svg"
+    svg_logo.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
+    profil_yol = tmp_path / "proje_profili.json"
+    profil_yol.write_text(
+        json.dumps(
+            {
+                "firma": {"unvan": "KuzeyBulut A.Ş."},
+                "kurumsal_kimlik": {"logo": str(svg_logo), "sablon_modu": "karma"},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    cikti = tmp_path / "cikti"
+    r = run_cli(
+        "render.py",
+        "tests/fikstur/kaynak",
+        "--cikti",
+        str(cikti),
+        "--profil",
+        str(profil_yol),
+    )
+    assert r.returncode == 2
+    assert "HATA: BGYS-PR-03:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_ilgisiz_dosyalar_yok_sayilir(tmp_path):
+    kaynak = tmp_path / "kaynak"
+    kaynak.mkdir()
+    for uz in (".json", ".md"):
+        shutil.copy(FIKSTUR / f"kaynak/BGYS-PR-03{uz}", kaynak / f"BGYS-PR-03{uz}")
+    (kaynak / "README.md").write_text("# Notlar\n", encoding="utf-8")
+    (kaynak / "proje_profili.json").write_text('{"firma": {"unvan": "Test A.Ş."}}', encoding="utf-8")
+
+    assert dogrula_klasor(str(kaynak)) == {"BGYS-PR-03": []}
+
+    cikti = tmp_path / "cikti"
+    r = run_cli("render.py", str(kaynak), "--cikti", str(cikti))
+    assert r.returncode == 0, r.stderr
+    assert len(list(cikti.glob("*.docx"))) == 1
+
+
+def test_tek_desen_ortak_import():
+    assert render._BASLIK_H2_RE is belge_dogrula._BASLIK_H2_RE
+    assert render._YER_TUTUCU_RE is belge_dogrula._YER_TUTUCU_RE

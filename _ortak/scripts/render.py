@@ -25,16 +25,20 @@ _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
-from belge_dogrula import ciftleri_tara, dogrula_belge, dogrula_klasor
+from belge_dogrula import (
+    _BASLIK_H2_RE,
+    _YER_TUTUCU_RE,
+    ciftleri_tara,
+    dogrula_belge,
+    dogrula_klasor,
+)
 from ys_docx import Kimlik, standart_belge
 
-_BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
 _BASLIK_H3_RE = re.compile(r"^###\s+(?!#)(.+?)\s*$")
 _BASLIK_H4_RE = re.compile(r"^####\s+(?!#)(.+?)\s*$")
 _MADDE_RE = re.compile(r"^[-*]\s+(.+)$")
 _NUMARA_RE = re.compile(r"^\d+\.\s+(.+)$")
 _NOT_RE = re.compile(r"^>\s?(.*)$")
-_YER_TUTUCU_RE = re.compile(r"\{\{tablo:([^}]+)\}\}")
 _TABLO_AYIRICI_RE = re.compile(r"^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$")
 
 
@@ -136,26 +140,22 @@ def _pipe_satir_bol(satir: str) -> list[str]:
     return [_satir_ici_temizle(h.strip()) for h in temiz.split("|")]
 
 
-def _paragraf_ekle(metin: str, sozlesme: dict[str, Any], cikti: list[tuple[str, Any]]) -> None:
+def _paragraf_ekle(metin: str, cikti: list[tuple[str, Any]]) -> None:
     parca = metin.strip()
     if not parca:
-        return
-    if _YER_TUTUCU_RE.search(parca):
-        konum = 0
-        for m in _YER_TUTUCU_RE.finditer(parca):
-            onceki = parca[konum:m.start()].strip()
-            if onceki:
-                cikti.append(("p", _satir_ici_temizle(onceki)))
-            cikti.append(_tablo_ogesi_uret(m.group(1), sozlesme))
-            konum = m.end()
-        kalan = parca[konum:].strip()
-        if kalan:
-            cikti.append(("p", _satir_ici_temizle(kalan)))
         return
     if parca.startswith("[DOLDURULACAK]"):
         cikti.append(("doldurulacak", parca[len("[DOLDURULACAK]"):].strip()))
         return
     cikti.append(("p", _satir_ici_temizle(parca)))
+
+
+def _ogelerde_yer_tutucu_var_mi(veri: Any) -> bool:
+    if isinstance(veri, str):
+        return "{{tablo" in veri
+    if isinstance(veri, (list, tuple)):
+        return any(_ogelerde_yer_tutucu_var_mi(x) for x in veri)
+    return False
 
 
 def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]]:
@@ -169,7 +169,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]
 
     def tamponu_bosalt() -> None:
         if paragraf_tampon:
-            _paragraf_ekle(" ".join(paragraf_tampon), sozlesme, ogeler)
+            _paragraf_ekle(" ".join(paragraf_tampon), ogeler)
             paragraf_tampon.clear()
 
     while i < n:
@@ -317,6 +317,8 @@ def render_bir(
 
     kimlik = _kimlik_kur(sozlesme, kurulus=kurulus)
     bolumler = _govde_cozumle(govde, sozlesme)
+    if _ogelerde_yer_tutucu_var_mi(bolumler):
+        raise ValueError(f"{kimlik.kod}: çözümlenmemiş '{{{{tablo' yer tutucusu kaldı")
     belge = standart_belge(
         kimlik,
         bolumler,
@@ -432,8 +434,8 @@ def main(argv: list[str] | None = None) -> int:
                 sablon_modu=profil_ayar["sablon_modu"],
                 kurulus=profil_ayar["kurulus"],
             )
-        except (OSError, ValueError) as exc:
-            print(f"HATA: {anahtar} üretilemedi: {exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"HATA: {anahtar}: {exc}", file=sys.stderr)
             return 2
         uretilenler.append(yol)
 
