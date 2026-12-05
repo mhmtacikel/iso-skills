@@ -1,6 +1,6 @@
 # iso-skills v3 — Tasarım
 
-Tarih: 2026-12-05 · Durum: Taslak (onay bekliyor) · Girdi: araştırma kurulu raporları (6 uzman + eleştirmen, Gemini 4 / agy), danışmanla yapılan görüşme.
+Tarih: 2026-12-05 · Durum: Onaylandı (2026-12-05) · Girdi: araştırma kurulu raporları (6 uzman + eleştirmen, Gemini 4 / agy), danışmanla yapılan görüşme.
 
 ## 1. Niyet ve neden
 
