@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+belge_dogrula.py — Anlati dokumanlarinin (PL, EK, PR, PN, TL) sozlesme (JSON)
+ve govde (Markdown) dogrulamasi.
+
+Kullanim:
+    python belge_dogrula.py <kaynak_klasoru> [--json rapor.json]
+
+Cikis kodlari:
+    0  Tum belgeler gecti
+    2  En az bir belgede dogrulama hatasi var (kapi reddi)
+    1  Kullanim veya giris hatasi
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from typing import Any
+
+_BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
+if _BU_KLASOR not in sys.path:
+    sys.path.insert(0, _BU_KLASOR)
+
+from tutarlilik_tarama import OLCULEMEZ
+
+DESTEKLENEN_TURLER = ("PL", "EK", "PR", "PN", "TL")
+YERLESIK_TABLOLAR = ("roller", "olcutler", "kayitlar", "risk_baglari", "ilgili_dokumanlar")
+_ISKELETLER_YOL = os.path.join(_BU_KLASOR, "iskeletler.json")
+
+_BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
+_YER_TUTUCU_RE = re.compile(r"\{\{tablo:([^}]*)\}\}")
+_YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo(?![:}])[^}]*\}\}|\{\{\s*tablo\s*\}\}")
+_SAYI_RE = re.compile(r"\d")
+
+
+def _tr_upper(metin: Any) -> str:
+    return str(metin).replace("i", "İ").replace("ı", "I").upper()
+
+
+def _tr_lower(metin: Any) -> str:
+    return str(metin).replace("I", "ı").replace("İ", "i").lower()
+
+
+def _iskeletleri_yukle() -> dict[str, Any]:
+    with open(_ISKELETLER_YOL, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def tur_kodu_coz(kod: str) -> str:
+    """Dokuman kodundan ikinci segmenti cikarir: 'BGYS-PR-03' -> 'PR'."""
+    parca = (kod or "").split("-")
+    if len(parca) < 3:
+        return ""
+    seg = _tr_upper(parca[1].strip())
+    return seg if re.fullmatch(r"[A-ZÇĞİÖŞÜ]+", seg) else ""
+
+
+def _bos_mu(deger: Any) -> bool:
+    return not isinstance(deger, str) or not deger.strip()
+
+
+def _md_bolumleri_ayir(govde: str) -> list[tuple[str, list[str]]]:
+    """Markdown govdesindeki '## <baslik>' bolumlerini sirasiyla dondurur."""
+    bolumler: list[tuple[str, list[str]]] = []
+    aktif_baslik: str | None = None
+    aktif_satirlar: list[str] = []
+    kod_blogu = False
+
+    for satir in govde.splitlines():
+        if satir.lstrip().startswith("```"):
+            kod_blogu = not kod_blogu
+            if aktif_baslik is not None:
+                aktif_satirlar.append(satir)
+            continue
+        if not kod_blogu:
+            m = _BASLIK_H2_RE.match(satir)
+            if m:
+                if aktif_baslik is not None:
+                    bolumler.append((aktif_baslik, aktif_satirlar))
+                aktif_baslik = m.group(1).strip()
+                aktif_satirlar = []
+                continue
+        if aktif_baslik is not None:
+            aktif_satirlar.append(satir)
+
+    if aktif_baslik is not None:
+        bolumler.append((aktif_baslik, aktif_satirlar))
+    return bolumler
+
+
+def _sozlesme_metinlerini_topla(sozlesme: dict[str, Any]) -> list[str]:
+    """Sozlesmedeki anlatimsal metin alanlarini olculemez ifade taramasi icin toplar."""
+    metinler: list[str] = []
+    for oge in sozlesme.get("roller") or []:
+        if isinstance(oge, dict):
+            for alan in ("rol", "sorumluluk"):
+                if isinstance(oge.get(alan), str):
+                    metinler.append(oge[alan])
+    for oge in sozlesme.get("olcutler") or []:
+        if isinstance(oge, dict):
+            for alan in ("ad", "deger", "birim", "siklik"):
+                if isinstance(oge.get(alan), str):
+                    metinler.append(oge[alan])
+    for oge in sozlesme.get("kayitlar") or []:
+        if isinstance(oge, dict):
+            for alan in ("ad", "saklama_suresi", "sorumlu_rol"):
+                if isinstance(oge.get(alan), str):
+                    metinler.append(oge[alan])
+    tablolar = sozlesme.get("tablolar")
+    if isinstance(tablolar, dict):
+        for tablo in tablolar.values():
+            if isinstance(tablo, dict) and isinstance(tablo.get("satirlar"), list):
+                for satir in tablo["satirlar"]:
+                    if isinstance(satir, list):
+                        for hucre in satir:
+                            if isinstance(hucre, str):
+                                metinler.append(hucre)
+    return metinler
+
+
+def _liste_nesneleri_dogrula(
+    kod: str,
+    alan_adi: str,
+    veri: Any,
+    gerekli_anahtarlar: tuple[str, ...],
+    hatalar: list[str],
+) -> list[dict[str, Any]]:
+    if veri is None:
+        return []
+    if not isinstance(veri, list):
+        hatalar.append(f"{kod}: '{alan_adi}' bir liste olmalı")
+        return []
+    gecerliler: list[dict[str, Any]] = []
+    for i, oge in enumerate(veri):
+        if not isinstance(oge, dict):
+            hatalar.append(f"{kod}: '{alan_adi}[{i}]' nesne olmalı")
+            continue
+        gecerliler.append(oge)
+        for anahtar in gerekli_anahtarlar:
+            deger = oge.get(anahtar)
+            if deger is None or (isinstance(deger, str) and not deger.strip()):
+                hatalar.append(f"{kod}: '{alan_adi}[{i}].{anahtar}' boş olamaz")
+    return gecerliler
+
+
+def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
+    """Tek bir sozlesme (JSON dict) + govde (MD str) ciftini dogrular.
+
+    Donus: hata mesajlari listesi (bos liste = gecerli).
+    """
+    hatalar: list[str] = []
+    if not isinstance(sozlesme, dict):
+        return ["<gecersiz>: sözleşme JSON nesnesi olmalı"]
+
+    kimlik = sozlesme.get("kimlik")
+    if not isinstance(kimlik, dict):
+        return ["<kodsuz>: 'kimlik' nesnesi eksik veya geçersiz"]
+
+    kod_ham = kimlik.get("kod")
+    kod = kod_ham.strip() if isinstance(kod_ham, str) and kod_ham.strip() else "<kodsuz>"
+
+    for alan in ("kod", "ad", "tarih"):
+        if _bos_mu(kimlik.get(alan)):
+            hatalar.append(f"{kod}: 'kimlik.{alan}' alanı zorunlu")
+
+    standart_maddeleri = kimlik.get("standart_maddeleri")
+    if standart_maddeleri is not None and not isinstance(standart_maddeleri, list):
+        hatalar.append(f"{kod}: 'kimlik.standart_maddeleri' liste olmalı")
+
+    iskeletler = _iskeletleri_yukle()
+    tur = tur_kodu_coz(kod) if kod != "<kodsuz>" else ""
+    if tur not in DESTEKLENEN_TURLER or tur not in iskeletler:
+        hatalar.append(
+            f"{kod}: desteklenmeyen belge türü '{tur or '?'}' "
+            f"(yalnız {', '.join(DESTEKLENEN_TURLER)} desteklenir)"
+        )
+
+    # Sozlesme dizileri
+    roller = _liste_nesneleri_dogrula(
+        kod, "roller", sozlesme.get("roller"), ("rol", "sorumluluk"), hatalar
+    )
+    olcutler = _liste_nesneleri_dogrula(
+        kod, "olcutler", sozlesme.get("olcutler"), ("ad", "deger", "birim", "siklik"), hatalar
+    )
+    _liste_nesneleri_dogrula(
+        kod, "risk_baglari", sozlesme.get("risk_baglari"), ("risk_no", "kontrol"), hatalar
+    )
+    kayitlar = _liste_nesneleri_dogrula(
+        kod, "kayitlar", sozlesme.get("kayitlar"), ("kod", "ad", "saklama_suresi", "sorumlu_rol"), hatalar
+    )
+
+    ilgili = sozlesme.get("ilgili_dokumanlar")
+    if ilgili is not None:
+        if not isinstance(ilgili, list) or any(_bos_mu(x) for x in ilgili):
+            hatalar.append(f"{kod}: 'ilgili_dokumanlar' boş olmayan kodlardan oluşan liste olmalı")
+
+    # Ture gore zorunlu sozlesme dizileri
+    if tur in ("PR", "PN"):
+        if len(roller) < 1:
+            hatalar.append(f"{kod}: {tur} türünde 'roller' en az 1 rol içermeli")
+        if len(olcutler) < 1:
+            hatalar.append(f"{kod}: {tur} türünde 'olcutler' en az 1 ölçüt içermeli")
+    if tur == "PR":
+        if len(kayitlar) < 1:
+            hatalar.append(f"{kod}: PR türünde 'kayitlar' en az 1 kayıt içermeli")
+
+    # Her olcutler.deger sayi icermeli
+    for i, o in enumerate(olcutler):
+        deger = o.get("deger")
+        if deger is not None and not isinstance(deger, bool):
+            metin = str(deger).strip()
+            if metin and not _SAYI_RE.search(metin):
+                hatalar.append(f"{kod}: 'olcutler[{i}].deger' sayı içermeli (mevcut: '{metin}')")
+        elif isinstance(deger, bool):
+            hatalar.append(f"{kod}: 'olcutler[{i}].deger' sayı içermeli")
+
+    # Ozel tablolar
+    tablolar = sozlesme.get("tablolar")
+    if tablolar is not None:
+        if not isinstance(tablolar, dict):
+            hatalar.append(f"{kod}: 'tablolar' bir nesne olmalı")
+            tablolar = {}
+        else:
+            for t_ad, t_veri in tablolar.items():
+                if not isinstance(t_veri, dict):
+                    hatalar.append(f"{kod}: 'tablolar.{t_ad}' nesne olmalı")
+                    continue
+                basliklar = t_veri.get("basliklar")
+                satirlar = t_veri.get("satirlar")
+                if not isinstance(basliklar, list) or not basliklar:
+                    hatalar.append(f"{kod}: 'tablolar.{t_ad}.basliklar' boş olmayan liste olmalı")
+                if not isinstance(satirlar, list):
+                    hatalar.append(f"{kod}: 'tablolar.{t_ad}.satirlar' liste olmalı")
+                elif isinstance(basliklar, list) and basliklar:
+                    for si, satir in enumerate(satirlar):
+                        if not isinstance(satir, list):
+                            hatalar.append(f"{kod}: 'tablolar.{t_ad}.satirlar[{si}]' liste olmalı")
+                        elif len(satir) != len(basliklar):
+                            hatalar.append(
+                                f"{kod}: 'tablolar.{t_ad}.satirlar[{si}]' sütun sayısı başlıkla "
+                                f"uyuşmuyor ({len(satir)} != {len(basliklar)})"
+                            )
+    else:
+        tablolar = {}
+
+    # Govde MD kontrolleri
+    if not isinstance(govde, str) or not govde.strip():
+        hatalar.append(f"{kod}: Markdown gövdesi boş")
+        return hatalar
+
+    md_bolumler = _md_bolumleri_ayir(govde)
+    md_basliklar = [b for b, _ in md_bolumler]
+    bolum_haritasi: dict[str, str] = {}
+    for b, satirlar in md_bolumler:
+        if b in bolum_haritasi:
+            hatalar.append(f"{kod}: '{b}' bölümü birden fazla kez geçiyor")
+        bolum_haritasi[b] = "\n".join(satirlar)
+
+    if tur in DESTEKLENEN_TURLER and tur in iskeletler:
+        iskelet = iskeletler[tur]
+        beklenen_bolumler: list[str] = list(iskelet["bolumler"])
+        istege_bagli = set(iskelet.get("istege_bagli", []))
+        zorunlu = [b for b in beklenen_bolumler if b not in istege_bagli]
+
+        for b in md_basliklar:
+            if b not in beklenen_bolumler:
+                hatalar.append(
+                    f"{kod}: '{b}' bölümü {tur} iskeletinde tanımlı değil "
+                    f"(beklenenler: {', '.join(beklenen_bolumler)})"
+                )
+
+        mevcut_kume = set(md_basliklar)
+        for b in zorunlu:
+            if b not in mevcut_kume:
+                hatalar.append(f"{kod}: '{b}' bölümü eksik")
+
+        # Sira kontrolu (tekrarsiz gecerli basliklar uzerinden)
+        tanimli_sirali: list[str] = []
+        gorulen: set[str] = set()
+        for b in md_basliklar:
+            if b in beklenen_bolumler and b not in gorulen:
+                tanimli_sirali.append(b)
+                gorulen.add(b)
+        beklenen_sirali = [b for b in beklenen_bolumler if b in gorulen]
+        if tanimli_sirali != beklenen_sirali:
+            hatalar.append(
+                f"{kod}: bölüm sıra hatası — bulunan: {', '.join(tanimli_sirali)}; "
+                f"beklenen sıra: {', '.join(beklenen_sirali)}"
+            )
+
+        # PR: "Roller ve Sorumluluklar" bolumunde {{tablo:roller}} zorunlu
+        if tur == "PR" and "Roller ve Sorumluluklar" in bolum_haritasi:
+            roller_yer_tutuculari = [
+                t.strip() for t in _YER_TUTUCU_RE.findall(bolum_haritasi["Roller ve Sorumluluklar"])
+            ]
+            if "roller" not in roller_yer_tutuculari:
+                hatalar.append(
+                    f"{kod}: PR türünde 'Roller ve Sorumluluklar' bölümünde "
+                    "'{{tablo:roller}}' yer tutucusu zorunlu"
+                )
+
+    # Tablo yer tutucu dogrulamasi
+    kalan_govde = _YER_TUTUCU_RE.sub("", govde)
+    if _YER_TUTUCU_BOZUK_RE.search(kalan_govde) or "{{tablo" in kalan_govde:
+        hatalar.append(f"{kod}: geçersiz veya kapatılmamış tablo yer tutucusu bulundu")
+
+    for t_ad in _YER_TUTUCU_RE.findall(govde):
+        t_ad = t_ad.strip()
+        if not t_ad:
+            hatalar.append(f"{kod}: boş tablo yer tutucusu '{{{{tablo:}}}}'")
+            continue
+        if t_ad in YERLESIK_TABLOLAR:
+            veri = sozlesme.get(t_ad)
+            if not (isinstance(veri, list) and len(veri) > 0) and t_ad not in tablolar:
+                hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' için sözleşmede '{t_ad}' verisi yok")
+        elif t_ad not in tablolar:
+            hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' sözleşmede tanımlı değil")
+
+    # Olculemez ifadeler (govde + sozlesme metinleri)
+    tum_metin = _tr_lower(govde + "\n" + "\n".join(_sozlesme_metinlerini_topla(sozlesme)))
+    for ifade in OLCULEMEZ:
+        if ifade in tum_metin:
+            hatalar.append(f"{kod}: ölçülemez ifade bulundu: '{ifade}' (sayı/sıklık verin)")
+
+    return hatalar
+
+
+def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
+    """Klasordeki tum .json / .md dosyalarini goreli kok adina gore eslestirir."""
+    if not os.path.isdir(klasor):
+        raise FileNotFoundError(f"Klasör bulunamadı: {klasor}")
+    ciftler: dict[str, dict[str, str | None]] = {}
+    for kok, dizinler, dosyalar in os.walk(klasor):
+        dizinler[:] = sorted(d for d in dizinler if not d.startswith(".") and d != "_to_delete")
+        for dosya in sorted(dosyalar):
+            if dosya.startswith((".", "~$")):
+                continue
+            alt_ad, uzanti = os.path.splitext(dosya)
+            uz = uzanti.lower()
+            if uz not in (".json", ".md"):
+                continue
+            tam_yol = os.path.join(kok, dosya)
+            goreli_kok = os.path.splitext(os.path.relpath(tam_yol, klasor))[0]
+            goreli_kok = goreli_kok.replace(os.sep, "/")
+            kayit = ciftler.setdefault(goreli_kok, {"json": None, "md": None})
+            kayit[uz.lstrip(".")] = tam_yol
+    return dict(sorted(ciftler.items()))
+
+
+def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
+    """Klasordeki her <kod>.json + <kod>.md cifti icin hata listesi dondurur.
+
+    Esi eksik olan tekil .json veya .md dosyalari da hata olarak raporlanir.
+    """
+    ciftler = ciftleri_tara(klasor)
+    sonuclar: dict[str, list[str]] = {}
+    for anahtar, yollar in ciftler.items():
+        json_yol = yollar["json"]
+        md_yol = yollar["md"]
+        if not json_yol:
+            sonuclar[anahtar] = [f"{anahtar}: eşleşen sözleşme (.json) dosyası eksik"]
+            continue
+        if not md_yol:
+            sonuclar[anahtar] = [f"{anahtar}: eşleşen gövde (.md) dosyası eksik"]
+            continue
+        try:
+            with open(json_yol, encoding="utf-8-sig") as f:
+                sozlesme = json.load(f)
+        except (OSError, json.JSONDecodeError) as exc:
+            sonuclar[anahtar] = [f"{anahtar}: sözleşme JSON okunamadı ({exc})"]
+            continue
+        try:
+            with open(md_yol, encoding="utf-8-sig") as f:
+                govde = f.read()
+        except OSError as exc:
+            sonuclar[anahtar] = [f"{anahtar}: gövde MD okunamadı ({exc})"]
+            continue
+        sonuclar[anahtar] = dogrula_belge(sozlesme, govde)
+    return sonuclar
+
+
+class _ArgParser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        print(f"HATA: {message}", file=sys.stderr)
+        raise SystemExit(1)
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+    ap = _ArgParser(description="Sözleşme (JSON) ve gövde (Markdown) doğrulama kapısı.")
+    ap.add_argument("kaynak_klasoru", help="Doğrulanacak <kod>.json + <kod>.md klasörü")
+    ap.add_argument("--json", dest="json_rapor", help="Raporu JSON olarak yazılacak dosya yolu")
+    args = ap.parse_args(argv)
+
+    try:
+        sonuclar = dogrula_klasor(args.kaynak_klasoru)
+    except OSError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        return 1
+
+    if not sonuclar:
+        print(f"HATA: '{args.kaynak_klasoru}' içinde doğrulanacak .json/.md dosyası bulunamadı", file=sys.stderr)
+        return 1
+
+    hatali_sayisi = sum(1 for hatalar in sonuclar.values() if hatalar)
+    rapor = {
+        "klasor": os.path.abspath(args.kaynak_klasoru),
+        "toplam": len(sonuclar),
+        "hatali": hatali_sayisi,
+        "durum": "HATALI" if hatali_sayisi else "GECTI",
+        "belgeler": sonuclar,
+    }
+
+    if args.json_rapor:
+        try:
+            ust = os.path.dirname(os.path.abspath(args.json_rapor))
+            if ust:
+                os.makedirs(ust, exist_ok=True)
+            with open(args.json_rapor, "w", encoding="utf-8") as f:
+                json.dump(rapor, f, ensure_ascii=False, indent=2)
+        except OSError as exc:
+            print(f"HATA: JSON raporu yazılamadı: {exc}", file=sys.stderr)
+            return 1
+
+    if hatali_sayisi:
+        for anahtar, hatalar in sonuclar.items():
+            for h in hatalar:
+                print(f"HATA: {h}", file=sys.stderr)
+        print(
+            f"HATA: {len(sonuclar)} belgeden {hatali_sayisi} tanesi doğrulamadan geçemedi.",
+            file=sys.stderr,
+        )
+        return 2
+
+    print(f"TAMAM: {len(sonuclar)} belge doğrulamadan geçti.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

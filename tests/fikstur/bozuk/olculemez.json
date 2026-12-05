@@ -1,0 +1,49 @@
+{
+  "kimlik": {
+    "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kod": "BGYS-PR-94",
+    "ad": "Zafiyet Yönetimi",
+    "sistem": "BGYS",
+    "standart": "ISO/IEC 27001:2022",
+    "revizyon": "00",
+    "tarih": "2026-12-05",
+    "durum": "Taslak",
+    "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+    "kontrol_eden": "Teknoloji Direktörü",
+    "onaylayan": "Genel Müdür",
+    "sahip_rol": "Bilgi Güvenliği Sorumlusu",
+    "gozden_gecirme": "Yıllık",
+    "erisim_grubu": "BT Ekibi",
+    "gizlilik": "İç Kullanım",
+    "standart_maddeleri": ["A.8.8"]
+  },
+  "roller": [
+    {
+      "rol": "Bilgi Güvenliği Sorumlusu",
+      "sorumluluk": "Aylık zafiyet taramalarını planlar ve kapatma sürelerini takip eder."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Kritik zafiyet kapatma süresi",
+      "deger": "<= 7",
+      "birim": "gün",
+      "siklik": "Aylık"
+    }
+  ],
+  "risk_baglari": [
+    {
+      "risk_no": "RSK-BT-11",
+      "kontrol": "A.8.8 — Teknik açıklıkların yönetimi"
+    }
+  ],
+  "kayitlar": [
+    {
+      "kod": "BGYS-FR-24",
+      "ad": "Zafiyet Tarama ve Kapatma Raporu",
+      "saklama_suresi": "3 yıl",
+      "sorumlu_rol": "Bilgi Güvenliği Sorumlusu"
+    }
+  ],
+  "ilgili_dokumanlar": ["BGYS-PL-01"]
+}

@@ -1,0 +1,49 @@
+{
+  "kimlik": {
+    "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kod": "BGYS-PR-92",
+    "ad": "Yedekleme Yönetimi",
+    "sistem": "BGYS",
+    "standart": "ISO/IEC 27001:2022",
+    "revizyon": "00",
+    "tarih": "2026-12-05",
+    "durum": "Taslak",
+    "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+    "kontrol_eden": "Teknoloji Direktörü",
+    "onaylayan": "Genel Müdür",
+    "sahip_rol": "Sistem ve Ağ Yöneticisi",
+    "gozden_gecirme": "Yıllık",
+    "erisim_grubu": "BT Ekibi",
+    "gizlilik": "İç Kullanım",
+    "standart_maddeleri": ["A.8.13"]
+  },
+  "roller": [
+    {
+      "rol": "Sistem ve Ağ Yöneticisi",
+      "sorumluluk": "Günlük yedekleme görevlerini izler ve 3 ayda bir geri yükleme testi yapar."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Yedekleme başarı oranı",
+      "deger": ">= 99",
+      "birim": "%",
+      "siklik": "Aylık"
+    }
+  ],
+  "risk_baglari": [
+    {
+      "risk_no": "RSK-BT-06",
+      "kontrol": "A.8.13 — Bilgi yedekleme"
+    }
+  ],
+  "kayitlar": [
+    {
+      "kod": "BGYS-FR-22",
+      "ad": "Yedek Geri Yükleme Test Kaydı",
+      "saklama_suresi": "3 yıl",
+      "sorumlu_rol": "Sistem ve Ağ Yöneticisi"
+    }
+  ],
+  "ilgili_dokumanlar": ["BGYS-PL-01"]
+}

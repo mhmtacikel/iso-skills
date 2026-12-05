@@ -1,0 +1,49 @@
+{
+  "kimlik": {
+    "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kod": "BGYS-PR-91",
+    "ad": "Erişim Kontrol",
+    "sistem": "BGYS",
+    "standart": "ISO/IEC 27001:2022",
+    "revizyon": "00",
+    "tarih": "2026-12-05",
+    "durum": "Taslak",
+    "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+    "kontrol_eden": "Teknoloji Direktörü",
+    "onaylayan": "Genel Müdür",
+    "sahip_rol": "Bilgi Güvenliği Sorumlusu",
+    "gozden_gecirme": "Yıllık",
+    "erisim_grubu": "Tüm Çalışanlar",
+    "gizlilik": "İç Kullanım",
+    "standart_maddeleri": ["A.5.15", "A.5.18"]
+  },
+  "roller": [
+    {
+      "rol": "Sistem ve Ağ Yöneticisi",
+      "sorumluluk": "Onaylı erişim taleplerini 1 iş günü içinde uygular."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Erişim yetkisi iptal süresi",
+      "deger": "<= 4",
+      "birim": "saat",
+      "siklik": "Aylık"
+    }
+  ],
+  "risk_baglari": [
+    {
+      "risk_no": "RSK-BT-01",
+      "kontrol": "A.5.18 — Erişim hakları yönetimi"
+    }
+  ],
+  "kayitlar": [
+    {
+      "kod": "BGYS-FR-21",
+      "ad": "Erişim Talep Formu",
+      "saklama_suresi": "3 yıl",
+      "sorumlu_rol": "Sistem ve Ağ Yöneticisi"
+    }
+  ],
+  "ilgili_dokumanlar": ["BGYS-PL-01"]
+}

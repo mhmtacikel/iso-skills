@@ -1,0 +1,42 @@
+{
+  "kimlik": {
+    "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kod": "BGYS-PR-93",
+    "ad": "Değişiklik Yönetimi",
+    "sistem": "BGYS",
+    "standart": "ISO/IEC 27001:2022",
+    "revizyon": "00",
+    "tarih": "2026-12-05",
+    "durum": "Taslak",
+    "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+    "kontrol_eden": "Teknoloji Direktörü",
+    "onaylayan": "Genel Müdür",
+    "sahip_rol": "Teknoloji Direktörü",
+    "gozden_gecirme": "Yıllık",
+    "erisim_grubu": "BT Ekibi",
+    "gizlilik": "İç Kullanım",
+    "standart_maddeleri": ["A.8.32"]
+  },
+  "roller": [
+    {
+      "rol": "Teknoloji Direktörü",
+      "sorumluluk": "Üretim ortamına alınacak değişiklikleri test sonuçlarına göre onaylar."
+    }
+  ],
+  "olcutler": [],
+  "risk_baglari": [
+    {
+      "risk_no": "RSK-BT-08",
+      "kontrol": "A.8.32 — Değişiklik yönetimi"
+    }
+  ],
+  "kayitlar": [
+    {
+      "kod": "BGYS-FR-23",
+      "ad": "Değişiklik Talep Kaydı",
+      "saklama_suresi": "5 yıl",
+      "sorumlu_rol": "Teknoloji Direktörü"
+    }
+  ],
+  "ilgili_dokumanlar": ["BGYS-PL-01"]
+}

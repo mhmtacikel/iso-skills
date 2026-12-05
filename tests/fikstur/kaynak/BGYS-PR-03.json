@@ -1,0 +1,169 @@
+{
+  "kimlik": {
+    "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kod": "BGYS-PR-03",
+    "ad": "Bilgi Güvenliği Olay Yönetimi",
+    "sistem": "BGYS",
+    "standart": "ISO/IEC 27001:2022",
+    "revizyon": "00",
+    "tarih": "2026-12-05",
+    "durum": "Yürürlükte",
+    "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+    "kontrol_eden": "Teknoloji Direktörü",
+    "onaylayan": "Genel Müdür",
+    "sahip_rol": "Bilgi Güvenliği Sorumlusu",
+    "gozden_gecirme": "Yıllık",
+    "erisim_grubu": "Tüm Çalışanlar",
+    "gizlilik": "İç Kullanım",
+    "saklama_suresi": "5 yıl",
+    "standart_maddeleri": ["A.5.24", "A.5.25", "A.5.26", "A.5.27", "A.5.28", "A.6.8"]
+  },
+  "roller": [
+    {
+      "rol": "Bilgi Güvenliği Sorumlusu",
+      "sorumluluk": "Olay müdahale sürecini koordine eder, öncelik sınıfını onaylar, kök neden raporunu derler ve aylık özet raporu Teknoloji Direktörü'ne sunar."
+    },
+    {
+      "rol": "Destek Masası Sorumlusu",
+      "sorumluluk": "Çalışan ve müşteri kanallarından gelen güvenlik bildirimlerini 15 dakika içinde kayıt altına alır ve ön sınıflandırmayı yaparak ilgili ekibe aktarır."
+    },
+    {
+      "rol": "Sistem ve Ağ Yöneticisi",
+      "sorumluluk": "Etkilenen sunucu, ağ segmenti ve kullanıcı hesaplarını yalıtır; kayıt kütüklerini salt okunur biçimde korur ve servisleri temiz yedekten geri yükler."
+    },
+    {
+      "rol": "Teknoloji Direktörü",
+      "sorumluluk": "Kritik olaylarda acil değişiklik ve sistem durdurma kararını onaylar; kaynak tahsisini ve 6 aylık tatbikat takvimini yönetir."
+    },
+    {
+      "rol": "Hukuk Danışmanı",
+      "sorumluluk": "Kişisel veri ihlali şüphesinde yasal yükümlülükleri değerlendirir; Kişisel Verileri Koruma Kurumu ve ilgili kişi bildirim taslaklarını 48 saat içinde hazırlar."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Kritik olay ilk müdahale süresi",
+      "deger": "<= 30",
+      "birim": "dakika",
+      "siklik": "Her olay sonrası ve aylık"
+    },
+    {
+      "ad": "Yüksek öncelikli olay çözüm süresi",
+      "deger": "<= 4",
+      "birim": "saat",
+      "siklik": "Aylık"
+    },
+    {
+      "ad": "Kişisel veri ihlali Kurum bildirim süresi",
+      "deger": "<= 72",
+      "birim": "saat",
+      "siklik": "Her veri ihlalinde"
+    },
+    {
+      "ad": "Kök neden analizi tamamlama süresi",
+      "deger": "<= 5",
+      "birim": "iş günü",
+      "siklik": "Her kritik ve yüksek olay sonrası"
+    },
+    {
+      "ad": "Olay müdahale masa başı tatbikat sayısı",
+      "deger": ">= 2",
+      "birim": "adet/yıl",
+      "siklik": "6 ayda bir"
+    }
+  ],
+  "risk_baglari": [
+    {
+      "risk_no": "RSK-BT-04",
+      "kontrol": "A.5.24 — Bilgi güvenliği olay yönetimi planlaması ve hazırlığı"
+    },
+    {
+      "risk_no": "RSK-BT-09",
+      "kontrol": "A.5.26 — Bilgi güvenliği olaylarına müdahale"
+    },
+    {
+      "risk_no": "RSK-KV-02",
+      "kontrol": "A.5.28 — Kanıt toplama ve yasal bildirim"
+    }
+  ],
+  "kayitlar": [
+    {
+      "kod": "BGYS-FR-12",
+      "ad": "Bilgi Güvenliği Olay Bildirim ve Takip Formu",
+      "saklama_suresi": "5 yıl",
+      "sorumlu_rol": "Bilgi Güvenliği Sorumlusu"
+    },
+    {
+      "kod": "BGYS-FR-13",
+      "ad": "Olay Sonrası Kök Neden ve Ders Çıkarma Raporu",
+      "saklama_suresi": "5 yıl",
+      "sorumlu_rol": "Teknoloji Direktörü"
+    },
+    {
+      "kod": "BGYS-KY-07",
+      "ad": "Olay Müdahale Kanıt Zinciri Kaydı",
+      "saklama_suresi": "10 yıl",
+      "sorumlu_rol": "Sistem ve Ağ Yöneticisi"
+    }
+  ],
+  "ilgili_dokumanlar": [
+    "BGYS-PL-01",
+    "BGYS-PR-01",
+    "BGYS-PR-05",
+    "BGYS-PN-02",
+    "BGYS-FR-12",
+    "BGYS-FR-13"
+  ],
+  "tablolar": {
+    "tanimlar": {
+      "basliklar": ["Terim", "Tanım"],
+      "satirlar": [
+        [
+          "Bilgi Güvenliği Vakası",
+          "Bilgi güvenliği politikasının olası bir ihlaline veya bir güvenlik kontrolünün başarısızlığına işaret eden tekil ya da ardışık gözlem."
+        ],
+        [
+          "Bilgi Güvenliği Olayı",
+          "İş sürekliliğini tehlikeye atma veya bilgi güvenliğini zedeleme olasılığı yüksek tekil ya da birleşik istenmeyen vakalar bütünü."
+        ],
+        [
+          "Sınırlama",
+          "Olayın diğer sunuculara, müşteri ortamlarına veya iş istasyonlarına yayılmasını durdurmak için alınan anlık yalıtım önlemleri."
+        ],
+        [
+          "Kanıt Zinciri",
+          "Olay sırasında toplanan disk imajı, kütük dosyası ve ağ yakalamalarının kim tarafından, ne zaman ve hangi özet değeriyle korunduğunu gösteren iz kaydı."
+        ]
+      ]
+    },
+    "oncelik_matrisi": {
+      "basliklar": ["Öncelik", "Etki Kapsamı", "İlk Müdahale", "Çözüm Hedefi"],
+      "satirlar": [
+        [
+          "Kritik (Ö1)",
+          "Üretim bulut ortamında yetkisiz erişim, fidye yazılımı veya kişisel veri sızıntısı",
+          "<= 30 dakika",
+          "<= 4 saat"
+        ],
+        [
+          "Yüksek (Ö2)",
+          "Tekil üretim bileşeninde hizmet kesintisi veya ayrıcalıklı hesap ele geçirme şüphesi",
+          "<= 1 saat",
+          "<= 4 saat"
+        ],
+        [
+          "Orta (Ö3)",
+          "İç ofis ağında zararlı yazılım tespiti veya politika dışı veri aktarım girişimi",
+          "<= 4 saat",
+          "<= 2 iş günü"
+        ],
+        [
+          "Düşük (Ö4)",
+          "Etkisiz kılınmış oltalama e-postası veya tekil başarısız oturum açma denemesi",
+          "<= 1 iş günü",
+          "<= 5 iş günü"
+        ]
+      ]
+    }
+  }
+}
