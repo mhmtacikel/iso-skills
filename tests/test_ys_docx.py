@@ -48,8 +48,47 @@ def test_imza_satiri_yuksekligi():
     assert onay_tablosu(belge()).rows[1].height.cm >= 1.5
 
 
+def _uzun_belge(satir: int):
+    import tempfile
+    from docx import Document
+    from conftest import _kimlik
+    from ys_docx import standart_belge
+    bolumler = [("h1", "1. Amaç")] + [("p", f"Paragraf {i}") for i in range(satir)]
+    with tempfile.TemporaryDirectory() as tmp:
+        yol = standart_belge(_kimlik(), bolumler).kaydet(os.path.join(tmp, "u.docx"))
+        return Document(yol)
+
+
+def _toc_var(doc) -> bool:
+    return any("TOC " in (t.text or "") for t in doc.element.body.iter(
+        "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText"))
+
+
 def test_icindekiler_kendini_listelemez():
-    assert "İçindekiler" not in heading_texts(belge())
+    d = _uzun_belge(200)
+    assert _toc_var(d)
+    assert "İçindekiler" not in heading_texts(d)
+
+
+def test_icindekiler_esigi():
+    assert not _toc_var(_uzun_belge(100))   # 101/45 -> 3 sayfa
+    assert _toc_var(_uzun_belge(140))       # 141/45 -> 4 sayfa
+
+
+def test_baslik_fontlari_tema_niteliksiz():
+    from docx.oxml.ns import qn
+    d = belge()
+    for ad in ("Heading 1", "Heading 2", "Heading 3"):
+        rf = d.styles[ad].element.rPr.find(qn("w:rFonts"))
+        assert not [a for a in rf.attrib if a.lower().endswith("theme")]
+        assert all(rf.get(qn(f"w:{a}")) == "Calibri" for a in ("ascii", "hAnsi", "eastAsia", "cs"))
+
+
+def test_altbilgi_alan_kodlari():
+    ftr = belge().sections[0].footer._element
+    kodlar = [t.text.strip() for t in ftr.iter(
+        "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}instrText")]
+    assert "PAGE" in kodlar and "NUMPAGES" in kodlar
 
 
 def test_update_fields():

@@ -369,7 +369,7 @@ class YSBelge:
         """w:rFonts dort niteligini yazar; tema font niteliklerini siler (yoksa tema kazanir)."""
         rf = stil.element.get_or_add_rPr().get_or_add_rFonts()
         for nitelik in list(rf.attrib):
-            if nitelik.endswith("Theme"):
+            if nitelik.lower().endswith("theme"):
                 del rf.attrib[nitelik]
         for nitelik in ("ascii", "hAnsi", "eastAsia", "cs"):
             rf.set(qn(f"w:{nitelik}"), ad)
