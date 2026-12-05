@@ -105,9 +105,8 @@ def profil_olustur(
     standartlar: list[str],
 ) -> str:
     """<klasor>/00_HAFIZA/proje_profili.json dosyasini olusturur (varsa FileExistsError)."""
-    hafiza_klasor = os.path.join(os.fspath(klasor), "00_HAFIZA")
-    hedef = os.path.join(hafiza_klasor, "proje_profili.json")
-    os.makedirs(hafiza_klasor, exist_ok=True)
+    if not isinstance(standartlar, list):
+        raise ValueError("standartlar: liste olmalı")
 
     profil: dict[str, Any] = {
         "sema_surum": SEMA_SURUM,
@@ -148,6 +147,14 @@ def profil_olustur(
         },
     }
 
+    hatalar = profil_dogrula(profil)
+    if hatalar:
+        raise ValueError("; ".join(hatalar))
+
+    hafiza_klasor = os.path.join(os.fspath(klasor), "00_HAFIZA")
+    hedef = os.path.join(hafiza_klasor, "proje_profili.json")
+    os.makedirs(hafiza_klasor, exist_ok=True)
+
     with open(hedef, "x", encoding="utf-8", newline="\n") as f:
         json.dump(profil, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -171,20 +178,22 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
 
     hatalar: list[str] = []
 
-    # sema_surum (zorunlu)
+    # sema_surum (zorunlu, tam olarak "1")
     sema = p.get("sema_surum")
     if sema is None or (isinstance(sema, str) and not sema.strip()):
         hatalar.append("sema_surum: zorunlu alan eksik")
     elif not isinstance(sema, str):
         hatalar.append("sema_surum: metin (str) olmalı")
+    elif sema != SEMA_SURUM:
+        hatalar.append(f"sema_surum: '{SEMA_SURUM}' olmalı")
 
     # firma (zorunlu)
-    firma = p.get("firma")
-    if firma is None:
+    if "firma" not in p:
         hatalar.append("firma.unvan: zorunlu alan eksik")
-    elif not isinstance(firma, dict):
+    elif not isinstance(p["firma"], dict):
         hatalar.append("firma: nesne (dict) olmalı")
     else:
+        firma = p["firma"]
         unvan = firma.get("unvan")
         if unvan is None or (isinstance(unvan, str) and not unvan.strip()):
             hatalar.append("firma.unvan: zorunlu alan eksik")
@@ -192,17 +201,17 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             hatalar.append("firma.unvan: metin (str) olmalı")
 
         for alan in ("kisa_ad", "nace", "tehlike_sinifi", "regule_aciklama"):
-            if alan in firma and firma[alan] is not None and not isinstance(firma[alan], str):
+            if alan in firma and not isinstance(firma[alan], str):
                 hatalar.append(f"firma.{alan}: metin (str) olmalı")
 
-        if "calisan_sayisi" in firma and firma["calisan_sayisi"] is not None:
+        if "calisan_sayisi" in firma:
             cs = firma["calisan_sayisi"]
             if not _tam_sayi_mi(cs):
                 hatalar.append("firma.calisan_sayisi: tam sayı olmalı")
             elif cs < 0:
                 hatalar.append("firma.calisan_sayisi: negatif olamaz")
 
-        if "lokasyonlar" in firma and firma["lokasyonlar"] is not None:
+        if "lokasyonlar" in firma:
             loklar = firma["lokasyonlar"]
             if not isinstance(loklar, list):
                 hatalar.append("firma.lokasyonlar: liste olmalı")
@@ -211,7 +220,7 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                     if not isinstance(lok, str):
                         hatalar.append(f"firma.lokasyonlar[{i}]: metin (str) olmalı")
 
-        if "regule" in firma and firma["regule"] is not None:
+        if "regule" in firma:
             if not isinstance(firma["regule"], bool):
                 hatalar.append("firma.regule: mantıksal (bool) olmalı")
 
@@ -222,15 +231,14 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             hatalar.append("olcek: null veya 'mikro', 'kobi', 'kurumsal' değerlerinden biri olmalı")
 
     # standartlar (zorunlu, >= 1)
-    standartlar = p.get("standartlar")
-    if standartlar is None:
+    if "standartlar" not in p:
         hatalar.append("standartlar: zorunlu alan eksik")
-    elif not isinstance(standartlar, list):
+    elif not isinstance(p["standartlar"], list):
         hatalar.append("standartlar: liste olmalı")
-    elif len(standartlar) == 0:
+    elif len(p["standartlar"]) == 0:
         hatalar.append("standartlar: en az 1 standart girilmeli")
     else:
-        for i, st in enumerate(standartlar):
+        for i, st in enumerate(p["standartlar"]):
             if not isinstance(st, dict):
                 hatalar.append(f"standartlar[{i}]: nesne (dict) olmalı")
                 continue
@@ -240,39 +248,39 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             elif not isinstance(kod, str):
                 hatalar.append(f"standartlar[{i}].kod: metin (str) olmalı")
             for alan in ("surum", "durum"):
-                if alan in st and st[alan] is not None and not isinstance(st[alan], str):
+                if alan in st and not isinstance(st[alan], str):
                     hatalar.append(f"standartlar[{i}].{alan}: metin (str) olmalı")
 
     # kapsam
-    if "kapsam" in p and p["kapsam"] is not None:
+    if "kapsam" in p:
         kapsam = p["kapsam"]
         if not isinstance(kapsam, dict):
             hatalar.append("kapsam: nesne (dict) olmalı")
         else:
-            if "metin" in kapsam and kapsam["metin"] is not None and not isinstance(kapsam["metin"], str):
+            if "metin" in kapsam and not isinstance(kapsam["metin"], str):
                 hatalar.append("kapsam.metin: metin (str) olmalı")
             if "onay_tarihi" in kapsam and kapsam["onay_tarihi"] is not None and not isinstance(kapsam["onay_tarihi"], str):
                 hatalar.append("kapsam.onay_tarihi: metin (str) veya null olmalı")
 
     # kurumsal_kimlik
-    if "kurumsal_kimlik" in p and p["kurumsal_kimlik"] is not None:
+    if "kurumsal_kimlik" in p:
         kk = p["kurumsal_kimlik"]
         if not isinstance(kk, dict):
             hatalar.append("kurumsal_kimlik: nesne (dict) olmalı")
         else:
             if "logo" in kk and kk["logo"] is not None and not isinstance(kk["logo"], str):
                 hatalar.append("kurumsal_kimlik.logo: metin (str) veya null olmalı")
-            if "logo_yok_onayi" in kk and kk["logo_yok_onayi"] is not None and not isinstance(kk["logo_yok_onayi"], bool):
+            if "logo_yok_onayi" in kk and not isinstance(kk["logo_yok_onayi"], bool):
                 hatalar.append("kurumsal_kimlik.logo_yok_onayi: mantıksal (bool) olmalı")
             if "sablon" in kk and kk["sablon"] is not None and not isinstance(kk["sablon"], str):
                 hatalar.append("kurumsal_kimlik.sablon: metin (str) veya null olmalı")
-            if "sablon_modu" in kk and kk["sablon_modu"] is not None:
+            if "sablon_modu" in kk:
                 mod = kk["sablon_modu"]
                 if not isinstance(mod, str) or mod not in GECERLI_SABLON_MODLARI:
                     hatalar.append("kurumsal_kimlik.sablon_modu: 'karma' veya 'birebir' olmalı")
 
     # roller (kisi adi kontrolu dahil)
-    if "roller" in p and p["roller"] is not None:
+    if "roller" in p:
         roller = p["roller"]
         if not isinstance(roller, list):
             hatalar.append("roller: liste olmalı")
@@ -290,11 +298,11 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                     hatalar.append(
                         f"roller: kişi adı yazılmaz, unvan yazın (roller[{i}].unvan='{rol_unvan.strip()}')"
                     )
-                if "sorumluluk" in rol and rol["sorumluluk"] is not None and not isinstance(rol["sorumluluk"], str):
+                if "sorumluluk" in rol and not isinstance(rol["sorumluluk"], str):
                     hatalar.append(f"roller[{i}].sorumluluk: metin (str) olmalı")
 
     # sistemler
-    if "sistemler" in p and p["sistemler"] is not None:
+    if "sistemler" in p:
         sistemler = p["sistemler"]
         if not isinstance(sistemler, list):
             hatalar.append("sistemler: liste olmalı")
@@ -304,11 +312,11 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                     hatalar.append(f"sistemler[{i}]: nesne (dict) olmalı")
                     continue
                 for alan in ("ad", "tur"):
-                    if alan in sis and sis[alan] is not None and not isinstance(sis[alan], str):
+                    if alan in sis and not isinstance(sis[alan], str):
                         hatalar.append(f"sistemler[{i}].{alan}: metin (str) olmalı")
 
     # dokumanlar
-    if "dokumanlar" in p and p["dokumanlar"] is not None:
+    if "dokumanlar" in p:
         dokumanlar = p["dokumanlar"]
         if not isinstance(dokumanlar, list):
             hatalar.append("dokumanlar: liste olmalı")
@@ -318,11 +326,11 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                     hatalar.append(f"dokumanlar[{i}]: nesne (dict) olmalı")
                     continue
                 for alan in ("kod", "ad", "tur", "rev", "durum"):
-                    if alan in dok and dok[alan] is not None and not isinstance(dok[alan], str):
+                    if alan in dok and not isinstance(dok[alan], str):
                         hatalar.append(f"dokumanlar[{i}].{alan}: metin (str) olmalı")
 
     # onaylar
-    if "onaylar" in p and p["onaylar"] is not None:
+    if "onaylar" in p:
         onaylar = p["onaylar"]
         if not isinstance(onaylar, dict):
             hatalar.append("onaylar: nesne (dict) olmalı")
@@ -331,12 +339,12 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                 hatalar.append("onaylar.plan: metin (str) veya null olmalı")
 
     # osint
-    if "osint" in p and p["osint"] is not None:
+    if "osint" in p:
         osint = p["osint"]
         if not isinstance(osint, dict):
             hatalar.append("osint: nesne (dict) olmalı")
         else:
-            if "durum" in osint and osint["durum"] is not None:
+            if "durum" in osint:
                 durum = osint["durum"]
                 if not isinstance(durum, str) or durum not in GECERLI_OSINT_DURUMLARI:
                     hatalar.append("osint.durum: 'yok', 'atlandi' veya 'tamam' olmalı")
@@ -348,31 +356,30 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
 
 def olcek_hesapla(p: dict[str, Any]) -> str:
     """Global olcek kuralini uygular; p['olcek'] doluysa danisman secimini doner."""
-    gecersiz_kilan = p.get("olcek")
-    if isinstance(gecersiz_kilan, str) and gecersiz_kilan.strip():
-        return gecersiz_kilan.strip()
+    if not isinstance(p, dict):
+        raise ValueError("profil: nesne (dict) olmalı")
 
-    firma = p.get("firma")
-    if firma is None:
-        firma = {}
+    if "olcek" in p and p["olcek"] is not None:
+        gecersiz_kilan = p["olcek"]
+        if not isinstance(gecersiz_kilan, str) or gecersiz_kilan not in GECERLI_OLCEKLER:
+            raise ValueError("olcek: null veya 'mikro', 'kobi', 'kurumsal' değerlerinden biri olmalı")
+        return gecersiz_kilan
+
+    firma = p["firma"] if "firma" in p else {}
     if not isinstance(firma, dict):
         raise ValueError("firma: nesne (dict) olmalı")
 
-    calisan = firma.get("calisan_sayisi", 0)
-    if calisan is None:
-        calisan = 0
+    calisan = firma["calisan_sayisi"] if "calisan_sayisi" in firma else 0
     if not _tam_sayi_mi(calisan):
         raise ValueError("firma.calisan_sayisi: tam sayı olmalı")
+    if calisan < 0:
+        raise ValueError("firma.calisan_sayisi: negatif olamaz")
 
-    regule = firma.get("regule", False)
-    if regule is None:
-        regule = False
+    regule = firma["regule"] if "regule" in firma else False
     if not isinstance(regule, bool):
         raise ValueError("firma.regule: mantıksal (bool) olmalı")
 
-    tehlike = firma.get("tehlike_sinifi")
-    if tehlike is None:
-        tehlike = ""
+    tehlike = firma["tehlike_sinifi"] if "tehlike_sinifi" in firma else ""
     if not isinstance(tehlike, str):
         raise ValueError("firma.tehlike_sinifi: metin (str) olmalı")
 
@@ -401,16 +408,22 @@ def sozluk_uret(p: dict[str, Any]) -> dict[str, Any]:
                 gorulen.add(temiz)
                 terimler.append(temiz)
 
-    for rol in p.get("roller") or []:
-        if isinstance(rol, dict):
-            _ekle(rol.get("unvan"))
+    roller = p.get("roller")
+    if isinstance(roller, list):
+        for rol in roller:
+            if isinstance(rol, dict):
+                _ekle(rol.get("unvan"))
 
-    for sis in p.get("sistemler") or []:
-        if isinstance(sis, dict):
-            _ekle(sis.get("ad"))
+    sistemler = p.get("sistemler")
+    if isinstance(sistemler, list):
+        for sis in sistemler:
+            if isinstance(sis, dict):
+                _ekle(sis.get("ad"))
 
-    for lok in firma.get("lokasyonlar") or []:
-        _ekle(lok)
+    lokasyonlar = firma.get("lokasyonlar")
+    if isinstance(lokasyonlar, list):
+        for lok in lokasyonlar:
+            _ekle(lok)
 
     _ekle(firma.get("kisa_ad"))
 

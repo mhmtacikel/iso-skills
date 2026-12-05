@@ -140,7 +140,11 @@ def test_dogrula_tip_hatasi():
     ("calisan_sayisi", "regule", "tehlike_sinifi", "beklenen"),
     [
         (18, False, "Az Tehlikeli", "mikro"),
+        (19, False, "", "mikro"),
+        (20, False, "", "kobi"),
         (40, False, "", "kobi"),
+        (99, False, "", "kobi"),
+        (100, False, "", "kurumsal"),
         (40, True, "", "kurumsal"),
         (12, False, "Çok Tehlikeli", "kurumsal"),
         (150, False, "", "kurumsal"),
@@ -326,3 +330,93 @@ def test_cli_alt_komutlar(tmp_path: Path):
     assert r_kullanim.returncode == 1
     assert "HATA:" in r_kullanim.stderr
     assert "Traceback" not in r_kullanim.stderr
+
+
+def test_dogrula_null_olmayan_alanlar_reddedilir():
+    # Null olamayacak alanlara acik None verilince hata donmeli
+    p = _temel_profil()
+    p["kurumsal_kimlik"]["sablon_modu"] = None
+    p["osint"]["durum"] = None
+    p["firma"]["calisan_sayisi"] = None
+    p["roller"] = None
+    p["firma"]["regule"] = None
+    p["kapsam"] = None
+
+    hatalar = profil_dogrula(p)
+    assert any("kurumsal_kimlik.sablon_modu" in h for h in hatalar)
+    assert any("osint.durum" in h for h in hatalar)
+    assert any("firma.calisan_sayisi" in h for h in hatalar)
+    assert any("roller" in h for h in hatalar)
+    assert any("firma.regule" in h for h in hatalar)
+    assert any("kapsam" in h for h in hatalar)
+
+    # Null olabilen 6 alan None kabul etmeli; istege bagli anahtarlar yokken gecmeli
+    minimal = {
+        "sema_surum": "1",
+        "firma": {"unvan": "KuzeyBulut A.Ş."},
+        "olcek": None,
+        "standartlar": [{"kod": "iso-27001"}],
+        "kapsam": {"metin": "", "onay_tarihi": None},
+        "kurumsal_kimlik": {"logo": None, "sablon": None, "sablon_modu": "birebir"},
+        "onaylar": {"plan": None},
+        "osint": {"durum": "atlandi", "rapor": None},
+    }
+    assert profil_dogrula(minimal) == []
+
+
+def test_dogrula_sema_surum_birebir_bir():
+    for gecersiz in ("2", "abc", "1.0"):
+        p = _temel_profil()
+        p["sema_surum"] = gecersiz
+        hatalar = profil_dogrula(p)
+        assert any("sema_surum" in h for h in hatalar)
+
+
+def test_olcek_hesapla_gecersiz_olcek_ve_negatif_calisan(tmp_path: Path):
+    for kotu_olcek in ("dev", "", 123):
+        p = _temel_profil(olcek=None)
+        p["olcek"] = kotu_olcek
+        with pytest.raises(ValueError, match="olcek"):
+            olcek_hesapla(p)
+
+    p_neg = _temel_profil(calisan_sayisi=-1)
+    with pytest.raises(ValueError, match="firma.calisan_sayisi"):
+        olcek_hesapla(p_neg)
+
+    # CLI olcek gecersiz olcek ile cikis 2 ve HATA: donmeli (traceback yok)
+    bozuk_olcek = tmp_path / "gecersiz_olcek.json"
+    p_cli = _temel_profil()
+    p_cli["olcek"] = "dev"
+    profil_yaz(bozuk_olcek, p_cli)
+    r = _calistir("olcek", str(bozuk_olcek))
+    assert r.returncode == 2
+    assert "HATA:" in r.stderr
+    assert "Traceback" not in r.stderr
+
+
+def test_olustur_gecersiz_girdi_dosya_yazmaz(tmp_path: Path):
+    hedef_1 = tmp_path / "bos_unvan"
+    with pytest.raises(ValueError, match="firma.unvan"):
+        profil_olustur(str(hedef_1), "   ", ["iso-27001"])
+    assert not (hedef_1 / "00_HAFIZA").exists()
+
+    hedef_2 = tmp_path / "bos_standart"
+    with pytest.raises(ValueError, match="standartlar"):
+        profil_olustur(str(hedef_2), "KuzeyBulut A.Ş.", [])
+    assert not (hedef_2 / "00_HAFIZA").exists()
+
+    hedef_3 = tmp_path / "bos_kod"
+    with pytest.raises(ValueError, match="standartlar"):
+        profil_olustur(str(hedef_3), "KuzeyBulut A.Ş.", [""])
+    assert not (hedef_3 / "00_HAFIZA").exists()
+
+
+def test_sozluk_liste_olmayan_alanlari_yok_sayar():
+    p = _temel_profil()
+    p["roller"] = 42
+    p["sistemler"] = {"ad": "AWS"}
+    p["firma"]["lokasyonlar"] = "İstanbul"
+    p["firma"]["kisa_ad"] = "KuzeyBulut"
+
+    sozluk = sozluk_uret(p)
+    assert sozluk["terimler"] == ["KuzeyBulut"]
