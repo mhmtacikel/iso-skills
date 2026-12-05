@@ -18,7 +18,7 @@ Word anlatı dokümanları doğrudan `.docx` olarak değil, önce doğrulanabili
 - **Kapsamdaki türler (5 tür):** `PL`, `EK`, `PR`, `PN`, `TL`.
 - **Kapsam dışı türler:** `FR` (Form) ve `LS` (Liste/Envanter) mevcut `kayitlar_<std>.py` üreteçleriyle üretilir.
 - **Dosya eşleştirme:** Kaynak klasöründe (ör. `03_YS_DOKUMANLARI/_kaynak/`) her belge aynı kod adıyla bir `.json` (sözleşme) ve bir `.md` (gövde) çiftidir: ör. `BGYS-PR-03.json` + `BGYS-PR-03.md`.
-- **Dosya adı biçimi:** `[A-ZÇĞİÖŞÜ]{2,6}-(PL|EK|PR|PN|TL)-\d{2}` (`belge_dogrula.py`). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
+- **Dosya adı biçimi:** `[A-ZÇĞİÖŞÜ]{2,5}-(PL|EK|PR|PN|TL)-\d{2}` (tüm harfler büyük; `belge_dogrula.py` 2–6, `tutarlilik_tarama.py` 2–5 büyük harf kabul eder — ikisinin de eşleşmesi için 2–5 büyük harfli sistem ön eki kullan). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
 - Kaynaklar projede saklanır; revizyon doğrudan `.docx` üzerinde değil kaynak çifti üzerinden yapılıp yeniden basılır.
 
 ## 2. Sözleşme JSON Kuralları
@@ -49,7 +49,8 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
 4. **Diğer öğeler (`render.py` dönüşümü):**
    - `- ` veya `* ` → madde listesi; `1. ` → numaralı liste.
    - `> ...` → not kutusu (`YS Not`; baştaki `NOT:` otomatik sadeleştirilir).
-   - Satır başında `[DOLDURULACAK] <açıklama>` → kırmızı vurgulu doldurulacak alanı.
+   - Müşteriden beklenen boşluklar: Markdown gövdede (`.md`) tek başına ayrı bir paragrafta (önünde ve arkasında boş satırla) `[DOLDURULACAK] <ne istendiği>` yazılır (`render.py` kırmızı uyarı kutusu basar); tablo hücrelerinde ve Excel'de satır içi `[DOLDURULACAK: <ne istendiği>]` kabul edilir. Çıplak `[DOLDURULACAK]` bırakılmaz.
+   - Satır içi Markdown: `render.py` düz paragraflardaki `**kalın**` ve `` `kod` `` işaretlerini düz metne çevirir; tek yıldızlı `*italik*`, `_vurgu_` ve `[metin](url)` sözdizimini işlemez (ham karakter olarak `.docx`'e sızar) — gövdede bunları kullanma.
    - Yapısal tabloları Markdown boru tablosu yerine sözleşme JSON'una yaz.
 
 ## 4. Ölçülemez İfade Yasağı

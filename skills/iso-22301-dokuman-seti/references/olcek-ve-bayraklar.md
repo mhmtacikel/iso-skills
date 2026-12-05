@@ -48,16 +48,11 @@ Derinlik sayfa sayısı, uzun paragraf veya teorik anlatı değildir. **Derinlik
 
 ### Özgüllük Kuralı
 
-Her anlatı bölümünde (`##` başlığı altında), `proje_profili.json` içindeki somut firma öğelerinden **en az biri** operasyonel bağlamda kullanılmalıdır:
-- tanımlı bir rol/unvan (`roller[].unvan`),
-- fiilen kullanılan bir sistem/araç (`sistemler[].ad`),
-- gerçek bir lokasyon veya çalışma biçimi (`firma.lokasyonlar[]`),
-- geçerli mevzuat veya sektör şartı (`firma.nace`, `firma.tehlike_sinifi`, `firma.regule_aciklama`),
-- onaylı kapsam/toplantı kararı ya da firmanın uygulayabileceği sayısal eşik/periyot.
+Her anlatı bölümünde (`##` başlığı altında), `proje_profili.json` içindeki profil sözlüğü öğelerinden (`roller[].unvan`, `sistemler[].ad`, `firma.lokasyonlar[]`, `firma.kisa_ad`) **en az biri** operasyonel bağlamda kullanılmalıdır; buna ek olarak ilgili mevzuat/sektör şartı (`firma.nace`, `firma.tehlike_sinifi`, `firma.regule_aciklama`), onaylı kapsam/toplantı kararı ve firmanın uygulayabileceği sayısal eşik/periyotlar metne işlenir.
 
 ### Otomatik Doğrulama ve Yasaklar
 
-- `tutarlilik_tarama.py --profil <profil>`, `hafiza.sozluk_uret(profil)` ile çıkarılan firma terimlerini (roller, sistemler, lokasyonlar, kısa ad) her `.docx` dosyasının her `Heading 1` bölümünde arar. Hiç eşleşme olmayan bölümleri **`17 Jenerik bolum`** uyarısı olarak raporlar. Bu kontrol deterministik bloker değildir; ancak bağımsız denetimde "Firmaya özgüllük" rubrik maddesini doğrudan etkiler.
+- `tutarlilik_tarama.py --profil <profil>`, `hafiza.sozluk_uret(profil)` ile çıkarılan 4 profil sözlüğü alanını (`roller[].unvan`, `sistemler[].ad`, `firma.lokasyonlar[]`, `firma.kisa_ad`) her `.docx` dosyasının her `Heading 1` bölümünde arar. Yalnızca mevzuat veya sayısal eşik içeren ama bu 4 sözlük alanından hiçbiri geçmeyen bölümler **`17 Jenerik bolum`** uyarısı üretir. Bu kontrol deterministik bloker değildir; ancak bağımsız denetimde "Firmaya özgüllük" rubrik maddesini doğrudan etkiler.
 - **Ölçülemez ifadeler yasaktır:** `"düzenli olarak"`, `"gerektiğinde"`, `"en kısa sürede"`, `"periyodik olarak"`, `"yeterli düzeyde"`, `"zamanında"`, `"uygun aralıklarla"`, `"makul sürede"` ifadeleri `belge_dogrula.py` (K-3) ve `tutarlilik_tarama.py` (K-4, `4 Olculemez ifade`) tarafından **Bloker** olarak reddedilir. Her zaman sayısal eşik, periyot veya somut tetikleyici yazılır.
 - **Standart metni tekrarı yasaktır:** Prosedür ve politikalarda ISO maddesi kopyalanmaz; firmanın kendi iş akışı yazılır.
 
@@ -71,7 +66,7 @@ Annex SL ayrımı kesin uygulanır: **muhafaza edilen dokümanlar (*maintain*)**
 | İşlem kayıt formları (DÖF, İç Tetkik Raporu, YGG Tutanağı, Olay Kaydı, Eğitim Katılım, Tatbikat Raporu, Değişiklik Kaydı) | **Boş ama firmaya göre kurgulanmış** (doğru unvanlar, gerçek sistemler, geçerli ölçütler) şablon olarak teslim edilir. | Gerçekleşmemiş faaliyetin kaydını dolu, imzalı veya geçmiş tarihli üretmek **kesin yasaktır** (`tutarlilik_tarama.py` Bloker `12 Etiketsiz gecmis kayit` + bağımsız denetimde **Sert Ret**). |
 | Örnek satırlar (form veya kütük kullanımını göstermek için) | Yalnız açıkça **`[ÖRNEK]`** (veya `[ÖRNEK — DOĞRULANACAK]`) etiketiyle en fazla 1–2 gösterim satırı eklenebilir. | Etiketsiz örnek satır sahte kayıt sayılır. |
 | Envanter ve analiz tabloları (Bağlam, İlgili Taraflar, Varlık, Risk, Yasal Şartlar, YZ Sistem Envanteri vb.) | Müşteriden teyit edilmiş profil verisiyle doldurulur. Teyit bekleyen satırlar **`[TEYİT GEREKLİ]`** (OSINT kaynaklıysa **`[TEYİT GEREKLİ: OSINT]`**) ile işaretlenir. | Kapatılmamış `[TEYİT GEREKLİ` etiketi teslimde **Bloker `14 Teyitsiz OSINT`** üretir; teslim öncesi müşteriyle teyit edilip etiketi kaldırılır ya da doğrulanamayan satır silinir. |
-| Müşteriden beklenen boşluklar | **`[DOLDURULACAK: ne istendiği]`** biçiminde ne beklendiği açıkça yazılarak bırakılır (çıplak `[DOLDURULACAK]` bırakılmaz). | Bloker değildir (`tutarlilik_tarama.py` çıkış kodu 0); `8 Etiket sayımı` tablosunda listelenir ve `OKUBENI.md`'ye aktarılır. |
+| Müşteriden beklenen boşluklar | Markdown gövdede (`.md`) tek başına ayrı bir paragrafta (önünde ve arkasında boş satırla) **`[DOLDURULACAK] <ne istendiği>`** yazılır (`render.py` kırmızı uyarı kutusu basar); tablo hücrelerinde ve Excel'de satır içi **`[DOLDURULACAK: <ne istendiği>]`** kabul edilir. Çıplak `[DOLDURULACAK]` bırakılmaz. | Bloker değildir (`tutarlilik_tarama.py` çıkış kodu 0); `8 Etiket sayımı` tablosunda listelenir ve `OKUBENI.md`'ye aktarılır. |
 
 - **Kişisel veri yasağı:** Örnek satırlar dahil hiçbir dokümana gerçek TCKN, IBAN veya kişisel GSM numarası yazılmaz (`tutarlilik_tarama.py` Bloker `15 Kisisel veri kalibi`).
 - **Teslim şeffaflığı:** Üretilen boş kayıt formlarını firmanın belgelendirme denetimi öncesi nasıl ve ne zaman gerçek verilerle dolduracağı `OKUBENI.md` içinde takvim ve sorumlu rolleriyle listelenir.

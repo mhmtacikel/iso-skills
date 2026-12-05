@@ -71,6 +71,7 @@ Aşağıdakilerden **herhangi biri** tespit edilirse denetçi ilgili maddeyi dos
 4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım (ör. 15 kişilik firmada 7/24 SOC) üzerine kurulu süreç.
 5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).
 6. **Eski standart sürümü, mülga mevzuat veya bozuk Excel formülü:** Yürürlükten kalkmış standart sürümü/kontrol numarası atfı (`27001:2013`, `OHSAS 18001`, eski `A.10–A.18`) ya da Excel'de `#REF!` / var olmayan sayfa başvurusu.
+7. **Çözümlenmemiş şablon yer tutucusu:** Üretilen dosyada kalan `{{...}}`, `<...>` veya açıklamasız çıplak `[DOLDURULACAK]` etiketleri sert rettir. Buna karşılık `OKUBENI.md` içinde izlenen açıklamalı `[DOLDURULACAK] <ne istendiği>` (ve tablo/Excel'de `[DOLDURULACAK: <ne istendiği>]`) müşteri boşlukları sert ret değildir.
 
 ## 4. Denetimden Geçen Set İçin 15 Kabul Kriteri
 

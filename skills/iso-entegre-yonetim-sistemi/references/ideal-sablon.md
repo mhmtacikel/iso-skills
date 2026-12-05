@@ -64,8 +64,21 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 
 ## 4. Kodlama ve Sürümleme Kuralı
 
-- **Biçim:** `[SİSTEM]-[TÜR]-[NO]` (ör. `YS-PR-01`, `BGYS-PR-03`). Ana prosedüre bağlı alt formlarda `[SİSTEM]-[TÜR]-[NO]-[ALT]` kullanılabilir (ör. `YS-FR-01-01`).
-- **Ortak Annex SL ön eki (`YS-`):** Madde 4–10'daki doğrudan birleşen ortak yönetim sistemi dokümanları (Katman 1 — bkz. `annex-sl-cekirdek-haritasi.md`) **tek standartlı kurulumda bile `YS-`** ön ekiyle başlar. İleride ikinci bir ISO standardı eklendiğinde yeniden kodlama gerekmez. Yeni projelerde eski `EYS-` yerine de `YS-` kullanılır; mevcut müşteri setlerini koruyan `brownfield` çalışmalarda firmanın mevcut kodları değiştirilmez.
+- **Biçim:** `[SİSTEM]-[TÜR]-[NO]` (ör. `YS-PR-01`, `BGYS-PR-03`). Sistem ön eki **2–5 büyük harf** (`[A-ZÇĞİÖŞÜ]{2,5}`) olmalıdır; aksi hâlde doğrulama ve tarama betikleri kodu atlayabilir. Ana prosedüre bağlı alt formlarda `[SİSTEM]-[TÜR]-[NO]-[ALT]` kullanılabilir (ör. `YS-FR-01-01`).
+- **Ortak Annex SL ön eki (`YS-`):** Madde 4–10'daki doğrudan birleşen ortak yönetim sistemi dokümanları **tek standartlı kurulumda bile `YS-`** ön ekiyle başlar; ileride ikinci bir ISO standardı eklendiğinde yeniden kodlama gerekmez. `YS-` kapsamındaki ortak Annex SL dokümanları şunlardır:
+  - Bağlam ve İlgili Taraflar (4.1–4.2, iklim değişikliği dahil)
+  - El Kitabı / Kapsam (4.4)
+  - Rol ve Sorumluluklar (5.3)
+  - Genel Risk ve Fırsat Metodolojisi (6.1 çerçevesi; standarda özgü envanterler kendi ön ekini alır)
+  - Değişiklik Planlama (6.3)
+  - Yetkinlik, Eğitim ve Farkındalık (7.2–7.3)
+  - İletişim (7.4)
+  - Doküman ve Kayıt Kontrolü (7.5)
+  - Performans İzleme ve Ölçme (9.1)
+  - İç Tetkik (9.2)
+  - Yönetim Gözden Geçirmesi (9.3)
+  - Uygunsuzluk ve Düzeltici Faaliyet (10.1–10.2)
+  Entegre Yönetim Sistemi skill'i kullanılıyorsa ayrıntılı katman ayrımı `references/annex-sl-cekirdek-haritasi.md` dosyasında (varsa) ayrıca yer alır. Yeni projelerde eski `EYS-` yerine de `YS-` kullanılır; mevcut müşteri setlerini koruyan `brownfield` çalışmalarda firmanın mevcut kodları değiştirilmez.
 - **Standarda özgü sistem ön ekleri:**
   - `BGYS` — ISO/IEC 27001
   - `HYYS` — ISO/IEC 20000-1
@@ -73,7 +86,7 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
   - `KVYS` — ISO/IEC 27701
   - `YZYS` — ISO/IEC 42001
   - `İSGYS` — ISO 45001
-  - İleride eklenecek standartlar (Faz 3): `KYS` (9001), `ÇYS` (14001), `EnYS` (50001).
+  - İleride eklenecek standartlar (Faz 3): `KYS` (9001), `ÇYS` (14001), `ENYS` (50001).
 - **Tür kodları:** `PL` (Politika), `EK` (El Kitabı / Kapsam), `PR` (Prosedür), `PN` (Plan), `TL` (Talimat), `FR` (Form), `LS` (Liste/Envanter).
 - **Revizyon numarası:** İlk yayın `"00"`, sonraki revizyonlar `"01"`, `"02"`... Taslak aşamasındaki belgelerde `durum: "Taslak"` yazılır.
 - **Yol göstericiler (K2 kuralı):** Denetim hazırlık kılavuzları, boşluk raporları ve `OKUBENI.md` **kodsuz** üretilir; `Kimlik(tur="yol_gosterici")` kullanılır ve dosya adına kod konmaz.
