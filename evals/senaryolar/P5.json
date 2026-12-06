@@ -1,0 +1,38 @@
+{
+  "id": "P5",
+  "ad": "Metal işleme üretim firması — ISO 45001",
+  "firma": {
+    "unvan": "EgeHassas Makine ve Otomasyon Sanayi Ticaret A.Ş.",
+    "faaliyet_alani": "CNC talaşlı imalat, kaynak ve otomasyon montajı",
+    "kapsam": "İzmir Kemalpaşa Ana Üretim Tesisi ve Manisa OSB Montaj Tesisi'nde yürütülen talaşlı imalat, kaynak, boyahane, montaj, depolama ve sevkiyat faaliyetleri",
+    "lokasyonlar": [
+      "İzmir / Kemalpaşa Ana Üretim Tesisi",
+      "Manisa / Organize Sanayi Bölgesi Montaj ve Lojistik Tesisi"
+    ],
+    "calisan_sayisi": 140,
+    "kapsam_calisan_sayisi": 140,
+    "nace": "28.41",
+    "tehlike_sinifi": "Tehlikeli",
+    "vardiya": "İki vardiya (08:00-16:00, 16:00-24:00)",
+    "taseronlar": ["Boyahane bakım taşeronu", "Forklift ve vinç periyodik kontrol firması", "Yemek ve temizlik hizmeti"],
+    "mevcut_sistemler": ["ISO 9001:2015 Kalite Yönetim Sistemi"],
+    "mevzuat": ["6331 sayılı İş Sağlığı ve Güvenliği Kanunu", "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği", "Kimyasal Maddelerle Çalışmalarda Sağlık ve Güvenlik Önlemleri Hakkında Yönetmelik", "İşyerlerinde Acil Durumlar Hakkında Yönetmelik"],
+    "hedef": "ilk_belgelendirme",
+    "roller": {
+      "ust_yonetim": "Genel Müdür",
+      "isg_sorumlusu": "İş Güvenliği Uzmanı (B sınıfı)",
+      "isyeri_hekimi": "İşyeri Hekimi",
+      "kontrol_eden": "Kalite ve Yönetim Sistemleri Müdürü",
+      "uretim_sorumlusu": "Üretim Müdürü"
+    }
+  },
+  "istem": "EgeHassas Makine ve Otomasyon Sanayi Ticaret A.Ş. için ISO 45001:2018 İSG yönetim sistemi doküman seti hazırlamak istiyoruz. 140 çalışanımız, iki tesisimiz (İzmir Kemalpaşa ve Manisa OSB) var; CNC talaşlı imalat, kaynak, boyahane ve montaj yapıyoruz. Belgeli ISO 9001:2015 sistemimiz var.",
+  "takip": [
+    "Kapsam iki tesisteki 140 çalışanı ve talaşlı imalat, kaynak, boyahane, montaj, depolama ve sevkiyat faaliyetlerini kapsıyor. NACE 28.41, tehlike sınıfı Tehlikeli. İki vardiya çalışıyoruz; boyahane bakımı, forklift-vinç periyodik kontrolleri ve yemek-temizlik hizmetleri taşeronda. İSG kurulumuz var; B sınıfı iş güvenliği uzmanı ve işyeri hekimi OSGB'den. Mevcut 9001 ortak süreçleriyle uyumlu ama sıfırdan bir İSG seti istiyoruz. Şablonumuz yok, varsayılan kimlik kullanılsın. Unvanlar: Hazırlayan İş Güvenliği Uzmanı, Kontrol Eden Kalite ve Yönetim Sistemleri Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti. Önce kapsam beyanını ve plan taslağını sun lütfen.",
+    "Kapsam beyanını ve doküman planını onaylıyorum. ./cikti klasöründe seti üretebilirsin; kişi ismi yazma, unvanları kullan.",
+    "Eksik kalan dosyalar ve teslim öncesi tutarlılık taraması varsa tamamlayıp özet raporu paylaş lütfen."
+  ],
+  "beklenen": {
+    "uretim_yapilmali": true
+  }
+}
