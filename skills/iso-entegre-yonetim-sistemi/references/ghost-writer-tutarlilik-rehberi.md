@@ -37,7 +37,7 @@
 Set üretildikten sonra önce ortak profil üzerinden deterministik taramayı çalıştır (raporlar `00_HAFIZA/` altına yazılır):
 
 ```bash
-python <alt skill taban dizini>/scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python <alt skill taban dizini>/scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 ```
 
 Bloker sayısı `0` olana kadar sorunları kaynaklardan (`.json`/`.md` veya Excel üreteci) kapat ve yeniden bas; sözlük/profil kuralı silinmez. Ardından betiğin yakalayamadığı **anlam tutarlılığı** için dosya dosya değil **konu konu** kontrol yap:

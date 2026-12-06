@@ -32,7 +32,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 - [ ] Seçilen sürümün (`references/surum-2019.md` veya `references/surum-2025.md`) zorunlu kıldığı tüm dokümante bilgi kalemleri üretilen bir dosyaya karşılık geliyor.
 - [ ] `00_HAFIZA/proje_profili.json` içindeki `dokumanlar` listesi, klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
-- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Envanter Zincir Kontrolu.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, varsa boşluk raporu / revizyon rehberleri) kodsuz (`tur="yol_gosterici"`) üretildi ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
+- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Envanter Zincir Kontrolu.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, varsa boşluk raporu / revizyon rehberleri) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
 - [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları `00_HAFIZA/tarama.json` çıktısıyla birebir uyumlu.
 
 ### B — Tutarlılık
@@ -86,13 +86,13 @@ Elle sayım veya geçici `grep` komutları yerine standart v3 kapı zincirini ç
 
 ```bash
 # 1) Deterministik tutarlılık taraması (bloker = 0 olana kadar yinele; sözlük kuralı silme)
-python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 
 # 2) Bağımsız denetim paketini hazırla (references/denetci-rehberi.md akışını izle)
-python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 # 3) Bağımsız denetçi _denetim/DENETIM_SONUCU.json yazdıktan sonra K4 teslim kapısı
-python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
 Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ayrıntıları için `references/denetci-rehberi.md`, alt ajansız ortamda ayrı oturum yedek yolu için `references/calisma-ortami.md` §2 dosyasına bak.
@@ -134,6 +134,6 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 
 ## 6. Kalite kapısı ve görsel kontrol durumu
 - Tutarlılık taraması (`tutarlilik_tarama.py --profil`): 0 bloker
-- Bağımsız denetim (`kapi.py K4`): GEÇTİ (`_denetim/DENETIM_SONUCU.json`)
+- Bağımsız denetim (`kapi.py K4`): [Bekliyor — Adım 4.4'te `kapi.py K4` çıkış kodu `0` sonrası `GEÇTİ (_denetim/DENETIM_SONUCU.json)` olarak güncellenir]
 - Görsel PDF kontrolü: [Yapıldı / Yapılamadı — ortamda LibreOffice bulunamadı]
 ```

@@ -22,7 +22,8 @@ Bu skill orkestra şefidir: kurulu `iso-*-dokuman-seti` skill'lerini dinamik ola
 
 ```bash
 python <alt skill taban dizini>/scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-27001 --standart iso-22301
-python <alt skill taban dizini>/scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo/logo_yok_onayi, osint.durum="atlandi", 27701 ise surum, 45001 ise nace/tehlike_sinifi, roller vb.)
+python <alt skill taban dizini>/scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
@@ -34,7 +35,7 @@ python <alt skill taban dizini>/scripts/kapi.py K1 --profil 00_HAFIZA/proje_prof
 1. Ölçek kademesini tek profil üzerinden hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python <alt skill taban dizini>/scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
+python <alt skill taban dizini>/scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 2. **3 Katmanlı birleştirme ve kesin sayım (`references/annex-sl-cekirdek-haritasi.md`):**
@@ -47,7 +48,7 @@ python <alt skill taban dizini>/scripts/hafiza.py olcek 00_HAFIZA/proje_profili.
 6. Onay gelince ortak `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), birleşik `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
 ```bash
-python <alt skill taban dizini>/scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+python <alt skill taban dizini>/scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
@@ -56,20 +57,20 @@ python <alt skill taban dizini>/scripts/kapi.py K2 --profil 00_HAFIZA/proje_prof
 
 Üretime başlamadan `references/annex-sl-cekirdek-haritasi.md`, `references/entegrasyon-kod-ve-klasor-semasi.md`, `references/ghost-writer-tutarlilik-rehberi.md`, `references/kaynak-yazimi.md`, `references/ideal-sablon.md` ve kapsamdaki her alt skill'in kendi teknik referanslarını baştan sona oku.
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; tüm Katman 1 (`YS-`) ve Katman 2–3 (standarda özgü önekli) anlatı belgelerini tek `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla `<KOD>.json` + `<KOD>.md` çifti olarak yaz (`references/kaynak-yazimi.md`).
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; tüm Katman 1 (`YS-`) ve Katman 2–3 (standarda özgü önekli) anlatı belgelerini tek `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla `<KOD>.json` + `<KOD>.md` çifti olarak yaz (`references/kaynak-yazimi.md`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
    - Her Katman 1 belgesinin "Standart madde ilişkisi" bölümünde kapsamdaki **her** standardın doğru madde numarası ayrı satırda yer alır (Madde 10.1/10.2 sırası ve Amd 1:2024 iklim değerlendirmesi dahil).
    - Alt skill'leri yalnızca kendi Katman 2–3 standart gereklilikleri için kullan; ortak `YS-` dokümanlarını tekrar ürettirme.
-2. K3 kapısını geçir ve Word belgelerini en güncel ortak motoru (`MOTOR_SURUM`) taşıyan alt skill'den bas (K3 çıkış kodu `2` ise `render.py` çalıştırma):
+2. K3 kapısını geçir ve anlatı Word belgelerini en güncel ortak motoru (`MOTOR_SURUM`) taşıyan alt skill'den bas (K3 çıkış kodu `2` ise `render.py` çalıştırma):
 
 ```bash
-python <alt skill taban dizini>/scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
-python <alt skill taban dizini>/scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python <alt skill taban dizini>/scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python <alt skill taban dizini>/scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-3. **Excel kayıt ve listeleri (`FR`, `LS`):**
-   - Her seçilen standart için ilgili alt skill'in `<alt skill taban dizini>/scripts/kayitlar_<std>.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <yalnız standarda özgü kayıtlar>` betiğini çalıştır (45001'de `--yontem`, 27701'de `--surum` ve `--rol` gibi standarda özgü bayrakları geçir).
+3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
+   - **Standarda özgü Excel üreteçleri:** Her seçilen standart için ilgili alt skill'in `<alt skill taban dizini>/scripts/kayitlar_<std>.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <yalnız standarda özgü kayıtlar>` betiğini çalıştır (`20000-1` için betik adı `kayitlar_20000.py`, diğerleri `kayitlar_27001.py`, `kayitlar_22301.py`, `kayitlar_27701.py`, `kayitlar_42001.py`, `kayitlar_45001.py`; 45001'de `--yontem l-matris|fine-kinney`, 27701'de `--surum <2019|2025>` ve `--rol <sorumlu|isleyen|her-ikisi>` gibi standarda özgü bayrakları geçir).
    - Ortak `YS-FR-01`..`YS-FR-06` ve `YS-LS-01`..`YS-LS-02` kayıtları tek kopya üretilir; tek `YS-FR-05` Doküman Ana Listesi üretilen tüm kodlu dosyaları "İlgili Standart(lar)" sütunuyla kapsar.
-   - `07_Denetim_Hazirlik/` içine standart başına ayrı matris yerine tek kodsuz `Birleşik Kanıt Matrisi.xlsx` ve "Bilinen Boşluklar" sekmesini içeren tek kodsuz `Öz Değerlendirme.xlsx` (`tur="yol_gosterici"`) üret.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03` ve standarda özgü Word `FR` formları) `<alt skill taban dizini>/scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_<std>.py` dışındaki Excel kayıtlar ile `07_Denetim_Hazirlik/` içine konacak tek kodsuz `Birleşik Kanıt Matrisi.xlsx` ve "Bilinen Boşluklar" sekmesini içeren tek kodsuz `Öz Değerlendirme.xlsx` `<alt skill taban dizini>/scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
 4. **Özgüllük, Türkçe terimler ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - `kapsam.metin` `YS-PL-00`, `YS-EK-01`, `YS-PL-01` ve kapsamdaki tüm Bildirge/kapsam eklerinde çekirdek olarak birebir aynıdır; her `##` bölümünde profildeki onaylı unvan, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade yasaktır; kişi adı yazılmaz; K1 büyük harf ve K3 Türkçe terim kuralları korunur.
    - **Kanıt sınırı:** Boş şablonun kuruluşa kurgulanmış hâli (gündem, soru listesi, tatbikat senaryosu) üretilebilir; gerçekleşmemiş tetkik, YGG, eğitim katılımı, tatbikat sonucu, olay veya başvuru kaydı **asla** dolu/imzalı üretilmez. En fazla 1–2 `[ÖRNEK]` satırı; `[TEYİT GEREKLİ]` teslimde 0; bilinmeyenler açıklamalı `[DOLDURULACAK]` bırakılır.
@@ -79,16 +80,16 @@ python <alt skill taban dizini>/scripts/render.py 03_YS_DOKUMANLARI/_kaynak --ci
 1. **Tek ses geçişi ve deterministik tarama (`references/ghost-writer-tutarlilik-rehberi.md`):** Tüm birleşik seti ortak profil üzerinden tara; raporları `00_HAFIZA/` altına yaz:
 
 ```bash
-python <alt skill taban dizini>/scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python <alt skill taban dizini>/scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 ```
 
    - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını özgülleştir.
    - Betiğin yakalayamadığı **standartlar arası anlam/sıklık çakışmalarını** (aynı faaliyet için iki standartta farklı sıklık veya rol) `references/ghost-writer-tutarlilik-rehberi.md` konu bazlı taramasıyla denetle; çelişki çıkarsa kullanıcıya sor, tek başına seçme.
-2. Her seçilen alt skill'in `denetim-oz-kontrol.md` dosyasındaki yalnız o standarda özgü satırları ek geçiş olarak doğrula ve `00_HAFIZA/tarama.json` sayımlarıyla tek `<set_klasoru>/OKUBENI.md` yaz (kapsamdaki standartlar, kodlu dosya + yol gösterici sayıları ayrı, Aşama 1–2 kanıtları, `[DOLDURULACAK]`/`[ÖRNEK]` ve hukuk teyitleri).
+2. Her seçilen alt skill'in `denetim-oz-kontrol.md` dosyasındaki yalnız o standarda özgü satırları ek geçiş olarak doğrula ve `<proje_klasoru>/00_HAFIZA/tarama.json` sayımlarıyla tek `<set_klasoru>/OKUBENI.md` dosyasını denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
 3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
 ```bash
-python <alt skill taban dizini>/scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python <alt skill taban dizini>/scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
    - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`). Alt ajan yoksa kullanıcıya yeni ve boş bir oturumda yaptır (`references/calisma-ortami.md` §2, `"denetci": "ayri-oturum"`).
@@ -96,10 +97,10 @@ python <alt skill taban dizini>/scripts/denetim_paketi.py hazirla <set_klasoru> 
 4. **K4 teslim kapısı:**
 
 ```bash
-python <alt skill taban dizini>/scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python <alt skill taban dizini>/scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
-   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
 
 ## Özel durumlar
 
@@ -128,7 +129,7 @@ python <alt skill taban dizini>/scripts/kapi.py K4 --profil 00_HAFIZA/proje_prof
 
 Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya yazma, kullanıcıya soru sorma, çıkış kodları `0`/`2`/`1`) için `references/calisma-ortami.md` dosyasını esas al. Entegre yürütmeye özgü kurallar:
 
-- **Bu skill'in kendi betik klasörü yoktur:** ortak betikler (`hafiza.py`, `kapi.py`, `sablon_analiz.py`, `render.py`, `tutarlilik_tarama.py`, `denetim_paketi.py`) kapsamdaki herhangi bir alt skill'in `<alt skill taban dizini>/scripts/` yolundan, standarda özgü Excel üreteçleri (`kayitlar_<std>.py`) ilgili alt skill'in `<alt skill taban dizini>/scripts/` yolundan `cd` ile dizin değiştirmeden çağrılır.
+- **Bu skill'in kendi betik klasörü yoktur:** ortak betikler (`hafiza.py`, `kapi.py`, `sablon_analiz.py`, `render.py`, `ys_docx.py`, `ys_xlsx.py`, `tutarlilik_tarama.py`, `denetim_paketi.py`) kapsamdaki herhangi bir alt skill'in `<alt skill taban dizini>/scripts/` yolundan, standarda özgü Excel üreteçleri (`kayitlar_27001.py`, `kayitlar_20000.py`, `kayitlar_22301.py`, `kayitlar_27701.py`, `kayitlar_42001.py`, `kayitlar_45001.py`) ilgili alt skill'in `<alt skill taban dizini>/scripts/` yolundan `cd` ile dizin değiştirmeden çağrılır.
 - Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
 - Çekirdek çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir (42001 eklenti senkronu kullanılırsa ayrıca isteğe bağlı `pyyaml`).
 - LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.

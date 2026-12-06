@@ -33,8 +33,8 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 - [ ] Standardın zorunlu kıldığı tüm dokümante bilgi kalemleri (`references/madde-4-10.md`) üretilen bir dosyaya karşılık geliyor.
 - [ ] `00_HAFIZA/proje_profili.json` içindeki `dokumanlar` listesi, klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
-- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Denetim-Soru-Bankasi.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Çift Zincir Kontrolü.xlsx`) kodsuz (`tur="yol_gosterici"`) üretildi ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
-- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamında en az bir doküman referansı girilmiş; referanssız kalan bölüm varsa yüksek öncelikli olarak `OKUBENI.md`'de listelenmiş.
+- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Denetim-Soru-Bankasi.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
+- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamı üretilen bir dokümana veya kullanıcı onaylı `YZYS-LS-01` hariç tutma gerekçesine bağlanmış (karşılanmamış gereklilik `OKUBENI.md`'ye yazılarak geçilemez).
 - [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları `00_HAFIZA/tarama.json` çıktısıyla birebir uyumlu.
 
 ### A2 — 42001'e Özgü Zorunlu Kontroller
@@ -74,14 +74,14 @@ Bunlar diğer yönetim sistemi standartlarında karşılığı olmayan, atlanır
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `YZYS-PL-00`, `YS-EK-01`, `YZYS-PL-01` ve `YZYS-LS-02` Bildirge içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YZYS-PL-00`, `YS-EK-01`, `YZYS-PL-01` ve `YZYS-LS-01` Bildirge içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
 - [ ] Çapraz referans verilen tüm `YS-` / `YZYS-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1 zinciri), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Envanter (`YZYS-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Bildirge (`YZYS-LS-02`) çift zinciri kapalı.
+- [ ] Envanter (`YZYS-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Bildirge (`YZYS-LS-01`) çift zinciri kapalı.
 - [ ] Madde 4–10'dan hariç tutma yok; varsa Ek A hariç tutmaları kullanıcı onaylı ve operasyonel gerekçeli.
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm hedefler ve eşikler sayısal.
 
@@ -114,16 +114,16 @@ Elle sayım veya geçici `grep` komutları yerine standart v3 kapı zincirini ç
 
 ```bash
 # 1) Deterministik tutarlılık taraması (bloker = 0 olana kadar yinele; sözlük kuralı silme)
-python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 
 # 2) (Eklenti + pyyaml varsa) Envanter çift zincir ve fark kontrolü
-python scripts/envanter_senkron.py zincir --xlsx "<set_klasoru>/04_Formlar_ve_Listeler/YZYS-LS-04 YZ Sistem Envanteri.xlsx"
+python scripts/envanter_senkron.py zincir --xlsx "<set_klasoru>/03_Envanterler_ve_Degerlendirmeler/YZYS-LS-04 YZ Sistem Envanteri.xlsx" --yaml <ai-systems.yaml>
 
 # 3) Bağımsız denetim paketini hazırla (references/denetci-rehberi.md akışını izle)
-python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 # 4) Bağımsız denetçi _denetim/DENETIM_SONUCU.json yazdıktan sonra K4 teslim kapısı
-python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
 Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ayrıntıları için `references/denetci-rehberi.md`, alt ajansız ortamda ayrı oturum yedek yolu için `references/calisma-ortami.md` §2 dosyasına bak.
@@ -165,6 +165,6 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 
 ## 6. Kalite kapısı ve görsel kontrol durumu
 - Tutarlılık taraması (`tutarlilik_tarama.py --profil`): 0 bloker
-- Bağımsız denetim (`kapi.py K4`): GEÇTİ (`_denetim/DENETIM_SONUCU.json`)
+- Bağımsız denetim (`kapi.py K4`): [Bekliyor — Adım 4.4'te `kapi.py K4` çıkış kodu `0` sonrası `GEÇTİ (_denetim/DENETIM_SONUCU.json)` olarak güncellenir]
 - Görsel PDF kontrolü: [Yapıldı / Yapılamadı — ortamda LibreOffice bulunamadı]
 ```

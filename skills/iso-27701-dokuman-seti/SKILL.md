@@ -9,7 +9,7 @@ metadata:
 
 Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendirme Aşama 1–2 denetiminden uygunsuzluk almadan geçecek KVYS setidir. **İki sürüm yapısal olarak farklıdır:** **2019** (ISO/IEC 27001 + 27002 eklentisi; 27001 zorunlu; Ek A 31 + Ek B 18 = 49 kontrol) ve **2025** (bağımsız Annex SL; A.1 31 + A.2 18 + A.3 29 = 78 kontrol; Ek B normatif). Sürüm netleşmeden üretim yapılmaz.
 
-**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Tek doküman istisnası için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
 
@@ -20,13 +20,14 @@ Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendi
    - **Sürüm (`2019` / `2025` / `2019→2025 geçiş`) ve 27001 durumu:** 2019 tek başına belgelendirilemez (27001 zorunlu; yoksa yeni kurulumda 2025 öner). Geçişte mevcut 2019 setini iste; geçiş takvimini uydurma, kuruluş kendi belgelendirme kuruluşundan teyit eder (`references/gecis-2019-2025.md`).
    - **Kuruluşun rolü (`sorumlu` / `isleyen` / `her-ikisi`):** Çoğu kuruluş her ikisidir ama envanterde **her işleme faaliyeti için rol tekildir**. Kamu kurumunda birim ≠ veri sorumlusu; aynı tüzel kişilik içi aktarımlarda sözleşme yerine Veri İşleme Talimatı Formu kullanılır.
    - **Kişisel veri kapsamı, yurt dışı aktarım ve otomatik karar:** Özel nitelikli veri (KVKK m.6), yurt dışı aktarım (KVKK m.9/7499 — aktarım yoksa tarihli beyan + önleyici akış), otomatik karar sistemleri (A.1.3.11 / 7.3.10 — 42001 kesişimi), mevcut VERBİS/envanter durumu.
-   - **Roller (yalnız unvan) ve regüle sektör:** Gerçek unvanlar (`scripts/hafiza.py` kişi adını reddeder; kişi adı yalnız müşteri envanterinde süreç sorumlusu sütununda tutulur) ve tabi olunan mevzuat (`firma.regule` ölçeği belirler).
+   - **Roller (yalnız unvan) ve regüle sektör:** Gerçek unvanlar (`scripts/hafiza.py` kişi adını reddeder; envanter dahil tüm doküman ve kayıtlarda yalnız rol/unvan kullanılır, kişi adı yazılmaz) ve tabi olunan mevzuat (`firma.regule` ölçeği belirler).
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
 4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"`, seçilen sürümü `standartlar` kaydında `"surum": "2019"` veya `"2025"` olarak işle — 2019 seçildiyse eskimiş sürüm uyarısı üretilmemesi için zorunlu) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-27701
-python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (standartlar[].surum="2019"|"2025", logo/logo_yok_onayi, osint.durum="atlandi", calisan/roller vb.)
+python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
@@ -38,7 +39,7 @@ python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
+python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 2. Seçilen sürüme göre `references/surum-2019.md` veya `references/surum-2025.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
@@ -48,7 +49,7 @@ python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
 ```bash
-python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
@@ -57,22 +58,22 @@ python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
 
 Üretime başlamadan seçilen sürüm dosyasını (`references/surum-2019.md` veya `references/surum-2025.md`), `references/kontroller.md`, `references/kvkk-eslesme.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (geçişte `references/gecis-2019-2025.md`).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir.
-2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Cerceve/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir. `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
+2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
-python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-3. **Excel kayıt ve listeleri (`FR`, `LS`):**
+3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
 
 ```bash
-python scripts/kayitlar_27701.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --surum 2025 --rol her-ikisi --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>"
+python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Envanterler_ve_Kayitlar --surum <2019|2025> --rol <sorumlu|isleyen|her-ikisi> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi envanter,soa,risk,dpia,basvuru,saklama,aktarim,ihlal,riza,ifsa,altyuklenici,hedef,yetkinlik,dokuman,kvkk
 ```
 
-   - `--surum 2019|2025` (profillerde otomatik okunur; açıkça belirtmek sürüm hatasını önler) ve `--rol sorumlu|isleyen|her-ikisi` Bildirge kontrollerini `assets/kontroller_27701.json` üzerinden seçer (2019: 49 kontrol; 2025: 78 kontrol). `--hangi` (`envanter,soa,risk,dpia,basvuru,saklama,aktarim,ihlal,riza,ifsa,altyuklenici,hedef,dof,yetkinlik,dokuman,zincir,kvkk`, geçişte ek `gecis`) ile yalnız onaylı kademe planındaki kayıtları seç; `mikro` kademede `--sade` bayrağını ver ve birleşen kayıtları `--hangi` ile dışla.
-   - `zincir` (`Envanter Zincir Kontrolu.xlsx`), `gecis` (`Gecis Bosluk Analizi.xlsx`) ve diğer kodsuz yol göstericileri (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`; `tur="yol_gosterici"`) `07_Denetim_Hazirlik/` altına koy; `YS-FR-05` içine alma. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
+   - `--surum <2019|2025>` (profilden otomatik okunur; açıkça belirtmek sürüm hatasını önler) ve `--rol <sorumlu|isleyen|her-ikisi>` Bildirge kontrollerini `assets/kontroller_27701.json` üzerinden seçer (2019: 49; 2025: 78). `--hangi` listesini onaylı kademe/rol planına göre daralt (`mikro` kademede `--sade` bayrağını ver ve birleşen kayıtları `--hangi` dışına al); `04_Formlar_ve_Planlar/` için ayrı çağrıda `--hangi dof`, `07_Denetim_Hazirlik/` için ayrı çağrıda `--hangi zincir` (geçişte `,gecis`) çalıştır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`KVYS-FR-00/01/02/08/13/14`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-FR-02`, `KVYS-PN-03`, `KVYS-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma.
 
 4. **27701/KVKK zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - **Sürüm ve kapsam tekliği:** 2019 (`A.7.2.1`) ile 2025 (`A.1.2.2`) kontrol numaraları karıştırılmaz (`references/kontroller.md`). `kapsam.metin` `KVYS-PL-00`, `YS-EK-01`, `KVYS-PL-01` ve Bildirge'de kelimesi kelimesine aynıdır. 2019'da her Madde 5/6 eklemesi BGYS'ye bağlanır ve 27001:2022 varsa `27002:2013→2022` eşlemesi eklenir; 2025'te 27001 varsa A.3 kontrolleri BGYS'ye atıfla karşılanır.
@@ -85,15 +86,15 @@ python scripts/kayitlar_27701.py --profil 00_HAFIZA/proje_profili.json --cikti <
 1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
 ```bash
-python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 ```
 
    - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
-2. `references/denetim-oz-kontrol.md` ile son kontrolü yap ve `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz (Aşama 1–2 öncesi uygulama kanıtları, sorumlu/termin ve hukuk teyidi bekleyen belgeler dahil).
+2. `references/denetim-oz-kontrol.md` ile son kontrolü yap ve `<proje_klasoru>/00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
 3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
 ```bash
-python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
    - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
@@ -102,16 +103,16 @@ python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_
 4. **K4 teslim kapısı:**
 
 ```bash
-python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
-   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
 
 ## Özel durumlar
 
 - **2019 → 2025 geçişi:** `references/gecis-2019-2025.md` ile 49 kontrolün yeniden numaralanması, yeni 29 A.3 kontrolü ve bağımsız Madde 4–10 gövdesi için boşluk analizi yap; geçiş son tarihini asla uydurma.
 - **Mevcut dokümanlar ve uyum yazılımı:** Kullanıcının mevcut dosyalarını silmeden/değiştirmeden önce kodsuz `Mevcut Doküman Değerlendirme ve Boşluk Raporu` üret (sütun kayması, "süresiz" saklama, yanlış m.6/3-b veya m.5/2-c dayanakları, gerekçesiz Bildirge). Uyum yazılımında (VERBİS/JUS vb.) tutulan kurum düzeyi metinler ve 2019'da BGYS dokümanları kullanıcı aksini istemedikçe yeniden yazılmaz; kodsuz **Revizyon Rehberi** üretilir. Adı değişen eskiler `_to_delete/` altına taşınır; şablon modları için `references/ideal-sablon.md` §7.
-- **Tek doküman isteği:** Sürüm, rol, kuruluş, kapsam, unvan ve logo bilgisini alıp istenen dokümanı aynı kaynak/K3/tarama disiplininde üret, kalan seti tek cümleyle öner.
+- **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (sürüm, rol, kuruluş, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; kalan set tek cümleyle önerilir.
 - **Çoklu standart (27001 / 42001):** Ortak Annex SL dokümanları `YS-` ön ekiyle kodlanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 42001'in YZ Sistemi Etki Değerlendirmesi ile 27701'in Gizlilik Etki Değerlendirmesi **aynı şey değildir** — birleştirme, çapraz referans ver.
 
 ## Bunu düşünüyorsan dur

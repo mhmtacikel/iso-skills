@@ -9,7 +9,7 @@ metadata:
 
 Hedef dosya sayısı değil, 6331 sayılı İSG Kanunu ve alt mevzuatını standart maddelerine gömülü taşıyan, belgelendirme denetçisi ile iş müfettişinin bulgu yazamayacağı, sahada yaşayan bir İSGYS setidir. Varsayılan hedef ISO 45001:2018 + Amd 1:2024'tür; yaklaşan ISO/DIS 45001 (2027) başlıkları (psikososyal, iklim) iyi uygulama olarak eklenebilir ama yeni sürüm zorunluluğu gibi sunulmaz.
 
-**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Tek doküman istisnası için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
 
@@ -26,7 +26,8 @@ Hedef dosya sayısı değil, 6331 sayılı İSG Kanunu ve alt mevzuatını stand
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-45001
-python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (firma.nace, firma.tehlike_sinifi, logo/logo_yok_onayi, osint.durum="atlandi", calisan/roller vb.)
+python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
@@ -38,7 +39,7 @@ python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`; `tehlike_sinifi == "Çok Tehlikeli"` ise çalışan sayısından bağımsız `kurumsal` döner):
 
 ```bash
-python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
+python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **çok tehlikeli sınıfta RD, iş izni ve acil durum asla sadeleştirilmez**. Saha talimatları (`İSGYS-TL-01..15`, makine şablonu `İSGYS-TL-2xx`) yalnız kuruluşun fiili tehlike profiline göre seçilir.
@@ -48,7 +49,7 @@ python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
 ```bash
-python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
@@ -57,23 +58,22 @@ python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
 
 Üretime başlamadan `references/madde-4-10.md`, `references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; mevcut set varsa `references/mevcut-set-analizi.md` dahil).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL` ve saha `FR`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `04_Formlar_ve_Listeler/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). Tür kodu kodun ikinci parçasından çözülür ve `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`İSGYS-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` ve saha formları `FR` otomatik `saha` profilinde kapaksız, kısa ve altbilgi onay şeritli basılır).
-2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`İSGYS-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` otomatik `saha` profilinde kapaksız ve altbilgi onay şeritli basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
+2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
-python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-3. **Excel kayıtları ve planları (`scripts/kayitlar_45001.py`):**
+3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
 
 ```bash
-python scripts/kayitlar_45001.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --yontem l-matris
+python scripts/kayitlar_45001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --yontem l-matris --hangi risk,riskfirsat,yasal,kkd,olay,dof,dokuman,yuklenici,acil
 ```
 
-   - `--profil` kuruluş unvanını, `firma.tehlike_sinifi` değerini ve `mikro` kademede `--sade` filtresini otomatik uygular; risk seviyesi, KSO/KAO, sonraki periyodik kontrol, 3 aylık eğitim son tarihi ve yüklenici puanı **formülle** kurulur (elle tablo kurma).
-   - Risk değerlendirmesi Fine-Kinney ise `--yontem fine-kinney`; kuruluşun özel kod kuralı varsa `--onek` veya `--kodlar '{"risk":"..."}'` kullan. `--hangi` ile kayıtları hedef klasörlerine (`04_Formlar_ve_Listeler/`, `05_Planlar/`: `egitim,periyodik,hedef,tetkik`, `00_Kapsam_ve_ElKitabi/`: `baglam`) ve onaylı kademe listesine göre dağıt.
-   - `YS-FR-05` Doküman Ana Listesi'ni üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` içine kodsuz yol göstericileri (`Madde-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`; mevcut set varsa ek olarak `Mevcut Doküman Envanteri ve Boşluk Raporu.xlsx`, `Mevcut Dokümanlar için Revizyon Rehberi.docx`, `Kod Geçiş Tablosu.xlsx`; `tur="yol_gosterici"`) üret.
+   - Risk seviyesi, KSO/KAO, sonraki periyodik kontrol, 3 aylık eğitim son tarihi ve yüklenici puanı **formülle** kurulur (elle tablo kurma); Fine-Kinney için `--yontem fine-kinney`, özel kod için `--onek` / `--kodlar '{"risk":"..."}'` kullan. `--hangi` ile kayıtları klasörüne dağıt (`04_Formlar_ve_Listeler/`: yukarıdakiler + KOBİ/Kurumsal'da `degisiklik,katilim,ekipman`, kimyasal varsa `kimyasal`; `05_Planlar/`: `--hangi egitim,periyodik,hedef,tetkik`; KOBİ/Kurumsal'da `00_Kapsam_ve_ElKitabi/`: `--hangi baglam`). **Dikkat (`mikro` / `SADE_DISI`):** `--profil` `mikro` kademede `sade=True` etkinleştirerek `katilim,degisiklik,kimyasal,ekipman` anahtarlarını `--hangi` içinde verilse bile düşürür (mikro işyerinde kimyasal varsa `kimyasal` `--kurulus` ile `--sade` olmadan veya `scripts/ys_xlsx.py` ile üretilir); `baglam` (`YS-LS-01`) otomatik düşmediğinden `mikro`da `--hangi` dışında bırakılır.
+   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`İSGYS-FR-01..17`, `YS-FR-02`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)` — kapaksız `saha` profili), Word yol göstericiler (`Mevcut Dokümanlar için Revizyon Rehberi.docx`) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **45001 + 6331 zinciri, özgüllük ve kayıt dürüstlüğü (`references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **RD → saha zinciri:** `İSGYS-LS-01` risk değerlendirmesi (formüllü seviye, kontrol hiyerarşisi, rutin dışı işler, yükleniciler, özel politika grupları, psikososyal ve Amd 1:2024 iklim tehlikeleri) → talimatlar, KKD matrisi (`İSGYS-LS-05`), iş izni (`İSGYS-PR-08`/`İSGYS-FR-04`), eğitim (`YS-FR-01`, 2 Nisan 2026 değişikliği) ve acil durum (`İSGYS-PN-01`).
@@ -86,15 +86,15 @@ python scripts/kayitlar_45001.py --profil 00_HAFIZA/proje_profili.json --cikti <
 1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
 ```bash
-python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 ```
 
    - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
-2. `references/denetim-oz-kontrol.md` (Bölüm G İSGYS kontrolleri dahil) ile son kontrolü yap ve `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+2. `references/denetim-oz-kontrol.md` (Bölüm G İSGYS kontrolleri dahil) ile son kontrolü yap ve `<proje_klasoru>/00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
 3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
 ```bash
-python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
    - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
@@ -103,15 +103,15 @@ python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_
 4. **K4 teslim kapısı:**
 
 ```bash
-python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
-   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; saha RD onayı, eğitim, tatbikat ve periyodik kontrol kanıtları olmadan belgelendirmeye hazır iddiası kurma.
+   - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; saha RD onayı, eğitim, tatbikat ve periyodik kontrol kanıtları olmadan belgelendirmeye hazır iddiası kurma.
 
 ## Özel durumlar
 
 - **Mevcut İSG setini analiz ve yenileme:** `references/mevcut-set-analizi.md` akışını izle: `scripts/envanter.py` ile envanter çıkar → boşluk raporu, revizyon rehberi ve kod geçiş tablosunu sun → korunacak/revize/iptal kararını kullanıcıdan al → yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez; adı değişenler `_to_delete/` altına).
-- **Tek doküman isteği:** Kuruluş, tehlike sınıfı, kodlama ve logo bilgisini alıp istenen dokümanı aynı K3/tarama disiplininde üret; ilgili RD satırını ve kanıt beklentisini belirt, kalan seti tek cümleyle öner.
+- **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, tehlike sınıfı, kodlama, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; ilgili RD satırı ve kanıt beklentisi belirtilir, kalan set tek cümleyle önerilir.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 14001/9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. Mevcut sette başka sistem sahiplerine ait ortak prosedürleri tek taraflı birleştirme, `OKUBENI.md` karar maddesi yap. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
 ## Bunu düşünüyorsan dur

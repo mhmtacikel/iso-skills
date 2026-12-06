@@ -9,7 +9,7 @@ metadata:
 
 Hedef dosya sayısı değil, Madde 4–10 yönetim sistemini ve Madde 8 hizmet yönetimi süreçlerini kuruluşa özgü kuran, belgelendirme Aşama 1–2 denetiminden uygunsuzluk almadan geçecek HYYS setidir. Kullanıcı ISO/IEC 20000-6 sunarsa bunun belgelendirme kuruluşları için olduğunu, kuruluş gerekliliklerinin 20000-1'de yer aldığını nazikçe belirt.
 
-**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Tek doküman istisnası için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
 
@@ -26,7 +26,8 @@ Hedef dosya sayısı değil, Madde 4–10 yönetim sistemini ve Madde 8 hizmet y
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-20000-1
-python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="atlandi", calisan/regule/roller vb.)
+python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
@@ -38,7 +39,7 @@ python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
+python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **olay (`HYYS-PR-01`) ile problem (`HYYS-PR-03`) asla birleştirilmez**. Küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
@@ -48,7 +49,7 @@ python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar` (planlanan tüm kodlu dokümanlar), `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
 ```bash
-python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 **K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
@@ -57,23 +58,22 @@ python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
 
 Üretime başlamadan `references/madde-4-10.md`, `references/madde-8-surecler.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Planlama/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Kayitlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). Tür kodu kodun ikinci parçasından çözülür ve `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (ör. `HYYS-PL-00` `PL`/`tek_sayfa`, `HYYS-PN-01` Hizmet Yönetim Planı `PN`/`kapakli`).
-2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Planlama/`, `01_Politikalar/`, `02_Prosedurler/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`HYYS-PL-00` `PL`/`tek_sayfa`, `HYYS-PN-01` `PN`/`kapakli`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; `FR` formlarını `_kaynak/` içine koyma.
+2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
-python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-3. **Excel kayıt ve katalogları (`FR`, `LS`):**
+3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
 
 ```bash
-python scripts/kayitlar_20000.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Kataloglar_ve_Envanterler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi katalog,sla,cmdb,tedarikci,dokuman,yetkinlik
+python scripts/kayitlar_20000.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Kataloglar_ve_Envanterler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi katalog,sla,cmdb,tedarikci,dokuman,yetkinlik
 ```
 
-   - `--hangi` ile kayıtları onaylı kademe planına ve klasörlerine dağıt (`03_Kataloglar_ve_Envanterler/`: `katalog,sla,cmdb,tedarikci,dokuman,yetkinlik` + KOBİ/Kurumsal'da `hizalama`; `04_Formlar_ve_Kayitlar/`: `olay,problem,degisiklik,kapasite,hedef,dof` + KOBİ/Kurumsal'da `surum,iyilestirme`).
-   - `YS-FR-05` Doküman Ana Listesi'ni üretilen kodlu dosyalarla birebir eşle (`7.5.4` bilgi varlıkları sekmesi dahil) ve `scripts/kayitlar_20000.py` içindeki İngilizce kısaltmaları (`SLA`, `OLA`, `UC`, `CMDB`, `CAB`, `KPI`) Türkçe terim kuralına (K3) göre denetle.
-   - `07_Denetim_Hazirlik/` içine kodsuz yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `Hizmet-Zincir-Kontrolu.xlsx`, `SLA-OLA-UC-Hizalama.xlsx`, `Oz-Degerlendirme.xlsx`; `tur="yol_gosterici"`) üret — kodlu dosya (`HYYS-FR-15`) olarak `07_Denetim_Hazirlik/` içine koyma (K2 blokeridir).
+   - `--hangi` ile kayıtları onaylı kademe planına ve klasörlerine dağıt (`03_Kataloglar_ve_Envanterler/`: `katalog,sla,cmdb,tedarikci,dokuman,yetkinlik` + KOBİ/Kurumsal'da `hizalama`; `04_Formlar_ve_Kayitlar/`: `olay,problem,degisiklik,kapasite,hedef,dof` + KOBİ/Kurumsal'da `surum,iyilestirme`). `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle (`7.5.4` bilgi varlıkları sekmesi dahil) ve `scripts/kayitlar_20000.py` içindeki İngilizce kısaltmaları (`SLA`, `OLA`, `UC`, `CMDB`, `CAB`, `KPI`) Türkçe terim kuralına (K3) göre denetle.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`HYYS-FR-06`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_20000.py` dışındaki Excel kayıtlar (`HYYS-PN-03`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `Hizmet-Zincir-Kontrolu.xlsx`, `SLA-OLA-UC-Hizalama.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve kodlu `HYYS-FR-15` olarak `07_Denetim_Hazirlik/` içine koyma (K2 blokeridir).
 
 4. **20000-1 zinciri, özgüllük ve kayıt dürüstlüğü (`references/madde-8-surecler.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **Hizmet zinciri:** Katalog (`HYYS-LS-01`, müşteri dili) → Hizmet Düzeyi Anlaşması (`HYYS-LS-04`, 5 bileşen: metrik + eşik + dönem + ölçüm kaynağı + istisna) → Operasyonel Düzey Anlaşması / Dayanak Sözleşme hizalaması (`HYYS-LS-08`, müşteri vaadi iç/dış süreden kısa olamaz) → ölçüm → hizmet raporu (`HYYS-FR-06`, 8.4.2).
@@ -87,15 +87,15 @@ python scripts/kayitlar_20000.py --profil 00_HAFIZA/proje_profili.json --cikti <
 1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
 ```bash
-python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 ```
 
    - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
-2. `references/denetim-oz-kontrol.md` ile hizmet zinciri dahil son kontrolü yap ve `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+2. `references/denetim-oz-kontrol.md` ile hizmet zinciri dahil son kontrolü yap ve `<proje_klasoru>/00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
 3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
 ```bash
-python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
    - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
@@ -104,14 +104,14 @@ python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_
 4. **K4 teslim kapısı:**
 
 ```bash
-python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
-   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
 
 ## Özel durumlar
 
-- **Tek doküman isteği:** Tüm seti dayatma; kuruluş, hizmet, kapsam, unvan ve logo bilgisini alıp istenen dokümanı aynı kaynak/K3/tarama disiplininde üret; katalog veya Hizmet Düzeyi Anlaşması istenirse zincirin diğer halkalarını tek cümleyle hatırlat.
+- **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, hizmet, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; katalog veya Hizmet Düzeyi Anlaşması istenirse zincirin diğer halkaları tek cümleyle hatırlatılır.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 27001 varsa 8.7.3 atıfla, 22301 varsa 8.7.2 atıfla karşılanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan.
 - **Mevcut set ve şablonlar:** Önce kodsuz Boşluk Raporu (katalog–anlaşma–tedarikçi çelişkileri, doğrulamasız konfigürasyon kayıtları, olay/problem ayrımı) ve istenirse Revizyon Rehberi üret. Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişenleri `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 

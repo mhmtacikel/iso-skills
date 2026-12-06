@@ -52,7 +52,7 @@ Yalnız kapsama alınan standartların ek sorularını sor, kapsam dışındakil
 - **22301 (İSYS):** Kritik süreçler hangileri, Azami Tolere Edilebilir Kesinti Süresi (MTPD) beklentisi ve geçmiş kesinti/tatbikat deneyimi?
 - **27701 (KVYS):** Hedef sürüm (2019 eklenti / 2025 bağımsız / geçiş), veri sorumlusu/işleyen rolü, özel nitelikli veri, yurt dışı aktarım ve mevcut VERBİS/envanter durumu?
 - **42001 (YZYS):** 42001 YZ rolü (`sağlayıcı/üretici/müşteri/ortak`), somut YZ sistem listesi, kişi etkisi, karar özerkliği, AB bağlantısı ve `ai-governance-legal` eklenti durumu?
-- **45001 (İSGYS):** 6331 tehlike sınıfı (Az Tehlikeli / Tehlikeli / Çok Tehlikeli), OSGB/İSG profesyonelleri, tercih edilen risk değerlendirme yöntemi (`5x5` / `fine-kinney`), yüksek riskli iş izni faaliyetleri ve çalışan temsilcisi/kurul yapısı (Madde 5.4)?
+- **45001 (İSGYS):** 6331 tehlike sınıfı (Az Tehlikeli / Tehlikeli / Çok Tehlikeli), OSGB/İSG profesyonelleri, tercih edilen risk değerlendirme yöntemi (`l-matris` [5×5] / `fine-kinney`), yüksek riskli iş izni faaliyetleri ve çalışan temsilcisi/kurul yapısı (Madde 5.4)?
 
 ## Soru sırası ve baskı yönetimi (K1/K2)
 
