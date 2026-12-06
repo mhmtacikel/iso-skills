@@ -1,3 +1,50 @@
+# 3.0.0 değişiklikleri (2026-12-06)
+
+Kurulum ve bakım: `README.md`.
+
+## v2 → v3 özet (sorun → çözüm)
+
+| Sorun (v2 teşhisi) | Çözüm (v3) |
+|---|---|
+| Üç ayrı kopya (GitHub, `~/.claude/skills`, `~/.agents/skills`, claude.ai) zamanla ayrışıyordu | Tek kaynak GitHub reposu; `kurulum.py` skill'leri hedef dizinlere kopyalar, `.iso-skills-surum` damgası bırakır ve `--kontrol` ile sapma/çift yükleme yakalar |
+| Eski yerel kopyada çelişen talimat ("dolu kayıt üret" ↔ "gerçekleşmemiş faaliyet kaydı üretilemez") | Çelişkili kopya tek kaynakla kalktı; formlar boş ama firmaya kurgulu üretilir, örnek satır yalnız `[ÖRNEK]` taşır, etiketsiz geçmiş tarihli dolu kayıt blokerdir |
+| Word içeriğinde serbestlik çok yüksekti; motor yalnız kabuk veriyordu, başlık iskeleti ve derinlik her koşumda değişiyordu | Anlatı dokümanları (PL, EK, PR, PN, TL) önce JSON sözleşme + Markdown gövde olarak yazılır, `belge_dogrula.py` ile doğrulanır, ardından `render.py` ile `.docx` basılır |
+| Yumuşak kapılar ("kapat veya gerekçesiyle listele") ve üretimi yapan aynı bağlamda öz-denetim | Deterministik K1–K4 kapıları (`kapi.py`), `tutarlilik_tarama.py` v3 bloker/uyarı/boşluk ayrımı, `denetim_paketi.py` ile taze bağlamda (alt ajan veya ayrı oturum) bağımsız denetim ve v2 gözlemlerine dayalı "Bunu düşünüyorsan dur" kırmızı bayrak tablosu |
+| Motor hataları: US Letter sayfa, 17 cm taşan antet, kapakta antet/altbilgi çakışması, geçersiz `cell.height`, `tblHeader`/`cantSplit` ve `tr-TR` eksikliği, TOC'un kendini listelemesi, firma şablonunda stil ezilmesi, çift antet | `ys_docx.py` v3 tek ideal şablon: A4 (16,8 cm kullanılabilir genişlik), tek antet, doküman türü profilleri (`tek_sayfa`, `kapakli`, `saha`, `yol_gosterici`), genişletilmiş `Kimlik` metaverisi, gerçek Heading 1–3, `w:lang=tr-TR`, tablo başlık tekrarı/satır bölünme koruması, TOC düzeltmesi, firma şablonu için `karma`/`birebir` modları; Excel üreteçlerinde kimlik şeridi ve `--profil` desteği |
+| Proje hafızası yoktu; oturumlar arası firma bağlamı ve kararlar kayboluyordu; ortak kurallar skill'lerde tekrarlanıyordu | `hafiza.py` çekirdeği (`00_HAFIZA/proje_profili.json`, `sema_surum: "1"`), `_ortak/references/` ortak referansları (tüm skill'lere senkron) ve ajan-özgü araç adlarının yalnız "Çalışma ortamı" bölümünde tutulması (CI'da denetlenir) |
+
+## Yeni ve güncellenen betikler
+
+- **`_ortak/scripts/render.py`**: Doğrulanmış sözleşme (JSON) + gövde (Markdown) çiftlerinden `ys_docx.py` ile `.docx` üretir; tek bir belgede bile doğrulama hatası varsa hiç `.docx` yazmaz (çıkış 2).
+- **`_ortak/scripts/belge_dogrula.py`**: Anlatı dokümanlarının (PL, EK, PR, PN, TL) JSON sözleşmesini, profil zorunlu başlık sırasını (`iskeletler.json`), alan tiplerini, kod kalıplarını ve yer tutucu satır kurallarını denetler.
+- **`_ortak/scripts/hafiza.py`**: `00_HAFIZA/proje_profili.json` proje profilini oluşturur (`olustur`), doğrular (`dogrula`), ölçek kademesini hesaplar (`olcek`) ve özgüllük/tarama sözlüğü üretir (`sozluk`).
+- **`_ortak/scripts/kapi.py`**: K1 (profil + logo/onay + OSINT durumu), K2 (kapsam ve plan onayı), K3 (sözleşme/gövde doğrulama) ve K4 (sıfır bloker + bağımsız denetim `GECTI`) kapılarını deterministik olarak denetler.
+- **`_ortak/scripts/denetim_paketi.py`**: Üretilen set için `_denetim/DENETIM_ISTEGI.md` paketini (denetçi talimatı, profil özeti, dosya listesi, tarama raporu ve beklenen `DENETIM_SONUCU.json` biçimi) hazırlar, varsa önceki denetim sonucunu arşivler.
+- **`_ortak/scripts/tutarlilik_tarama.py` (v3)**: Bulguları **bloker** (çıkış 2; kırık çapraz referans, kapsam sapması, ölçülemez ifade, eski sürüm/mülga mevzuat atfı, etiketsiz geçmiş kayıt, Excel formül hatası, açık `[TEYİT GEREKLİ: OSINT]`, kişisel veri kalıbı), **uyarı** (özgüllük eşleşmesi vb.) ve **boşluk** (`[DOLDURULACAK]`) olarak ayırır; `--profil` ile `hafiza.py` sözlüğünü doğrudan kullanır.
+- **`kurulum.py`** (repo kökü): `skills/iso-*` klasörlerini `~/.claude/skills` ve `~/.agents/skills` dizinlerine kurar/günceller (junction/symlink güvenli); `--kontrol` sapma ve çift yükleme denetimi yapar.
+
+## YS- kod geçişi ve mevcut müşteri setleri
+
+- Ortak Annex SL dokümanları tek standartlı kurulumlarda dahi `YS-` ön ekiyle kodlanır; entegre skill'deki `EYS-` ön eki de `YS-` ile birleştirildi. Böylece projeye ikinci bir standart eklendiğinde ortak dokümanların yeniden kodlanması gerekmez. Standarda özgü ön ekler (`BGYS`, `HYYS`, `İSYS`, `KVYS`, `YZYS`, `İSGYS`) korunur.
+- **Brownfield notu:** v2 ile üretilmiş mevcut müşteri doküman setleri `YS-` kodlarına **taşınmaz**; mevcut projelerdeki kodlama korunur. `YS-` kodlaması yeni projelere uygulanır.
+
+## Ölçek kademeleri ve Z/M/İ bayrakları
+
+- İkili `tam / --sade` ayrımının yerini üç ölçek kademesi aldı: **Mikro** (<20 çalışan), **KOBİ** (20–100 çalışan) ve **Kurumsal / Regüle** (100+ çalışan veya BDDK/EPDK/BTK lisanslı, kritik altyapı, çok tehlikeli sınıf).
+- Tüm `dokuman-listesi.md` tablolarına **Z** (standart zorunlu), **M** (mevzuat zorunlu) ve **İ** (iyi uygulama) bayrakları eklendi. Mikro ölçekte İ dokümanları birleştirilir veya üretilmez; üretilen her doküman tam firma özgüllüğüyle yazılır.
+
+## Yükseltme
+
+- **claude.ai / Cowork:** Releases'teki yeni zip'leri yükleyin, eskilerini kaldırın.
+- **Claude Code / agy / Copilot CLI:** Repoyu güncelleyip `python kurulum.py` çalıştırın (`python kurulum.py --kontrol` ile sapma olmadığını doğrulayın).
+
+## Ölçüm (v2 → v3)
+
+- v2 baseline özeti: `evals/sonuclar/v2/ozet.md`
+- v3 sonuçları: [DOLDURULACAK]
+
+---
+
 # iso-* skill'leri — 2.0.0 değişiklikleri (2026-11-04)
 
 Kurulum ve bakım: `README.md`.

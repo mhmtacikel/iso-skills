@@ -15,7 +15,16 @@ ISO yönetim sistemi skill'leri (Agent Skills formatı):
 
 ## Kurulum
 
-**Claude Code** (bir kez):
+**Claude Code / agy / Copilot CLI** (önerilen):
+
+```bash
+python kurulum.py                   # ~/.claude/skills ve ~/.agents/skills hedeflerine kurar
+python kurulum.py --kontrol         # yerel kopyalarda sapma / çift yükleme denetler
+```
+
+Tek hedef için `--hedef claude` veya `--hedef agents` verilebilir.
+
+**Claude Code plugin marketplace** (isteğe bağlı):
 
 ```
 /plugin marketplace add <github-kullanici>/iso-skills
@@ -25,26 +34,33 @@ ISO yönetim sistemi skill'leri (Agent Skills formatı):
 Güncelleme: `/plugin marketplace update iso-skills`. Private repo olduğu için
 makinede GitHub'a erişim (git kimlik bilgisi) gerekir.
 
-**claude.ai / Cowork:** Releases sayfasındaki son sürümün 8 zip dosyasını
-Ayarlar → Skills'ten yükleyin (eski sürümlerin yerine).
+> **Çift yükleme uyarısı:** Plugin marketplace kurulumu ile `python kurulum.py`
+> (`~/.claude/skills`) birlikte kullanılmamalıdır; aynı skill iki kez yüklenir.
+> `python kurulum.py --kontrol` çakışma varsa uyarır.
 
-**Diğer ajanlar** (Codex, Gemini CLI, Copilot CLI vb.): repoyu klonlayın ve
-`skills/` altındaki klasörleri ajanın skill dizinine (örn. `~/.agents/skills/`)
-kopyalayın veya bağlayın.
+**claude.ai / Cowork:** Releases sayfasındaki son sürümün zip dosyalarını
+Ayarlar → Skills'ten yükleyin, eski sürümleri kaldırın.
 
-Gereksinim: `pip install python-docx openpyxl` (42001 eklenti senkronu için `pyyaml`).
+**Gereksinim:** `pip install python-docx openpyxl` (`pyyaml` yalnız 42001
+eklenti bağlantısı için isteğe bağlıdır). Geliştirme ve test araçları için:
+`pip install -r requirements-dev.txt`.
 
 ## Bakım
 
-- Ortak Word/Excel motorunun tek kaynağı `_ortak/scripts/`. Skill'lerin
-  `scripts/` altındaki kopyalarını elle düzenlemeyin.
+- Ortak motorun (`_ortak/scripts/`) ve ortak referansların
+  (`_ortak/references/`) tek kaynağı `_ortak/` dizinidir. Skill altındaki
+  kopyaları elle düzenlemeyin.
 - Değişiklikten sonra:
+  ```bash
+  python _ortak/senkron.py          # ortak betikleri ve referansları skill'lere kopyalar
+  python _ortak/dogrula.py          # spesifikasyon, senkron ve SKILL kontrolleri
+  python -m pytest                  # motor, şema, kapı, tarama ve kurulum testleri
   ```
-  python _ortak/senkron.py      # motoru 6 skill'e kopyalar
-  python _ortak/dogrula.py      # spesifikasyon + senkron kontrolü
-  ```
-- Her push'ta GitHub Actions doğrulamayı ve kayıt üreteçlerini çalıştırır.
+- Model tabanlı tekrar tutarlılığı ve baskı senaryosu ölçümleri `evals/`
+  altındadır; protokol ve komutlar için bkz. `evals/README.md`.
+- Her push'ta GitHub Actions doğrulamayı, `pytest` paketini ve kayıt
+  üreteçlerini çalıştırır.
 - Sürüm: `.claude-plugin/plugin.json` ve `marketplace.json`'daki `version` ile
   SKILL.md'lerdeki `metadata.surum` değerini artırın, `DEGISIKLIKLER.md`'yi
-  güncelleyin, `git tag vX.Y.Z && git push --tags`. Yayın iş akışı zip'leri
-  Release'e ekler.
+  güncelleyin, `git tag vX.Y.Z && git push --tags`. Yayın iş akışı
+  `python _ortak/dogrula.py --paketle` ile ürettiği zip'leri Release'e ekler.
