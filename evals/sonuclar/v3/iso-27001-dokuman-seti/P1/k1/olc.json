@@ -1,0 +1,193 @@
+{
+  "dosyalar": [
+    "cikti/KuzeyBulut_BGYS_Seti/00_Kapsam_ve_ElKitabi/BGYS-PL-00 BGYS Kapsam Dokümanı.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/00_Kapsam_ve_ElKitabi/YS-EK-01 BGYS El Kitabı.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/01_Politikalar/BGYS-PL-01 Bilgi Güvenliği Politikası.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/01_Politikalar/BGYS-PL-07 Kişisel Verilerin Korunması Politikası.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/BGYS-PR-09 Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/BGYS-PR-19 Kayıt (Log) ve İzleme Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/YS-PR-01 Risk Yönetimi Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/YS-PR-07 İç Tetkik Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/02_Prosedurler/YS-PR-09 Düzeltici Faaliyet ve Uygunsuzluk Prosedürü.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/BGYS-FR-03 Risk Envanteri ve Risk Isleme Plani.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/BGYS-FR-04 Bilgi Guvenligi Hedefleri.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/BGYS-FR-09 Gizlilik Taahhutnamesi.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/BGYS-LS-03 Yasal ve Sozlesmesel Yukumlulukler Matrisi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/YS-FR-02 Ic Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/YS-FR-03 Yonetimin Gozden Gecirmesi Toplanti Formu.docx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/YS-FR-04 DOF Takip Formu.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/04_Formlar_ve_Listeler/YS-FR-05 Dokuman Ana Listesi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/05_Planlar/BGYS-PN-03 Yillik Ic Tetkik Programi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/07_Denetim_Hazirlik/Denetçi Soru Listesi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/07_Denetim_Hazirlik/Madde-Kanıt Matrisi.xlsx",
+    "cikti/KuzeyBulut_BGYS_Seti/07_Denetim_Hazirlik/Öz Değerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "BGYS-FR-03",
+    "BGYS-FR-04",
+    "BGYS-FR-09",
+    "BGYS-LS-02",
+    "BGYS-LS-03",
+    "BGYS-PL-00",
+    "BGYS-PL-01",
+    "BGYS-PL-07",
+    "BGYS-PN-03",
+    "BGYS-PR-09",
+    "BGYS-PR-19",
+    "YS-EK-01",
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-PR-01",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-09"
+  ],
+  "basliklar": {
+    "BGYS-FR-09": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "BGYS-PL-00": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-01": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-07": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "BGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-EK-01": [
+      "1. Kuruluş ve Bağlamı",
+      "2. Kapsam ve Hariç Tutmalar",
+      "3. Süreçler ve Etkileşimleri",
+      "4. Madde–Doküman Matrisi",
+      "5. İlgili Dokümanlar"
+    ],
+    "YS-FR-03": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "YS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "BGYS-FR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-00": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-01": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-07": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-19": [
+      21.0,
+      29.7
+    ],
+    "YS-EK-01": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-01": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 0,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": []
+}
