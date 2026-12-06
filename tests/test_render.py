@@ -117,19 +117,46 @@ def test_alt_basliklar_h2_numarasiz(tmp_path):
     assert all(not h[0].isdigit() for h in h2ler)
 
 
-def test_pr_istege_bagli_tanimlar_atlanabilir(tmp_path):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+def _bolum_cikar(govde: str, baslik: str) -> str:
     satirlar = []
     atla = False
+    hedef = f"## {baslik}"
     for s in govde.splitlines():
-        if s.strip() == "## Tanımlar":
+        if s.strip() == hedef:
             atla = True
             continue
         if atla and s.startswith("## "):
             atla = False
         if not atla:
             satirlar.append(s)
-    govde_tanimsiz = "\n".join(satirlar) + "\n"
+    return "\n".join(satirlar) + "\n"
+
+
+def test_pr_tanimlar_bolumu_zorunlu(tmp_path):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    govde_tanimsiz = _bolum_cikar(govde, "Tanımlar")
+
+    hatalar = dogrula_belge(sozlesme, govde_tanimsiz)
+    assert any("'Tanımlar' bölümü eksik" in h for h in hatalar)
+
+    j_yol = tmp_path / "BGYS-PR-03.json"
+    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+    m_yol.write_text(govde_tanimsiz, encoding="utf-8")
+    cikti = tmp_path / "out"
+    with pytest.raises(ValueError, match="'Tanımlar' bölümü eksik"):
+        render_bir(str(j_yol), str(m_yol), str(cikti))
+    assert not cikti.exists() or not list(cikti.glob("*.docx"))
+
+
+def test_genel_istege_bagli_mekanizmasi_calisir(tmp_path, monkeypatch):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    govde_tanimsiz = _bolum_cikar(govde, "Tanımlar")
+
+    gecici_iskeletler = copy.deepcopy(belge_dogrula._iskeletleri_yukle())
+    gecici_iskeletler["PR"]["istege_bagli"] = ["Tanımlar"]
+    monkeypatch.setattr(belge_dogrula, "_iskeletleri_yukle", lambda: gecici_iskeletler)
+
     assert dogrula_belge(sozlesme, govde_tanimsiz) == []
 
     j_yol = tmp_path / "BGYS-PR-03.json"

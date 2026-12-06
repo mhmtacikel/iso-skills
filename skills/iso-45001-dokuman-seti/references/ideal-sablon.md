@@ -46,12 +46,14 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 |---|---|---|---|
 | Politika (`PL`) | `tek_sayfa` | `Amaç ve Kapsam` · `Taahhütler` · `Sorumluluklar ve Gözden Geçirme` | Kapak, içindekiler, tanımlar tablosu, uzun prosedür adımları |
 | El Kitabı / Kapsam (`EK`) | `kapakli` | `Kuruluş ve Bağlamı` · `Kapsam ve Hariç Tutmalar` · `Süreçler ve Etkileşimleri` · `Madde–Doküman Matrisi` · `İlgili Dokümanlar` | Prosedür metni tekrarı |
-| Prosedür (`PR`) | `kapakli` | `Amaç` · `Kapsam` · `Tanımlar` *(isteğe bağlı)* · `Roller ve Sorumluluklar` · `Uygulama` · `Kayıtlar ve Saklama` · `İlgili Dokümanlar` | Standart metnini aktarmak; 3 sayfa veya daha kısaysa içindekiler |
+| Prosedür (`PR`) | `kapakli` | `Amaç` · `Kapsam` · `Tanımlar` · `Roller ve Sorumluluklar` · `Uygulama` · `Kayıtlar ve Saklama` · `İlgili Dokümanlar` | Standart metnini aktarmak; 3 sayfa veya daha kısaysa içindekiler |
 | Plan (`PN`) | `kapakli` | `Amaç ve Kapsam` · `Roller` · `Takvim ve Senaryolar` · `Kaynaklar` · `İzleme ve Güncelleme` · `İlgili Kayıtlar` | Uzun teorik anlatı |
 | Talimat (`TL`) | `saha` | `Amaç` · `Ön Koşullar ve KKD` · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
 | Form (`FR`) | `saha` | `Kayıt Üst Bilgisi` · `Veri Alanları` · `Sonuç ve Onay` | Amaç, kapsam, tanımlar bölümleri |
 | Liste / Envanter (`LS`) | `xlsx` (`ys_xlsx.py`) | Üst bilgi şeridi (kod, revizyon, sahip rol, gizlilik, saklama) + formüllü/filtreli ana tablo | Serbest uzun anlatı metni |
 | Yol gösterici (`tur="yol_gosterici"`) | `yol_gosterici` (kodsuz) | Amaç + kontrol listesi / hazırlık adımları | Doküman kodu, Geçerli Doküman Listesi kaydı, resmi onay bloğu; "yönetim sistemi dokümanı değildir" notu zorunludur |
+
+- **Prosedürlerde (`PR`) `Tanımlar` zorunludur:** Her prosedürde en az yönetim sistemi kısaltması (`BGYS`, `İSGYS`, `HYYS` vb.) ve dokümanda geçen terim/kısaltmalar tanımlanır.
 
 ### Profil Davranış Özeti (`scripts/iskeletler.json` → `profiller`)
 

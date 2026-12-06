@@ -92,12 +92,14 @@ Danışman C'yi seçti. Ek şart: platform bağımsızlığı.
 |---|---|---|---|
 | Politika (PL) | tek_sayfa | Amaç ve kapsam · Taahhütler · Sorumluluklar ve gözden geçirme | Kapak, içindekiler, tanımlar tablosu |
 | El kitabı / Kapsam (EK) | kapakli | Kuruluş ve bağlam (iklim dahil) · Kapsam ve hariç tutmalar · Süreç etkileşimi · Madde–doküman matrisi · İlgili dokümanlar | Prosedür metni tekrarı |
-| Prosedür (PR) | kapakli (≤3 sayfa ise içindekiler yok) | Amaç · Kapsam · Tanımlar (gerekirse) · Roller (RACI) · Uygulama · Kayıtlar ve saklama · İlgili dokümanlar | Standart metnini aktarmak |
+| Prosedür (PR) | kapakli (≤3 sayfa ise içindekiler yok) | Amaç · Kapsam · Tanımlar · Roller (RACI) · Uygulama · Kayıtlar ve saklama · İlgili dokümanlar | Standart metnini aktarmak |
 | Plan (PN) | kapakli | Amaç ve kapsam · Roller · Takvim/senaryo · Kaynaklar · İzleme ve güncelleme · İlgili kayıtlar | Teorik anlatı |
 | Talimat (TL) | saha | Amaç · Ön koşullar/KKD · Adımlar · Acil/hata durumu · İlgili form | Kapak, içindekiler |
 | Form (FR) | saha | Kayıt üst bilgisi · Veri alanları · Sonuç ve onay | Amaç/kapsam bölümleri |
 | Liste/Envanter (LS) | xlsx | Üst bilgi şeridi (kod, rev, sahip, gizlilik, saklama) + ana tablo | Serbest metin |
 | Yol gösterici | yol_gosterici (kodsuz) | Amaç + kontrol listesi | Kod, onay; "yönetim sistemi dokümanı değildir" notu zorunlu |
+
+> Değişiklik (2026-12-06, R26): `Tanımlar` prosedürlerde zorunlu — v3 ölçümünde isteğe bağlılık başlık tutarlılığını 0,5'e düşürdü.
 
 **Kimlik metaverisi** genişler: `durum` (Taslak/Yürürlükte/İptal), `sahip_rol`, `gozden_gecirme` (ör. Yıllık), `erisim_grubu`, `saklama_suresi` (form/kayıt), `standart_maddeleri`.
 

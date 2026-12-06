@@ -39,7 +39,7 @@ Yapısal veriler (kimlik, roller, sayısal ölçütler, risk bağları, kayıtla
 
 Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu sözdizimini uygular:
 
-1. **`## Bölüm` başlıkları:** `scripts/iskeletler.json` içindeki ilgili türün `bolumler` listesiyle **birebir aynı yazım ve sırada**, **numarasız** yazılır (`render.py` `.docx` basarken `1. `, `2. ` numarasını otomatik ekler). İskelette olmayan veya yinelenen `##` başlığı K-3 hatasıdır. Yalnız `PR` türünde `Tanımlar` isteğe bağlıdır.
+1. **`## Bölüm` başlıkları:** `scripts/iskeletler.json` içindeki ilgili türün `bolumler` listesiyle **birebir aynı yazım ve sırada**, **numarasız** yazılır (`render.py` `.docx` basarken `1. `, `2. ` numarasını otomatik ekler). İskelette olmayan veya yinelenen `##` başlığı K-3 hatasıdır. Tüm bölümler zorunludur; `PR` türünde `Tanımlar` en az yönetim sistemi kısaltmasını ve dokümanda geçen terim/kısaltmaları içerir.
 2. **Alt başlıklar:** `###` (`Heading 2`) ve `####` (`Heading 3`) serbesttir, numarasız yazılır.
 3. **Tablo yer tutucusu `{{tablo:<ad>}}`:**
    - **TEK BAŞINA bir satırda** olmalıdır; aynı satırda önünde veya arkasında başka metin, liste işareti veya noktalama bulunamaz.
@@ -82,7 +82,7 @@ python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti 03_YS_DOKUMANLARI/BGY
 
 ## 6. Altın Örnek: Kısa PR (Sözleşme + Gövde)
 
-Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar (`PR` türünde `Tanımlar` isteğe bağlı olduğundan örnekte çıkarılmıştır).
+Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar ve `PR` iskeletindeki tüm zorunlu bölümleri (`Tanımlar` dahil) içerir.
 
 ### Sözleşme: `BGYS-PR-03.json`
 
@@ -130,6 +130,14 @@ Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar (`
   ],
   "ilgili_dokumanlar": ["BGYS-PL-01", "BGYS-PR-01", "BGYS-FR-12"],
   "tablolar": {
+    "tanimlar": {
+      "basliklar": ["Terim", "Tanım"],
+      "satirlar": [
+        ["BGYS", "Bilgi Güvenliği Yönetim Sistemi; ISO/IEC 27001:2022 standardına göre KuzeyBulut bünyesinde işletilen yönetim sistemi."],
+        ["Bilgi Güvenliği Olayı", "İş sürekliliğini tehlikeye atma veya bilgi güvenliğini zedeleme olasılığı yüksek tekil ya da birleşik istenmeyen güvenlik vakası."],
+        ["AWS", "Amazon Web Services; KuzeyBulut üretim sistemlerinin barındırıldığı Frankfurt bölgesi bulut altyapı hizmeti."]
+      ]
+    },
     "oncelik_matrisi": {
       "basliklar": ["Öncelik", "Örnek Durum", "İlk Müdahale", "Çözüm Hedefi"],
       "satirlar": [
@@ -151,6 +159,10 @@ Bu prosedür, KuzeyBulut Yazılım Teknolojileri A.Ş. bünyesinde tespit edilen
 ## Kapsam
 
 İstanbul Ataşehir Merkez Ofis ve uzaktan çalışma ortamlarındaki tüm çalışanları; AWS Frankfurt Bulut Altyapısı, GitHub Enterprise, Google Workspace ile Jira ve Confluence sistemlerini kapsar.
+
+## Tanımlar
+
+{{tablo:tanimlar}}
 
 ## Roller ve Sorumluluklar
 
