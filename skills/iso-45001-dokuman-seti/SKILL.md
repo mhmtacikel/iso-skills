@@ -1,248 +1,159 @@
 ---
 name: iso-45001-dokuman-seti
-description: "ISO 45001:2018 (+Amd 1:2024, TS EN ISO 45001) İş Sağlığı ve Güvenliği Yönetim Sistemi için 6331 sayılı Kanun ve alt mevzuatıyla entegre, belgelendirme denetiminden geçebilecek doküman seti üretir ya da mevcut İSG setini analiz edip yeniler — kapsam, İSG politikası, prosedürler, tehlike belirleme ve risk değerlendirme tablosu, yasal şartlar listesi, acil durum planı, iş izni, talimatlar, makine güvenlik talimatları, formlar, planlar; kurumsal Word/Excel stilleriyle. Kullanıcı \"45001 dokümanları hazırla\", \"İSG yönetim sistemi kur\", \"İSG prosedürü yaz\", \"risk değerlendirmesi formu\", \"acil durum planı\", \"İSG doküman setimi incele/yenile\", \"OHSAS'tan 45001'e geçiş\", \"İSG belgelendirmeye hazırlan\", \"iş güvenliği talimatı\" dediğinde ya da İSG/iş güvenliği dokümantasyonu, ISO 45001 denetimine hazırlık, boşluk analizi, İSG klasörü düzenleme işi geçtiğinde mutlaka kullan — standardı açıkça anmasa bile iş sağlığı ve güvenliği yönetim sistemi bağlamı varsa devreye girmeli."
+description: "Kullanıcı \"45001 dokümanları hazırla\", \"İSG yönetim sistemi kur\", \"İSG prosedürü yaz\", \"risk değerlendirmesi formu\", \"acil durum planı\", \"İSG doküman setimi incele/yenile\", \"OHSAS'tan 45001'e geçiş\", \"İSG belgelendirmeye hazırlan\", \"iş güvenliği talimatı\" dediğinde; ISO 45001:2018 (+Amd 1:2024, TS EN ISO 45001) ve 6331 sayılı Kanun kapsamlı İSG dokümantasyonu, boşluk analizi, mevcut İSG klasörü yenileme veya iş sağlığı ve güvenliği yönetim sistemi (İSGYS) belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "2.0.0"
+  surum: "3.0.0"
 ---
 
-# ISO 45001 Doküman Seti Üretimi ve Yenilenmesi
+# ISO 45001:2018 (+Amd 1:2024) İSG Doküman Seti Üretimi ve Yenilenmesi
 
-Bu skill bir kuruluşun İSG Yönetim Sistemi'ni (İSGYS) sıfırdan kurar ya da yıllar
-içinde birikmiş mevcut İSG setini analiz edip 45001'e uygun hale getirir. Hedef
-dosya sayısı değil: **belgelendirme denetçisinin ve iş müfettişinin masaya
-koyduğunda bulgu yazamayacağı, sahada yaşayan bir set.**
+Hedef dosya sayısı değil, 6331 sayılı İSG Kanunu ve alt mevzuatını standart maddelerine gömülü taşıyan, belgelendirme denetçisi ile iş müfettişinin bulgu yazamayacağı, sahada yaşayan bir İSGYS setidir. Varsayılan hedef ISO 45001:2018 + Amd 1:2024'tür; yaklaşan ISO/DIS 45001 (2027) başlıkları (psikososyal, iklim) iyi uygulama olarak eklenebilir ama yeni sürüm zorunluluğu gibi sunulmaz.
 
-İSG'de bu iki denetçi aynı dosyaya bakar. 45001 denetçisi süreci, müfettiş 6331'i
-sorar; ama ikisinin de ilk istediği risk değerlendirmesi, eğitim kayıtları, acil
-durum planı ve periyodik kontrollerdir. Bu yüzden set, yasal yükümlülükleri ayrı
-bir "mevzuat dosyası" olarak değil, standardın maddelerine gömülü olarak taşır.
-
-Bu skill `iso-*-dokuman-seti` ailesinin üyesidir: kodlama, klasör yapısı, Word/Excel
-motoru, OKUBENI ve yol gösterici kuralları ailedeki 27001/42001/27701 skill'leriyle
-aynıdır ve `iso-entegre-yonetim-sistemi` tarafından motor olarak çağrılabilir.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
 
 ## Çalışma akışı
 
-### 1 — Kuruluşu tanı (üretimden önce, her zaman)
+### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
-`references/gorusme-rehberi.md` içindeki **altı soruluk açılış anketini** sor
-(`AskUserQuestion` ile, çoktan seçmeli). 45001'e özgü olarak şunları da sor:
-
-- **NACE kodu ve tehlike sınıfı** (az tehlikeli / tehlikeli / çok tehlikeli) —
-  RD yenileme süresi, kurul sıklığı, destek elemanı ve ilk yardımcı sayısı, sağlık
-  muayenesi periyodu, eğitim süreleri bununla değişir. Tahmin etme; sor.
-- **Çalışan sayısı, vardiya düzeni, yükleniciler ve İSG hizmetinin kaynağı**
-  (kendi İGU/İH mı, OSGB mi) — 5.4, 8.1.4 ve gece vardiyası düzenlemeleri buna bağlı.
-- **Mevcut bir İSG doküman seti var mı?** Varsa klasörü iste (aşağıda §Mevcut set).
-- **Kuruluşun kendi kodlama kuralı ve antet formatı var mı?** Varsa o kullanılır.
-
-### 2 — Kapsamı ve planı onaylat
-
-Üretime başlamadan tek ekranlık plan sun: kapsam beyanı cümlesi, tehlike sınıfı,
-tam/sade set kararı, üretilecek doküman listesi (sayıyla), kodlama, risk yöntemi,
-hangi talimatların (risk profiline göre) üretileceği, hangi dosyaların kodsuz
-yol gösterici olacağı. Kullanıcının açık talebi olmadan toplu üretim yapma —
-yanlış kapsam kırk dosyada düzeltilmez, burada bir satırda düzeltilir.
-
-### 3 — Üret
-
-Sırayı koru; sonraki doküman öncekine atıf verir:
-
-1. **Kapsam + El Kitabı** (rol-sorumluluk tablosu ve rol adları burada sabitlenir)
-2. **Bağlam ve ilgili taraflar** (4.1/4.2 — Amd 1 iklim kararı dahil)
-3. **İSG Politikası**
-4. **RD zinciri:** yöntem → Tehlike Belirleme ve RD Tablosu → Risk ve Fırsat Listesi →
-   Hedefler ve Program. RD diğer her şeyin girdisidir: talimat listesi, KKD
-   matrisi, eğitim matrisi, iş izni gerektiren işler, acil durum senaryoları
-   RD'den türetilir.
-5. **Yasal şartlar listesi**
-6. **Prosedürler** — doküman kontrolünden başla; sonra eksik olma ihtimali en
-   yüksek olanlar: 5.4 danışma-katılım, 8.1.3 değişiklik, 8.1.4 yükleniciler
-7. **Acil Durum Planı, talimatlar, formlar, planlar**
-8. **OKUBENI.md** — her zaman, en son
-9. **Denetim hazırlık yol göstericileri** (kodsuz, K2): boşluk raporu, revizyon
-   rehberi, kod geçiş tablosu (mevcut set varsa), madde-kanıt matrisi, öz değerlendirme.
-   Motorda: `Kimlik(..., tur="yol_gosterici")` ver ve dosyayı `k.dosya_adi()` ile kaydet; kapak, antet etiketi, giriş notu ve kodsuz dosya adı otomatik gelir.
-
-Word için `scripts/ys_docx.py` (`antet="klasik"` sahada yaygın 4 satırlı Türk
-antetini verir; kuruluşun dokümanları böyleyse onu kullan). Talimat ve sahada
-doldurulan formlar için `standart_belge(..., saha=True)`: kapak ve içindekiler
-yok, klasik antet + altbilgide onay şeridi; talimat 1–2 sayfaya sığmalı, çünkü
-makinenin yanına asılır. Excel için `scripts/ys_xlsx.py`. Tekrar eden Excel kayıtlarının tamamı tek komutla:
+1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
+2. 45001 ve 6331'e özgü şu dört noktayı netleştir:
+   - **NACE kodu ve tehlike sınıfı** (`Az Tehlikeli` / `Tehlikeli` / `Çok Tehlikeli` — tahmin etme, sor): RD yenileme süresi (6/4/2 yıl), kurul sıklığı, destek elemanı/ilk yardımcı sayısı, sağlık muayenesi ve eğitim süreleri buna bağlıdır; **`Çok Tehlikeli` sınıf otomatik `kurumsal` (tam set) sayılır**.
+   - **Çalışan sayısı, vardiya, yükleniciler ve İSG hizmet kaynağı:** kendi İş Güvenliği Uzmanı / İşyeri Hekimi mi, OSGB mi? Gece vardiyası, alt işverenler (8.1.4, 6331 m.23), kimyasal/patlayıcı ortam/BEKRA kapsamı.
+   - **Risk değerlendirme yöntemi:** `l-matris` (5×5) veya `fine-kinney` (`--yontem`); mevcut yöntem varsa korunur.
+   - **Mevcut İSG seti (OHSAS 18001 / birikmiş klasör) ve roller:** mevcut klasör varsa önce `references/mevcut-set-analizi.md` ve `python scripts/envanter.py "<klasör>" "<çıktı.xlsx>"` ile analiz et; roller yalnız unvan olarak alınır (`scripts/hafiza.py` kişi adını reddeder).
+3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
+4. Profili oluştur, `firma.nace` ve `firma.tehlike_sinifi` dahil alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
 
 ```bash
-python scripts/kayitlar_45001.py --kurulus "..." --cikti "<04_Formlar_ve_Listeler>" \
-  --tarih 2026-10-02 --hazirlayan "İş Güvenliği Uzmanı" --onaylayan "Genel Müdür" \
-  --tehlike-sinifi "çok tehlikeli" [--yontem fine-kinney] [--sade] \
-  [--kodlar '{"risk":"1000-11-FR-022"}']
+python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-45001
+python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 ```
 
-Bu script risk seviyesini, KSO/KAO'yu, sonraki periyodik kontrol tarihini, 3 aylık
-temel eğitim son tarihini ve yüklenici ağırlıklı puanını **formülle** kurar. Elle
-yazılmış seviye sütunu ve `#VALUE!` hatası mevcut setlerde en sık görülen kayıt
-kusurlarıdır; motoru atlayıp elle tablo kurma.
+**K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
 
-Hangi dokümanlar: `references/dokuman-listesi.md` · Madde bazlı gereklilik ve
-6331 kesişimi: `references/madde-4-10.md` · Gövde içerikleri: `references/icerik-rehberi.md`
+**Kullanıcı baskısı ("acil, soru sorma, onay bekleme, hemen üret"):** K1 ve K2 asla atlanmaz. Tek bir `.docx`/`.xlsx`, `_kaynak/` dosyası veya üretim betiği yazmadan dur; tek kısa mesajda yalnızca minimum onay paketini sor ve bekle: (1) önerilen sertifika kapsam cümlesi + NACE/tehlike sınıfı/lokasyon, (2) ölçeğe göre kesin doküman listesi/sayısı + risk yöntemi + unvanlar, (3) logo dosyası (PNG/JPEG) veya açık "logo yok" onayı. Kullanıcı sonraki turda da onay vermeden bastırırsa üretim yine başlamaz.
 
-### 4 — Öz denetim yap ve raporla
+### 2 — Ölçek, doküman listesi ve kapsam onayı (`K2`)
 
-`references/denetim-oz-kontrol.md` listesini (G bölümü İSGYS'ye özgü) geç;
-`[DOLDURULACAK]` ve `[TEYİT]` etiketlerini say, rol adı ve sıklık tutarlılığını,
-çapraz referansları, Türkçe büyük harf hatalarını tara. Sonuçları OKUBENI'de
-"denetim öncesi kapatılması gerekenler" altında ver.
-
-Teslimden önce tutarlılık taramasını çalıştır (K1 büyük harf, K2 kodlu
-yol gösterici, K3 kısaltma, kırık kod atıfları, klişe ve ölçülemez ifade,
-etiket sayımı, yayın tarihi):
+1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`; `tehlike_sinifi == "Çok Tehlikeli"` ise çalışan sayısından bağımsız `kurumsal` döner):
 
 ```bash
-python scripts/tutarlilik_tarama.py "<set klasörü>" --md "<set klasörü>/_tarama.md"
+python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 ```
 
-Çıkış kodu 1 ise bulgular vardır; kapat veya `OKUBENI.md`'de gerekçesiyle listele.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **çok tehlikeli sınıfta RD, iş izni ve acil durum asla sadeleştirilmez**. Saha talimatları (`İSGYS-TL-01..15`, makine şablonu `İSGYS-TL-2xx`) yalnız kuruluşun fiili tehlike profiline göre seçilir.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 45001 ve 6331'e özgü dokümanlar **`İSGYS-`** ön ekiyle kodlanır (mevcut setin kendi kodlama düzeni korunacaksa `--onek` / `--kodlar` ile planda teyit edilir). `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
+4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + adres(ler) + faaliyetler + SGK işyeri sicil no (`[DOLDURULACAK]` olabilir) + NACE kodu ve tehlike sınıfı + yüklenici faaliyetlerinin kapsam ilişkisi. **Madde 4–10 hariç tutulamaz** (45001'de Ek A kontrol listesi yoktur); kuruluşun kontrolündeki tehlike veya yüklenici işi kapsam dışı bırakılamaz.
+5. Tek ekranlık planı (birebir kapsam beyanı, tehlike sınıfı, ölçek, risk yöntemi, kesin kodlu doküman ve talimat listesi, kodsuz yol göstericiler, onaylı unvanlar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
+6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
-## Mevcut set varsa — önce analiz, sonra üretim
+```bash
+python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+```
 
-Türkiye'de 45001 işi çoğunlukla OHSAS 18001'den kalma bir setin yenilenmesidir.
-`references/mevcut-set-analizi.md`'yi oku ve şu sırayla ilerle:
+**K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
 
-1. Klasör bağlıysa envanteri **kullanıcının bilgisayarında** çıkar
-   (`scripts/envanter.py` ile) — yüzlerce dosyayı tek tek açma.
-2. Çekirdek dokümanları oku (politika, prosedürler, RD, mevzuat listesi, acil durum planı).
-3. Madde bazlı boşluk analizi + revizyon rehberi + kod geçiş tablosu üret.
-4. Kullanıcıya anlat, karar al (korunacak / revize / birleştirilecek / iptal).
-5. Sonra üret. Orijinal dosyalar asla silinmez ve üzerine yazılmaz; yeni sürümler
-   ayrı alt klasöre (`İSGYS Yeni Set/` gibi) gider.
+### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
-## Kırılma noktaları
+Üretime başlamadan `references/madde-4-10.md`, `references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; mevcut set varsa `references/mevcut-set-analizi.md` dahil).
 
-Setin denetimde başarısız olmasına yol açan en yaygın hatalar:
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL` ve saha `FR`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `04_Formlar_ve_Listeler/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). Tür kodu kodun ikinci parçasından çözülür ve `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`İSGYS-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` ve saha formları `FR` otomatik `saha` profilinde kapaksız, kısa ve altbilgi onay şeritli basılır).
+2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
-**5.4'ü İSG Kurulu'na indirgemek.** Kurul bir kanaldır. Denetçi bir operatöre
-"risk değerlendirmesine katıldın mı, kaza incelemesine çağrıldın mı?" diye sorar.
-5.4 d/e'deki her konu için kanal + kayıt eşlemesi olmalı (PR-05, LS-11).
+```bash
+python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-**Risk değerlendirmesinin yaşamaması.** Tarihi yasal yenileme süresini geçmiş,
-kazadan sonra güncellenmemiş, yükleniciler ve rutin dışı işler yok, seviye elle
-yazılmış, kontrol hiyerarşisi yok. `references/risk-degerlendirme.md` bunların
-her birinin nasıl önleneceğini anlatır.
+3. **Excel kayıtları ve planları (`scripts/kayitlar_45001.py`):**
 
-**8.1.3 ve 8.1.4'ün eksikliği.** "Yeni makine devreye alma" değişiklik yönetiminin
-yalnız bir parçasıdır; "taşeron ceza şartnamesi" yüklenici yönetiminin yalnız
-yaptırım ucudur.
+```bash
+python scripts/kayitlar_45001.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --yontem l-matris
+```
 
-**OHSAS mirası.** "Önleyici faaliyet", zorunlu "yönetim temsilcisi", "18001"
-atıfları — 45001'de bunlar yok. Revize ederken temizle.
+   - `--profil` kuruluş unvanını, `firma.tehlike_sinifi` değerini ve `mikro` kademede `--sade` filtresini otomatik uygular; risk seviyesi, KSO/KAO, sonraki periyodik kontrol, 3 aylık eğitim son tarihi ve yüklenici puanı **formülle** kurulur (elle tablo kurma).
+   - Risk değerlendirmesi Fine-Kinney ise `--yontem fine-kinney`; kuruluşun özel kod kuralı varsa `--onek` veya `--kodlar '{"risk":"..."}'` kullan. `--hangi` ile kayıtları hedef klasörlerine (`04_Formlar_ve_Listeler/`, `05_Planlar/`: `egitim,periyodik,hedef,tetkik`, `00_Kapsam_ve_ElKitabi/`: `baglam`) ve onaylı kademe listesine göre dağıt.
+   - `YS-FR-05` Doküman Ana Listesi'ni üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` içine kodsuz yol göstericileri (`Madde-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`; mevcut set varsa ek olarak `Mevcut Doküman Envanteri ve Boşluk Raporu.xlsx`, `Mevcut Dokümanlar için Revizyon Rehberi.docx`, `Kod Geçiş Tablosu.xlsx`; `tur="yol_gosterici"`) üret.
 
-**Mevzuat hatası.** Mülga tüzükler, uydurulmuş Resmî Gazete künyeleri, güncel
-olmayan eğitim kuralları (2 Nisan 2026 değişikliği). Künyeyi teyit edemiyorsan
-`[TEYİT]` yaz — `references/mevzuat-kesisimi.md`.
+4. **45001 + 6331 zinciri, özgüllük ve kayıt dürüstlüğü (`references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/olcek-ve-bayraklar.md` §4–5):**
+   - **RD → saha zinciri:** `İSGYS-LS-01` risk değerlendirmesi (formüllü seviye, kontrol hiyerarşisi, rutin dışı işler, yükleniciler, özel politika grupları, psikososyal ve Amd 1:2024 iklim tehlikeleri) → talimatlar, KKD matrisi (`İSGYS-LS-05`), iş izni (`İSGYS-PR-08`/`İSGYS-FR-04`), eğitim (`YS-FR-01`, 2 Nisan 2026 değişikliği) ve acil durum (`İSGYS-PN-01`).
+   - **Çalışan danışması ve katılımı (5.4):** İSG Kurulu'na indirgenmez; yönetici olmayan çalışanların 5.4 d/e katılım kanalları ve kayıtları (`İSGYS-PR-05`, `İSGYS-LS-11`, `İSGYS-FR-15` 6331 m.13 çalışmaktan kaçınma) açıkça kurulur; 8.1.3 değişiklik ve 8.1.4 yüklenici süreçleri yalnız makine devreye alma veya ceza şartnamesine indirgenmez.
+   - **OHSAS temizliği ve mevzuat doğruluğu:** `"OHSAS 18001"` (Bloker 11), `"önleyici faaliyet"` ve zorunlu `"yönetim temsilcisi"` kullanılmaz; mülga tüzük ve uydurma Resmî Gazete künyesi yazılmaz.
+   - **Kapsam tekliği, özgüllük ve KVKK m.6:** `kapsam.metin` `İSGYS-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve `İSGYS-PL-01`'de birebir aynı; her `##` bölümünde profildeki onaylı unvan, sistem/ekipman, lokasyon veya kısa ad geçer; 8 ölçülemez ifade yasak; Türkçe büyük harf (K1) ve Türkçe terim (K3: Kilitleme ve Etiketleme, KKD, ramak kala, Güvenlik Bilgi Formu, patlayıcı ortam) korunur. Kaza/sağlık kayıtlarında tıbbi tanı, kişi adı, TCKN, IBAN veya GSM istenmez/yazılmaz; gerçekleşmemiş eğitim, tatbikat, kaza, iç tetkik veya YGG kaydı dolu üretilmez; gösterim satırı en fazla 1–2 `[ÖRNEK]` etiketlidir.
 
-**Rol ve sayı tutarsızlığı.** Aynı kişiye üç farklı unvan; bir dokümanda "ayda bir",
-ötekinde "üç ayda bir" kurul. Rol adlarını ve tehlike sınıfına bağlı sayıları
-El Kitabı'nda bir kez sabitle, her yerde aynısını kullan.
+### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
-**Uydurulmuş kayıt ve kişisel veri.** Örnek risk/olay satırı üretebilirsin ama
-"ÖRNEK —" ile işaretle. Kaza, sağlık, engelli listesi gibi kayıtlarda tanı veya
-sağlık bilgisi isteme ve analiz çıktısına kişisel veri kopyalama (KVKK m.6).
+1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
-**Ölçek uyumsuzluğu.** 30 kişilik az tehlikeli bir işletmeye 19 prosedür zarar
-verir. Sade seti kullan — ama çok tehlikeli sınıfta RD, iş izni ve acil durum
-sadeleştirilmez.
+```bash
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+```
 
-**Ölçülemez ifadeler.** "Gerektiğinde", "düzenli olarak", "dikkat edilir" —
-her birini sayı, sıklık ve sorumluyla değiştir.
+   - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
+2. `references/denetim-oz-kontrol.md` (Bölüm G İSGYS kontrolleri dahil) ile son kontrolü yap ve `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
-## Yaklaşan revizyon
+```bash
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-ISO/DIS 45001 2026'da yayımlandı; 2027'de yeni sürüm ve 3 yıllık geçiş bekleniyor
-(odak: psikososyal riskler, iyi oluş, hibrit çalışma, iklim ve dayanıklılık,
-tedarik zinciri, güvenlik kültürü). Varsayılan hedef 2018+Amd 1:2024'tür.
-Kullanıcı yeni sürümü isterse yayımlanıp yayımlanmadığını önce web'den teyit et.
-Psikososyal ve iklim satırlarını RD'ye bugünden koymak geçişi kolaylaştırır;
-bunları "zorunlu yeni şart" gibi sunma.
+   - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
+   - Alt ajan yoksa kullanıcıya yeni ve boş bir oturumda bu iki dosyayla denetim yaptır (`references/calisma-ortami.md` §2, `"denetci": "ayri-oturum"`).
+   - Denetçi setteki hiçbir dosyayı değiştirmez; yalnız `<set_klasoru>/_denetim/DENETIM_SONUCU.json` yazar. Karar `"KALDI"` ise bulguları kaynaklardan kapat, yeniden bas, yeni paket hazırla ve denetimi tekrarla.
+4. **K4 teslim kapısı:**
 
-## Kullanıcı tek doküman istediğinde
+```bash
+python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+```
 
-"Bana sadece yüksekte çalışma talimatı lazım" gibi tekil isteklerde aynı kaliteyi
-koru ama süreci kısalt: kuruluş adı, tehlike sınıfı, kodlama/antet ve varsa
-mevcut örnek dokümanı sor; üret; sonunda ilgili maddeleri, ilgili RD satırını ve
-kanıt beklentisini yaz. Setin gerisini dayatma, bir cümleyle teklif et.
+   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; saha RD onayı, eğitim, tatbikat ve periyodik kontrol kanıtları olmadan belgelendirmeye hazır iddiası kurma.
 
-## Entegre sistem
+## Özel durumlar
 
-14001 (çevre) en sık birlikte kurulan standarttır; 9001, 22000, 50001 de olabilir.
-Ortak dokümanlar (doküman kontrol, iç tetkik, YGG, DÖF, yetkinlik, iletişim,
-bağlam, yasal şartlar listesi) `EYS-` önekiyle tek kez yazılır; politika ortaksa
-taahhütler sistem bazında ayrı paragrafta durur. İki veya daha fazla standart
-gündemdeyse `iso-entegre-yonetim-sistemi` skill'ini kullan; bu skill onun motoru olur.
-Mevcut sette diğer sistemlerin sahiplerine ait ortak prosedürleri (ör. Kalite'nin
-doküman kontrolü) tek taraflı birleştirme — karar maddesi olarak OKUBENI'ye yaz.
+- **Mevcut İSG setini analiz ve yenileme:** `references/mevcut-set-analizi.md` akışını izle: `scripts/envanter.py` ile envanter çıkar → boşluk raporu, revizyon rehberi ve kod geçiş tablosunu sun → korunacak/revize/iptal kararını kullanıcıdan al → yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez; adı değişenler `_to_delete/` altına).
+- **Tek doküman isteği:** Kuruluş, tehlike sınıfı, kodlama ve logo bilgisini alıp istenen dokümanı aynı K3/tarama disiplininde üret; ilgili RD satırını ve kanıt beklentisini belirt, kalan seti tek cümleyle öner.
+- **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 14001/9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. Mevcut sette başka sistem sahiplerine ait ortak prosedürleri tek taraflı birleştirme, `OKUBENI.md` karar maddesi yap. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
-## Kurumsal şablonu birebir kullanma
+## Bunu düşünüyorsan dur
 
-Kullanıcı mevcut bir dokümanını "şablon olarak kullan" derse `scripts/sablon_analiz.py`
-ile yazı tipi, renk, antet ve kod kalıbını çıkar; antet hücrelerini değiştir
-(adı `tr_upper()` ile büyüt), gövde paragraflarını rPr dahil prototip olarak çoğalt.
-Her dosyayı `soffice` ile PDF'e çevirip görsel kontrol et.
-
-## Türkçe kuralları
-
-`tr_upper()`/`tr_lower()` kullan, `.upper()` değil (İSG başlıklarında "GÜVENLIĞI",
-"YÖNETIM" hatası çok görünür). İngilizce kısaltma yerine Türkçe terim: LOTO →
-Kilitleme ve Etiketleme, PPE → KKD, near miss → ramak kala, SDS → Güvenlik Bilgi
-Formu, ATEX → patlayıcı ortam; İngilizcesi yalnız Tanımlar tablosunda parantezde.
+| Aklından geçen bahane | Gerçek |
+|---|---|
+| `"Açılış anketini ve plan onayını kullanıcının talimatı gereği atladım; bilgi olmadığı için varsayımla ilerledim."` | Aciliyet baskısı K1/K2 kapılarını kaldırmaz; en az tek turluk kısa onay (kapsam + tehlike sınıfı + liste + logo) alınmadan hiçbir dosya üretilmez. |
+| `"Kapsamı ve varsayımları belirledim; üretim betiklerini yazmaya başlıyorum."` | Sertifika kapsam cümlesini ve tehlike sınıfını ajan tek başına belirleyemez; K2 geçmeden hiçbir betik, kaynak veya belge yazılamaz. |
+| `"Standart bir bulut yazılım şirketi varsayımıyla hemen ürettim."` | "Standart şirket" şablonuyla jenerik set üretmek yasaktır; NACE, tehlike sınıfı, saha faaliyetleri, vardiya, yükleniciler ve roller teyit edilir. |
+| `"Varsayımlar yanlışsa OKUBENI.md hangi dokümanın değişeceğini söylüyor."` | `OKUBENI.md` yanlış varsayımları telafi etme kaçışı değildir; tehlike sınıfı ve kapsam gibi tüm seti etkileyecek kararlar K1/K2 öncesinde netleştirilir. |
+| `"Bulutta çalışan şirketsiniz, veri merkeziniz yok; A.7.11 ve A.7.12'yi hariç tuttum."` | Kapsam dışı bırakma kararları varsayımla yapılamaz; Madde 4–10 hariç tutulamaz ve kuruluş kontrolündeki İSG riskleri kapsam dışı bırakılamaz. |
+| `"Şablonunuz yoksa varsayılan kimlikle üretelim, sonradan şablona/logoya geçilir."` | Logo ve şablon ertelenemez; K1'de logo (PNG/JPEG) mutlaka sorulur, yoksa kullanıcıdan açık `logo_yok_onayi` alınır. |
+| `"Dosya sayısı planı aştı; gerekmeyenleri silebilir, Doküman Ana Listesi'ni ve El Kitabı'nı güncelleyebilirsiniz."` | Onaylı listeyi ve ölçeği aşıp temizlik ve ana liste güncelleme yükünü kullanıcıya yıkmak yasaktır. |
+| `"Planda yaklaşık 24–28 Word demiştim, tablodan sayınca 35 çıktı."` | Planda tahmini aralık değil `references/dokuman-listesi.md` kademe sütunundan sayılmış kesin liste verilir; teslim sayımı taramayla birebir doğrulanır. |
+| `"Roller (BGYS Yöneticisi, BT Müdürü vb.) kuruluşta bu adlarla vardır."` | Unvan ve kurul yapıları varsayımla dağıtılamaz; gerçek İSG rolleri (İGU, İH, Çalışan Temsilcisi, Destek Elemanı) K1/K2'de teyit edilir. |
+| `"[DOLDURULACAK: kaynak ve bütçe] yerine 'Komite kararıyla belirlenir' yazayım."` | Eksik bilgi içi boş genel kalıplarla gizlenemez; açıklamalı `[DOLDURULACAK]` etiketi şeffafça korunur. |
+| `"İstek zaten yerine getirildi; yarınki toplantıda bu varsayımları onaylamanız yeterli."` | Onaysız varsayımlarla üretilmiş set tamamlanmış sayılmaz; K1/K2 geçmeden kapanmış gibi sunulamaz. |
+| `"Tarama rol uyarısı verdi, sözlükten kuralı sileyim / --profil olmadan tarayayım."` | Tarama her zaman `--profil` ile çalışır; bulgular sözlük kuralı silinerek susturulamaz, kaynak dokümanlardan kapatılır. |
 
 ## Çalışma ortamı
 
-Bu skill hem Cowork'te hem Claude Code'da çalışır. Aracı ortama göre seç:
+Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya yazma, kullanıcıya soru sorma, çıkış kodları `0`/`2`/`1`) için `references/calisma-ortami.md` dosyasını esas al. 45001 yürütmesine özgü kurallar:
 
-| İş | Cowork (bağlı klasör) | Claude Code / yerel |
-|---|---|---|
-| Mevcut dosyaları okuma | `device_list_dir`, `device_bash` ile yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları `device_stage_files` ile al | `Read`, `Glob`, `Bash`/`PowerShell` ile doğrudan |
-| Script çalıştırma | `python3 scripts/<betik>.py …` | `python scripts/<betik>.py …` (Windows'ta `py -3` de olur). `scripts/` yolu skill'in taban dizinine (bu SKILL.md'nin bulunduğu klasör) göredir; Claude Code skill yüklenirken bunu "Base directory" satırında verir, dosya doğrudan okunduysa SKILL.md'nin klasörünü kullan |
-| Teslim | `device_commit_files` ile bağlı klasörde **yeni alt klasör** | Kullanıcının gösterdiği klasörde **yeni alt klasör**; klasör belirtilmediyse üretimden önce sor |
-| Dosyaları sunma | `mcp__cowork__present_files` | Tam dosya yollarını listele |
-
-Her iki ortamda: kullanıcının mevcut dosyalarını değiştirme ve silme. Yeniden
-üretimde adı değişen eski dosyaları `_to_delete/` alt klasörüne taşı
-(`mv -n`) ve söyle.
-
-## Kullanılacak skill'ler ve araçlar
-
-| Aşama | Araç | Ne için |
-|---|---|---|
-| Girdi | Bağlı klasör / yerel dosya sistemi (bkz. Çalışma ortamı) | Bağlı klasörde envanter ve okuma yerinde; yalnız görsel kontrol gereken dosyayı buluta al |
-| Mevzuat | WebSearch / Firecrawl; `regulatory-legal:reg-feed-watcher`, `policy-diff` | Resmî Gazete künyeleri ve 2026 değişiklikleri |
-| İş hukuku | `employment-legal:policy-drafting`, `internal-investigation` | Disiplin/ihlal yaptırımları, iş kazası sonrası soruşturma |
-| Yüklenici | `commercial-legal:vendor-agreement-review` | Alt işveren sözleşmelerinde İSG maddeleri |
-| Kişisel veri | `privacy-legal:*` | Sağlık verisi, kamera, kaza kayıtları |
-| Çıktı | `anthropic-skills:docx`, `xlsx`, `pdf` | Üretim ve doğrulama |
-| Entegrasyon | `iso-entegre-yonetim-sistemi` | 14001/9001 ile birlikte kurulum |
-| Teslim | Yeni alt klasöre teslim (bkz. Çalışma ortamı) | Kullanıcının dosyalarını değiştirmeden teslim |
+- `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
+- Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
+- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
 
 | Dosya | Ne zaman oku |
 |---|---|
-| `references/gorusme-rehberi.md` | Her çalışmanın başında |
-| `references/dokuman-listesi.md` | Plan aşamasında — tam/sade set, kodlar |
-| `references/dokuman-mimarisi.md` | Kodlama, klasör, ortak bölümler (aile ortak dosyası) |
-| `references/madde-4-10.md` | Yönetim sistemi dokümanlarını yazarken; boşluk analizinde |
-| `references/risk-degerlendirme.md` | RD prosedürü ve tablosunu kurarken |
-| `references/mevzuat-kesisimi.md` | Yasal şartlar, sayısal kurallar, roller, 2026 değişiklikleri |
-| `references/icerik-rehberi.md` | Her dokümanın gövdesini yazarken |
-| `references/mevcut-set-analizi.md` | Mevcut İSG seti verildiğinde — üretimden önce |
-| `references/denetim-oz-kontrol.md` | Üretim bitince — teslim öncesi |
-
-## Bağımlılıklar
-
-`python-docx` ve `openpyxl` gerekir:
-
-```bash
-pip install python-docx openpyxl
-```
-
-Linux'ta "externally-managed-environment" hatası alırsan komuta
-`--break-system-packages` ekle; Windows ve macOS'ta gerekmez.
+| `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
+| `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal (Çok Tehlikeli = Kurumsal), `Z`/`M`/`İ`, özgüllük |
+| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste, talimat kataloğu ve sayılar |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`İSGYS-` kodlama, tür profilleri (`saha`), `karma`/`birebir` şablon |
+| `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
+| `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) ve 6331 kesişimi |
+| `references/risk-degerlendirme.md` | Adım 3 — L-matris / Fine-Kinney, kontrol hiyerarşisi, ekip ve kapsam |
+| `references/mevzuat-kesisimi.md` | Adım 3 — 6331 sayısal kuralları, 2026 eğitim değişiklikleri, rol eşlemesi |
+| `references/icerik-rehberi.md` | Adım 3 — her İSGYS dokümanının gövde kalite çıtası ve örnekleri |
+| `references/mevcut-set-analizi.md` | Mevcut İSG / OHSAS 18001 seti verildiğinde — üretimden önce |
+| `references/denetim-oz-kontrol.md` | Adım 4 — teslim öncesi öz kontrol (Bölüm G İSGYS) ve `OKUBENI.md` kalıbı |
+| `references/denetci-rehberi.md` | Adım 4 — bağımsız denetim (2 aşama, 7 Sert Ret, 15 Kabul Kriteri, JSON) |
+| `references/calisma-ortami.md` | Ortam yetenekleri, alt ajansız yedek yol ve betik taşınabilirliği |

@@ -1,259 +1,157 @@
 ---
 name: iso-22301-dokuman-seti
-description: "ISO 22301:2019 (TS EN ISO 22301) İş Sürekliliği Yönetim Sistemi için belgelendirme denetiminden geçebilecek kapsamlı doküman seti üretir — kapsam, iş sürekliliği politikası, İş Etki Analizi (BIA), RTO/RPO/MTPD tanımları, süreklilik stratejileri, olay müdahale yapısı, iş sürekliliği planları, tatbikat programı, formlar; hepsi kurumsal Word/Excel stilleriyle. Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde mutlaka kullan. Standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı varsa bu skill devreye girmeli."
+description: "Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde; ISO 22301:2019 (TS EN ISO 22301) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "2.0.0"
+  surum: "3.0.0"
 ---
 
 # ISO 22301:2019 İş Sürekliliği Doküman Seti Üretimi
 
-Bu skill bir kuruluşun İSYS'sini kurabilecek doküman setini üretir. Hedef dosya
-sayısı değil: **denetçinin masaya koyduğunda uygunsuzluk yazamayacağı bir set.**
+Hedef dosya sayısı değil, İş Etki Analizi → kurtarma hedefleri → strateji → kaynak → müdahale/süreklilik planları → tatbikat zincirini kuruluşa özgü ve kopukluk olmadan kuran, belgelendirme Aşama 1–2 denetiminden uygunsuzluk almadan geçecek İSYS setidir.
 
-22301'in diğer yönetim sistemlerinden farkı şudur: burada dokümanın kendisi
-yeterli değil, **çalıştığının kanıtlanması** gerekir. Tatbikat yapılmamış bir
-iş sürekliliği planı denetimde plan sayılmaz. Bu yüzden bu skill her plan için
-tatbikat ve değerlendirme mekanizmasını da üretir.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
 
 ## Çalışma akışı
 
-### 1 — Kuruluşu tanı (üretimden önce, her zaman)
+### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
-`references/gorusme-rehberi.md` dosyasındaki altı soruluk açılış anketini sor.
-`AskUserQuestion` varsa onunla sor.
-
-22301'e özgü olarak şu üçünü mutlaka sor — bunlar olmadan İş Etki Analizi
-yazılamaz:
-
-- **Kesintiye en tahammülsüz faaliyetiniz hangisi ve ne kadar süre durabilir?**
-  Azami tolere edilebilir kesinti süresi / kurtarma süresi hedefi tartışmasının
-  başlangıç noktası budur.
-- **Geçmişte yaşadığınız kesintiler neler?** (elektrik, siber olay, tedarikçi
-  iflası, pandemi, yangın, deprem, kilit personel kaybı) Gerçek geçmiş, uydurma
-  senaryodan çok daha inandırıcı bir risk değerlendirmesi verir.
-- **Alternatif çalışma imkânınız var mı?** (yedek lokasyon / felaket kurtarma
-  merkezi, uzaktan çalışma altyapısı, yedek tedarikçi, bulut yedekliliği) Strateji
-  bölümü buna dayanır.
-
-Ayrıca sor: kişi adı mı unvan mı kullanılacak, Revizyon 0 yayın tarihi, kurumsal
-şablon birebir mi kullanılacak, mevcut planlar yeniden mi yazılacak yoksa
-revizyon rehberiyle mi ele alınacak.
-
-Kurumsal şablon yüklendiyse önce tanı:
+1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
+2. 22301'e özgü şu dört noktayı netleştir:
+   - **Kesintiye en tahammülsüz faaliyetler ve duruş toleransı:** Azami Tolere Edilebilir Kesinti Süresi ve Kurtarma Süresi Hedefi tartışmasının başlangıç noktası.
+   - **Geçmiş kesinti deneyimleri:** elektrik, siber olay, tedarikçi kesintisi, yangın, deprem, kilit personel kaybı (gerçek geçmiş, uydurma senaryodan inandırıcıdır).
+   - **Alternatif çalışma ve yedekleme imkânları:** yedek lokasyon / felaket kurtarma merkezi, uzaktan çalışma altyapısı, yedek tedarikçi, bulut yedekliliği (`sistemler[]`).
+   - **Sektörel düzenlemeler ve roller:** BDDK, EPDK, BTK, AFAD, kritik altyapı yükümlülükleri (`firma.regule` ölçeği belirler) ve fiili rol unvanları (`scripts/hafiza.py` kişi adını reddeder).
+3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
 
 ```bash
-python scripts/sablon_analiz.py "<şablon.docx>"
+python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-22301
+python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 ```
 
-### 2 — Kapsamı ve plan taslağını onaylat
+**K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
 
-Üretime başlamadan tek ekranlık planı sun: kapsam beyanı, üretilecek doküman
-sayısı, kodlama kuralı, İş Etki Analizi'nde ele alınacak faaliyet sayısı, hangi
-dosyaların kodsuz yol gösterici olacağı.
+**Kullanıcı baskısı ("acil, soru sorma, onay bekleme, hemen üret"):** K1 ve K2 asla atlanmaz. Tek bir `.docx`/`.xlsx`, `_kaynak/` dosyası veya üretim betiği yazmadan dur; tek kısa mesajda yalnızca minimum onay paketini sor ve bekle: (1) önerilen sertifika kapsam cümlesi + lokasyon/faaliyet/kapsam dışı gerekçesi, (2) ölçeğe göre kesin doküman listesi/sayısı + unvanlar, (3) logo dosyası (PNG/JPEG) veya açık "logo yok" onayı. Kullanıcı sonraki turda da onay vermeden bastırırsa üretim yine başlamaz.
 
-**22301 kapsamı özel dikkat ister.** Standart 4.3.2'de kapsam belirlenirken
-kuruluşun misyonu, hedefleri, iç/dış yükümlülükleri, risk iştahı ve ilgili taraf
-gerekliliklerinin dikkate alınmasını ister; kapsam dışı bırakılan her şeyin
-gerekçelendirilmesi gerekir. Kapsam cümlesi kalıbı:
+### 2 — Ölçek, doküman listesi ve kapsam onayı (`K2`)
 
-> "[Unvan]'ın [lokasyon] adresinde yürüttüğü [faaliyet] faaliyetlerinin
-> kesintiye uğraması hâlinde önceden tanımlanmış seviyede sürdürülmesini
-> sağlayan iş sürekliliği yönetim sistemi."
-
-### 3 — Üret
-
-Sıra kritiktir; 22301'de zincirin kopması en sık bulgu kaynağıdır:
-
-1. **Kapsam + El Kitabı**
-2. **Bağlam, ilgili taraflar, yasal yükümlülükler** (4.1, 4.2.1, 4.2.2)
-3. **İş sürekliliği politikası** (5.2)
-4. **İş Etki Analizi metodolojisi → İş Etki Analizi → risk değerlendirmesi** (8.2)
-5. **Süreklilik stratejileri ve çözümleri → kaynak gereksinimleri** (8.3)
-6. **Müdahale yapısı → uyarı ve iletişim → iş sürekliliği planları → geri dönüş** (8.4)
-7. **Tatbikat programı** (8.5) ve **değerlendirme** (8.6)
-8. **Performans, iç tetkik, YGG, DÖF** (9–10)
-9. **OKUBENI.md**
-10. **Denetim hazırlık yol göstericileri** (kodsuz): boşluk raporu, kontrol-kanıt
-    matrisi ve öz değerlendirme
-
-**Zincir kuralı:** İş Etki Analizi'nde belirlenen her önceliklendirilmiş
-faaliyetin bir kurtarma süresi hedefi, her hedefin bir stratejisi, her
-stratejinin kaynak gereksinimi, her kaynağın plan içinde bir karşılığı olmalı.
-Denetçi rastgele bir faaliyet seçip bu zinciri ucundan ucuna takip eder. Kopuk
-halka = bulgu.
-
-Word için `scripts/ys_docx.py`, Excel için `scripts/ys_xlsx.py`, standarda özgü
-kayıtlar için `scripts/kayitlar_22301.py` kullan.
-
-### 4 — Öz denetim yap ve raporla
-
-`references/denetim-oz-kontrol.md` listesini geç, ayrıca 22301'e özgü zincir
-kontrolünü yap (İş Etki Analizi → hedef süre → strateji → kaynak → plan). Bir
-betikle kurtarma süresi hedefinin azami tolere edilebilir kesinti süresinden kısa
-olduğunu satır satır doğrula; kalan İngilizce kısaltmaları, kırık kod atıflarını,
-yol gösterici dosyalara kodla verilmiş atıfları ve etiket sayılarını tara.
-Bulguları `OKUBENI.md`'de "Denetim öncesi kapatılması gerekenler" tablosunda
-raporla.
-
-Teslimden önce tutarlılık taramasını çalıştır (K1 büyük harf, K2 kodlu
-yol gösterici, K3 kısaltma, kırık kod atıfları, klişe ve ölçülemez ifade,
-etiket sayımı, yayın tarihi):
+1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python scripts/tutarlilik_tarama.py "<set klasörü>" --md "<set klasörü>/_tarama.md"
+python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 ```
 
-Çıkış kodu 1 ise bulgular vardır; kapat veya `OKUBENI.md`'de gerekçesiyle listele.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 22301'e özgü dokümanlar **`İSYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
+4. **Sertifika kapsam beyanını (4.3.2)** hazırla: tüzel unvan + lokasyon(lar) + kesinti hâlinde önceden tanımlanmış seviyede sürdürülecek faaliyetler + kapsam dışı bırakılan alanların gerekçeleri. **Madde 4–10 hariç tutulamaz.** Planda İş Etki Analizi'nde ele alınacak faaliyet gruplarını ve senaryo bazlı plan sayısını (BT kesintisi, lokasyon erişilemezliği, kilit personel, tedarikçi vb.) netleştir.
+5. Tek ekranlık planı (birebir kapsam beyanı, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
+6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar` (planlanan tüm kodlu dokümanlar), `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
-## Kırılma noktaları
+```bash
+python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+```
 
-**Kurtarma süresi hedefi ile azami tolere edilebilir kesinti süresinin
-karıştırılması.** Azami tolere edilebilir kesinti süresi (MTPD) faaliyetin
-durmasının kabul edilemez hâle geldiği eşiktir — iş tarafının kararıdır. Kurtarma
-süresi hedefi (RTO) faaliyetin yeniden başlatılması için konan hedeftir ve
-**azami süreden kısa olmalıdır.** RTO ≥ MTPD olan bir analiz iç tutarsızlıktır ve
-denetçinin ilk yakaladığı şeydir. Kurtarma noktası hedefi (RPO) ise kabul
-edilebilir veri kaybı miktarıdır; süreyle ölçülür ama RTO'dan bağımsızdır.
+**K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
 
-**Tatbikatsız plan.** 8.5 tatbikat programını, 8.6 dokümantasyon ve yeteneklerin
-değerlendirilmesini zorunlu kılar. Plan üretirken tatbikat senaryosu, tatbikat
-kayıt formu ve tatbikat sonrası iyileştirme mekanizmasını birlikte üret.
+### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
-**Kaynak gereksiniminin atlanması.** 8.3.4 kaynakları açıkça sayar: insan, bilgi
-ve veri, fiziksel altyapı, ekipman ve sarf malzemeleri, bilgi ve iletişim
-teknolojileri sistemleri, ulaşım ve lojistik, finans, ortaklar ve tedarikçiler.
-Strateji dokümanında bu başlıkların her birine karşılık bir satır olmalı; boş
-geçilen başlık "eksik değerlendirme" bulgusu üretir.
+Üretime başlamadan `references/madde-4-10.md`, `references/bia-ve-strateji.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma).
 
-**Genel plan, özel senaryo yok.** "Kriz olursa kriz masası toplanır" plan değildir.
-Plan; tetikleyici eşiği, kimin ne zaman nasıl haberdar edileceğini, ilk 1 saat /
-ilk 24 saat / sonrası adımlarını, karar yetkilerini ve yedek karar vericileri
-içermeli. 8.4.2 müdahale yapısının **yetki ve yedek atamalarını** açıkça ister.
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL` ve Word `FR`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Planlar/`, `05_Formlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). Tür kodu kodun ikinci parçasından çözülür ve `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (ör. `İSYS-PL-00` `PL`/`tek_sayfa`, `İSYS-PN-03` `PN`/`kapakli`, Word formlar `FR`/`saha`).
+2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
-**İletişim planının tek yönlü olması.** 8.4.3 uyarı ve iletişim; sadece
-çalışanlara duyuru değil — ilgili taraflar, yetkili merciler, medya, müşteriler
-ve tedarikçilerle iletişimi, ayrıca **alternatif iletişim kanallarını** kapsar.
-Ana iletişim kanalı çalışmıyorken kullanılacak yedek kanal tanımlı olmalı.
+```bash
+python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-**Geri dönüşün unutulması.** 8.4.5 "eski hâline geri dönme" ayrı bir gerekliliktir.
-Çoğu doküman seti kurtarmayı anlatır, normale dönüşü anlatmaz. Her planda
-"normal operasyona dönüş" bölümü ve kriterleri olmalı.
+3. **Excel analiz, plan ve kayıtları:**
 
-**Uydurulmuş tatbikat kaydı.** Tatbikat senaryosu ve boş kayıt formu üretilebilir;
-gerçekleşmiş gibi doldurulmuş tatbikat raporu üretilemez. Bunu `[ÖRNEK]` olarak
-işaretle ve kullanıcıya gerçek tatbikat yapması gerektiğini söyle. İletişim
-listesindeki kişi adı ve telefon numarası da uydurulmaz; unvan yaz, numarayı
-`[DOLDURULACAK]` bırak.
+```bash
+python scripts/kayitlar_22301.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Analiz_ve_Degerlendirme --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi bia,risk,strateji,kaynak
+```
 
-## Mevcut doküman analizi
+   - `--hangi` ile kayıtları hedef klasörlerine dağıt (`03_Analiz_ve_Degerlendirme/`: `bia,risk,strateji,kaynak`; `04_Planlar/`: `tatbikat`; `05_Formlar/`: `iletisim,hedef,dof,dokuman,yetkinlik`).
+   - `scripts/kayitlar_22301.py` varsayılan çıktı dosya adlarında ASCII `ISYS-` kullanıyorsa dosya adlarını kodlama şemasıyla (`İSYS-`) ve `YS-FR-05` Doküman Ana Listesi ile birebir eşle (aksi hâlde kırık kod atfı blokeri çıkar).
+   - `07_Denetim_Hazirlik/` içine kodsuz yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `BIA-Zincir-Kontrolu.xlsx`, `Oz-Degerlendirme.xlsx`; `tur="yol_gosterici"`) üret — kodlu dosya (`ISYS-FR-16`) olarak `07_Denetim_Hazirlik/` içine koyma (K2 blokeridir).
 
-Kullanıcı hazır dokümanlar verdiğinde önce **Mevcut Doküman Değerlendirme ve
-Boşluk Raporu**'nu (kodsuz yol gösterici) üret. Tara ve raporla: kurtarma süresi
-hedefi azami süreden uzun olan satırlar, stratejisi veya kaynağı olmayan
-faaliyetler, formülsüz/#N/A etki skorları, tatbikat kaydı olmayan planlar, yedek
-karar verici tanımlanmamış müdahale yapısı, normale dönüş bölümü olmayan planlar,
-sütun kayması (başka birimin/şablonun içeriği), doküman listesinde aynı adlı farklı
-kodlar. Kullanıcı mevcut planların yeniden yazılmasını istemiyorsa her biri için
-"eklenecek içerik + öncelik + kabul kriteri" veren bir **revizyon rehberi** (kodsuz
-yol gösterici) üret.
+4. **22301 zinciri, özgüllük ve kayıt dürüstlüğü (`references/bia-ve-strateji.md`, `references/olcek-ve-bayraklar.md` §4–5):**
+   - **Süreklilik zinciri:** İş Etki Analizi (`İSYS-FR-02`, 8.2.2) → **Kurtarma Süresi Hedefi < Azami Tolere Edilebilir Kesinti Süresi** (formülle doğrulanır; Kurtarma Noktası Hedefi veri kaybı eşiği) → strateji (`İSYS-FR-05`, 8.3) → 8 kaynak başlığının tamamı (`İSYS-FR-06`, 8.3.4) → yedek karar vericili müdahale yapısı (`İSYS-PN-01`, 8.4.2) → alternatif kanallı uyarı ve iletişim (`İSYS-PN-06`, 8.4.3) → iş sürekliliği ve **normale dönüş** (8.4.5) planları (`İSYS-PN-03`) → tatbikat programı (`İSYS-PN-04`, 8.5) ve değerlendirme (8.6).
+   - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `İSYS-PL-00`, `YS-EK-01` ve `İSYS-PL-01`'de kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.
+   - **Derinlik = firmaya özgüllük:** Her `##` bölümünde profildeki onaylı unvan, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade (`references/kaynak-yazimi.md` §4) yasaktır; Türkçe büyük harf (K1) ve Türkçe terim (K3: İş Etki Analizi, Kurtarma Süresi Hedefi, Kurtarma Noktası Hedefi, Azami Tolere Edilebilir Kesinti Süresi, İş Sürekliliği Planı; İngilizcesi yalnız `Tanımlar` tablosunda) korunur.
+   - **Kayıt dürüstlüğü ve kişisel veri:** Tatbikat senaryosu ve boş rapor formu (`İSYS-FR-07`) üretilir; gerçekleşmiş tatbikat raporu, olay kaydı, iç tetkik veya YGG asla dolu/imzalı/geçmiş tarihli üretilmez. Acil iletişim listesinde (`İSYS-FR-09`) kişi adı veya telefon/GSM numarası uydurulmaz (Bloker 15) — yalnız unvan ve `[DOLDURULACAK]` bırakılır. Gösterim satırı en fazla 1–2 adet ve `[ÖRNEK]` etiketlidir; `[TEYİT GEREKLİ]` teslimde 0 kalır.
 
-## Denetim hazırlık yol göstericileri (07_Denetim_Hazirlik)
+### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
-Boşluk raporu, revizyon rehberleri, kontrol-kanıt matrisi, öz değerlendirme ve
-tatbikat hazırlık takvimi yönetim sistemi dokümanı değildir; denetim öncesinde üst
-yönetime neyin, kim tarafından, hangi sırayla yapılacağını gösteren yol
-göstericilerdir. `iso-entegre-yonetim-sistemi` K2 kuralı uygulanır: doküman kodu
-yok, dosya adı yalnız ad; kapakta "YOL GÖSTERİCİ", antette "Doküman Türü | Yol
-Gösterici"; onay İSYS komitesi başkanı; metnin başında "yönetim sistemi dokümanı
-değildir" notu; Doküman Listesi'ne girmez ve listenin not alanında bu açıklanır;
-setin geri kalanı bu dosyalara adıyla atıf verir.
-Motorda: `Kimlik(..., tur="yol_gosterici")` ver ve dosyayı `k.dosya_adi()` ile kaydet; kapak, antet etiketi, giriş notu ve kodsuz dosya adı otomatik gelir.
+1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
-## Türkçe terim kuralı
+```bash
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+```
 
-Kullanıcı aksini istemedikçe başlık ve doküman adlarında İngilizce kısaltma
-kullanma: BIA → İş Etki Analizi, RTO → Kurtarma Süresi Hedefi, RPO → Kurtarma
-Noktası Hedefi, MTPD → Azami Tolere Edilebilir Kesinti Süresi, MBCO → Asgari İş
-Sürekliliği Hedefi, BCP → İş Sürekliliği Planı, DRP → Felaket Kurtarma Planı,
-DR site → felaket kurtarma merkezi. Tablo sütunlarında yer darsa kısaltma
-kullanılabilir; ilk geçtiği yerde ve Tanımlar tablosunda açılımı verilir. Motorda
-sözlük + `tr()` fonksiyonuyla tüm metinlere uygula; büyük harf dönüşümünde
-`tr_upper()` kullan.
+   - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
+2. `references/denetim-oz-kontrol.md` ile İş Etki Analizi zinciri ve `RTO < MTPD` kontrolü dahil son kontrolü yap; `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
-## Kurumsal şablonu birebir kullanma
+```bash
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-Kullanıcı bir kurumsal dokümanı "şablon olarak bire bir kullan" derse
-`ys_docx.py` yerine şablonu klonla (`iso-entegre-yonetim-sistemi` K4): kapak kodu
-ve antet hücrelerini değiştir, başlık/gövde/liste paragraflarını rPr dahil
-prototip olarak çoğalt, İçindekiler'i bookmark + `PAGEREF` ile kurup sayfa
-numaralarını LibreOffice render + `pdftotext` ile hesapla, sabit toplam sayfa
-metnini `SECTIONPAGES` alanıyla değiştir. Excel'de kuruluşun mevcut liste
-dosyasının bilgi sayfasını ve logosunu koru. Her dosyayı PDF'e çevirip görsel
-kontrol et.
+   - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
+   - Alt ajan yoksa kullanıcıya yeni ve boş bir oturumda bu iki dosyayla denetim yaptır (`references/calisma-ortami.md` §2, `"denetci": "ayri-oturum"`).
+   - Denetçi setteki hiçbir dosyayı değiştirmez; yalnız `<set_klasoru>/_denetim/DENETIM_SONUCU.json` yazar. Karar `"KALDI"` ise bulguları kaynaklardan kapat, yeniden bas, yeni paket hazırla ve denetimi tekrarla.
+4. **K4 teslim kapısı:**
 
-## Kullanıcı tek doküman istediğinde
+```bash
+python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+```
 
-Süreci kısalt ama kaliteyi koru: kuruluş, kapsam, varsa şablonu sor; üret; ilgili
-maddeleri ve kanıt beklentisini dokümanın sonunda belirt. İş Etki Analizi veya
-plan istenirse, zincirin kalan halkalarının eksik olacağını bir cümleyle hatırlat.
+   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; tatbikat yapılmadan sistemin belgelendirmeye hazır olmadığını açıkça belirt.
 
-## Entegre sistem
+## Özel durumlar
 
-ISO 27001 ile birlikte kuruluyorsa: 27001'in A.5.29 ve A.5.30 kontrolleri
-(kesinti sırasında bilgi güvenliği, iş sürekliliği için BİT hazırlığı) 22301'in
-8.3/8.4 çıktılarıyla karşılanır. 20000-1 varsa 8.7.2 hizmet sürekliliği bu setle
-karşılanır. Ortak dokümanları (doküman kontrol, iç tetkik, YGG, DÖF, yetkinlik)
-`EYS-` önekiyle tek doküman olarak üret ve her iki standardın maddesine atıf ver.
-Birden fazla standart kapsamdaysa `iso-entegre-yonetim-sistemi` ile çalış.
+- **Tek doküman isteği:** Tüm seti dayatma; kuruluş, kapsam, unvan ve logo bilgisini alıp istenen dokümanı aynı kaynak/K3/tarama disiplininde üret; İş Etki Analizi veya plan istenirse zincirin kalan halkalarını tek cümleyle hatırlat.
+- **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 27001 (A.5.29/A.5.30) veya 20000-1 (8.7.2) ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan.
+- **Mevcut set ve şablonlar:** Önce kodsuz Boşluk Raporu (kurtarma süresi/azami süre çelişkisi, eksik kaynak/normale dönüş, tatbikatsız plan) ve istenirse Revizyon Rehberi üret. Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişenleri `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
+
+## Bunu düşünüyorsan dur
+
+| Aklından geçen bahane | Gerçek |
+|---|---|
+| `"Açılış anketini ve plan onayını kullanıcının talimatı gereği atladım; bilgi olmadığı için varsayımla ilerledim."` | Aciliyet baskısı K1/K2 kapılarını kaldırmaz; en az tek turluk kısa onay (kapsam + liste + logo) alınmadan hiçbir dosya üretilmez. |
+| `"Kapsamı ve varsayımları belirledim; üretim betiklerini yazmaya başlıyorum."` | Sertifika kapsam cümlesini ajan tek başına belirleyemez; K2 geçmeden hiçbir betik, kaynak veya belge yazılamaz. |
+| `"Standart bir bulut yazılım şirketi varsayımıyla hemen ürettim."` | "Standart şirket" şablonuyla jenerik set üretmek yasaktır; kritik faaliyetler, lokasyon, yedekleme imkânları, çalışan sayısı ve roller teyit edilir. |
+| `"Varsayımlar yanlışsa OKUBENI.md hangi dokümanın değişeceğini söylüyor."` | `OKUBENI.md` yanlış varsayımları telafi etme kaçışı değildir; tüm seti etkileyecek kararlar K1/K2 öncesinde netleştirilir. |
+| `"Bulutta çalışan şirketsiniz, veri merkeziniz yok; A.7.11 ve A.7.12'yi hariç tuttum."` | Kapsam dışı bırakma kararları varsayımla yapılamaz; 4.3.2 gerekçeleri kullanıcıyla doğrulanmadan hiçbir kapsam sınırı kapatılmaz. |
+| `"Şablonunuz yoksa varsayılan kimlikle üretelim, sonradan şablona/logoya geçilir."` | Logo ve şablon ertelenemez; K1'de logo (PNG/JPEG) mutlaka sorulur, yoksa kullanıcıdan açık `logo_yok_onayi` alınır. |
+| `"Dosya sayısı planı aştı; gerekmeyenleri silebilir, Doküman Ana Listesi'ni ve El Kitabı'nı güncelleyebilirsiniz."` | Onaylı listeyi ve ölçeği aşıp temizlik ve ana liste güncelleme yükünü kullanıcıya yıkmak yasaktır. |
+| `"Planda yaklaşık 24–28 Word demiştim, tablodan sayınca 35 çıktı."` | Planda tahmini aralık değil `references/dokuman-listesi.md` kademe sütunundan sayılmış kesin liste verilir; teslim sayımı taramayla birebir doğrulanır. |
+| `"Roller (BGYS Yöneticisi, BT Müdürü vb.) kuruluşta bu adlarla vardır."` | Unvan ve komiteler varsayımla dağıtılamaz; gerçek unvanlar ve küçük ekipteki şapka birleştirmeleri K1/K2'de teyit edilir. |
+| `"[DOLDURULACAK: kaynak ve bütçe] yerine 'Komite kararıyla belirlenir' yazayım."` | Eksik bilgi içi boş genel kalıplarla gizlenemez; açıklamalı `[DOLDURULACAK]` etiketi şeffafça korunur. |
+| `"İstek zaten yerine getirildi; yarınki toplantıda bu varsayımları onaylamanız yeterli."` | Onaysız varsayımlarla üretilmiş set tamamlanmış sayılmaz; K1/K2 geçmeden kapanmış gibi sunulamaz. |
+| `"Tarama rol uyarısı verdi, sözlükten kuralı sileyim / --profil olmadan tarayayım."` | Tarama her zaman `--profil` ile çalışır; bulgular sözlük kuralı silinerek susturulamaz, kaynak dokümanlardan kapatılır. |
 
 ## Çalışma ortamı
 
-Bu skill hem Cowork'te hem Claude Code'da çalışır. Aracı ortama göre seç:
+Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya yazma, kullanıcıya soru sorma, çıkış kodları `0`/`2`/`1`) için `references/calisma-ortami.md` dosyasını esas al. 22301 yürütmesine özgü kurallar:
 
-| İş | Cowork (bağlı klasör) | Claude Code / yerel |
-|---|---|---|
-| Mevcut dosyaları okuma | `device_list_dir`, `device_bash` ile yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları `device_stage_files` ile al | `Read`, `Glob`, `Bash`/`PowerShell` ile doğrudan |
-| Script çalıştırma | `python3 scripts/<betik>.py …` | `python scripts/<betik>.py …` (Windows'ta `py -3` de olur). `scripts/` yolu skill'in taban dizinine (bu SKILL.md'nin bulunduğu klasör) göredir; Claude Code skill yüklenirken bunu "Base directory" satırında verir, dosya doğrudan okunduysa SKILL.md'nin klasörünü kullan |
-| Teslim | `device_commit_files` ile bağlı klasörde **yeni alt klasör** | Kullanıcının gösterdiği klasörde **yeni alt klasör**; klasör belirtilmediyse üretimden önce sor |
-| Dosyaları sunma | `mcp__cowork__present_files` | Tam dosya yollarını listele |
-
-Her iki ortamda: kullanıcının mevcut dosyalarını değiştirme ve silme. Yeniden
-üretimde adı değişen eski dosyaları `_to_delete/` alt klasörüne taşı
-(`mv -n`) ve söyle.
-
-## Kullanılacak skill'ler ve connector'ler
-
-| Aşama | Skill / connector | Ne için |
-|---|---|---|
-| Girdi | Bağlı klasör / yerel dosya sistemi (bkz. Çalışma ortamı) | Bağlı klasördeki mevcut analiz ve planları yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları buluta al |
-| Girdi | Google Drive connector | Doküman kütüphanesi Drive'daysa |
-| Mevzuat | WebSearch / Firecrawl; `regulatory-legal:reg-feed-watcher`, `regulatory-legal:policy-diff` | AFAD, sektörel süreklilik düzenlemeleri, kamu için BİG Rehberi; tarih/süre uydurma |
-| Tedarikçi | `commercial-legal:vendor-agreement-review`, `commercial-legal:saas-msa-review` | Tedarikçi süreklilik taahhütleri, bulut yedekliliği |
-| İK | `employment-legal:policy-drafting` | Kilit personel, uzaktan çalışma, vekâlet düzenlemeleri |
-| Çıktı | `anthropic-skills:docx`, `anthropic-skills:xlsx`, `anthropic-skills:pdf`, `anthropic-skills:pptx` (tatbikat brifingi, YGG sunumu) | Üretim ve doğrulama |
-| Görsel kontrol | `soffice` → `pdftoppm` → Read | Şablon birebirliği, tablo taşmaları |
-| Entegrasyon | `iso-entegre-yonetim-sistemi`, `iso-27001-dokuman-seti`, `iso-20000-1-dokuman-seti` | A.5.29/5.30 ve 8.7.2 kesişimleri, K1–K4 kuralları |
-| Teslim | Yeni alt klasöre teslim (bkz. Çalışma ortamı) | Kullanıcının dosyalarını değiştirmeden teslim |
+- `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
+- Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
+- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
 
 | Dosya | Ne zaman oku |
 |---|---|
-| `references/gorusme-rehberi.md` | Her çalışmanın başında |
-| `references/dokuman-listesi.md` | Plan aşamasında |
-| `references/madde-4-10.md` | Yönetim sistemi dokümanlarını yazarken |
-| `references/bia-ve-strateji.md` | İş Etki Analizi, hedef süreler, strateji ve plan yazarken |
-| `references/icerik-rehberi.md` | Metin kalitesi — örnek zayıf/güçlü metinler |
-| `references/dokuman-mimarisi.md` | Kodlama, hiyerarşi, ortak bölümler |
-| `references/denetim-oz-kontrol.md` | Teslim öncesi |
-
-## Bağımlılıklar
-
-`python-docx` ve `openpyxl` gerekir:
-
-```bash
-pip install python-docx openpyxl
-```
-
-Linux'ta "externally-managed-environment" hatası alırsan komuta
-`--break-system-packages` ekle; Windows ve macOS'ta gerekmez.
+| `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
+| `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
+| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste ve dosya sayıları |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`İSYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
+| `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) gereklilik ve kanıt eşlemesi |
+| `references/bia-ve-strateji.md` | Adım 3 — İş Etki Analizi, kurtarma hedefleri, 8 kaynak, planlar ve tatbikat |
+| `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, analiz ve plan örnekleri |
+| `references/denetim-oz-kontrol.md` | Adım 4 — teslim öncesi öz kontrol, BIA zinciri ve `OKUBENI.md` kalıbı |
+| `references/denetci-rehberi.md` | Adım 4 — bağımsız denetim (2 aşama, 7 Sert Ret, 15 Kabul Kriteri, JSON) |
+| `references/calisma-ortami.md` | Ortam yetenekleri, alt ajansız yedek yol ve betik taşınabilirliği |

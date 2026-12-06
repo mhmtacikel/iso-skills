@@ -1,126 +1,131 @@
-# Teslim Öncesi Öz Kontrol
+# Teslim Öncesi Öz Kontrol ve K4 Hazırlığı (İSYS)
 
 ## İçindekiler
 
-- A — Bütünlük
-- B — Tutarlılık
-- C — Denetlenebilirlik
-- D — Biçim
-- E — Dürüstlük
-- F — Ölçek
-- Otomatik kontrol
-- OKUBENI.md kalıbı
-- Ne üretildi
-- Denetim öncesi kapatılması gerekenler
-- [DOLDURULACAK] alanlar
-- Doğrulanması gereken varsayımlar
-- Üretilmeyenler ve nedeni
-- Sonraki adımlar
-
-Doküman seti üretildikten sonra, kullanıcıya teslim etmeden önce bu listeyi geç.
-Amaç mükemmellik değil — **kullanıcının denetimde şaşırmaması.** Bulduğun her
-açığı `OKUBENI.md` içinde açıkça yaz; gizlemek kimseye yaramaz.
-
-## A — Bütünlük
-
-- [ ] Standardın zorunlu kıldığı her dokümante bilgi kaleminin karşılığı olan bir dosya var
-- [ ] Doküman listesindeki her kod, üretilen bir dosyaya karşılık geliyor
-- [ ] Üretilmeyen dokümanlar `OKUBENI.md`'de gerekçesiyle listelenmiş
-- [ ] `OKUBENI.md` üretildi ve klasör kökünde
-
-## B — Tutarlılık
-
-- [ ] Kapsam beyanı **kelimesi kelimesine aynı** — kapsam dokümanı, el kitabı, politika ve SoA'da
-- [ ] Kuruluş unvanı her dosyada aynı yazılmış (A.Ş. / AŞ / Anonim Şirketi karışıklığı yok)
-- [ ] Doküman kodları çapraz referanslarda doğru — var olmayan koda atıf yok
-- [ ] Tarihler tutarlı: kapak tarihi = revizyon tablosundaki son satır = onay tarihi
-- [ ] Rol adları her dokümanda aynı (bir yerde "BT Müdürü", başka yerde "Bilgi İşlem Şefi" değil)
-- [ ] Sıklık ifadeleri çelişmiyor (bir dokümanda "üç ayda bir", diğerinde "altı ayda bir" aynı faaliyet için)
-
-## C — Denetlenebilirlik
-
-- [ ] Her prosedürde sorumlu **rol** tanımlı (özne olmayan cümle kalmadı)
-- [ ] Her prosedürde ölçüm/izleme bölümü var (9.1 zinciri)
-- [ ] Her dokümanın sonunda "İlgili dokümanlar" ve "Standart madde ilişkisi" bölümü var
-- [ ] Her dokümanda kayıtlar ve saklama süreleri belirtilmiş
-- [ ] "Düzenli olarak", "yeterli", "gerektiğinde", "uygun şekilde" gibi ölçülemez ifadeler taranıp sayısallaştırıldı
-- [ ] Kanıt matrisi üretildi: gereklilik → doküman → kanıt → sorumlu
-
-## D — Biçim
-
-- [ ] Her Word dosyasında kapak, revizyon tablosu, içindekiler, onay bloğu var
-- [ ] Antet/altbilgi doğru doküman kodunu ve revizyonu gösteriyor
-- [ ] Kurumsal şablon verildiyse üretilen dosyalar o şablonun stillerini taşıyor
-- [ ] Excel dosyalarında: Bilgi sayfası, donmuş bölme, otomatik filtre, açılır listeler çalışıyor
-- [ ] Dosya adları kod + ad formatında ve klasör yapısı doğru
-
-## E — Dürüstlük
-
-- [ ] `[DOLDURULACAK]` etiketleri sayıldı ve dosya bazında listelendi
-- [ ] Her `[DOLDURULACAK]` neyin istendiğini açıklıyor (çıplak etiket kalmadı)
-- [ ] Örnek/varsayım veriler `[ÖRNEK — doğrulanacak]` ile işaretli
-- [ ] Gerçekmiş gibi sunulan uydurma kayıt yok (tarih, imza, olay kaydı, ölçüm sonucu)
-- [ ] Kuruluş hakkında doğrulanmamış iddia yok (sertifika, üyelik, sistem adı)
-
-## F — Ölçek
-
-- [ ] Doküman sayısı kuruluşun büyüklüğüyle orantılı
-- [ ] Politikalar 2–6 sayfa aralığında (okunabilir uzunlukta)
-- [ ] Kuruluşun yapmadığı bir faaliyete ilişkin prosedür üretilmemiş
+- 1. Öz Kontrol ve Bağımsız Denetim İlişkisi
+- 2. Kontrol Listesi (A–G)
+  - A — Bütünlük
+  - B — Tutarlılık
+  - C — Denetlenebilirlik ve BIA Zinciri
+  - D — Biçim ve Görsel Kabuk
+  - E — Dürüstlük ve Kayıt Kuralları
+  - F — Ölçek ve Firmaya Özgüllük
+  - G — 22301'e Özgü Kontroller
+- 3. Deterministik Tarama ve K4 Kapısı Akışı
+- 4. OKUBENI.md Kalıbı
 
 ---
 
-## Otomatik kontrol
+## 1. Öz Kontrol ve Bağımsız Denetim İlişkisi
 
-Mekanik kontrolleri elle yapma; script yaz. En azından şu üçünü tara:
+Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapacağı son kontroldür. **Üreten ajan kendi çıktısını onaylayamaz**; teslim için deterministik taramada bloker = `0` olması ve `references/denetci-rehberi.md` uyarınca yürütülen bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kapi.py K4`).
+
+**Kesin ayrım:**
+- **Deterministik blokerler, Sert Ret maddeleri ve Aşama 1 `"H"` bulguları** `OKUBENI.md`'ye yazılarak geçilemez — kaynaklardan kapatılır, yeniden basılır ve kapı tekrar çalıştırılır.
+- **Müşterinin kapatacağı gerçek boşluklar** (`[DOLDURULACAK]`), doğrulama bekleyen `[ÖRNEK]` satırları ve Aşama 1–2 öncesi yürütülecek gerçek tatbikat / işletim kanıtları `OKUBENI.md` içinde şeffafça, betik sayımlarıyla raporlanır.
+
+---
+
+## 2. Kontrol Listesi (A–G)
+
+### A — Bütünlük
+
+- [ ] ISO 22301:2019'un zorunlu kıldığı tüm dokümante bilgi kalemleri (`references/madde-4-10.md`, `references/bia-ve-strateji.md`) sette karşılık buluyor.
+- [ ] `00_HAFIZA/proje_profili.json` (`dokumanlar`), klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
+- [ ] Amd 1:2024 iklim değişikliği değerlendirmesi 4.1 bağlam ve 4.2 ilgili taraf kayıtlarında gerekçeli yer alıyor.
+- [ ] `07_Denetim_Hazirlik` yol göstericileri kodsuz (`tur="yol_gosterici"`) üretildi ve `YS-FR-05` içine alınmadı.
+- [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları tarama çıktısıyla birebir uyumlu.
+
+### B — Tutarlılık
+
+- [ ] Onaylı `kapsam.metin` `İSYS-PL-00`, `YS-EK-01` ve `İSYS-PL-01` içinde **kelimesi kelimesine aynı**.
+- [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant veya kişi adı yok).
+- [ ] Çapraz referans verilen tüm `YS-` / `İSYS-` kodları sette mevcut (`İSYS-` vs `ISYS-` dosya adı sapması yok); tarihler ve tatbikat/gözden geçirme sıklıkları çelişmiyor.
+
+### C — Denetlenebilirlik ve BIA Zinciri
+
+- [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
+- [ ] Süreklilik zinciri kapalı: İş Etki Analizi (`İSYS-FR-02`) → kurtarma hedefleri → strateji (`İSYS-FR-05`) → kaynaklar (`İSYS-FR-06`) → plan (`İSYS-PN-03`) → tatbikat (`İSYS-PN-04`).
+- [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm eşik ve süreler sayısal.
+
+### D — Biçim ve Görsel Kabuk
+
+- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`PL` tek sayfa, `EK`/`PR`/`PN` kapaklı, `TL`/`FR` saha).
+- [ ] Logo dosyası (`PNG`/`JPEG`) veya onaylı logosuz antet doğru basılmış; kurumsal şablon modu (`karma`/`birebir`) korunmuş.
+- [ ] Türkçe büyük harf (K1) ve Türkçe terim (K3 — İngilizce kısaltma yalnız `Tanımlar` tablosunda) eksiksiz.
+- [ ] Excel dosyalarında Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller (`RTO < MTPD` kontrolü dahil) çalışıyor.
+- [ ] LibreOffice (`soffice`) mevcutsa PDF görsel kontrolü yapıldı; yoksa `OKUBENI.md` ve teslim özetinde açıkça yazıldı.
+
+### E — Dürüstlük ve Kayıt Kuralları
+
+- [ ] İşlem kayıt formları (tatbikat raporu, olay kaydı, DÖF, iç tetkik, YGG) boş ama kuruluşa kurgulanmış; gerçekleşmemiş tatbikat/olay dolu veya geçmiş tarihli değil.
+- [ ] Gösterim satırları en fazla 1–2 adet ve açık `[ÖRNEK]` etiketli; kapatılmamış `[TEYİT GEREKLİ]` **0**.
+- [ ] Acil iletişim listesinde (`İSYS-FR-09`) kişi adı veya kişisel GSM/TCKN/IBAN yok (`[DOLDURULACAK]` bırakıldı).
+
+### F — Ölçek ve Firmaya Özgüllük
+
+- [ ] Üretilen dosya sayısı `hafiza.py olcek` kademesi (`mikro` / `kobi` / `kurumsal`) ve onaylanan K2 planıyla birebir uyumlu.
+- [ ] Her `##` bölümünde profildeki somut rol, sistem, lokasyon veya kısa ad operasyonel bağlamda geçiyor (`17 Jenerik bolum` uyarıları giderildi).
+- [ ] Küçük ekipteki görevler ayrılığı çakışması Telafi Edici Kontrol Tablosu ile tanımlı.
+
+### G — 22301'e Özgü Kontroller
+
+- [ ] İş Etki Analizi'ndeki her satırda **Kurtarma Süresi Hedefi < Azami Tolere Edilebilir Kesinti Süresi** (`RTO < MTPD`) formülle doğrulanmış; `HATA` veren satır yok.
+- [ ] `8.3.4` kapsamındaki 8 kaynak kategorisinin tamamı (`İSYS-FR-06`) doldurulmuş/planlanmış.
+- [ ] Müdahale yapısında (`İSYS-PN-01`, `8.4.2`) karar yetkileri ve yedek karar vericiler tanımlı; uyarı ve iletişim planında (`İSYS-PN-06`, `8.4.3`) alternatif iletişim kanalları var.
+- [ ] Her iş sürekliliği planında (`İSYS-PN-03`) **normale dönüş** (`8.4.5`) kriterleri ve adımları bulunuyor; tatbikat programı (`8.5`) ve değerlendirme (`8.6`) mekanizması mevcut.
+
+---
+
+## 3. Deterministik Tarama ve K4 Kapısı Akışı
 
 ```bash
-# 1) DOLDURULACAK sayımı — dosya bazında
-python3 - <<'PY'
-import glob, re, os
-from docx import Document
-for f in sorted(glob.glob("**/*.docx", recursive=True)):
-    metin = "\n".join(p.text for p in Document(f).paragraphs)
-    n = len(re.findall(r"\[DOLDURULACAK", metin))
-    if n: print(f"{n:3d}  {os.path.basename(f)}")
-PY
+# 1) Deterministik tutarlılık taraması (bloker = 0 olana kadar yinele; sözlük kuralı silme)
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
 
-# 2) Ölçülemez ifade taraması
-grep -rIl "düzenli olarak\|gerektiğinde\|uygun şekilde\|yeterli seviyede" . 2>/dev/null
+# 2) Bağımsız denetim paketini hazırla (references/denetci-rehberi.md akışını izle)
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
 
-# 3) Kırık çapraz referans: metinde geçen kodlar ile var olan dosya kodlarını karşılaştır
+# 3) Bağımsız denetçi _denetim/DENETIM_SONUCU.json yazdıktan sonra K4 teslim kapısı
+python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
 ```
 
-Bu üç taramanın sonucunu `OKUBENI.md`'ye tablo hâlinde koy. Kullanıcı "ne kadar
-işim kaldı" sorusunun cevabını rakamla görmeli.
+Bağımsız denetim yöntemi için `references/denetci-rehberi.md`, alt ajansız ortam yedek yolu için `references/calisma-ortami.md` §2 dosyasına bak.
 
 ---
 
-## OKUBENI.md kalıbı
+## 4. OKUBENI.md Kalıbı
 
 ```markdown
-# [Kuruluş] — [Standart] Doküman Seti
+# [Kuruluş Tam Unvanı] — ISO 22301:2019 (İSYS) Doküman Seti
 
-Üretim tarihi: [tarih] · Kapsam: [kapsam cümlesi]
+- **Üretim tarihi:** YYYY-AA-GG
+- **Ölçek kademesi:** [mikro | kobi | kurumsal]
+- **Sertifika kapsam beyanı:** [proje_profili.json kapsam.metin birebir]
+- **Durum:** Taslak set (tatbikat ve uygulama kanıtları olmadan belgelendirmeye hazır değildir)
 
-## Ne üretildi
-[klasör bazında dosya sayısı ve liste]
+## 1. Ne üretildi
+[Klasör bazında kesin Word ve Excel dosya sayısı + kodlu dosya listesi + kodsuz yol göstericiler]
 
-## Denetim öncesi kapatılması gerekenler
-| Öncelik | Konu | İlgili dosya | Ne yapılmalı |
-|---|---|---|---|
-| Yüksek | Varlık envanteri boş | BGYS-LS-01 | Gerçek varlıklar girilmeli, sahip atanmalı |
+## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
+| Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
+|---|---|---|---|---|
+| Aşama 1 | Kapsam, politika ve İş Etki Analizi üst yönetim onayı | İSYS-PL-00, İSYS-PL-01, İSYS-FR-02 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Gerçek İş Etki Analizi doğrulaması, en az 1 tatbikat + sonuç raporu, güncel çağrı ağacı, iç tetkik, YGG | İSYS-FR-07, İSYS-FR-09, YS-FR-02, YS-FR-03 | İş Sürekliliği Yöneticisi | [DOLDURULACAK: tarih] |
 
-## [DOLDURULACAK] alanlar
-| Dosya | Adet | Ne isteniyor |
+## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
+| Dosya | Adet | Kapatılacak Bilgi |
 |---|---|---|
 
-## Doğrulanması gereken varsayımlar
-[ÖRNEK etiketli içeriklerin listesi]
+## 4. Doğrulanması gereken [ÖRNEK] satırlar ve tedarikçi/hukuk teyitleri
+- [ÖRNEK etiketli satırların dosya bazında listesi]
+- Teyit bekleyenler: kritik tedarikçi kurtarma taahhütleri, çağrı ağacı telefonları (`İSYS-FR-09`)
 
-## Üretilmeyenler ve nedeni
-[ör. Güvenli Yazılım Geliştirme Prosedürü — kuruluş yazılım geliştirmiyor]
+## 5. Birleştirilen veya üretilmeyen dokümanlar
+[Ölçek kademesine göre B-> hedefleri ve 4.3.2 kapsam dışı gerekçeleri]
 
-## Sonraki adımlar
-1. ...
+## 6. Kalite kapısı ve görsel kontrol durumu
+- Tutarlılık taraması (`tutarlilik_tarama.py --profil`): 0 bloker
+- Bağımsız denetim (`kapi.py K4`): GEÇTİ (`_denetim/DENETIM_SONUCU.json`)
+- Görsel PDF kontrolü: [Yapıldı / Yapılamadı — ortamda LibreOffice bulunamadı]
 ```

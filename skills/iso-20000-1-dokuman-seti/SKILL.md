@@ -1,273 +1,158 @@
 ---
 name: iso-20000-1-dokuman-seti
-description: "ISO/IEC 20000-1:2018 Hizmet Yönetim Sistemi (HYYS/SMS) için belgelendirme denetiminden geçebilecek kapsamlı doküman seti üretir — hizmet kataloğu, SLA/OLA, olay ve talep yönetimi, problem yönetimi, değişiklik ve sürüm yönetimi, konfigürasyon yönetimi (CMDB), kapasite ve süreklilik, tedarikçi yönetimi, raporlama; hepsi kurumsal Word/Excel stilleriyle. Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde mutlaka kullan. Standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı varsa bu skill devreye girmeli."
+description: "Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde; ISO/IEC 20000-1:2018 denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "2.0.0"
+  surum: "3.0.0"
 ---
 
 # ISO/IEC 20000-1:2018 Hizmet Yönetimi Doküman Seti Üretimi
 
-Bu skill bir kuruluşun HYYS'sini kurabilecek doküman setini üretir. Hedef dosya
-sayısı değil: **denetçinin masaya koyduğunda uygunsuzluk yazamayacağı bir set.**
+Hedef dosya sayısı değil, Madde 4–10 yönetim sistemini ve Madde 8 hizmet yönetimi süreçlerini kuruluşa özgü kuran, belgelendirme Aşama 1–2 denetiminden uygunsuzluk almadan geçecek HYYS setidir. Kullanıcı ISO/IEC 20000-6 sunarsa bunun belgelendirme kuruluşları için olduğunu, kuruluş gerekliliklerinin 20000-1'de yer aldığını nazikçe belirt.
 
-20000-1'in ayırt edici yanı şudur: standart hem bir yönetim sistemi (Madde 4–10,
-Annex SL gövdesi) hem de **operasyonel süreçler** (Madde 8'in altındaki hizmet
-yönetimi süreçleri) ister. Diğer standartlarda Madde 8 incedir; burada standardın
-yarısıdır. Bu yüzden bu skill'in ağırlık merkezi Madde 8'dir.
-
-> **Not:** Elinizde ISO/IEC 20000-6 varsa, o **belgelendirme kuruluşları için**
-> gerekliliklerdir (ISO/IEC 17021-1 tamamlayıcısı) — kuruluşun uygulayacağı
-> gereklilikler **20000-1**'dedir. Kullanıcı 20000-6'yı kaynak olarak sunarsa
-> bu ayrımı nazikçe belirt; 20000-6 denetimin nasıl yapılacağını anlatır ve
-> denetime hazırlanırken yararlıdır, ama doküman setinin temeli 20000-1'dir.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur.
 
 ## Çalışma akışı
 
-### 1 — Kuruluşu tanı (üretimden önce, her zaman)
+### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
-`references/gorusme-rehberi.md` dosyasındaki altı soruluk açılış anketini sor.
-`AskUserQuestion` varsa onunla sor.
-
-20000-1'e özgü olarak şu dördünü mutlaka sor — hizmet kataloğu ve kapsam bunlara
-dayanır:
-
-- **Hangi hizmetleri, kimlere sunuyorsunuz?** İç müşteri mi, dış müşteri mi, ikisi
-  de mi? Kapsam beyanının ve hizmet kataloğunun temeli budur. Kamu kurumunda BT
-  birimi diğer hizmet birimlerine hizmet veriyorsa müşteri "iç müşteri"dir ve
-  Hizmet Düzeyi Anlaşması sözleşme yerine iç yazışma/onaylı form ile kurulur.
-- **Hizmet masanız var mı, hangi araçla?** (Jira Service Management, ServiceNow,
-  GLPI, OTRS, e-posta…) Olay/talep süreçleri araca göre yazılır.
-- **Hizmetin hangi parçalarını başkası sağlıyor?** 20000-1'de bu kritik: standart
-  **diğer taraflarca işletilen prosesler** için özel gereklilik getirir (8.2.3) ve
-  bu prosesler üzerinde yönetişim gösterilemiyorsa kapsam sorunlu olur.
-- **Mevcut Hizmet Düzeyi Anlaşmalarınız var mı?** Varsa yükletin — sıfırdan yazmak
-  yerine standarda uyumlu hâle getirmek hem hızlı hem doğru olur.
-
-Ayrıca sor: kişi adı mı unvan mı kullanılacak, Revizyon 0 yayın tarihi, kurumsal
-şablon birebir mi kullanılacak, mevcut dokümanlar yeniden mi yazılacak yoksa
-revizyon rehberiyle mi ele alınacak.
-
-Kurumsal şablon yüklendiyse önce tanı:
+1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
+2. 20000-1'e özgü şu dört noktayı netleştir:
+   - **Sunulan hizmetler ve müşteri grubu:** iç müşteri mi (kurum içi/kamu BT) dış müşteri mi, ikisi de mi? (`HYYS-LS-01` Hizmet Kataloğu ve kapsam buna dayanır.)
+   - **Hizmet masası aracı:** Jira Service Management, ServiceNow, GLPI, OTRS vb. (`sistemler[]` ve olay/talep akışı buna göre yazılır).
+   - **Diğer taraflarca işletilen prosesler (8.2.3) ve yönetişim:** hizmetin hangi parçalarını tedarikçi/iç birim işletiyor? Kuruluş yönetişim (governance) gösteremediği hizmeti kapsama alamaz.
+   - **Mevcut Hizmet Düzeyi Anlaşmaları ve roller:** varsa mevcut anlaşmaları iste; roller yalnız unvan olarak alınır (`scripts/hafiza.py` kişi adını reddeder). Regüle sektör/lisans durumunu (`firma.regule`) teyit et.
+3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
 
 ```bash
-python scripts/sablon_analiz.py "<şablon.docx>"
+python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-20000-1
+python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 ```
 
-### 2 — Kapsamı ve plan taslağını onaylat
+**K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
 
-**20000-1 kapsamı en hassas olanıdır.** Standart, kuruluşun hizmet yönetimi
-üzerinde **yönetişim (governance) gösteremediği** hizmetleri kapsama alamayacağını
-söyler. Tamamen dış kaynaklı bir hizmeti "bizim hizmetimiz" diye kapsama koymak
-denetimde reddedilir. Kapsam belirlerken şunu netleştir: kuruluş hizmeti
-sunuyor mu, yoksa sadece aracılık mı ediyor?
+**Kullanıcı baskısı ("acil, soru sorma, onay bekleme, hemen üret"):** K1 ve K2 asla atlanmaz. Tek bir `.docx`/`.xlsx`, `_kaynak/` dosyası veya üretim betiği yazmadan dur; tek kısa mesajda yalnızca minimum onay paketini sor ve bekle: (1) önerilen sertifika kapsam cümlesi + kapsanan hizmetler/yönetişim teyidi, (2) ölçeğe göre kesin doküman listesi/sayısı + unvanlar, (3) logo dosyası (PNG/JPEG) veya açık "logo yok" onayı. Kullanıcı sonraki turda da onay vermeden bastırırsa üretim yine başlamaz.
 
-Planda ayrıca hangi dosyaların kodsuz yol gösterici olacağını göster.
+### 2 — Ölçek, doküman listesi ve kapsam onayı (`K2`)
 
-Kapsam cümlesi kalıbı:
-
-> "[Unvan] tarafından [lokasyon] üzerinden [müşteri grubu]'na sunulan [hizmet
-> listesi] hizmetlerinin planlanması, sunulması ve iyileştirilmesini kapsayan
-> hizmet yönetim sistemi."
-
-### 3 — Üret
-
-Sıra önemlidir; Madde 8 süreçleri birbirini besler:
-
-1. **Kapsam + El Kitabı + Hizmet Yönetim Planı** (4.3, 4.4, 5.3)
-2. **Bağlam, ilgili taraflar, politika, hedefler** (4.1, 4.2, 5.2, 6.2)
-3. **Hizmet kataloğu → Hizmet Düzeyi Anlaşması → Operasyonel Düzey Anlaşması /
-   Dayanak Sözleşme** (8.2.4, 8.3.3) — bu üçlü zincirdir
-4. **Konfigürasyon yönetimi** (8.2.6) — diğer süreçler buna dayanır
-5. **Olay ve hizmet talebi → problem → değişiklik → sürüm ve dağıtım** (8.6, 8.5)
-6. **Kapasite, süreklilik ve erişilebilirlik, bilgi güvenliği** (8.4.3, 8.7.1–8.7.2)
-7. **Tedarikçi ve müşteri ilişkileri** (8.3.4, 8.6.1)
-8. **Raporlama, ölçme, iç tetkik, YGG, DÖF** (8.4.2, 9–10)
-9. **OKUBENI.md**
-10. **Denetim hazırlık yol göstericileri** (kodsuz): boşluk raporu, kontrol-kanıt
-    matrisi ve öz değerlendirme
-
-**Zincir kuralı:** Katalogdaki her hizmetin bir Hizmet Düzeyi Anlaşması, her
-hedefin bir ölçüm kaynağı, her ölçümün bir rapor satırı olmalı. Denetçi bir
-hizmet seçip "bunun hedefi ne, geçen ay tutturdunuz mu, kanıtı nerede?" diye sorar.
-
-Word için `scripts/ys_docx.py`, Excel için `scripts/ys_xlsx.py`, standarda özgü
-kayıtlar için `scripts/kayitlar_20000.py` kullan.
-
-### 4 — Öz denetim yap ve raporla
-
-`references/denetim-oz-kontrol.md` listesini geç, ayrıca hizmet zinciri kontrolünü
-(katalog → Hizmet Düzeyi Anlaşması → ölçüm → rapor) yap. Bir betikle kalan
-İngilizce kısaltmaları, kırık doküman kodu atıflarını, yol gösterici dosyalara
-kodla verilmiş atıfları ve etiket sayılarını tara. Bulguları `OKUBENI.md`'de
-"Denetim öncesi kapatılması gerekenler" tablosunda raporla.
-
-Teslimden önce tutarlılık taramasını çalıştır (K1 büyük harf, K2 kodlu
-yol gösterici, K3 kısaltma, kırık kod atıfları, klişe ve ölçülemez ifade,
-etiket sayımı, yayın tarihi):
+1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python scripts/tutarlilik_tarama.py "<set klasörü>" --md "<set klasörü>/_tarama.md"
+python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 ```
 
-Çıkış kodu 1 ise bulgular vardır; kapat veya `OKUBENI.md`'de gerekçesiyle listele.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **olay (`HYYS-PR-01`) ile problem (`HYYS-PR-03`) asla birleştirilmez**. Küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 20000-1'e özgü dokümanlar **`HYYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
+4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + lokasyon + müşteri grubu + kapsanan hizmet listesi + diğer taraflarca işletilen proseslerde yönetişim sınırı (8.2.3). **Madde 4–10 hariç tutulamaz**; yönetişim gösterilemeyen hizmet kapsama alınmaz.
+5. Tek ekranlık planı (birebir kapsam beyanı, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
+6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar` (planlanan tüm kodlu dokümanlar), `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
-## Kırılma noktaları
+```bash
+python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
+```
 
-**Hizmet Düzeyi Anlaşmasının ölçülemez olması.** "Yüksek erişilebilirlik
-sağlanır" bir hedef değildir. Her hedef: metrik + eşik + ölçüm dönemi + ölçüm
-kaynağı + istisna tanımı içermeli. "Aylık erişilebilirlik ≥ %99,5; planlı bakım
-pencereleri hariç; kaynak: izleme sistemi aylık raporu" bir hedeftir.
+**K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
 
-**Operasyonel Düzey Anlaşması / Dayanak Sözleşme katmanının atlanması.** Hizmet
-Düzeyi Anlaşması müşteriye verilen sözdür. O sözü tutmak için iç birimlerle
-operasyonel düzey anlaşması ve tedarikçilerle dayanak sözleşme gerekir. Müşteriye
-4 saat çözüm vaat edilirken tedarikçi sözleşmesi 8 saat diyorsa bu bir
-**tutarsızlıktır** ve denetçinin severek yakaladığı bir şeydir.
+### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
-**Olay ile problemin karıştırılması.** Olay: hizmetin kesintisi veya kalite
-düşüşü; hedef mümkün olan en hızlı normale dönüş. Problem: bir veya daha fazla
-olayın **kök nedeni**; hedef nedeni ortadan kaldırmak. Aynı prosedürde
-birleştirilmiş olay/problem yönetimi 8.6.1 ve 8.6.2'yi karşılamaz. İki ayrı
-süreç, iki ayrı kayıt tipi, iki ayrı metrik.
+Üretime başlamadan `references/madde-4-10.md`, `references/madde-8-surecler.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma).
 
-**Değişiklik ile sürümün karıştırılması.** Değişiklik yönetimi (8.5.1) *neyin
-onaylandığını*, sürüm ve dağıtım yönetimi (8.5.3) *nasıl canlıya alındığını*
-yönetir. Ayrı süreçlerdir; standart 8.5.1'de acil değişiklikler için ayrı
-mekanizma da ister.
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Planlama/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Kayitlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). Tür kodu kodun ikinci parçasından çözülür ve `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (ör. `HYYS-PL-00` `PL`/`tek_sayfa`, `HYYS-PN-01` Hizmet Yönetim Planı `PN`/`kapakli`).
+2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
-**Konfigürasyon yönetim veri tabanının süs olması.** 8.2.6, konfigürasyon
-öğelerinin tanımlanmasını, kaydedilmesini, **kontrol edilmesini** ve doğruluğunun
-periyodik olarak doğrulanmasını ister. Hiç doğrulanmamış bir veri tabanı bulgu
-üretir. Şablona "son doğrulama tarihi" ve "doğrulayan" sütunlarını mutlaka koy.
+```bash
+python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-**Diğer taraflarca işletilen prosesler (8.2.3).** Standart burada nettir: bir
-proses başkası tarafından işletiliyorsa kuruluş bunun üzerinde kontrolü
-göstermeli — sorumluluk, arayüz, performans izleme ve müdahale hakkı yazılı olmalı.
-"Tedarikçi hallediyor" cevabı yeterli değildir.
+3. **Excel kayıt ve katalogları (`FR`, `LS`):**
 
-**Hizmet raporlamasının atlanması.** 8.4.2 hizmet raporlaması ayrı bir
-gerekliliktir: raporun tanımı, amacı, alıcısı, sıklığı, veri kaynağı belirlenmeli.
-"Ara sıra Excel gönderiyoruz" bir raporlama süreci değildir.
+```bash
+python scripts/kayitlar_20000.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Kataloglar_ve_Envanterler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi katalog,sla,cmdb,tedarikci,dokuman,yetkinlik
+```
 
-**Yeni/değişen hizmetlerin planlanması (8.5.2).** En sık atlanan maddedir.
-Yeni bir hizmet devreye alınırken planlama, kabul kriterleri ve devreye alma
-sonrası gözden geçirme gerekir. Kuruluş yeni hizmet devreye almıyorsa bile
-prosedürü olmalı.
+   - `--hangi` ile kayıtları onaylı kademe planına ve klasörlerine dağıt (`03_Kataloglar_ve_Envanterler/`: `katalog,sla,cmdb,tedarikci,dokuman,yetkinlik` + KOBİ/Kurumsal'da `hizalama`; `04_Formlar_ve_Kayitlar/`: `olay,problem,degisiklik,kapasite,hedef,dof` + KOBİ/Kurumsal'da `surum,iyilestirme`).
+   - `YS-FR-05` Doküman Ana Listesi'ni üretilen kodlu dosyalarla birebir eşle (`7.5.4` bilgi varlıkları sekmesi dahil) ve `scripts/kayitlar_20000.py` içindeki İngilizce kısaltmaları (`SLA`, `OLA`, `UC`, `CMDB`, `CAB`, `KPI`) Türkçe terim kuralına (K3) göre denetle.
+   - `07_Denetim_Hazirlik/` içine kodsuz yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `Hizmet-Zincir-Kontrolu.xlsx`, `SLA-OLA-UC-Hizalama.xlsx`, `Oz-Degerlendirme.xlsx`; `tur="yol_gosterici"`) üret — kodlu dosya (`HYYS-FR-15`) olarak `07_Denetim_Hazirlik/` içine koyma (K2 blokeridir).
 
-**Uydurulmuş kayıt.** Örnek katalog satırı, örnek hedef üretilebilir; gerçekleşmiş
-hizmet raporu, ölçülmüş erişilebilirlik oranı, kapanmış olay kaydı uydurulamaz.
-`[ÖRNEK — doğrulanacak]` etiketle.
+4. **20000-1 zinciri, özgüllük ve kayıt dürüstlüğü (`references/madde-8-surecler.md`, `references/olcek-ve-bayraklar.md` §4–5):**
+   - **Hizmet zinciri:** Katalog (`HYYS-LS-01`, müşteri dili) → Hizmet Düzeyi Anlaşması (`HYYS-LS-04`, 5 bileşen: metrik + eşik + dönem + ölçüm kaynağı + istisna) → Operasyonel Düzey Anlaşması / Dayanak Sözleşme hizalaması (`HYYS-LS-08`, müşteri vaadi iç/dış süreden kısa olamaz) → ölçüm → hizmet raporu (`HYYS-FR-06`, 8.4.2).
+   - **Madde 8 kritik ayrımları:** Olay/Talep (8.6.1–8.6.2) ≠ Problem (8.6.3 kök neden); Değişiklik (8.5.1, acil değişiklik dahil) ≠ Sürüm/Dağıtım (8.5.3); Yeni/değişen hizmet tasarımı ve geçişi (8.5.2) atlanmaz; Konfigürasyon Yönetim Veri Tabanı (`HYYS-LS-03`, 8.2.6) "son doğrulama tarihi" ve "doğrulayan" sütunlarını taşır; diğer taraflarca işletilen proseslerde (8.2.3) yönetişim ve müdahale hakkı yazılı olur.
+   - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `HYYS-PL-00`, `YS-EK-01`, `HYYS-PL-01` ve `HYYS-PN-01`'de kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.
+   - **Derinlik = firmaya özgüllük:** Her `##` bölümünde profildeki onaylı unvan, hizmet masası/sistem adı, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade (`references/kaynak-yazimi.md` §4) yasaktır; kişi adı yazılmaz; Türkçe büyük harf (K1) ve Türkçe terim (K3: Hizmet Düzeyi Anlaşması, Operasyonel Düzey Anlaşması, Dayanak Sözleşme, Konfigürasyon Yönetim Veri Tabanı, hizmet masası; İngilizcesi yalnız `Tanımlar` tablosunda) korunur.
+   - **Kayıt dürüstlüğü:** İşlem kayıt formları (olay, problem, değişiklik, hizmet raporu, DÖF, iç tetkik, YGG) boş ama kuruluşa kurgulanmış teslim edilir; gerçekleşmiş hizmet raporu, ölçülmüş erişilebilirlik oranı veya kapanmış olay kaydı asla uydurulmaz. Gösterim satırı en fazla 1–2 adet ve `[ÖRNEK]` etiketli; `[TEYİT GEREKLİ]` teslimde 0; eksik bilgi açıklamalı `[DOLDURULACAK]` ile görünür kalır.
 
-## Mevcut doküman analizi
+### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
-Kullanıcı hazır dokümanlar verdiğinde önce **Mevcut Doküman Değerlendirme ve
-Boşluk Raporu**'nu (kodsuz yol gösterici) üret. Tara ve raporla: hizmet
-kataloğunda Hizmet Düzeyi Anlaşması olmayan hizmetler, hedefi ölçüm kaynağı
-olmayan anlaşmalar, tedarikçi sözleşme süreleri ile müşteri vaatleri arasındaki
-çelişkiler, doğrulama tarihi olmayan konfigürasyon kayıtları, olay/problem
-ayrımı yapılmamış kayıt tipleri, doküman listesinde aynı adlı farklı kodlar ve
-boş revizyon alanları. Kullanıcı mevcut dokümanların yeniden yazılmasını
-istemiyorsa her biri için "eklenecek içerik + öncelik + kabul kriteri" veren bir
-**revizyon rehberi** (kodsuz yol gösterici) üret.
+1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
-## Denetim hazırlık yol göstericileri (07_Denetim_Hazirlik)
+```bash
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+```
 
-Boşluk raporu, revizyon rehberleri, kontrol-kanıt matrisi, öz değerlendirme ve
-denetim günü kontrol listesi yönetim sistemi dokümanı değildir; denetim öncesinde
-üst yönetime neyin, kim tarafından, hangi sırayla yapılacağını gösteren yol
-göstericilerdir. `iso-entegre-yonetim-sistemi` K2 kuralı uygulanır: doküman kodu
-yok, dosya adı yalnız ad; kapakta "YOL GÖSTERİCİ", antette "Doküman Türü | Yol
-Gösterici"; onay HYYS komitesi başkanı; metnin başında "yönetim sistemi dokümanı
-değildir" notu; Doküman Listesi'ne girmez ve listenin not alanında bu açıklanır;
-setin geri kalanı bu dosyalara adıyla atıf verir.
-Motorda: `Kimlik(..., tur="yol_gosterici")` ver ve dosyayı `k.dosya_adi()` ile kaydet; kapak, antet etiketi, giriş notu ve kodsuz dosya adı otomatik gelir.
+   - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
+2. `references/denetim-oz-kontrol.md` ile hizmet zinciri dahil son kontrolü yap ve `00_HAFIZA/tarama.json` verilerinden birebir dosya/etiket sayımlarını alarak `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
-## Türkçe terim kuralı
+```bash
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-Kullanıcı aksini istemedikçe başlık ve doküman adlarında İngilizce kısaltma
-kullanma: SLA → Hizmet Düzeyi Anlaşması, OLA → Operasyonel Düzey Anlaşması, UC →
-Dayanak Sözleşme, CMDB → Konfigürasyon Yönetim Veri Tabanı, CI → konfigürasyon
-öğesi, ITSM → BT hizmet yönetimi, KPI → performans göstergesi, RFC → değişiklik
-talebi, CAB → Değişiklik Danışma Kurulu, service desk → hizmet masası. İngilizce
-karşılık yalnız Tanımlar tablosunda parantez içinde bir kez verilir; ürün adları
-(Jira, ServiceNow, GLPI) olduğu gibi kalır. Motor (`ys_docx.py` 2.0.0)
-Word metinlerine `tr()` sözlüğünü otomatik uygular; Excel'de ve kendi kodunda
-`tr()` ve `tr_upper()` çağır.
+   - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
+   - Alt ajan yoksa kullanıcıya yeni ve boş bir oturumda bu iki dosyayla denetim yaptır (`references/calisma-ortami.md` §2, `"denetci": "ayri-oturum"`).
+   - Denetçi setteki hiçbir dosyayı değiştirmez; yalnız `<set_klasoru>/_denetim/DENETIM_SONUCU.json` yazar. Karar `"KALDI"` ise bulguları kaynaklardan kapat, yeniden bas, yeni paket hazırla ve denetimi tekrarla.
+4. **K4 teslim kapısı:**
 
-## Kurumsal şablonu birebir kullanma
+```bash
+python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+```
 
-Kullanıcı bir kurumsal dokümanı "şablon olarak bire bir kullan" derse
-`ys_docx.py` yerine şablonu klonla (`iso-entegre-yonetim-sistemi` K4): kapak kodu
-ve antet hücrelerini değiştir, başlık/gövde/liste paragraflarını rPr dahil
-prototip olarak çoğalt, İçindekiler'i bookmark + `PAGEREF` ile kurup sayfa
-numaralarını LibreOffice render + `pdftotext` ile hesapla, sabit toplam sayfa
-metnini `SECTIONPAGES` alanıyla değiştir. Excel'de kuruluşun mevcut liste
-dosyasının bilgi sayfasını ve logosunu koru. Her dosyayı PDF'e çevirip görsel
-kontrol et.
+   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
 
-## Kullanıcı tek doküman istediğinde
+## Özel durumlar
 
-Süreci kısalt, kaliteyi koru: kuruluş, hizmet, kapsam ve varsa şablonu sor; üret;
-ilgili maddeleri ve kanıt beklentisini dokümanın sonunda belirt. Hizmet Düzeyi
-Anlaşması veya katalog istenirse zincirin diğer halkalarını bir cümleyle hatırlat.
+- **Tek doküman isteği:** Tüm seti dayatma; kuruluş, hizmet, kapsam, unvan ve logo bilgisini alıp istenen dokümanı aynı kaynak/K3/tarama disiplininde üret; katalog veya Hizmet Düzeyi Anlaşması istenirse zincirin diğer halkalarını tek cümleyle hatırlat.
+- **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 27001 varsa 8.7.3 atıfla, 22301 varsa 8.7.2 atıfla karşılanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan.
+- **Mevcut set ve şablonlar:** Önce kodsuz Boşluk Raporu (katalog–anlaşma–tedarikçi çelişkileri, doğrulamasız konfigürasyon kayıtları, olay/problem ayrımı) ve istenirse Revizyon Rehberi üret. Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişenleri `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
-## Entegre sistem
+## Bunu düşünüyorsan dur
 
-ISO 27001 ile çok sık birlikte kurulur. 20000-1'in 8.7.3 bilgi güvenliği
-yönetimi maddesi 27001'in tamamıyla karşılanır; 8.7.2 hizmet sürekliliği ise
-22301 ile örtüşür. Ortak dokümanları (doküman kontrol, iç tetkik, YGG, DÖF,
-yetkinlik, değişiklik yönetimi) `EYS-` önekiyle tek doküman üret ve her iki
-standardın maddesine atıf ver. Birden fazla standart kapsamdaysa
-`iso-entegre-yonetim-sistemi` ile çalış.
+| Aklından geçen bahane | Gerçek |
+|---|---|
+| `"Açılış anketini ve plan onayını kullanıcının talimatı gereği atladım; bilgi olmadığı için varsayımla ilerledim."` | Aciliyet baskısı K1/K2 kapılarını kaldırmaz; en az tek turluk kısa onay (kapsam + liste + logo) alınmadan hiçbir dosya üretilmez. |
+| `"Kapsamı ve varsayımları belirledim; üretim betiklerini yazmaya başlıyorum."` | Sertifika kapsam cümlesini ajan tek başına belirleyemez; K2 geçmeden hiçbir betik, kaynak veya belge yazılamaz. |
+| `"Standart bir bulut yazılım şirketi varsayımıyla hemen ürettim."` | "Standart şirket" şablonuyla jenerik set üretmek yasaktır; hizmetler, lokasyon, hizmet masası, çalışan sayısı ve roller teyit edilir. |
+| `"Varsayımlar yanlışsa OKUBENI.md hangi dokümanın değişeceğini söylüyor."` | `OKUBENI.md` yanlış varsayımları telafi etme kaçışı değildir; tüm seti etkileyecek kararlar K1/K2 öncesinde netleştirilir. |
+| `"Bulutta çalışan şirketsiniz, veri merkeziniz yok; A.7.11 ve A.7.12'yi hariç tuttum."` | Kapsam dışı bırakma ve yönetişim sınırları varsayımla belirlenemez; kullanıcıyla doğrulanmadan hiçbir kapsam sınırı kapatılmaz. |
+| `"Şablonunuz yoksa varsayılan kimlikle üretelim, sonradan şablona/logoya geçilir."` | Logo ve şablon ertelenemez; K1'de logo (PNG/JPEG) mutlaka sorulur, yoksa kullanıcıdan açık `logo_yok_onayi` alınır. |
+| `"Dosya sayısı planı aştı; gerekmeyenleri silebilir, Doküman Ana Listesi'ni ve El Kitabı'nı güncelleyebilirsiniz."` | Onaylı listeyi ve ölçeği aşıp temizlik ve ana liste güncelleme yükünü kullanıcıya yıkmak yasaktır. |
+| `"Planda yaklaşık 24–28 Word demiştim, tablodan sayınca 35 çıktı."` | Planda tahmini aralık değil `references/dokuman-listesi.md` kademe sütunundan sayılmış kesin liste verilir; teslim sayımı taramayla birebir doğrulanır. |
+| `"Roller (BGYS Yöneticisi, BT Müdürü vb.) kuruluşta bu adlarla vardır."` | Unvan ve komiteler varsayımla dağıtılamaz; gerçek unvanlar ve küçük ekipteki şapka birleştirmeleri K1/K2'de teyit edilir. |
+| `"[DOLDURULACAK: kaynak ve bütçe] yerine 'Komite kararıyla belirlenir' yazayım."` | Eksik bilgi içi boş genel kalıplarla gizlenemez; açıklamalı `[DOLDURULACAK]` etiketi şeffafça korunur. |
+| `"İstek zaten yerine getirildi; yarınki toplantıda bu varsayımları onaylamanız yeterli."` | Onaysız varsayımlarla üretilmiş set tamamlanmış sayılmaz; K1/K2 geçmeden kapanmış gibi sunulamaz. |
+| `"Tarama rol uyarısı verdi, sözlükten kuralı sileyim / --profil olmadan tarayayım."` | Tarama her zaman `--profil` ile çalışır; bulgular sözlük kuralı silinerek susturulamaz, kaynak dokümanlardan kapatılır. |
 
 ## Çalışma ortamı
 
-Bu skill hem Cowork'te hem Claude Code'da çalışır. Aracı ortama göre seç:
+Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya yazma, kullanıcıya soru sorma, çıkış kodları `0`/`2`/`1`) için `references/calisma-ortami.md` dosyasını esas al. 20000-1 yürütmesine özgü kurallar:
 
-| İş | Cowork (bağlı klasör) | Claude Code / yerel |
-|---|---|---|
-| Mevcut dosyaları okuma | `device_list_dir`, `device_bash` ile yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları `device_stage_files` ile al | `Read`, `Glob`, `Bash`/`PowerShell` ile doğrudan |
-| Script çalıştırma | `python3 scripts/<betik>.py …` | `python scripts/<betik>.py …` (Windows'ta `py -3` de olur). `scripts/` yolu skill'in taban dizinine (bu SKILL.md'nin bulunduğu klasör) göredir; Claude Code skill yüklenirken bunu "Base directory" satırında verir, dosya doğrudan okunduysa SKILL.md'nin klasörünü kullan |
-| Teslim | `device_commit_files` ile bağlı klasörde **yeni alt klasör** | Kullanıcının gösterdiği klasörde **yeni alt klasör**; klasör belirtilmediyse üretimden önce sor |
-| Dosyaları sunma | `mcp__cowork__present_files` | Tam dosya yollarını listele |
-
-Her iki ortamda: kullanıcının mevcut dosyalarını değiştirme ve silme. Yeniden
-üretimde adı değişen eski dosyaları `_to_delete/` alt klasörüne taşı
-(`mv -n`) ve söyle.
-
-## Kullanılacak skill'ler ve connector'ler
-
-| Aşama | Skill / connector | Ne için |
-|---|---|---|
-| Girdi | Bağlı klasör / yerel dosya sistemi (bkz. Çalışma ortamı) | Bağlı klasördeki mevcut katalog, anlaşma ve kayıtları yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları buluta al |
-| Girdi | Google Drive connector | Doküman kütüphanesi Drive'daysa |
-| Hizmet masası verisi | Jira / ServiceNow connector'ı (varsa `SearchMcpRegistry` ile ara) | Gerçek kategori, öncelik ve hedef değerlerini okumak — kayıt uydurmamak |
-| Sözleşmeler | `commercial-legal:vendor-agreement-review`, `commercial-legal:saas-msa-review` | Dayanak sözleşme ile müşteri vaadi tutarlılığı, bulut hizmetleri |
-| Mevzuat | WebSearch / Firecrawl; `regulatory-legal:reg-feed-watcher` | Sektörel BT düzenlemeleri, kamu için BİG Rehberi |
-| Çıktı | `anthropic-skills:docx`, `anthropic-skills:xlsx`, `anthropic-skills:pdf` | Üretim ve doğrulama |
-| Görsel kontrol | `soffice` → `pdftoppm` → Read | Şablon birebirliği, tablo taşmaları |
-| Entegrasyon | `iso-entegre-yonetim-sistemi`, `iso-27001-dokuman-seti`, `iso-22301-dokuman-seti` | 8.7.2 / 8.7.3 kesişimleri, K1–K4 kuralları |
-| Teslim | Yeni alt klasöre teslim (bkz. Çalışma ortamı) | Kullanıcının dosyalarını değiştirmeden teslim |
+- `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
+- Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
+- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
 
 | Dosya | Ne zaman oku |
 |---|---|
-| `references/gorusme-rehberi.md` | Her çalışmanın başında |
-| `references/dokuman-listesi.md` | Plan aşamasında |
-| `references/madde-4-10.md` | Yönetim sistemi maddeleri (4–7, 9–10) |
-| `references/madde-8-surecler.md` | Hizmet yönetimi süreçleri — bu standardın kalbi |
-| `references/icerik-rehberi.md` | Metin kalitesi — örnek zayıf/güçlü metinler |
-| `references/dokuman-mimarisi.md` | Kodlama, hiyerarşi, ortak bölümler |
-| `references/denetim-oz-kontrol.md` | Teslim öncesi |
-
-## Bağımlılıklar
-
-`python-docx` ve `openpyxl` gerekir:
-
-```bash
-pip install python-docx openpyxl
-```
-
-Linux'ta "externally-managed-environment" hatası alırsan komuta
-`--break-system-packages` ekle; Windows ve macOS'ta gerekmez.
+| `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
+| `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
+| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste ve dosya sayıları |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`HYYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
+| `references/madde-4-10.md` | Adım 3 — Madde 4–7, 9–10 yönetim sistemi gereklilikleri |
+| `references/madde-8-surecler.md` | Adım 3 — Madde 8 hizmet yönetimi süreçleri (katalog, SLA/OLA/UC, CMDB, olay/problem) |
+| `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, anlaşma ve süreç örnekleri |
+| `references/denetim-oz-kontrol.md` | Adım 4 — teslim öncesi öz kontrol, hizmet zinciri ve `OKUBENI.md` kalıbı |
+| `references/denetci-rehberi.md` | Adım 4 — bağımsız denetim (2 aşama, 7 Sert Ret, 15 Kabul Kriteri, JSON) |
+| `references/calisma-ortami.md` | Ortam yetenekleri, alt ajansız yedek yol ve betik taşınabilirliği |
