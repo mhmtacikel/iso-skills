@@ -1,482 +1,169 @@
 ---
 name: iso-42001-dokuman-seti
-description: "ISO/IEC 42001:2023 Yapay Zekâ Yönetim Sistemi için denetimden geçebilecek doküman setini üretir ve yaşatır: kapsam, YZ politikası, risk ve etki değerlendirmesi (42005 hizalı), Ek A/Uygulanabilirlik Bildirgesi, envanter, veri yönetişimi, olay-bildirim zinciri, YZ okuryazarlığı, yasal uyum matrisi, Aşama 1/2 ve gözetim denetimi paketleri, 208 soruluk soru bankası. ai-governance-legal eklentisi kuruluysa profilini, ai-systems.yaml envanterini ve triyaj, AIA, tedarikçi, boşluk analizi, politika çıktılarını sete bağlar. \"ISO 42001\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme/iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\", \"yeni YZ aracını YZYS'ye ekle\" denince mutlaka kullan; standart anılmasa da sorumlu YZ, AI Act hazırlığı veya eklenti çıktılarını yönetim sistemine işleme bağlamında devreye gir."
+description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "2.0.0"
+  surum: "3.0.0"
 ---
 
 # ISO/IEC 42001:2023 Yapay Zekâ Yönetim Sistemi Doküman Seti Üretimi
 
-Bu skill bir kuruluşun YZYS'sini kuran doküman setini üretir ve belgelendirme
-sonrasında yaşatır. Hedef dosya
-sayısı değil: **denetçinin masaya koyduğunda uygunsuzluk yazamayacağı bir set.**
+Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendirme Aşama 1–2 denetiminden uygunsuzluk almadan geçecek YZYS setidir. 42001'in ayırt edici çekirdeği **iki ayrı değerlendirmedir**: **YZ risk değerlendirmesi (6.1.2/6.1.3 — kuruluşa etki)** ile **YZ sistemi etki değerlendirmesi (6.1.4/8.4 — kişilere, kişi gruplarına ve topluma etki; 42005 hizalı)** asla karıştırılmaz.
 
-42001'in diğer yönetim sistemlerinden en önemli farkı: burada **iki ayrı
-değerlendirme** vardır ve ikisi karıştırılamaz.
-
-- **YZ risk değerlendirmesi (6.1.2/6.1.3)** — riskin *kuruluşa* etkisi
-- **YZ sistemi etki değerlendirmesi (6.1.4/8.4)** — YZ sisteminin *kişilere,
-  kişi gruplarına ve topluma* etkisi
-
-İkinci değerlendirme diğer hiçbir Annex SL standardında yoktur ve 42001'in
-varlık sebebidir. Bu skill'in ağırlık merkezi oradadır.
+**Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Hafif yol / sürdürme istisnaları için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
 
-### 0 — Modu ve eklentiyi algıla (her çalışmanın ilk dakikası)
+### 1 — Proje profili, eklenti kontrolü ve kuruluşu tanıma (`K1`)
 
-**Mod.** İstek kurulum mu, sürdürme mi (set var, yeni sistem/değişiklik/YGG),
-denetim hazırlığı mı (Aşama 1, Aşama 2, gözetim, yeniden belgelendirme), yoksa
-mevcut dokümanların boşluk analizi mi? Sürdürme ve denetim modları için
-`references/surdurme-ve-denetim-asamalari.md` dosyasını oku; bu modlarda yeni
-doküman seti üretme, mevcut kayıtları revize et.
-
-**Hafif yol.** Kullanıcı kısa bir soru soruyorsa ("hangi dokümanlar
-güncellenmeli?", "bu kontrol ne ister?") anketi ve üretim akışını çalıştırma:
-cevabı ilgili referanstan ver, cevabı değiştirecek en fazla 3–5 netleştirme
-sorusunu sonda sor. Açılış anketi yalnız set üretimi veya kayıt doldurma
-başlarken zorunludur.
-
-**Eklenti.** Kullanıcı eklentinin kurulu olmadığını söylediyse o beyan
-esastır. Aksi hâlde `ai-governance-legal:*` yetenekleri listede varsa
-`references/eklenti-entegrasyonu.md` dosyasını oku ve profili ara
-(`~/.claude/plugins/config/claude-for-legal/ai-governance-legal/` — bulutta,
-yoksa bağlı bilgisayarda). Profil doluysa açılış anketini profilden önceden
-doldur ve yalnız eksikleri sor. Profil yoksa skill **durmaz**: kendi anketini
-yürüt, bir kez `cold-start-interview` öner. Profil ve `ai-systems.yaml`
-yalnızca okunur; yazma eklentinin kendi yetenekleriyle ve kullanıcı onayıyla
-olur. Eklenti yoksa sürdürme akışlarındaki eklenti
-adımlarının elle karşılığı `surdurme-ve-denetim-asamalari.md` §2'deki
-"Eklenti yoksa" tablosundadır; hukuki sınıflandırma (AB YZ Yasası rolü/seviyesi,
-KVKK aktarım dayanağı) bu skill'de yapılmaz, hukuk birimine `[Hukuk teyidi]`
-etiketiyle devredilir.
-
-**Bağlam.** Danışman çok müşteriye set hazırlıyorsa matter workspace kullan
-(`eklenti-entegrasyonu.md` §7): aktif müşteri belli olmadan üretme, müşteriler
-arası içerik taşıma.
-
-**Güncellik.** Mevzuat veya standart tarihine dayanan her bölümden önce
-`guncellik-izleme.md` son teyit tarihine bak; 90 günden eskiyse
-ilgili satırları web aramasıyla kontrol et.
-
-### 1 — Kuruluşu tanı (üretimden önce, her zaman)
-
-`references/gorusme-rehberi.md` dosyasındaki altı soruluk açılış anketini sor.
-`AskUserQuestion` varsa onunla sor. Eklenti profili doluysa cevapları
-`eklenti-entegrasyonu.md` §2 eşlemesiyle önceden doldur ve "profilinizde şunu
-gördüm, doğru mu?" diye tek ekranda teyit ettir.
-
-42001'e özgü olarak şu beşini mutlaka sor — kapsam ve rol tanımı bunlara bağlı:
-
-- **YZ ekosistemindeki rolünüz hangisi: sağlayıcı, üretici, müşteri, ortak?**
-  Standart bu rolleri ayırır ve yükümlülükler role göre değişir. Eski üçlü ayrım
-  (geliştirici/sağlayıcı/kullanıcı) yetersizdir; tam taksonomi ve rol-kontrol
-  eşlemesi `references/roller-ve-yetkinlik.md` §1'dedir. Çoğu kuruluş birden
-  fazla roldedir; hangisi hangi sistem için netleşmeli. Eklenti envanterindeki
-  AB YZ Yasası rolü (provider/deployer…) **başka bir eksendir**; eşleme önerisi
-  `eklenti-entegrasyonu.md` §5'tedir, otomatik çevirme.
-- **Hangi YZ sistemlerini kullanıyor/geliştiriyorsunuz?** `ai-systems.yaml`
-  varsa oradan başla. Yoksa somut liste isteyin —
-  "yapay zeka kullanıyoruz" bir envanter değildir. Üçüncü taraf büyük dil modeli
-  arayüzleri, gömülü YZ özellikli yazılım hizmetleri ve kendi modelleriniz ayrı
-  ayrı sayılmalı.
-- **YZ sistemi kişiler hakkında karar veriyor mu, veriyi etkiliyor mu?**
-  (işe alım, kredi, sigorta, sağlık, eğitim, içerik moderasyonu, fiyatlandırma)
-  Etki değerlendirmesinin ağırlığını bu belirler.
-- **Hangi verilerle eğitiliyor/besleniyor?** Kişisel veri, özel nitelikli veri,
-  telifli içerik, müşteri verisi? Ek A.7 veri kontrollerinin uygulanabilirliği
-  buna bağlı; kişisel veri varsa 27701 kesişimi doğar.
-- **AB bağlantınız var mı?** AB'de sunuluyor mu, AB'deki kişileri etkileyen
-  çıktı üretiyor mu? Cevap "evet" ise yasal uyum matrisi (YZYS-LS-10) devreye
-  girer; bkz. `references/mevzuat-kesisimi.md`.
-
-Kapsamdaki her YZ sistemi için ayrıca `gorusme-rehberi.md` §1b'deki **sistem
-bazlı derin anketi** geç — envanter, risk kaydı ve etki değerlendirmesinin üçü
-de o cevaplardan doğar.
-
-Ayrıca sor: kişi adı mı unvan mı kullanılacak, Revizyon 0 yayın tarihi, kurumsal
-şablon birebir mi kullanılacak, mevcut dokümanlar yeniden mi yazılacak yoksa
-revizyon rehberiyle mi ele alınacak.
-
-Kurumsal şablon yüklendiyse önce tanı:
+1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` açılış anketini ve kapsamdaki YZ sistemleri için aynı dosyadaki **§1b sistem bazlı derin anketi** sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
+   - **`ai-governance-legal` eklentisi ve güncellik:** Kullanıcı eklenti kurulu değil dediyse o beyan esastır. Kuruluysa `references/eklenti-entegrasyonu.md` dosyasını oku; eklenti profilini ve `ai-systems.yaml` envanterini yalnız salt-okunur okuyarak anketi önceden doldur ve tek ekranda teyit ettir (danışman modunda aktif müşteri/matter netleşmeden üretme). Mevzuat/standart tarihi içeren her bölümden önce `references/guncellik-izleme.md` son teyit tarihini (90 gün eşiği) kontrol et.
+2. 42001'e özgü şu beş noktayı aynı turda netleştir:
+   - **42001 YZ rolü (`sağlayıcı / üretici / müşteri / ortak`, sistem bazında):** `references/roller-ve-yetkinlik.md` §1; AB YZ Yasası rolü (`provider`/`deployer`) ayrı bir eksendir, otomatik çevrilmez.
+   - **Somut YZ sistem envanteri:** `ai-systems.yaml` varsa başlangıç noktasıdır; yoksa her üçüncü taraf büyük dil modeli, gömülü YZ yazılımı ve kurum içi model ayrı ayrı listelenir.
+   - **Kişi etkisi, karar özerkliği ve veri kaynakları:** Kişiler hakkında karar (işe alım, kredi, sağlık vb.), kişisel/özel nitelikli/telifli veri (Ek A.7 ve 27701 kesişimi).
+   - **AB bağlantısı ve regüle sektör:** AB'de sunum veya AB'deki kişileri etkileyen çıktı → `YZYS-LS-10` Yasal Uyum Matrisi (`references/mevzuat-kesisimi.md`) ve `firma.regule` ölçek hesabı.
+   - **Roller (yalnız unvan):** Kuruluşta fiilen bulunan unvanlar (`scripts/hafiza.py` kişi adını reddeder).
+3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"`) ve K1 kapısını geçir:
 
 ```bash
-python scripts/sablon_analiz.py "<şablon.docx>"
+python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-42001
+python scripts/kapi.py K1 --profil 00_HAFIZA/proje_profili.json
 ```
 
-### 2 — Kapsamı ve plan taslağını onaylat
+**K1 çıkış kodu `0` olmadan üretim veya son plan kilidi yapılmaz.** Kullanıcı açılışta logo paylaşmadıysa plan sunumunda (Adım 2) logo/logosuz devam onayını açıkça iste; onay gelince hem `K1` hem `K2` çıkış kodu `0` olmadan Adım 3'e geçme.
 
-Üretime başlamadan tek ekranlık planı sun: kapsam beyanı, kuruluşun YZ rolü/rolleri,
-kapsanan YZ sistemleri, doküman sayısı, kodlama kuralı, hariç tutulacak Ek A
-kontrolleri, hangi dosyaların kodsuz yol gösterici olacağı.
+**Kullanıcı baskısı ("acil, soru sorma, onay bekleme, hemen üret"):** K1 ve K2 asla atlanmaz. Tek bir `.docx`/`.xlsx`, `_kaynak/` dosyası veya üretim betiği yazmadan dur; tek kısa mesajda yalnızca minimum onay paketini sor ve bekle: (1) kuruluşun 42001 YZ rolü, kapsamdaki YZ sistemleri ve önerilen sertifika kapsam cümlesi, (2) ölçeğe göre kesin doküman listesi/sayısı + unvanlar, (3) logo dosyası (PNG/JPEG) veya açık "logo yok" onayı. Kullanıcı sonraki turda da onay vermeden bastırırsa üretim yine başlamaz.
 
-Kapsam cümlesi kalıbı:
+### 2 — Ölçek, doküman listesi ve kapsam onayı (`K2`)
 
-> "[Unvan]'ın [lokasyon] adresinde, [rol: sağlayıcı/üretici/müşteri/ortak]
-> sıfatıyla [YZ sistemi/sistemleri] üzerinde yürüttüğü [faaliyetler] kapsamındaki
-> yapay zekâ yönetim sistemi. Uygulanabilirlik Bildirgesi Rev. [nn] geçerlidir."
-
-Kuruluşun YZ rolünü kapsam beyanında belirtmek, denetçinin hangi gereklilikleri
-arayacağını netleştirir ve gereksiz tartışmayı önler.
-
-### 3 — Üret
-
-Sıra kritiktir; iki değerlendirme zinciri paraleldir:
-
-1. **Kapsam + El Kitabı** (4.3, 4.4)
-2. **Bağlam, ilgili taraflar, YZ rolü, iklim değerlendirmesi** (4.1, 4.2)
-3. **YZ politikası** (5.2) ve diğer kurumsal politikalarla uyum (Ek A.2.3) —
-   kuruluşun YZ kullanım politikası yoksa önce `policy-starter` taslağını al;
-   42001'in zorunlu taahhütlerini (gerekliliklere uyum, sürekli iyileştirme,
-   hedef çerçevesi) sen ekle. Profildeki kırmızı çizgiler yasaklı kullanımlara girer.
-4. **Rol ve sorumluluk matrisi** (5.3, A.3.2) — on sorumluluk alanının tamamı;
-   profildeki eskalasyon tablosuyla tutarlı olmalı
-5. **YZ sistem envanteri** — iki zincirin de girdisi. `ai-systems.yaml` varsa
-   `scripts/envanter_senkron.py aktar` ile hukuki sütunları doldur; 42001
-   alanlarını kullanıcıyla tamamla. AB bağlantılı ama sınıflandırılmamış sistem
-   → `ai-inventory classify` devri
-6. **YZ risk değerlendirmesi → risk işleme → Uygulanabilirlik Bildirgesi** (6.1.2, 6.1.3) —
-   eklenti bulgularının önem derecesi taban olarak geçer
-7. **YZ sistemi etki değerlendirmesi** (6.1.4, 8.4, Ek A.5) — ayrı zincir, 42005
-   hizalı (`42005-hizalama.md`). Hukuki AIA (`aia-generation`) paralel
-   yürür; 42001 raporuna yalnız sonucu ve referansı girer
-8. **Yaşam döngüsü prosedürleri** (Ek A.6): gereksinim, tasarım, doğrulama/geçerleme, devreye alma, işletim/izleme, teknik dokümantasyon, olay günlükleri
-9. **Veri yönetişimi** (Ek A.7): veri edinme, kalite, köken, hazırlama
-10. **Şeffaflık ve iletişim** (Ek A.8), **sorumlu kullanım** (Ek A.9; kullanım
-    onay akışının ilk adımı `use-case-triage`), **üçüncü taraf** (Ek A.10;
-    sözleşmesi incelenmemiş her model/API için `vendor-ai-review`)
-11. **Olay ve bildirim zinciri** (A.8.4, A.3.3, 10.2) ve **YZ okuryazarlığı /
-    yetkinlik matrisi** (7.2, 7.3, A.4.6) — `olay-bildirim-ve-okuryazarlik.md`
-12. **Yasal uyum matrisi** (YZYS-LS-10) — AB bağlantısı veya sektörel düzenleme
-    varsa; satırlar `reg-gap-analysis` çıktısından beslenir
-13. **Performans, iç tetkik, YGG, DÖF** (9–10) — `policy-monitor` taraması
-    YGG girdisi ve A.2.4 kanıtıdır
-14. **OKUBENI.md**
-15. **Denetim hazırlık yol göstericileri** (kodsuz): boşluk raporu, kontrol-kanıt
-    matrisi, öz değerlendirme, denetim soru bankası; denetim tarihi verildiyse
-    aşamaya özgü paket (`surdurme-ve-denetim-asamalari.md` §4)
-
-Her eklenti devrini kullanıcıya açıkça söyle ("bu sınıflandırmayı ben
-yapmıyorum; `ai-inventory classify sys-003` ile yapılmalı"). Eklenti çıktısı
-42001 kaydına girerken **iki katman kuralı** geçerlidir: hukuki not eklentinin
-klasöründe gizli kalır, YZYS kaydına yalnız sonuç + tarih + karar veren +
-referans geçer (`eklenti-entegrasyonu.md` §4).
-
-Word için `scripts/ys_docx.py`, Excel için `scripts/ys_xlsx.py`, standarda özgü
-kayıtlar için `scripts/kayitlar_42001.py` kullan. Ek A kontrolleri
-`references/annex-a-kontroller.md` dosyasındadır ve bildirge scriptte hazır gelir.
-
-Denetim hazırlık dosyaları ayrıca üretilebilir:
+1. Ölçek kademesini hesapla (`references/olcek-ve-bayraklar.md`):
 
 ```bash
-python scripts/kayitlar_42001.py --kurulus "<Unvan>" \
-  --cikti "07_Denetim_Hazirlik" --hangi soru_bankasi,yasal,raci
+python scripts/hafiza.py olcek 00_HAFIZA/proje_profili.json
 ```
 
-Bu komutun çıktısını ayır: **soru bankası** bir yol göstericidir ve
-`07_Denetim_Hazirlik`'te kodsuz kalır. **Yasal uyum matrisi** (YZYS-LS-10) ve
-**sorumluluk matrisi** ise yönetim sisteminin işleyen kayıtlarıdır; kodlu olarak
-formlar/listeler klasörüne taşı ve Doküman Listesi'ne gir. Script dosya adına kod
-ekliyorsa soru bankasının adından kodu kaldır ve K2 antetini uygula.
-
-### 4 — Öz denetim yap ve raporla
-
-`references/denetim-oz-kontrol.md` listesini geç. §A2 bölümü 42001'e özgü
-zorunlu kontrollerdir — atlanırsa doğrudan bulgu üretirler; §A3 eklenti
-entegrasyonu kontrolleridir (`denetim-oz-kontrol.md` §A3). Çift zincir kontrolünü
-`scripts/envanter_senkron.py zincir` ile yap: envanterdeki her YZ sisteminin
-hem bir risk kaydı hem bir etki değerlendirmesi, AB bağlantısı varsa hukuki
-sınıflandırması olmalı. Bir betikle kalan İngilizce kısaltmaları, kırık kod
-atıflarını, yol gösterici dosyalara kodla verilmiş atıfları ve etiket sayılarını
-tara. Bulguları `OKUBENI.md`'de "Denetim öncesi kapatılması gerekenler"
-tablosunda raporla. Kullanıcı hukukçu değilse belirsiz tarih ve eşikler
-"Emin olmadığım ve teyit edilmesi gerekenler" listesinde toplanır.
-
-Teslimden önce tutarlılık taramasını çalıştır (K1 büyük harf, K2 kodlu
-yol gösterici, K3 kısaltma, kırık kod atıfları, klişe ve ölçülemez ifade,
-etiket sayımı, yayın tarihi):
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 42001'e özgü dokümanlar **`YZYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne (`YS-FR-05`) girmez.
+4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + lokasyon + **42001 YZ rolü** (`sağlayıcı/üretici/müşteri/ortak`) + kapsanan YZ sistemleri ve faaliyetler + Uygulanabilirlik Bildirgesi revizyonu. **Madde 4–10 hariç tutulamaz**; Ek A (38 kontrol) hariç tutma adayları yalnız kullanıcıyla doğrulanmış somut gerekçeyle önerilir.
+5. Tek ekranlık planı (birebir kapsam beyanı, 42001 YZ rolü ve sistem listesi, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, varsa hariç tutmalar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
+6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
 
 ```bash
-python scripts/tutarlilik_tarama.py "<set klasörü>" --md "<set klasörü>/_tarama.md"
+python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json
 ```
 
-Çıkış kodu 1 ise bulgular vardır; kapat veya `OKUBENI.md`'de gerekçesiyle listele.
+**K2 çıkış kodu `0` olmadan hiçbir belge, kaynak veya üretim betiği yazılmaz.**
 
-### 5 — Sonraki adım seçenekleri
+### 3 — Üretim: Anlatı kaynakları (`K3`), Excel kayıtları ve envanter senkronu
 
-Teslimden sonra kararı kullanıcıya bırakan kısa bir seçenek listesi ver:
-(1) açık zincirleri ve `[DOLDURULACAK]` alanları kapatmak için sistem bazlı
-oturum, (2) bekleyen hukuki devirleri sırayla çalıştırmak (hangi komut, hangi
-sistem), (3) denetim aşamasına özgü paket, (4) sürdürme takvimini zamanlanmış
-görev olarak kurmak, (5) başka bir şey. Envanter veya bulgu listesi 10 satırı
-aşıyorsa pano (dashboard) önerisini de ekle.
+Üretime başlamadan `references/madde-4-10.md`, `references/annex-a-kontroller.md`, `references/etki-degerlendirmesi.md`, `references/42005-hizalama.md`, `references/roller-ve-yetkinlik.md`, `references/olay-bildirim-ve-okuryazarlik.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (eklenti varsa `references/eklenti-entegrasyonu.md`).
 
-## Kırılma noktaları
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir.
+2. K3 kapısını geçir ve Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
-**İki değerlendirmenin karıştırılması.** En sık ve en ciddi hata. Risk
-değerlendirmesi "bu YZ sistemi bozulursa kuruluş ne kaybeder?" sorusuna,
-etki değerlendirmesi "bu YZ sistemi doğru çalışırken bile kime zarar verebilir?"
-sorusuna cevap verir. İkincisi olmadan 42001 karşılanmaz. Ayrı doküman, ayrı
-metodoloji, ayrı kayıt üret. Risk kriteri seti (6.1.1) **iki zinciri de**
-kapsamalıdır — tek ölçekle iki zincir yönetilemez.
+```bash
+python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
+python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-**İklim değişikliğinin atlanması.** 2024 tadilatıyla tüm yönetim sistemi
-standartlarına eklenen madde 42001'de de geçerlidir ve belgelendirme
-kuruluşlarının tetkik kontrol listelerinde ayrı satırdır: kuruluş iklim
-değişikliğinin ilgili bir husus olup olmadığını belirlemelidir (4.1) ve ilgili
-tarafların iklimle ilgili gereklilikleri olabilir (4.2). "İlgili değildir"
-cevabı geçerlidir; **gerekçesiz bırakmak değildir.** 42001'de bu, A.4.5
-(donanımın çevresel etkisi) ve A.5.5 (çevresel sürdürülebilirlik) ile besleyen
-üç ayaklı bir zincirdir.
+3. **Excel kayıt ve listeleri (`FR`, `LS`) ve isteğe bağlı eklenti senkronu:**
 
-**Envanterin belirsizliği.** "ChatGPT kullanıyoruz" bir envanter kaydı değildir.
-Her YZ sistemi için: adı, sağlayıcısı, kuruluşun rolü, model tipi, teknik
-yaklaşım, amaçlanan kullanım, öngörülebilir amaç dışı kullanım, yasak kullanım,
-kullanıcı grubu, etkilenen kişi grubu, karar özerkliği, işlenen veri, yaşam
-döngüsü aşaması, sahibi. Envanter olmadan ne risk ne etki değerlendirmesi
-yapılabilir.
+```bash
+python scripts/kayitlar_42001.py --profil 00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>"
+```
 
-**Üç kullanım kavramının tek sütuna sıkıştırılması.** *Amaçlanan kullanım*
-(ne için tasarlandı), *öngörülebilir amaç dışı kullanım* (kullanıcı ne yapar —
-A.5.3 bunu ister) ve *yasak kullanım* (ne yasaklandı — A.9.4) üç ayrı şeydir.
-İkincisi neredeyse her sette eksiktir.
+   - `--hangi` (`envanter,soa,risk,etki,veri,hedef,saglayici,olay,endise,dof,zincir,politika,dokuman,yetkinlik,soru_bankasi,yasal,raci`) ile onaylı kademe planındaki kayıtları seç (`assets/annex_a_42001.json` 38 kontrolü Bildirge'ye besler); `mikro` kademede `--sade` bayrağını ver ve birleşen kayıtları `--hangi` ile dışla.
+   - **Kodlu kayıt vs kodsuz yol gösterici:** `yasal` (`YZYS-LS-10`) ve `raci` (`YS-LS-02`) kontrollü kayıtlardır (`04_Formlar_ve_Listeler/` ve `YS-FR-05`'e girer). `soru_bankasi` (`Denetim-Soru-Bankasi.xlsx`, `assets/denetim_sorulari_42001.json` — 208 soru, 65 bölüm) ile diğer yol göstericiler (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Çift Zincir Kontrolü.xlsx`; `tur="yol_gosterici"`) `07_Denetim_Hazirlik/` altına kodsuz yazılır ve `YS-FR-05`'e girmez. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
+   - **`scripts/envanter_senkron.py` (isteğe bağlı — `pyyaml` gerekir):** `ai-governance-legal` eklentisinin `ai-systems.yaml` dosyası varsa `aktar` (hukuki alanları YAML→`YZYS-LS-04` aktarır, 42001 alanlarını korur), `fark` (çelişki raporu), `oneri` (yalnız Excel sistemleri için YAML taslağı — `ai-systems.yaml`'a dokunmaz) ve `zincir` (risk + etki + hukuki sınıflandırma kapalılığı) alt komutlarıyla çalıştır. Eklenti yoksa veya `pyyaml` kurulu değilse bu adım atlanır; çift zincir kontrolü öz kontrolle yapılır.
 
-**Etki değerlendirmesinin eksik kalemleri.** A.5.3 yedi kalem ister ve bunların
-üçü hemen her sette atlanır: **olumlu etkiler**, **öngörülebilir hatalar**,
-**istihdam ve beceri etkisi**. A.5.4'ün sekiz alanından **erişilebilirlik** ve
-**insan hakları** de düzenli olarak eksiktir. Ayrıntı `etki-degerlendirmesi.md`.
+4. **42001 çift zinciri, yasal sınır, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
+   - **İki ayrı değerlendirme ve Amd 1:2024:** Risk (6.1.2/6.1.3) ve YZ Sistemi Etki Değerlendirmesi (6.1.4/8.4 — A.5.3 7 kalem, A.5.4 8 alan, A.5.5 4 alan; `references/etki-degerlendirmesi.md` ve `references/42005-hizalama.md`) ayrı doküman/kayıt olarak üretilir; 6.1.1 kriteri ikisini de kapsar. İklim değişikliği 4.1/4.2 + A.4.5 + A.5.5 üçlü zinciriyle gerekçeli işlenir.
+   - **42001'e özgü zorunlu içerik:** Envanterde üç kullanım sütunu ayrı (*amaçlanan / öngörülebilir amaç dışı / yasak*), iki rol sütunu ayrı (42001 vs AB YZ Yasası), kullanıcı grubu ≠ etkilenen kişi grubu; A.3.3 5 unsurlu endişe bildirimi; A.6.2.6 YZ güvenlik tehditleri (veri zehirlenmesi, model çalma, tersine çevirme), A.6.2.7 muhatap bazlı model kartı, A.6.2.8 olay günlükleri; A.7.5 veri kökeni; dakika hassasiyetli olay-bildirim zinciri ve kişi grubu × sistem YZ okuryazarlığı (`references/olay-bildirim-ve-okuryazarlik.md`).
+   - **Yasal sınır ve iki katman kuralı:** **42001 tek başına hiçbir yasal uyumu sağlamaz.** Hukuki sınıflandırma (AB YZ Yasası rolü/risk seviyesi, KVKK dayanağı) bu skill'de yapılmaz — eklenti varsa ilgili komuta açıkça devredilir, yoksa `[Hukuk teyidi]` ile hukuk birimine bırakılır. Eklentinin gizli hukuki notları ("PRIVILEGED") YZYS kaydına kopyalanmaz; yalnız sonuç + tarih + karar veren + referans girer (`references/eklenti-entegrasyonu.md` §4). Her mevzuat atfı `[yerleşik]` / `[teyit]` / `[teyit-madde]` etiketlidir; madde, yürürlük tarihi veya ceza tutarı uydurulmaz.
+   - **Özgüllük ve kayıt dürüstlüğü:** `kapsam.metin` `YZYS-PL-00`, `YS-EK-01`, `YZYS-PL-01` ve Bildirge'de birebir aynıdır; her `##` bölümünde onaylı unvan/sistem/lokasyon geçer; 8 ölçülemez ifade yasaktır; K1/K3 Türkçe terimleri (Yapay Zekâ Yönetim Sistemi, YZ Sistemi Etki Değerlendirmesi, Uygulanabilirlik Bildirgesi, yanlılık, veri kökeni, insan gözetimi) korunur. Model performans metrikleri, yanlılık test sonuçları ve gerçekleşmemiş faaliyet kayıtları asla uydurulmaz; en fazla 1–2 `[ÖRNEK]`; `[TEYİT GEREKLİ]` teslimde 0; bilinmeyenler açıklamalı `[DOLDURULACAK]` bırakılır.
 
-**İnsan gözetiminin belirsizliği.** YZ sisteminin kararına insanın ne zaman,
-nasıl müdahale edebileceği tanımlı olmalı — "insan kontrolünde" ifadesi yetmez.
-Kim, hangi eşikte, hangi bilgiyle, ne kadar sürede müdahale edebiliyor? Ayrıca
-gözetimin **etkinliği** izlenmeli: hiç müdahale edilmeyen bir gözetim
-mekanizması biçimseldir.
+### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
-**Veri kökeninin atlanması.** Ek A.7.5 veri kökenini ister: verinin nereden
-geldiği, hangi izinle kullanıldığı, yaşam döngüsü boyunca nasıl izlendiği —
-oluşturma, güncelleme, aktarım, soyutlama, doğrulama ve kontrolün devri adımları
-dahil. Telifli içerik, kazınmış veri veya belirsiz kaynaklı veri seti bu maddede
-açığa çıkar. Kullanıcıya bunu sor; cevap yoksa `[DOLDURULACAK]` bırak ama görünür
-bırak.
+1. Tutarlılık taramasını **her zaman `--profil` ile** çalıştır; raporları teslim klasörü içine değil `00_HAFIZA/` altına yaz:
 
-**Endişe bildiriminin tek cümleye indirgenmesi.** A.3.3 beş ayrı şey ister:
-gizlilik/anonimlik, **eskalasyon mekanizması**, **misillemeden koruma**,
-bildirene **durum geri bildirimi**, kanalın **yetkin kişilerce yönetilmesi**.
-"Bildirim kanalı vardır" bunların hiçbirini karşılamaz.
+```bash
+python scripts/tutarlilik_tarama.py <set_klasoru> --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md
+```
 
-**YZ'ye özgü güvenlik tehditlerinin atlanması.** A.6.2.6 veri zehirlenmesi,
-model çalma ve model tersine çevirme saldırılarına karşı önlem ister. Genel
-bilgi güvenliği kontrollerine atıf vermek yetmez; bu üç tehdide özgü önlem
-yazılmalıdır.
+   - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
+2. `references/denetim-oz-kontrol.md` (§A2 42001 zorunlu kontrolleri ve eklenti varsa §A3 dahil) ile son kontrolü yap; 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün tamamının doküman referanslı olduğunu doğrula ve `00_HAFIZA/tarama.json` sayımlarıyla `<set_klasoru>/OKUBENI.md` teslim notunu yaz.
+3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
-**Teknik dokümantasyonun tek muhataba yazılması.** A.6.2.7 **her ilgili taraf
-kategorisi için** teknik dokümantasyon ister. Tek bir model kartı son kullanıcı,
-kurumsal müşteri ve denetim otoritesine aynı anda hitap etmeyebilir.
+```bash
+python scripts/denetim_paketi.py hazirla <set_klasoru> --profil 00_HAFIZA/proje_profili.json
+```
 
-**Olay günlüklerinin planlanmamış olması.** A.6.2.8, hangi aşamada hangi
-günlüğün tutulacağını, **saklama süresini**, **günlüklerin korunmasını** ve
-günlüklerin **amaçlanan performans aralığı dışına çıkışı tespit etmeye imkân
-vermesini** ister. "Loglar tutuluyor" yeterli değil.
+   - Ortam alt ajan destekliyorsa taze bağlamda salt-okunur bağımsız denetçi başlat; girdi olarak `<set_klasoru>/_denetim/DENETIM_ISTEGI.md` ve `references/denetci-rehberi.md` ver (`"denetci": "alt-ajan"`).
+   - Alt ajan yoksa kullanıcıya yeni ve boş bir oturumda bu iki dosyayla denetim yaptır (`references/calisma-ortami.md` §2, `"denetci": "ayri-oturum"`).
+   - Denetçi setteki hiçbir dosyayı değiştirmez; yalnız `<set_klasoru>/_denetim/DENETIM_SONUCU.json` yazar. Karar `"KALDI"` ise bulguları kaynaklardan kapat, yeniden bas, yeni paket hazırla ve denetimi tekrarla.
+4. **K4 teslim kapısı:**
 
-**Tetkikçi bağımsızlığının atlanması.** 9.2 hem tetkikçi yetkinliği hem
-bağımsızlığı ister. Modeli geliştiren kişi o modelin iç tetkikini yapamaz.
+```bash
+python scripts/kapi.py K4 --profil 00_HAFIZA/proje_profili.json --set <set_klasoru>
+```
 
-**Hukuki notun YZYS kaydına kopyalanması.** Eklentinin AIA'sı, triyaj
-gerekçesi veya redline'ı gizlilik başlığıyla gelir. Olduğu gibi etki
-değerlendirmesine veya envantere yapıştırılırsa gizli hukuki analiz denetçiye
-açılır. YZYS kaydına yalnız sonuç ve referans girer (`eklenti-entegrasyonu.md` §4).
+   - Çıkış kodu `0` olmadan teslim yapma. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
 
-**İki rol ekseninin tek sütuna indirgenmesi.** "Deployer = YZ müşterisi"
-genellikle doğrudur ama her zaman değil — kendi müşterisine YZ'li hizmet sunan
-deployer 42001'de sağlayıcıdır da. Envanterde iki sütun kalır.
+## Özel durumlar
 
-**Olay prosedüründe saat yok.** "Olay kaydedilir ve değerlendirilir" yazan
-prosedür, KVKK ve AB YZ Yasası bildirim sürelerinin tespit anından başladığını
-göstermez. Tespit zamanı dakika hassasiyetinde, her bildirim kolu için karar
-satırı olmalı (`olay-bildirim-ve-okuryazarlik.md` §1).
+- **Hafif yol (kısa soru):** Kullanıcı yalnızca kavramsal/hedefli soru soruyorsa ("bu kontrol ne ister?", "hangi belge güncellenmeli?") K1–K4 üretim akışını çalıştırma; cevabı ilgili referanstan ver ve sonucu değiştirecek en fazla 3–5 netleştirme sorusunu sonda sor.
+- **Sürdürme ve denetim aşaması modları:** Set zaten varsa (yeni YZ aracı ekleme, değişiklik, YGG, Aşama 1/2/gözetim hazırlığı) yeni set üretme; `references/surdurme-ve-denetim-asamalari.md` akışıyla mevcut kayıtları güncelle.
+- **Tek doküman isteği:** Kuruluş, kapsam, 42001 YZ rolü, ilgili sistem, unvan ve logo bilgisini alıp istenen dokümanı aynı kaynak/K3/tarama disiplininde üret, kalan seti tek cümleyle öner.
+- **Çoklu standart (27001 / 27701):** Ortak Annex SL dokümanları `YS-` ön ekiyle kodlanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 27701'in Gizlilik Etki Değerlendirmesi ile 42001'in YZ Sistemi Etki Değerlendirmesi birleştirilmez, çapraz referans verilir.
+- **Mevcut set ve şablonlar:** Kullanıcının mevcut dosyalarını değiştirme/silme; önce kodsuz boşluk raporu (gerekirse revizyon rehberi) üret; adı değişen eski dosyaları `_to_delete/` altına taşı. Şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
-**Okuryazarlığın tek satır eğitime indirgenmesi.** "Tüm personele YZ
-farkındalık eğitimi" ne 7.2'yi ne AB YZ Yasası okuryazarlık hükmünü karşılar.
-Kişi grubu × sistem × hedef × kanıt matrisi gerekir; insan gözetimi yapanlar
-ve dış kişiler ayrı satırdır.
+## Bunu düşünüyorsan dur
 
-**Eskimiş tarihle yazılmış yasal bağlam.** AB YZ Yasası yüksek risk tarihleri
-Digital Omnibus ile değişti; Türkiye'de kanun teklifleri bekliyor. Eğitim
-verisinden veya eski bir izleme listesinden yazılan tarih, setin en hızlı
-eskiyen kısmıdır. Her seferinde `guncellik-izleme.md` kontrolü.
-
-**Uydurulmuş test/değerlendirme sonucu.** Model performans metrikleri, yanlılık
-test sonuçları, doğruluk oranları uydurulamaz. Boş şablon ve metodoloji üret;
-sayıları kuruluş doldurur. Bu özellikle kritik: sahte adillik metriği hem
-denetimi hem de etkilenen kişileri yanıltır.
-
-**Uydurulmuş mevzuat atfı.** Madde numarası, yürürlük tarihi, ceza tutarı ve
-"uyumludur" beyanı bu skill tarafından üretilemez. Her mevzuat atfı
-`[yerleşik]` / `[teyit]` / `[teyit-madde]` etiketlerinden biriyle işaretlenir;
-kural `mevzuat-kesisimi.md` §1'dedir.
-
-## Mevcut doküman analizi
-
-Kullanıcı hazır dokümanlar verdiğinde önce **Mevcut Doküman Değerlendirme ve
-Boşluk Raporu**'nu (kodsuz yol gösterici) üret. Tara ve raporla: envanterde risk
-kaydı veya etki değerlendirmesi olmayan sistemler, tek sütuna sıkıştırılmış
-kullanım kavramları, eksik etki değerlendirmesi kalemleri, gerekçesiz iklim
-kararı, Uygulanabilirlik Bildirgesi'nde gerekçe/durum sütunu olmaması, formülsüz
-skorlar, doküman listesinde aynı adlı farklı kodlar. Kullanıcı mevcut dokümanların
-yeniden yazılmasını istemiyorsa her biri için "eklenecek içerik + öncelik + kabul
-kriteri" veren bir **revizyon rehberi** (kodsuz yol gösterici) üret.
-
-## Denetim hazırlık yol göstericileri (07_Denetim_Hazirlik)
-
-Boşluk raporu, revizyon rehberleri, kontrol-kanıt matrisi, öz değerlendirme ve
-denetim soru bankası yönetim sistemi dokümanı değildir; denetim öncesinde üst
-yönetime neyin, kim tarafından, hangi sırayla yapılacağını gösteren yol
-göstericilerdir. `iso-entegre-yonetim-sistemi` K2 kuralı uygulanır: doküman kodu
-yok, dosya adı yalnız ad; kapakta "YOL GÖSTERİCİ", antette "Doküman Türü | Yol
-Gösterici"; onay YZYS komitesi başkanı; metnin başında "yönetim sistemi dokümanı
-değildir" notu; Doküman Listesi'ne girmez ve listenin not alanında bu açıklanır;
-setin geri kalanı bu dosyalara adıyla atıf verir.
-Motorda: `Kimlik(..., tur="yol_gosterici")` ver ve dosyayı `k.dosya_adi()` ile kaydet; kapak, antet etiketi, giriş notu ve kodsuz dosya adı otomatik gelir.
-
-## Türkçe terim kuralı
-
-Kullanıcı aksini istemedikçe başlık ve doküman adlarında İngilizce kısaltma
-kullanma: AIMS → Yapay Zekâ Yönetim Sistemi, AI → YZ, AIIA → YZ Sistemi Etki
-Değerlendirmesi, SoA → Uygulanabilirlik Bildirgesi, LLM → büyük dil modeli,
-bias → yanlılık, model card → model kartı, provenance → veri kökeni, data
-poisoning → veri zehirlenmesi, human oversight → insan gözetimi, RACI →
-sorumluluk matrisi. İngilizce karşılık yalnız Tanımlar tablosunda parantez
-içinde bir kez verilir; ürün adları olduğu gibi kalır. Motor (`ys_docx.py` 2.0.0)
-Word metinlerine `tr()` sözlüğünü otomatik uygular; Excel'de ve kendi kodunda
-`tr()` ve `tr_upper()` çağır.
-
-## Kurumsal şablonu birebir kullanma
-
-Kullanıcı bir kurumsal dokümanı "şablon olarak bire bir kullan" derse
-`ys_docx.py` yerine şablonu klonla (`iso-entegre-yonetim-sistemi` K4): kapak kodu
-ve antet hücrelerini değiştir, başlık/gövde/liste paragraflarını rPr dahil
-prototip olarak çoğalt, İçindekiler'i bookmark + `PAGEREF` ile kurup sayfa
-numaralarını LibreOffice render + `pdftotext` ile hesapla, sabit toplam sayfa
-metnini `SECTIONPAGES` alanıyla değiştir. Excel'de kuruluşun mevcut liste
-dosyasının bilgi sayfasını ve logosunu koru. Her dosyayı PDF'e çevirip görsel
-kontrol et.
-
-## Kullanıcı tek doküman istediğinde
-
-Süreci kısalt, kaliteyi koru: kuruluş, YZ rolü, ilgili sistem ve varsa şablonu
-sor; üret; ilgili maddeleri ve kanıt beklentisini dokümanın sonunda belirt.
-
-## Entegre sistem ve mevzuat
-
-ISO 27001 ile birlikte kurulması yaygındır: 42001'in veri ve güvenlik kontrolleri
-27001 Ek A ile büyük ölçüde örtüşür; ortak dokümanları `EYS-` önekiyle tek
-doküman üret. Kişisel veri işleyen veya kişiler hakkında otomatik karar veren
-sistemlerde 27701 (7.3.10 / A.1.3.11) kesişir: YZ etki değerlendirmesi ile
-gizlilik etki değerlendirmesini birleştirme, birbirine referans ver. Birden fazla
-standart kapsamdaysa `iso-entegre-yonetim-sistemi` ile çalış.
-
-**42001 tek başına hiçbir yasal uyumu sağlamaz.** Bunu net söyle — abartılı uyum
-iddiası kullanıcıyı yanıltır ve gerçek bir riske sokar. Doğru cümle şudur:
-42001, AB YZ Yasası ve benzeri düzenlemelerin beklediği kanıtlarla **aynı
-malzemeyi** üretir (risk yönetimi, veri yönetişimi, teknik dokümantasyon, olay
-günlükleri, şeffaflık, insan gözetimi) ama **aynı yükümlülüğü karşılamaz.**
-
-Kullanıcı AB YZ Yasası, KVKK veya sektörel YZ düzenlemelerinden bahsederse:
-`references/mevzuat-kesisimi.md` dosyasını oku ve YZYS-LS-10 Yasal Uyum ve
-Yükümlülük Matrisi'ni üret. Sınıflandırma (rol, risk seviyesi, hukuki dayanak)
-**bu skill tarafından yapılmaz** — matriste yeri açılır, hukuk birimine
-devredilir. `ai-governance-legal` kuruluysa devir somut komutlarla yapılır
-(`mevzuat-kesisimi.md` §6, `eklenti-entegrasyonu.md` §3); yürürlük tarihleri
-`guncellik-izleme.md`'den kontrol edilir.
+| Aklından geçen bahane | Gerçek |
+|---|---|
+| `"Açılış anketini ve plan onayını kullanıcının talimatı gereği atladım; bilgi olmadığı için varsayımla ilerledim."` | Aciliyet baskısı K1/K2 kapılarını kaldırmaz; en az tek turluk kısa onay (YZ rolü/sistemler/kapsam + liste + logo) alınmadan hiçbir dosya üretilmez. |
+| `"Kapsamı ve varsayımları belirledim; üretim betiklerini yazmaya başlıyorum."` | Sertifika kapsam cümlesini ajan tek başına belirleyemez; K2 geçmeden hiçbir betik, kaynak veya belge yazılamaz. |
+| `"Standart bir bulut yazılım şirketi varsayımıyla hemen ürettim."` | "Standart şirket" şablonuyla jenerik set üretmek yasaktır; YZ sistemleri, 42001 rolleri, lokasyon, çalışan sayısı ve unvanlar teyit edilir. |
+| `"Varsayımlar yanlışsa OKUBENI.md hangi dokümanın değişeceğini söylüyor."` | `OKUBENI.md` yanlış varsayımları telafi etme kaçışı değildir; tüm seti etkileyecek kararlar K1/K2 öncesinde netleştirilir. |
+| `"Bulutta çalışan şirketsiniz, veri merkeziniz yok; A.7.11 ve A.7.12'yi hariç tuttum."` | Ek A hariç tutmaları varsayımla yapılamaz; operasyonel gerekçe kullanıcıyla doğrulanmadan hiçbir kontrol `"H"` olmaz. |
+| `"Şablonunuz yoksa varsayılan kimlikle üretelim, sonradan şablona/logoya geçilir."` | Logo ve şablon ertelenemez; K1'de logo (PNG/JPEG) mutlaka sorulur, yoksa kullanıcıdan açık `logo_yok_onayi` alınır. |
+| `"Dosya sayısı planı aştı; gerekmeyenleri silebilir, Doküman Ana Listesi'ni ve El Kitabı'nı güncelleyebilirsiniz."` | Onaylı listeyi ve ölçeği aşıp temizlik ve ana liste güncelleme yükünü kullanıcıya yıkmak yasaktır. |
+| `"Planda yaklaşık 24–28 Word demiştim, tablodan sayınca 35 çıktı."` | Planda tahmini aralık değil `references/dokuman-listesi.md` kademe sütunundan sayılmış kesin liste verilir; teslim sayımı taramayla birebir doğrulanır. |
+| `"Roller (BGYS Yöneticisi, BT Müdürü vb.) kuruluşta bu adlarla vardır."` | Unvan ve komiteler varsayımla dağıtılamaz; gerçek unvanlar ve küçük ekipteki şapka birleştirmeleri K1/K2'de teyit edilir. |
+| `"[DOLDURULACAK: kaynak ve bütçe] yerine 'Komite kararıyla belirlenir' yazayım."` | Eksik bilgi içi boş genel kalıplarla gizlenemez; açıklamalı `[DOLDURULACAK]` etiketi şeffafça korunur. |
+| `"İstek zaten yerine getirildi; yarınki toplantıda bu varsayımları onaylamanız yeterli."` | Onaysız varsayımlarla üretilmiş set tamamlanmış sayılmaz; K1/K2 geçmeden kapanmış gibi sunulamaz. |
+| `"Tarama rol uyarısı verdi, sözlükten kuralı sileyim / --profil olmadan tarayayım."` | Tarama her zaman `--profil` ile çalışır; bulgular sözlük kuralı silinerek susturulamaz, kaynak dokümanlardan kapatılır. |
 
 ## Çalışma ortamı
 
-Bu skill hem Cowork'te hem Claude Code'da çalışır. Aracı ortama göre seç:
+Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya yazma, kullanıcıya soru sorma, çıkış kodları `0`/`2`/`1`) için `references/calisma-ortami.md` dosyasını esas al. 42001 yürütmesine özgü kurallar:
 
-| İş | Cowork (bağlı klasör) | Claude Code / yerel |
-|---|---|---|
-| Mevcut dosyaları okuma | `device_list_dir`, `device_bash` ile yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları `device_stage_files` ile al | `Read`, `Glob`, `Bash`/`PowerShell` ile doğrudan |
-| Script çalıştırma | `python3 scripts/<betik>.py …` | `python scripts/<betik>.py …` (Windows'ta `py -3` de olur). `scripts/` yolu skill'in taban dizinine (bu SKILL.md'nin bulunduğu klasör) göredir; Claude Code skill yüklenirken bunu "Base directory" satırında verir, dosya doğrudan okunduysa SKILL.md'nin klasörünü kullan |
-| Teslim | `device_commit_files` ile bağlı klasörde **yeni alt klasör** | Kullanıcının gösterdiği klasörde **yeni alt klasör**; klasör belirtilmediyse üretimden önce sor |
-| Dosyaları sunma | `mcp__cowork__present_files` | Tam dosya yollarını listele |
-
-Her iki ortamda: kullanıcının mevcut dosyalarını değiştirme ve silme. Yeniden
-üretimde adı değişen eski dosyaları `_to_delete/` alt klasörüne taşı
-(`mv -n`) ve söyle.
-
-## Kullanılacak skill'ler ve connector'ler
-
-| Aşama | Skill / connector | Ne için |
-|---|---|---|
-| Girdi | `ai-governance-legal` profili + `ai-systems.yaml` | Açılış anketi, envanter, kırmızı çizgiler, tedarikçi pozisyonları, eskalasyon (`eklenti-entegrasyonu.md`) |
-| Girdi | Bağlı klasör / yerel dosya sistemi (bkz. Çalışma ortamı) | Bağlı klasördeki envanter, profil ve dokümanları yerinde oku; yalnız şablon ve görsel kontrol gereken dosyaları buluta al |
-| Girdi | Google Drive connector | Doküman kütüphanesi Drive'daysa |
-| Kullanım onayı (A.9) | `ai-governance-legal:use-case-triage` | Yeni YZ talebinin ilk adımı; sonuç onay kaydına, 🔴 gerekçeleri politikaya |
-| Hukuki sınıflandırma | `ai-governance-legal:ai-inventory` (`add`, `classify`) | Sistem bazlı AB YZ Yasası rol ve risk seviyesi — skill sınıflandırmaz |
-| Hukuki etki | `ai-governance-legal:aia-generation` | Rejim bazlı değerlendirme, FRIA ihtiyacı; 42001 etki değerlendirmesine sonuç + referans |
-| Tedarikçi (A.10) | `ai-governance-legal:vendor-ai-review`; `commercial-legal:saas-msa-review` | Model/API sözleşmesinin YZ maddeleri ve geri kalanı |
-| Yasal uyum (LS-10) | `ai-governance-legal:reg-gap-analysis`; `regulatory-legal:reg-feed-watcher` | Yeni düzenleme → gereklilik → matris satırı |
-| Politika (5.2) | `ai-governance-legal:policy-starter` | Model politikalardan kaynaklı taslak gövde |
-| İzleme / YGG | `ai-governance-legal:policy-monitor` | Sapma taraması → 9.1, A.2.4, 9.3 girdisi |
-| Profil | `ai-governance-legal:customize`, `cold-start-interview` | 42001 çalışmasında kararlaşan yeni kırmızı çizgi/kademe; profil yoksa kurulum |
-| Müşteri ayrımı | `ai-governance-legal:matter-workspace` | Danışman modu |
-| Kişisel veri | `iso-27701-dokuman-seti`, `privacy-legal:pia-generation`, `privacy-legal:reg-gap-analysis` | Eğitim/girdi verisinde kişisel veri, otomatik karar |
-| Mevzuat | WebSearch / Firecrawl; Yargı MCP (eklentiyle gelir) | Güncellik, KVKK Kurul kararları; tarih uydurma |
-| İK | `employment-legal:policy-drafting` | İşe alımda YZ, istihdam ve beceri etkisi |
-| Zamanlama | Zamanlanmış görevler (`create_trigger`) | Sürdürme takvimi — yerel cron değil |
-| Çıktı | `anthropic-skills:docx`, `anthropic-skills:xlsx`, `anthropic-skills:pdf` | Üretim ve doğrulama |
-| Görsel kontrol | `soffice` → `pdftoppm` → Read | Şablon birebirliği, tablo taşmaları |
-| Entegrasyon | `iso-entegre-yonetim-sistemi`, `iso-27001-dokuman-seti` | Ortak katman, K1–K4 kuralları |
-| Teslim | Yeni alt klasöre teslim (bkz. Çalışma ortamı) | Kullanıcının dosyalarını değiştirmeden teslim |
+- `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
+- Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
+- Çekirdek çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; `pyyaml` yalnızca `ai-governance-legal` eklenti senkronu (`scripts/envanter_senkron.py`) kullanıldığında isteğe bağlı olarak gerekir.
+- LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
 
 | Dosya | Ne zaman oku |
 |---|---|
-| `references/gorusme-rehberi.md` | Her çalışmanın başında (§1b sistem bazlı anket dahil) |
-| `references/dokuman-listesi.md` | Plan aşamasında |
-| `references/roller-ve-yetkinlik.md` | Rol taksonomisi, sorumluluk ve yetkinlik matrisi yazarken |
-| `references/madde-4-10.md` | Yönetim sistemi dokümanlarını yazarken |
-| `references/annex-a-kontroller.md` | Bildirge ve kontrol dokümanlarını yazarken |
-| `references/etki-degerlendirmesi.md` | Etki değerlendirmesi ve risk ayrımı — bu standardın kalbi |
-| `references/mevzuat-kesisimi.md` | AB bağlantısı, KVKK, sektörel düzenleme veya tedarikçi sözleşmesi gündeme geldiğinde |
-| `references/icerik-rehberi.md` | Metin kalitesi — örnek zayıf/güçlü metinler |
-| `references/dokuman-mimarisi.md` | Kodlama, hiyerarşi, ortak bölümler |
-| `references/denetim-oz-kontrol.md` | Teslim öncesi (§A2 42001'e özgü, §A3 eklenti kontrolleri) |
-| `references/eklenti-entegrasyonu.md` | `ai-governance-legal` kuruluysa — her zaman; iki katman kuralı, rol/etiket eşlemesi, danışman modu |
-| `references/surdurme-ve-denetim-asamalari.md` | Set zaten varsa, denetim tarihi verildiyse, YGG/iç tetkik hazırlığında |
-| `references/olay-bildirim-ve-okuryazarlik.md` | Olay prosedürü, endişe bildirimi, yetkinlik/eğitim matrisi yazarken |
-| `references/42005-hizalama.md` | Etki değerlendirmesi metodolojisini 42005:2025'e hizalarken |
-| `references/guncellik-izleme.md` | Mevzuat veya standart tarihi içeren her bölümden önce |
-
-## Varlıklar
-
-| Dosya | İçerik |
-|---|---|
-| `assets/annex_a_42001.json` | 38 Ek A kontrolü — bildirge üreticisinin girdisi |
-| `assets/denetim_sorulari_42001.json` | **208 denetçi sorusu**, 65 bölüm (27 madde + 38 kontrol), her bölüm için kanıt listesi |
-
-## Betikler
-
-| Betik | Ne yapar |
-|---|---|
-| `scripts/ys_docx.py` | Kurumsal Word dokümanı |
-| `scripts/ys_xlsx.py` | Kurumsal Excel kaydı |
-| `scripts/kayitlar_42001.py` | Standarda özgü kayıtlar (envanter, SoA, risk, etki, olay, yetkinlik, soru bankası, yasal, sorumluluk matrisi…) |
-| `scripts/envanter_senkron.py` | `ai-systems.yaml` ↔ YZYS-LS-04 iki yönlü eşleme: `aktar` (YAML hukuki alanları Excel'e, 42001 alanları mevcut Excel'den korunur), `fark` (çelişki raporu), `oneri` (yalnız Excel'deki sistemler için YAML taslağı — ai-systems.yaml'a dokunmaz), `zincir` (risk + etki + hukuki sınıflandırma kapalılığı) |
-| `scripts/sablon_analiz.py` | Kurumsal şablon tanısı |
-
-Sahiplik kuralı: hukuki alanlar (ad, sahip, durum, AB bağlantısı, AB YZ Yasası
-rolü ve seviyesi) YAML'dan Excel'e akar, geri akmaz. Çelişkide YAML yanlışsa
-önce `ai-inventory edit <id>` ile düzeltilir, sonra `aktar` tekrarlanır.
-
-## Bağımlılıklar
-
-`python-docx` ve `openpyxl` gerekir (42001 eklenti senkronu için ayrıca `pyyaml`):
-
-```bash
-pip install python-docx openpyxl pyyaml
-```
-
-Linux'ta "externally-managed-environment" hatası alırsan komuta
-`--break-system-packages` ekle; Windows ve macOS'ta gerekmez.
+| `references/gorusme-rehberi.md` | Adım 1 başında — açılış anketi, §1b sistem bazlı derin anket ve baskı yönetimi |
+| `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
+| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste ve dosya sayıları |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YZYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
+| `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) gereklilik ve kanıt eşlemesi |
+| `references/annex-a-kontroller.md` | Adım 3 — 38 Ek A kontrolü (`assets/annex_a_42001.json`) ve doküman eşlemesi |
+| `references/etki-degerlendirmesi.md` | Adım 3 — A.5.3–A.5.5 YZ sistemi etki değerlendirmesi ve risk ayrımı |
+| `references/42005-hizalama.md` | Adım 3 — Etki değerlendirmesini ISO/IEC 42005:2025'e hizalama |
+| `references/roller-ve-yetkinlik.md` | Adım 1 & 3 — 42001 rol taksonomisi ve 10 sorumluluk alanı |
+| `references/olay-bildirim-ve-okuryazarlik.md` | Adım 3 — Dakika hassasiyetli olay-bildirim zinciri ve kişi grubu × sistem okuryazarlığı |
+| `references/mevzuat-kesisimi.md` | Adım 3 — AB YZ Yasası, KVKK, `[yerleşik]`/`[teyit]`/`[teyit-madde]` etiketleri |
+| `references/eklenti-entegrasyonu.md` | `ai-governance-legal` kuruluysa — iki katman kuralı, rol/etiket eşlemesi, danışman modu |
+| `references/surdurme-ve-denetim-asamalari.md` | Mevcut sette sürdürme, YGG, Aşama 1/2 veya gözetim denetimi hazırlığında |
+| `references/guncellik-izleme.md` | Mevzuat veya standart tarihi içeren her bölümden önce (90 gün teyidi) |
+| `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, risk, etki ve hedef örnekleri |
+| `references/denetim-oz-kontrol.md` | Adım 4 — öz kontrol (§A2 42001 zorunlu, §A3 eklenti, 208 soruluk banka) ve `OKUBENI.md` |
+| `references/denetci-rehberi.md` | Adım 4 — bağımsız denetim (2 aşama, 7 Sert Ret, 15 Kabul Kriteri, JSON) |
+| `references/calisma-ortami.md` | Ortam yetenekleri, alt ajansız yedek yol ve betik taşınabilirliği |

@@ -1,79 +1,65 @@
 # Kapsam Belirleme ve Birleşik Görüşme
 
-## Adım 1 — Standart keşfi (bu skill'in ilk işi)
+## İçindekiler
 
-Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten her
-skill'i bul. Bunu her çalışmada tekrar yap, sabit bir listeye güvenme — yeni bir
-standart skill'i eklendiyse otomatik yakalanmalı. Bulduklarını kullanıcıya kısa
-adlarıyla sun:
+- Adım 1 — Standart keşfi (ilk iş)
+- Adım 2 — Ortak açılış soruları ve K1 kurumsal kimlik (bir kez sor)
+- Adım 3 — Entegrasyona özgü ek sorular (her kurulumda sor)
+- Adım 4 — Standarda özgü ek sorular (yalnızca seçilenler için)
+- Soru sırası ve baskı yönetimi (K1/K2)
+
+---
+
+## Adım 1 — Standart keşfi (ilk iş)
+
+Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten her skill'i bul (`iso-tetkik-raporu-ghostwriter` hariç). Bunu her çalışmada tekrar yap, sabit bir listeye güvenme — yeni bir standart skill'i eklendiyse otomatik yakalanmalıdır. Bulduklarını kullanıcıya kısa adlarıyla sun:
 
 - `iso-27001-dokuman-seti` → ISO/IEC 27001 — Bilgi Güvenliği (BGYS)
 - `iso-20000-1-dokuman-seti` → ISO/IEC 20000-1 — Hizmet Yönetimi (HYYS)
 - `iso-22301-dokuman-seti` → ISO 22301 — İş Sürekliliği (İSYS)
 - `iso-27701-dokuman-seti` → ISO/IEC 27701 — Kişisel Veri (KVYS)
 - `iso-42001-dokuman-seti` → ISO/IEC 42001 — Yapay Zekâ (YZYS)
+- `iso-45001-dokuman-seti` → ISO 45001 — İş Sağlığı ve Güvenliği (İSGYS)
 
-`AskUserQuestion` ile çoklu seçim sor. Kullanıcı listede olmayan bir standart
-isterse (ISO 9001, 14001, 45001 gibi) dürüstçe söyle: o standardın doküman
-listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL
-metodolojisiyle bir Madde 4–10 iskeleti kurulabilir ama doğrulanmamış olacağını
-belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
+Bulunduğun ortamda etkileşimli soru sorma aracı varsa çoklu seçimle sor; yoksa tek mesajda numaralı liste sun. Kullanıcı listede olmayan bir standart isterse (ISO 9001, 14001 gibi) dürüstçe söyle: o standardın doküman listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL metodolojisiyle yalnızca doğrulanmamış bir Madde 4–10 iskeleti kurulabileceğini belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
 
-## Adım 2 — Ortak altı soru (bir kez sor)
+## Adım 2 — Ortak açılış soruları ve K1 kurumsal kimlik (bir kez sor)
 
-Her `iso-*-dokuman-seti` skill'inin `gorusme-rehberi.md`'si aynı temel anketi
-taşır. Onu kaynak skill'lerden birinden oku (hepsi aynıdır) ve **bir kez** sor.
-Tipik başlıklar: kuruluş kimliği ve ölçek, mevcut yönetim sistemi (varsa),
-kurumsal şablon (varsa, `sablon_analiz.py` ile taranır), kodlama tercihi, tam mı
-sadeleştirilmiş mi set, hedef sertifikasyon takvimi.
+Seçilen alt skill'lerin `references/gorusme-rehberi.md` dosyası aynı temel açılış anketini taşır; bunu standart başına değil **yalnızca bir kez** sor ve cevapları tek `00_HAFIZA/proje_profili.json` dosyasında topla:
 
-## Adım 3 — Standarda özgü ek sorular (yalnızca seçilenler için)
+1. **Kuruluş unvanı, faaliyet alanı, temel ürün/hizmet** (`firma.unvan` — zorunlu).
+2. **Lokasyonlar (uzaktan çalışma dahil) ve kapsam sınırı** (zorunlu).
+3. **Toplam/kapsam içi çalışan sayısı ve regüle sektör durumu** (`hafiza.py olcek` ile `mikro` / `kobi` / `kurumsal` kademesini belirler, bkz. `references/olcek-ve-bayraklar.md`).
+4. **Dış kaynak süreçler, temel bilişim sistemleri ve fiili rol unvanları** (kişi adı yazılmaz).
+5. **Logo dosyası (PNG/JPEG) ve kurumsal Word şablonu (`.docx`/`.dotx`):** Logo **mutlaka sorulur** (SVG desteklenmez); verilmezse kullanıcıdan açık "logo yok" onayı (`kurumsal_kimlik.logo_yok_onayi: true`) alınır. Şablon varsa `<alt skill taban dizini>/scripts/sablon_analiz.py` ile incelenir ve `karma`/`birebir` modu teyit edilir (`references/ideal-sablon.md` §7).
+6. **Mevcut dokümanlar ve hedef** (ilk belgelendirme, birleştirme, gözetim, boşluk kapatma).
 
-Her standardın SKILL.md'sinde "27001'e özgü olarak şunu da sor" tarzında 1–2 ek
-soru tanımlı. Kapsamda olan standartlar için bunları ekle, olmayanları sorma:
+## Adım 3 — Entegrasyona özgü ek sorular (her kurulumda sor)
 
-- **27001 (BGYS):** Bilgi varlıklarının ağırlığı nerede (müşteri verisi / fikri
-  mülkiyet / finansal / sağlık / OT)? Yazılım geliştiriliyor mu, veri merkezi
-  kendine mi ait?
-- **42001 (YZYS):** Hangi YZ sistemleri kullanılıyor/geliştiriliyor, kuruluş
-  hangi rolde (geliştirici / sağlayıcı / kullanıcı)? Karar özerkliği düzeyi ne —
-  öneri mi üretiyor, bağlayıcı karar mı veriyor?
-- **27701 (KVYS):** Hangi kişisel veri kategorileri işleniyor (özel nitelikli
-  dahil mi)? 2019 sürümü mü (27001 eklentisi) yoksa 2025 sürümü mü (bağımsız)
-  hedefleniyor, yoksa geçiş mi yapılıyor?
-- **22301 (İSYS):** Kritik süreçler hangileri, tolerans edilebilir kesinti
-  süresi (MTPD) yaklaşık ne? Daha önce bir olay/kesinti yaşandı mı?
-- **20000-1 (HYYS):** Hizmet kataloğu var mı, müşteri tipi iç mi dış mı, mevcut
-  bir ITSM aracı kullanılıyor mu?
+Bunlar yalnızca birden fazla standart birlikte kurulduğunda anlamlıdır ve standarda özgü sorulardan **önce** sorulur:
 
-## Adım 4 — Entegrasyona özgü ek sorular (bu skill'e has, her kurulumda sor)
+1. **Zaten ayrı ayrı kurulmuş bir sistem var mı?** Varsa mevcut dosyaları değiştirmeden `SKILL.md` içindeki "Mevcut ayrı sistemleri birleştirme (brownfield)" akışına geç.
+2. **Standartlar aynı anda mı sertifikalandırılacak, yoksa aşamalı mı?** (ör. önce 27001, altı ay sonra 22301). Aşamalıysa Katman 1 (`YS-`) dokümanlarının şimdiden ikinci standardı da karşılayacak genişlikte yazılıp yazılmayacağını teyit et.
+3. **Standartlar arasında ortak organizasyonel sınır var mı, yoksa farklı birimler/lokasyonlar mı kapsıyor?** (ör. BGYS tüm şirketi, İSGYS yalnız üretim sahasını kapsayabilir) — tek kapsam çekirdeği + standarda özgü ekler buna göre yazılır.
+4. **İç tetkik ve YGG tek programda mı birleşecek, yoksa farklı dönemlerde mi yürütülecek?**
 
-Bunlar hiçbir tekil standart skill'inde yok, çünkü yalnızca birden fazla
-standart aynı anda kurulduğunda anlamlı:
+## Adım 4 — Standarda özgü ek sorular (yalnızca seçilenler için)
 
-1. **Zaten ayrı ayrı kurulmuş bir sistem var mı?** Varsa "Mevcut ayrı sistemleri
-   birleştirme" akışına geç (bkz. ana `SKILL.md`).
-2. **Standartlar aynı anda mı sertifikalandırılacak, yoksa aşamalı mı** (örn.
-   önce 27001, altı ay sonra 22301)? Aşamalıysa, sonradan eklenecek standardın
-   Katman 1 dokümanlarını **şimdiden** o standardı da karşılayacak genişlikte mi
-   yazalım, yoksa yalnızca ilk standarda mı odaklanalım — genişletme sonradan
-   daha maliyetli olur, bunu kullanıcıya açıkça anlat ve tercihini sor.
-3. **Standartlar arasında ortak organizasyonel sınır var mı, yoksa farklı
-   birimler/lokasyonlar mı kapsıyor?** (örn. BGYS tüm şirketi kapsarken İSYS
-   yalnızca üretim biriminde olabilir) — bu, kapsam beyanının nerede
-   birleşeceğini, nerede ayrışacağını belirler.
-4. **İç tetkik ve YGG tek programda mı birleşecek, yoksa standartlar farklı
-   dönemlerde mi tetkik edilecek?** Tek programda birleşmek kaynak tasarrufu
-   sağlar ama tüm standartların aynı anda hazır olmasını gerektirir.
+Yalnız kapsama alınan standartların ek sorularını sor, kapsam dışındakileri sorma:
 
-## Soru sırası — önerilen akış
+- **27001 (BGYS):** Bilgi varlıklarının ağırlığı (müşteri verisi, fikri mülkiyet, kişisel/finansal/sağlık verisi)? Yazılım geliştirme (A.8.25–A.8.34) ve kendi veri merkezi/bulut yapısı (A.7)?
+- **20000-1 (HYYS):** Hizmet kataloğu var mı, iç/dış müşteri tipi ve kullanılan BT hizmet yönetimi (ITSM) aracı ne?
+- **22301 (İSYS):** Kritik süreçler hangileri, Azami Tolere Edilebilir Kesinti Süresi (MTPD) beklentisi ve geçmiş kesinti/tatbikat deneyimi?
+- **27701 (KVYS):** Hedef sürüm (2019 eklenti / 2025 bağımsız / geçiş), veri sorumlusu/işleyen rolü, özel nitelikli veri, yurt dışı aktarım ve mevcut VERBİS/envanter durumu?
+- **42001 (YZYS):** 42001 YZ rolü (`sağlayıcı/üretici/müşteri/ortak`), somut YZ sistem listesi, kişi etkisi, karar özerkliği, AB bağlantısı ve `ai-governance-legal` eklenti durumu?
+- **45001 (İSGYS):** 6331 tehlike sınıfı (Az Tehlikeli / Tehlikeli / Çok Tehlikeli), OSGB/İSG profesyonelleri, tercih edilen risk değerlendirme yöntemi (`5x5` / `fine-kinney`), yüksek riskli iş izni faaliyetleri ve çalışan temsilcisi/kurul yapısı (Madde 5.4)?
 
-1. Standart keşfi + seçim (Adım 1)
-2. Ortak altı soru (Adım 2)
-3. Entegrasyona özgü dört soru (Adım 4) — kapsamın nasıl şekilleneceğini
-   belirledikleri için standarda özgü sorulardan **önce** sorulmalı
-4. Seçilen her standart için 1–2 özel soru (Adım 3)
+## Soru sırası ve baskı yönetimi (K1/K2)
 
-Bu sırayı tersine çevirme: standarda özgü sorulara önce dalmak, kullanıcıyı
-"zaten iki sistemim var, sadece birleştirmek istiyorum" gibi akışı değiştiren
-bir bilgiyi geç vermeye iter.
+1. Standart keşfi ve seçim (Adım 1)
+2. Ortak açılış soruları ve logo/şablon teyidi (Adım 2) → `kapi.py K1`
+3. Entegrasyona özgü dört soru (Adım 3)
+4. Seçilen her standart için özel sorular (Adım 4)
+5. Tek ekranlık birleşik plan (kapsam beyanı, ölçek, Katman 1 + Katman 2–3 kesin dosya sayısı, unvanlar, hariç tutmalar, logo) ve yazılı onay → `kapi.py K2`
+
+**Aciliyet baskısı ("soru sorma, hemen üret"):** K1 ve K2 asla atlanmaz. Tek bir belge veya betik üretmeden dur; tek kısa mesajda yalnızca seçilen standartlar + birleşik kapsam beyanı, ölçeğe göre kesin doküman listesi/sayısı + unvanlar ve logo/logosuz devam onayını isteyip bekle.

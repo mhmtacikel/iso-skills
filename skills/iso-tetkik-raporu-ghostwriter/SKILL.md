@@ -53,7 +53,7 @@ arasında açık bir sapma görüyorsan (prosedür X diyor, kayıt X'i göstermi
 SoA'da uygulanabilir kontrol için kayıt yok) bunu olası uygunsuzluk olarak
 işaretle ve sor.
 
-Tüm soruları **tek mesajda**, numaralı ve kısa sor (`AskUserQuestion` varsa
+Tüm soruları **tek mesajda**, numaralı ve kısa sor (etkileşimli soru sorma aracın varsa
 onunla; seçenekli sorular tetkikçinin yükünü azaltır). Her olası uygunsuzluk
 için taslak bulgu metnini de soruya koy ki tetkikçi yalnız onaylasın veya
 düzeltsin:

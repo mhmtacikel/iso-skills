@@ -14,7 +14,7 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Skill ve motor dogrulamasi
         # Gecici bayrak: Gorev 11 sonunda kaldirilacak
-        run: python _ortak/dogrula.py --skill-kontrolleri-atla
+        run: python _ortak/dogrula.py
       - name: Birim ve entegrasyon testleri
         run: python -m pytest -q
       - name: Kayit uretecleri calisiyor mu

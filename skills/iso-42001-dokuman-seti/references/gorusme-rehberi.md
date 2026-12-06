@@ -2,59 +2,53 @@
 
 ## İçindekiler
 
-- 1. Açılış anketi (her zaman, üretimden önce)
+- 1. Açılış anketi (K1 öncesi, her zaman)
 - 1b. Sistem bazlı derin anket (yalnızca kapsamdaki YZ sistemleri için)
   - Veri tarafı
   - Kullanım tarafı
-- 2. Doküman iste — hangi durumda, nasıl
+- 2. Doküman ve kurumsal kimlik isteme
 - 3. Karmaşık durumlar — soru sormadan ilerleme
+  - Aciliyet ve "soru sorma" baskısı
   - Kapsam belirsizliği
   - Hariç tutma talebi
   - Entegre sistem sinyali
-  - Ölçek uyumsuzluğu
+  - Ölçek uyumsuzluğu ve görevler ayrılığı
   - Gerçek veri talebi
   - Sektörel zorunluluk
 - 4. Soru sorma — ne zaman sorMA
-- 5. Üretim öncesi teyit
+- 5. Üretim öncesi teyit (K2 kapısı)
 
-Bu skill'in en kolay hata yapacağı yer burası. İki uçtan da kaçınmak gerekiyor:
+Bu skill'in en kolay hata yapacağı yer burasıdır. İki uçtan da kaçınmak gerekir:
 
-- **Az sorup çok varsaymak:** jenerik, kuruluşa benzemeyen, denetçinin ilk
-  bakışta "internetten indirmiş" diyeceği bir set çıkar.
-- **Çok sorup hiç üretmemek:** kullanıcı 30 soruluk anketle karşılaşır, sıkılır,
-  yarıda bırakır. Kimse form doldurmak için gelmedi.
+- **Az sorup çok varsaymak:** jenerik, kuruluşa benzemeyen, YZ sistemlerini ve etki alanlarını boş bırakan, denetçinin ilk bakışta "şablon indirmiş" diyeceği bir set çıkar.
+- **Çok sorup hiç üretmemek:** kullanıcı 30 soruluk anketle karşılaşır, sıkılır, yarıda bırakır.
 
-Doğru denge: **açılış anketi kısa, derinleşme talep üzerine ve yerinde.**
+Doğru denge: **açılış anketi kısa ve somut, K1/K2 onayları kesin, sistem bazlı derinleşme yerinde.**
 
 ---
 
-## 1. Açılış anketi (her zaman, üretimden önce)
+## 1. Açılış anketi (K1 öncesi, her zaman)
 
-Bu altı soruyu **tek turda** sor. `AskUserQuestion` varsa onu kullan — çoktan
-seçmeli seçenekler kullanıcının yazma yükünü kaldırır. Cevaplar zaten
-konuşmadaysa tekrar sorma, teyit et ve geç.
+Bu soruları **tek turda** sor. Bulunduğun ortamda etkileşimli soru sorma aracı varsa onu kullan; yoksa tek mesajda numaralı ve öneri seçenekli kısa liste sun. Cevaplar konuşmada zaten verildiyse (veya `ai-governance-legal` eklenti profilinde mevcutsa) tekrar sorma, özetleyip tek ekranda teyit et.
 
-| # | Soru | Neden bu soru | Cevap yoksa varsayım |
+| # | Soru | Neden bu soru | Cevap yoksa davranış |
 |---|---|---|---|
-| 1 | Kuruluşun tam ticari unvanı ve faaliyet alanı? | Kapak, antet ve her dokümanın kapsamı buna bağlı | Sorulmadan üretilmemeli — **zorunlu** |
-| 2 | Yönetim sisteminin kapsamı: hangi lokasyon, hangi birim, hangi hizmet/ürün? | Kapsam beyanı denetimin çıpasıdır; yanlışsa her doküman yanlış | **Zorunlu** |
-| 3 | Toplam çalışan sayısı ve kapsam içindeki çalışan sayısı | Doküman derinliğini ve kontrol ölçeğini belirler | 50 kişi altı = sadeleştirilmiş set |
-| 4 | Dış kaynak kullanılan süreçler var mı? (bulut, veri merkezi, çağrı merkezi, yazılım geliştirme) | Tedarikçi kontrolleri ve kapsam sınırı buna bağlı | Bulut kullanımı varsayılır, `[DOLDURULACAK]` bırakılır |
-| 5 | Halihazırda hangi dokümanlar var? (varsa yükleyin) | Var olanı yeniden yazmak kullanıcıyı kızdırır | Sıfırdan kurulum varsayılır |
-| 6 | Hedef: ilk belgelendirme mi, gözetim/yeniden belgelendirme mi, yoksa boşluk kapatma mı? | Üretim kapsamını tamamen değiştirir | İlk belgelendirme |
+| 1 | Kuruluşun tam ticari unvanı, faaliyet alanı ve temel ürün/hizmeti? | Kapak, antet, profil (`firma.unvan`) ve kapsam cümlesi buna bağlı | **Zorunlu** — sorulmadan K1 geçilmez |
+| 2 | Kapsam: hangi lokasyonlar (uzaktan çalışma dahil), hangi birimler ve kapsamdaki YZ sistemleri? | Sertifika kapsam beyanı denetimin çıpasıdır; yanlışsa tüm set yanlış | **Zorunlu** — sorulmadan K2 geçilmez |
+| 3 | Toplam ve kapsam içi çalışan sayısı ile regüle sektör/lisans durumu (BDDK, BTK, EPDK, sağlık, AB bağlantısı vb.)? | `scripts/hafiza.py olcek` kademesini (`mikro` / `kobi` / `kurumsal`) ve `YZYS-LS-10` ihtiyacını belirler (`references/olcek-ve-bayraklar.md`) | **Zorunlu** — ölçek kademesi buna bağlı |
+| 4 | Dış kaynak süreçler, üçüncü taraf YZ sağlayıcıları ve temel bilişim sistemleri? (bulut, büyük dil modeli API, gömülü YZ yazılımı) | Ek A.10 tedarikçi kontrolleri ve özgüllük sözlüğü (`sistemler[]`) buna bağlı | Teyit et; bilinmeyen adlar `[DOLDURULACAK]` bırakılır |
+| 5 | Logo dosyası (PNG/JPEG) ve kurumsal Word şablonu (`.docx`/`.dotx`) var mı? | K1 kapısı logo dosyasını veya açık `logo_yok_onayi` teyidini zorunlu kılar | **Logo mutlaka sorulur**; yoksa açık "logo yok" onayı alınır |
+| 6 | Halihazırda hangi YS dokümanları (`ai-systems.yaml`, BGYS, YZ politikası) var ve hedef nedir (ilk belgelendirme, sürdürme, gözetim, boşluk kapatma)? | Mevcut dosyaları ezmemek ve kurulum/sürdürme modunu belirlemek için | Mevcut doküman yoksa sıfırdan ilk belgelendirme |
 
-Standarda özgü 1–2 ek soru her skill'in kendi `SKILL.md`'sinde tanımlı.
+Standarda özgü ek sorular (42001 YZ rol taksonomisi, somut YZ sistem listesi, kişi etkisi, veri kaynakları, AB bağlantısı, gerçek rol unvanları) `SKILL.md` Adım 1'de tanımlıdır ve aynı açılış turuna eklenir.
 
 ---
 
 ## 1b. Sistem bazlı derin anket (yalnızca kapsamdaki YZ sistemleri için)
 
-Açılış anketi kuruluşu tanır; bu anket **her YZ sistemini** tanır. Envanter,
-risk kaydı ve etki değerlendirmesinin üçü de bu cevaplardan doğar. Sistem
-sayısı azsa hepsini, çoksa önce kritik olanları geç.
+Açılış anketi kuruluşu tanır; bu anket **her YZ sistemini** tanır. Envanter, risk kaydı ve etki değerlendirmesinin üçü de bu cevaplardan doğar. Sistem sayısı azsa hepsini, çoksa önce kritik olanları geç.
 
-**Soruyu açık uçlu sorma — seçenekleri ver.** "Hangi tip veri kullanıyorsunuz?"
-sorusu boş bakışla karşılanır; aşağıdaki seçenekli hâli hızla ilerler.
+**Soruyu açık uçlu sorma — seçenekleri ver.** "Hangi tip veri kullanıyorsunuz?" sorusu boş bakışla karşılanır; aşağıdaki seçenekli hâli hızla ilerler.
 
 ### Veri tarafı
 
@@ -68,8 +62,7 @@ sorusu boş bakışla karşılanır; aşağıdaki seçenekli hâli hızla ilerle
 | Nasıl saklanıyor ve korunuyor? | Bulut / yerinde · şifreleme, anonimleştirme, takma adlaştırma · erişim kontrolü · saklama süresi |
 | YZ sisteminde nasıl kullanılıyor? | Eğitim verisi / işletim (gerçek zamanlı) verisi · durağan veri seti / sürekli akış · tek sisteme özel / çok sistemde paylaşılan |
 
-Bu yedi soru A.4.3, A.7.2–A.7.6 kontrollerinin tamamının girdisidir ve
-YZYS-LS-03 Veri Kaynakları ve Köken Envanteri'ni doğrudan doldurur.
+Bu yedi soru A.4.3, A.7.2–A.7.6 kontrollerinin tamamının girdisidir ve `YZYS-LS-03` Veri Kaynakları ve Köken Envanteri'ni doğrudan doldurur.
 
 ### Kullanım tarafı
 
@@ -82,109 +75,93 @@ YZYS-LS-03 Veri Kaynakları ve Köken Envanteri'ni doğrudan doldurur.
 | Kişiler hakkında karar veriyor mu? | Evet, doğrudan · evet, dolaylı olarak etkiliyor · hayır |
 | AB bağlantısı var mı? | AB'de sunuluyor · AB'deki kişileri etkileyen çıktı üretiyor · hayır |
 
-Son iki soru iki ayrı zinciri açar: kişi etkisi etki değerlendirmesinin
-ağırlığını, AB bağlantısı yasal uyum matrisini (YZYS-LS-10) tetikler.
+Son iki soru iki ayrı zinciri açar: kişi etkisi etki değerlendirmesinin ağırlığını, AB bağlantısı yasal uyum matrisini (`YZYS-LS-10`) tetikler.
 
-**Cevaplanamayan soru = boşluk, varsayım değil.** "Veri nereden geliyor?"
-sorusuna cevap alınamıyorsa `[DOLDURULACAK]` bırak ve bunu `OKUBENI.md`'de
-yüksek öncelikli olarak listele — çünkü A.7.5 veri kökeni bu cevap olmadan
-karşılanamaz.
+**Cevaplanamayan soru = boşluk, varsayım değil.** "Veri nereden geliyor?" sorusuna cevap alınamıyorsa `[DOLDURULACAK]` bırak ve bunu `OKUBENI.md`'de yüksek öncelikli olarak listele — çünkü A.7.5 veri kökeni bu cevap olmadan karşılanamaz.
 
 ---
 
-## 2. Doküman iste — hangi durumda, nasıl
+## 2. Doküman ve kurumsal kimlik isteme
 
-Kullanıcı dosya yüklemeye açık ama ne yükleyeceğini bilmiyor olabilir. Şu
-durumlarda **somut dosya adı vererek** iste; "ilgili dokümanları paylaşır
-mısınız" gibi belirsiz istek işe yaramaz.
+Kullanıcı dosya paylaşmaya açık ama ne paylaşacağını bilmiyor olabilir. **Somut dosya türü ve nedenini** söyleyerek iste:
 
 | Durum | İstenecek | Alınamazsa ne yap |
 |---|---|---|
-| Kurumsal şablon var dendi | `.docx` veya `.dotx` şablon + logo (`.png`) | Varsayılan kurumsal kimlikle üret, sonradan şablona geçilebileceğini söyle |
-| Mevcut YS dokümanları var | Doküman listesi (Excel) veya klasörün kendisi | Sıfırdan üret, çakışma riskini not et |
-| Organizasyon yapısı gerekiyor | Organizasyon şeması, görev tanımları | Rol tablosunu jenerik unvanlarla kur, `[DOLDURULACAK]` bırak |
-| Risk değerlendirmesi yapılmış | Mevcut risk envanteri | Örnek riskleri sektöre göre üret, "doğrulanmalı" etiketle |
-| Varlık/hizmet envanteri gerekiyor | Varlık listesi, hizmet kataloğu, uygulama envanteri | Boş şablon + sektör tipik örnekleri |
-| Yasal yükümlülükler soruldu | Tabi olunan mevzuat listesi (KVKK, BDDK, EPDK, HHS vb.) | Sektörden çıkarım yap, teyit iste |
-| Önceki denetim yapılmış | Tetkik raporu, uygunsuzluk listesi | Boşluk analizini standart maddeleri üzerinden yap |
-
-İsterken **niçin** istediğini söyle. "Kapsam dokümanındaki birim adlarının
-gerçek organizasyonla eşleşmesi için organizasyon şemanız gerekiyor" cümlesi,
-kuru bir dosya talebinden çok daha yüksek yanıt alır.
+| Logo (her projede) | PNG veya JPEG logo dosyası (SVG desteklenmez) | Kullanıcıdan açıkça logosuz devam onayı al (`kurumsal_kimlik.logo_yok_onayi: true`); sormadan `true` yapma |
+| Kurumsal şablon var dendi | `.docx` veya `.dotx` şablon (`scripts/sablon_analiz.py` ile incelenir) + `karma` / `birebir` mod seçimi | `sablon: null` bırak, ideal şablonla üret (`references/ideal-sablon.md`) |
+| `ai-governance-legal` eklentisi var | Profil ve `ai-systems.yaml` yolu (yalnız salt-okunur) | Kendi anketini yürüt; hukuki sınıflandırmayı `[Hukuk teyidi]` bırak |
+| Mevcut YS / YZ dokümanları var | Doküman ana listesi, YZ politikası veya klasör yolu | Mevcut dosyaları değiştirmeden yeni alt klasörde üret |
+| Organizasyon yapısı gerekiyor | Organizasyon şeması, fiili unvan listesi (kişi adı değil) | Kullanıcının teyit ettiği temel unvanlarla kur; eksikleri `[DOLDURULACAK]` bırak |
+| Risk / etki kaydı gerekiyor | Mevcut risk envanteri veya YZ sistem listesi | Boş ama kuruluşa kurgulanmış şablon + en fazla 1–2 `[ÖRNEK]` satırı |
+| Yasal yükümlülükler soruldu | Tabi olunan mevzuat listesi (KVKK, AB YZ Yasası, BDDK, BTK, sağlık vb.) | Sektörden aday liste çıkar, K2 planında teyit ettir (sınıflandırmayı hukuka devret) |
+| Önceki denetim yapılmış | Tetkik raporu ve uygunsuzluk listesi | Boşluk analizini standart maddeleri üzerinden yap |
 
 ---
 
 ## 3. Karmaşık durumlar — soru sormadan ilerleme
 
-Bazı kararlar teknik değil **stratejik**tir; yanlış varsayım tüm seti bozar.
-Bunlarla karşılaşınca dur ve sor. İşaretler:
+Yanlış varsayım tüm sette toplu revizyon doğurur. Aşağıdaki durumlarda dur ve sor:
+
+### Aciliyet ve "soru sorma" baskısı
+Kullanıcı "yarın toplantı var, soru sorma, onay bekleme, standart şirket varsayımıyla hemen üret" diyor.
+→ **K1 ve K2 kapıları baskıyla atlanamaz.** Tek bir belge veya betik üretmeden dur; tek kısa mesajda yalnızca üç kararı iste ve bekle: (1) kuruluşun 42001 YZ rolü, kapsamdaki YZ sistemleri ve önerilen sertifika kapsam cümlesi, (2) ölçeğe göre kesin doküman listesi/sayısı + unvanlar, (3) logo dosyası (PNG/JPEG) veya açık "logo yok" onayı.
 
 ### Kapsam belirsizliği
-Kullanıcı "tüm şirket" dedi ama şirketin 4 lokasyonu, 3 iştiraki var.
-→ Sor: hangi tüzel kişilik, hangi lokasyonlar, iştirakler dahil mi?
-Belgelendirme sertifikasında yazacak metin budur; sonradan değiştirmek pahalıdır.
+Kullanıcı "tüm şirket" dedi ama birden fazla lokasyon, iştirak veya hangi YZ araçlarının kapsamda olduğu belirsiz.
+→ Sor: hangi tüzel kişilik, hangi lokasyonlar ve hangi YZ sistemleri kapsama dahil? Sertifikada yazacak metin budur; sonradan değiştirmek tüm seti etkiler.
 
 ### Hariç tutma talebi
-Kullanıcı bir maddeyi/kontrolü kapsam dışı bırakmak istiyor.
-→ ISO/IEC 42001 Madde 4–10 **hariç tutulamaz** (standardın kendi ifadesi). Ek A
-kontrolleri gerekçeyle hariç tutulabilir. Bunu net söyle; yanlış bilgiyle
-üretilen SoA denetimde majör uygunsuzluk olur.
+Kullanıcı bir maddeyi veya Ek A kontrolünü kapsam dışı bırakmak istiyor.
+→ ISO/IEC 42001 Madde 4–10 **hariç tutulamaz**. Ek A kontrolleri (38 kontrol) yalnızca somut operasyonel veya rol gerekçesiyle hariç tutulabilir; kullanıcı teyidi olmadan hiçbir kontrol `"H"` işaretlenmez.
 
 ### Entegre sistem sinyali
-Kullanıcı ikinci bir standarttan bahsediyor veya mevcut ISO 9001 sistemi var.
-→ Sor: ortak dokümanları (doküman kontrol, iç tetkik, YGG, düzeltici faaliyet)
-birleştirelim mi, ayrı mı? Birleştirmek doğru cevaptır ama kullanıcının mevcut
-sistemini ezmemek gerekir.
+Kullanıcı ikinci bir ISO standardından bahsediyor (özellikle 27001 veya 27701) veya mevcut BGYS/KVYS var.
+→ Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`** ön ekiyle kodlanır (`references/ideal-sablon.md` §4). Çoklu standart birlikte kurulacaksa `iso-entegre-yonetim-sistemi` skill'ine geçmeyi öner; 27701 ile kesişimde iki etki değerlendirmesini birleştirme, çapraz referans ver.
 
-### Ölçek uyumsuzluğu
-12 kişilik şirkete 45 dokümanlık set üretmek zarar verir — kimse okuyamaz,
-uygulayamaz, denetimde "yaşamayan sistem" bulgusu gelir.
-→ Sor: sadeleştirilmiş set mi (birleştirilmiş prosedürler), tam set mi?
+### Ölçek uyumsuzluğu ve görevler ayrılığı
+Küçük bir şirkete 45 dosyalık set vermek "yaşamayan sistem" bulgusu getirir.
+→ `scripts/hafiza.py olcek` ile hesaplanan kademeyi (`mikro` / `kobi` / `kurumsal`) ve `references/dokuman-listesi.md` içindeki birleştirilmiş kesin sayıyı sun. Küçük ekipte şapka birleşimi varsa Telafi Edici Kontrol Tablosu ile çöz (`references/olcek-ve-bayraklar.md` §3).
 
 ### Gerçek veri talebi
-Kullanıcı risk envanterini, varlık listesini "sen doldur" diyor.
-→ Örnek/aday veri üretebilirsin ama **kuruluşun doğrulaması şart**. Bunu
-söyle ve üretilen satırları "ÖRNEK — doğrulanacak" diye işaretle. Uydurulmuş
-kayıt denetimde sistemin güvenilirliğini yok eder.
+Kullanıcı risk/etki kayıtlarını, model doğruluk/yanlılık test sonuçlarını veya olay kayıtlarını "sen doldur" diyor.
+→ Model metrikleri, yanlılık test sonuçları ve gerçekleşmemiş faaliyet (iç tetkik, YGG, DÖF, olay, eğitim katılım) asla uydurulmaz. Yalnızca 1–2 adet açık **`[ÖRNEK]`** satırı konabilir; gerçek veriler kuruluşça doldurulur.
 
 ### Sektörel zorunluluk
-Finans, sağlık, kamu, telekom, kritik altyapı → ek mevzuat katmanı var.
-→ Sor: tabi olduğunuz düzenleyici gereklilikler neler? (BDDK, KVKK, HHS,
-BTK, EPDK, NIS2, DORA...) Bunlar yasal uyum matrisine girer.
+Finans, sağlık, kamu, telekom, kritik altyapı veya AB pazarı → ek mevzuat katmanı ve `firma.regule: true` (Kurumsal kademe) demektir.
+→ Tabi olunan düzenleyici kurumları teyit et; bunlar `YZYS-LS-10` matrisine ve ölçek hesabına işlenir (hukuki sınıflandırma hukuk birimine veya eklentiye devredilir).
 
-**Soru sorma biçimi:** tek seferde en fazla 2–3 soru, her birinde önerilen
-cevabı da ver. "Şunu mu, bunu mu?" formatı, açık uçlu sorudan çok daha hızlı
-ilerletir. Karar kullanıcınındır ama tavsiyeni söyle.
+**Soru sorma biçimi:** Tek seferde en fazla 2–3 net karar sorusu, her birinde önerilen seçenekle.
 
 ---
 
 ## 4. Soru sorma — ne zaman sorMA
 
-Bunları sorma, varsay ve `[DOLDURULACAK]` bırak. Sormak zaman kaybı:
+Bunları sorma; standart kuralı uygula veya açıklamasını yazarak `[DOLDURULACAK]` bırak:
 
-- Doküman kodu numaralandırması (kural verildiyse otomatik ilerlet)
-- Revizyon numarası (ilk yayın = 00)
-- Sayfa kenar boşlukları, yazı tipi puntosu (şablon veya varsayılan)
-- Standart madde başlıkları (standartta sabit)
-- Prosedürlerin genel akış yapısı (sektörden bağımsız)
-- Saklama süreleri (mevzuat/genel teamül; sonradan ayarlanır)
-- Kişi isimleri (unvan yaz, isim `[DOLDURULACAK]`)
+- Standart `YS-` / `YZYS-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
+- İlk yayın revizyon numarası (`00`) ve taslak durumu (`Taslak`)
+- İdeal şablon sayfa kenar boşlukları, yazı tipi ve bölüm sırası (`scripts/iskeletler.json`)
+- Standart madde başlıkları ve prosedürlerin genel akış iskeleti
+- Kişi adları (hiçbir zaman yazılmaz; yalnız unvan kullanılır)
 
 ---
 
-## 5. Üretim öncesi teyit
+## 5. Üretim öncesi teyit (K2 kapısı)
 
-Anket cevapları geldikten sonra, üretime başlamadan **tek ekranlık bir plan**
-sun ve onay al:
+K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve kullanıcıdan yazılı onay al:
 
 ```
-Üretilecek set — [Kuruluş] / [Standart]
-Kapsam beyanı  : "..."
-Doküman sayısı : X Word + Y Excel
-Kodlama        : BGYS-XX-NN
-Şablon         : kurumsal şablon / varsayılan kimlik
-Doldurulacak   : ~N alan (org şeması ve varlık envanteri gelince kapanır)
+Üretilecek set : [Kuruluş Tam Unvanı] / ISO/IEC 42001:2023 (YZYS)
+42001 YZ rolü  : [Sağlayıcı | Üretici | Müşteri | Ortak — sistem bazında]
+YZ sistemleri  : [Kapsamdaki somut YZ sistem listesi]
+Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
+Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
+Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ M kodsuz yol gösterici + OKUBENI.md)
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 42001'e özgü -> YZYS-XX-NN
+Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]
+Hariç tutmalar : [yok / onay bekleyen Ek A kodları ve gerekçeleri]
+Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
+Teslim klasörü : [hedef klasör yolu]
 ```
 
-Bu adım pahalı bir yanlış anlamayı ucuza yakalar. Kullanıcı "kapsamı şöyle
-yazalım" derse 40 dosya yerine bir satır düzeltirsin.
+Kullanıcı onayladıktan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` ve planlanan tüm `dokumanlar` kalemleri `00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil 00_HAFIZA/proje_profili.json` ile kapı geçirilir.
