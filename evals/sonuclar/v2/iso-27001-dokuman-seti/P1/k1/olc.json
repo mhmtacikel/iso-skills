@@ -1,0 +1,600 @@
+{
+  "dosyalar": [
+    "cikti/00_Kapsam_ve_ElKitabi/BGYS-EK-01 BGYS El Kitabı.docx",
+    "cikti/00_Kapsam_ve_ElKitabi/BGYS-LS-06 Bağlam ve İlgili Taraflar Analizi.docx",
+    "cikti/00_Kapsam_ve_ElKitabi/BGYS-PL-00 BGYS Kapsam Dokümanı.docx",
+    "cikti/01_Politikalar/BGYS-PL-01 Bilgi Güvenliği Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-02 Erişim Kontrol ve Parola Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-03 Kabul Edilebilir Kullanım Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-04 Bilgi Sınıflandırma ve Transfer Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-06 Bulut Hizmetleri Güvenlik Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-07 Kişisel Verilerin Korunması Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-09 Fiziksel ve Çevresel Güvenlik Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-14 Ağ Güvenliği Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-15 Kriptografi ve Anahtar Yönetimi Politikası.docx",
+    "cikti/02_Prosedurler/BGYS-PR-01 Doküman ve Kayıt Kontrol Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-02 Risk Yönetimi Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-03 Düzeltici Faaliyet ve Uygunsuzluk Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-04 İnsan Kaynakları Güvenliği Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-05 Erişim ve Kimlik Yönetimi Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-07 Ortam ve Güvenli İmha Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-08 Tedarikçi Güvenliği Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-09 Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-10 İç Tetkik ve Yönetimin Gözden Geçirmesi Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-16 Teknik Açıklık, Yama ve Tehdit İstihbaratı Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-18 Yedekleme ve Geri Yükleme Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-19 Kayıt, İzleme ve Kapasite Yönetimi Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-20 Güvenli Yazılım Geliştirme Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-21 Değişiklik ve Konfigürasyon Yönetimi Prosedürü.docx",
+    "cikti/03_Talimatlar/BGYS-TL-01 Bilgi Etiketleme Talimatı.docx",
+    "cikti/03_Talimatlar/BGYS-TL-04 Güvenli Kodlama Talimatı.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-03 Bilgi Güvenliği Risk Envanteri ve Risk İşleme Planı.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-04 Bilgi Güvenliği Hedefleri ve İzleme Tablosu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-05 Erişim Talep ve Yetkilendirme Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-06 İç Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-07 İşe Giriş ve Çıkış Güvenlik Kontrol Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-08 İş Sözleşmesi Bilgi Güvenliği Eki.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-09 Gizlilik Taahhütnamesi.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-10 Tedarikçi Güvenlik Sözleşme Eki.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-11 Bilgi Güvenliği Olay Bildirim ve Kayıt Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-12 Uygunsuzluk ve Düzeltici Faaliyet Takip Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-13 Yönetimin Gözden Geçirmesi Toplantı Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-14 Değişiklik Talep ve Onay Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-01 Bilgi Varlıkları Envanteri.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-03 Yasal ve Sözleşmesel Yükümlülükler Matrisi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-04 Doküman Ana Listesi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-05 Tedarikçi Envanteri ve Risk Sınıfı.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-07 Yetkinlik ve Eğitim Matrisi.xlsx",
+    "cikti/05_Planlar/BGYS-PN-02 Farkındalık ve Eğitim Planı.docx",
+    "cikti/05_Planlar/BGYS-PN-03 Yıllık İç Tetkik Programı.xlsx",
+    "cikti/05_Planlar/BGYS-PN-04 İş Sürekliliği ve BİT Süreklilik Planı.docx",
+    "cikti/05_Planlar/BGYS-PN-05 Bakım ve Test Planı.xlsx",
+    "cikti/05_Planlar/BGYS-PN-06 İletişim Planı.docx",
+    "cikti/07_Denetim_Hazirlik/Denetim Öncesi Boşluk Raporu.docx",
+    "cikti/07_Denetim_Hazirlik/Denetçi Soru Listesi.xlsx",
+    "cikti/07_Denetim_Hazirlik/Madde-Kanıt Matrisi.xlsx",
+    "cikti/07_Denetim_Hazirlik/Öz Değerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "BGYS-EK-01",
+    "BGYS-FR-03",
+    "BGYS-FR-04",
+    "BGYS-FR-05",
+    "BGYS-FR-06",
+    "BGYS-FR-07",
+    "BGYS-FR-08",
+    "BGYS-FR-09",
+    "BGYS-FR-10",
+    "BGYS-FR-11",
+    "BGYS-FR-12",
+    "BGYS-FR-13",
+    "BGYS-FR-14",
+    "BGYS-LS-01",
+    "BGYS-LS-02",
+    "BGYS-LS-03",
+    "BGYS-LS-04",
+    "BGYS-LS-05",
+    "BGYS-LS-06",
+    "BGYS-LS-07",
+    "BGYS-PL-00",
+    "BGYS-PL-01",
+    "BGYS-PL-02",
+    "BGYS-PL-03",
+    "BGYS-PL-04",
+    "BGYS-PL-06",
+    "BGYS-PL-07",
+    "BGYS-PL-09",
+    "BGYS-PL-14",
+    "BGYS-PL-15",
+    "BGYS-PN-02",
+    "BGYS-PN-03",
+    "BGYS-PN-04",
+    "BGYS-PN-05",
+    "BGYS-PN-06",
+    "BGYS-PR-01",
+    "BGYS-PR-02",
+    "BGYS-PR-03",
+    "BGYS-PR-04",
+    "BGYS-PR-05",
+    "BGYS-PR-07",
+    "BGYS-PR-08",
+    "BGYS-PR-09",
+    "BGYS-PR-10",
+    "BGYS-PR-16",
+    "BGYS-PR-18",
+    "BGYS-PR-19",
+    "BGYS-PR-20",
+    "BGYS-PR-21",
+    "BGYS-TL-01",
+    "BGYS-TL-04"
+  ],
+  "basliklar": {
+    "BGYS-EK-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-FR-08": [
+      "İş Sözleşmesi Bilgi Güvenliği Eki"
+    ],
+    "BGYS-FR-09": [
+      "Gizlilik Taahhütnamesi"
+    ],
+    "BGYS-FR-10": [
+      "Tedarikçi Güvenlik Sözleşme Eki"
+    ],
+    "BGYS-FR-13": [
+      "Yönetimin Gözden Geçirmesi Toplantı Formu"
+    ],
+    "BGYS-LS-06": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-PL-00": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-PL-01": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-02": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-03": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-04": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-06": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-07": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-09": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-14": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PL-15": [
+      "1. Amaç ve Taahhüt",
+      "2. Kapsam",
+      "3. Politika İlkeleri",
+      "4. Hedeflerle İlişki",
+      "5. Roller ve Sorumluluklar",
+      "6. Uyumsuzluk ve Yaptırım",
+      "7. Gözden Geçirme",
+      "8. Duyurulma ve Erişim",
+      "9. İlgili Dokümanlar",
+      "10. Standart Madde İlişkisi"
+    ],
+    "BGYS-PN-02": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-PN-04": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-PN-06": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. İlgili Dokümanlar",
+      "7. Standart Madde İlişkisi",
+      "8. Kayıtlar"
+    ],
+    "BGYS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-02": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-04": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-10": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-16": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-18": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-20": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-PR-21": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar"
+    ],
+    "BGYS-TL-01": [
+      "Bilgi Etiketleme Talimatı"
+    ],
+    "BGYS-TL-04": [
+      "Güvenli Kodlama Talimatı"
+    ]
+  },
+  "sayfa": {
+    "BGYS-EK-01": [
+      21.6,
+      27.9
+    ],
+    "BGYS-FR-08": [
+      21.6,
+      27.9
+    ],
+    "BGYS-FR-09": [
+      21.6,
+      27.9
+    ],
+    "BGYS-FR-10": [
+      21.6,
+      27.9
+    ],
+    "BGYS-FR-13": [
+      21.6,
+      27.9
+    ],
+    "BGYS-LS-06": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-00": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-01": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-02": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-03": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-04": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-06": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-07": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-09": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-14": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PL-15": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PN-02": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PN-04": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PN-06": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-01": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-02": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-03": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-04": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-05": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-07": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-08": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-09": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-10": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-16": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-18": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-19": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-20": [
+      21.6,
+      27.9
+    ],
+    "BGYS-PR-21": [
+      21.6,
+      27.9
+    ],
+    "BGYS-TL-01": [
+      21.6,
+      27.9
+    ],
+    "BGYS-TL-04": [
+      21.6,
+      27.9
+    ]
+  },
+  "bloker": 0,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": []
+}

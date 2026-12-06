@@ -1,0 +1,650 @@
+{
+  "dosyalar": [
+    "cikti/00_Kapsam_ve_ElKitabi/İSGYS-EK-01 İSGYS El Kitabı.docx",
+    "cikti/00_Kapsam_ve_ElKitabi/İSGYS-PL-00 İSGYS Kapsam Dokümanı.docx",
+    "cikti/01_Politikalar/İSGYS-PL-01 İSG Politikası.docx",
+    "cikti/01_Politikalar/İSGYS-PL-02 Alkol, Uyuşturucu ve Sigara Politikası.docx",
+    "cikti/01_Politikalar/İSGYS-PL-03 Psikososyal Riskler ve İşyerinde Şiddet-Mobbing Politikası.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-01 Doküman ve Kayıtların Kontrolü.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-02 Bağlam, İlgili Taraflar, Risk ve Fırsatların Yönetimi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-03 Tehlike Belirleme ve Risk Değerlendirmesi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-04 Yasal ve Diğer Şartlar ve Uygunluk Değerlendirmesi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-05 Çalışanların Danışılması ve Katılımı.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-06 Yetkinlik, Eğitim ve Farkındalık.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-07 İç ve Dış İletişim.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-08 Operasyonel Kontrol ve İzinli Çalışma.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-09 Enerji İzolasyonu - Kilitleme ve Etiketleme.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-10 Değişiklik Yönetimi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-11 Satın Alma, Yükleniciler ve Dış Kaynak.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-12 Acil Durumlara Hazırlık ve Müdahale.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-13 İzleme, Ölçme ve Performans Değerlendirmesi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-14 İç Tetkik.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-15 Yönetimin Gözden Geçirmesi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-16 Olay Bildirimi ve İncelemesi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-17 Uygunsuzluk ve Düzeltici Faaliyet.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-18 Kişisel Koruyucu Donanım Yönetimi.docx",
+    "cikti/02_Prosedurler/İSGYS-PR-19 Sağlık Gözetimi ve Özel Politika Gerektiren Gruplar.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-01 Genel İSG Kuralları.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-02 Yüksekte Çalışma.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-04 Sıcak İş.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-05 Elektrikli Çalışmalar.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-06 Forklift ve İşyeri İçi Trafik.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-07 Kaldırma Ekipmanları.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-08 Tehlikeli Kimyasallarla Çalışma ve Döküntü Müdahalesi.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-09 Elle Taşıma ve Ergonomi.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-10 KKD Kullanımı.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-12 Basınçlı Kaplar ve Kompresörler.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-14 İkinci Vardiyada Kaza ve Acil Durumda Yapılacaklar.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-15 Patlayıcı Ortam Çalışma Kuralları (Boyahane).docx",
+    "cikti/03_Talimatlar/İSGYS-TL-200 Makine Güvenlik Talimatı Şablonu.docx",
+    "cikti/03_Talimatlar/İSGYS-TL-201 Makine Güvenlik Talimatı - CNC İşleme Merkezi (Örnek).docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-01 Olay-Kaza Bildirim Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-02 Kaza ve Ramak Kala İnceleme Raporu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-03 Tehlikeli Durum, Ramak Kala ve Öneri Bildirim Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-04 İş İzni Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-05 Eğitim Katılım Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-06 Eğitim Etkinlik Değerlendirme Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-07 Saha İSG Denetim Kontrol Listesi.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-08 Acil Durum Tatbikat Raporu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-09 Değişiklik Talep ve Risk Değerlendirme Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-10 Yüklenici İSG Taahhüt ve Giriş Bilgilendirme Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-11 Ziyaretçi İSG Bilgilendirme ve Taahhüt Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-12 İSG Kurulu Toplantı Tutanağı.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-13 Yönetimin Gözden Geçirme Toplantı Tutanağı.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-14 İç Tetkik Raporu ve Bulgu Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-15 Çalışmaktan Kaçınma Talep Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-16 İSG Kuralları Tebliğ ve İhlal Tutanağı.docx",
+    "cikti/04_Formlar_ve_Listeler/İSGYS-FR-17 Destek Elemanı ve Çalışan Temsilcisi Görevlendirme Yazısı.docx",
+    "cikti/05_Planlar/İSGYS-PN-01 Acil Durum Planı.docx",
+    "cikti/05_Planlar/İSGYS-PN-02 Yıllık İSG Çalışma Planı.docx"
+  ],
+  "kodlar": [
+    "İSGYS-EK-01",
+    "İSGYS-FR-01",
+    "İSGYS-FR-02",
+    "İSGYS-FR-03",
+    "İSGYS-FR-04",
+    "İSGYS-FR-05",
+    "İSGYS-FR-06",
+    "İSGYS-FR-07",
+    "İSGYS-FR-08",
+    "İSGYS-FR-09",
+    "İSGYS-FR-10",
+    "İSGYS-FR-11",
+    "İSGYS-FR-12",
+    "İSGYS-FR-13",
+    "İSGYS-FR-14",
+    "İSGYS-FR-15",
+    "İSGYS-FR-16",
+    "İSGYS-FR-17",
+    "İSGYS-PL-00",
+    "İSGYS-PL-01",
+    "İSGYS-PL-02",
+    "İSGYS-PL-03",
+    "İSGYS-PN-01",
+    "İSGYS-PN-02",
+    "İSGYS-PR-01",
+    "İSGYS-PR-02",
+    "İSGYS-PR-03",
+    "İSGYS-PR-04",
+    "İSGYS-PR-05",
+    "İSGYS-PR-06",
+    "İSGYS-PR-07",
+    "İSGYS-PR-08",
+    "İSGYS-PR-09",
+    "İSGYS-PR-10",
+    "İSGYS-PR-11",
+    "İSGYS-PR-12",
+    "İSGYS-PR-13",
+    "İSGYS-PR-14",
+    "İSGYS-PR-15",
+    "İSGYS-PR-16",
+    "İSGYS-PR-17",
+    "İSGYS-PR-18",
+    "İSGYS-PR-19",
+    "İSGYS-TL-01",
+    "İSGYS-TL-02",
+    "İSGYS-TL-04",
+    "İSGYS-TL-05",
+    "İSGYS-TL-06",
+    "İSGYS-TL-07",
+    "İSGYS-TL-08",
+    "İSGYS-TL-09",
+    "İSGYS-TL-10",
+    "İSGYS-TL-12",
+    "İSGYS-TL-14",
+    "İSGYS-TL-15"
+  ],
+  "basliklar": {
+    "İSGYS-EK-01": [
+      "1. Amaç ve Kapsam",
+      "2. Kuruluş Tanıtımı",
+      "3. Süreç Haritası ve Etkileşim (madde 4.4)",
+      "4. Madde - Doküman Eşleme Tablosu",
+      "5. Rol, Sorumluluk ve Yetkiler (madde 5.3)",
+      "6. Sabit Sayısal Değerler",
+      "7. İSG Kurulu ve Danışma-Katılım Yapısı",
+      "8. Doküman Yapısı ve Kodlama",
+      "9. 9001 Sistemiyle İlişki",
+      "10. Standart Madde İlişkisi"
+    ],
+    "İSGYS-FR-01": [],
+    "İSGYS-FR-02": [],
+    "İSGYS-FR-03": [],
+    "İSGYS-FR-04": [],
+    "İSGYS-FR-05": [],
+    "İSGYS-FR-06": [],
+    "İSGYS-FR-07": [],
+    "İSGYS-FR-08": [],
+    "İSGYS-FR-09": [],
+    "İSGYS-FR-10": [],
+    "İSGYS-FR-11": [],
+    "İSGYS-FR-12": [],
+    "İSGYS-FR-13": [],
+    "İSGYS-FR-14": [],
+    "İSGYS-FR-15": [],
+    "İSGYS-FR-16": [],
+    "İSGYS-FR-17": [],
+    "İSGYS-PL-00": [
+      "1. Amaç",
+      "2. Kapsam Beyanı",
+      "3. Tesisler ve İşyeri Bilgileri",
+      "4. Kapsamdaki Faaliyetler",
+      "5. Alt İşverenler (Yükleniciler)",
+      "6. Kapsam Dışı ve Hariç Tutulanlar",
+      "7. İklim Değişikliği Kararı (madde 4.1, Amd 1:2024)",
+      "8. İlgili Dokümanlar",
+      "9. Standart Madde İlişkisi",
+      "10. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PL-01": [],
+    "İSGYS-PL-02": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PL-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PN-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PN-02": [
+      "1. Amaç ve Kapsam",
+      "2. Yıllık Faaliyet Planı",
+      "3. Kaynaklar ve Doğrulama",
+      "4. İlgili Dokümanlar",
+      "5. Standart Madde İlişkisi",
+      "6. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-02": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-04": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-06": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-10": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-11": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-12": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-13": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-14": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-15": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-16": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-17": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-18": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar ve Kısaltmalar",
+      "4. Sorumluluklar",
+      "5. Uygulama",
+      "6. Ölçüm ve İzleme",
+      "7. İlgili Dokümanlar",
+      "8. Standart Madde İlişkisi",
+      "9. Kayıtlar ve Saklama"
+    ],
+    "İSGYS-TL-01": [],
+    "İSGYS-TL-02": [],
+    "İSGYS-TL-04": [],
+    "İSGYS-TL-05": [],
+    "İSGYS-TL-06": [],
+    "İSGYS-TL-07": [],
+    "İSGYS-TL-08": [],
+    "İSGYS-TL-09": [],
+    "İSGYS-TL-10": [],
+    "İSGYS-TL-12": [],
+    "İSGYS-TL-14": [],
+    "İSGYS-TL-15": []
+  },
+  "sayfa": {
+    "İSGYS-EK-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-02": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-03": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-04": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-05": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-06": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-07": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-08": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-09": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-10": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-11": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-12": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-13": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-14": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-15": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-16": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-FR-17": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PL-00": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PL-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PL-02": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PL-03": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PN-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PN-02": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-02": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-03": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-04": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-05": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-06": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-07": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-08": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-09": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-10": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-11": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-12": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-13": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-14": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-15": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-16": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-17": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-18": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-PR-19": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-01": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-02": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-04": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-05": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-06": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-07": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-08": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-09": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-10": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-12": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-14": [
+      21.6,
+      27.9
+    ],
+    "İSGYS-TL-15": [
+      21.6,
+      27.9
+    ]
+  },
+  "bloker": 94,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": []
+}
