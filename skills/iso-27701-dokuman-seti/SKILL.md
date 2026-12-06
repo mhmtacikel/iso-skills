@@ -67,12 +67,14 @@ python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_
 ```
 
 3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
+   - **Standart Excel kayıtları (`scripts/kayitlar_27701.py`):** Hangi kayıt anahtarlarının hangi klasöre üretileceğini seçili sürümün `references/surum-2019.md` veya `references/surum-2025.md` tablosundan (seçili kademe sütunu `✓` olanlar ve rol/sürüm koşulunu sağlayanlar; `B→` olanlar üretilmez) çıkar; her hedef klasör için çalıştır:
 
 ```bash
-python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Envanterler_ve_Kayitlar --surum <2019|2025> --rol <sorumlu|isleyen|her-ikisi> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi envanter,soa,risk,dpia,basvuru,saklama,aktarim,ihlal,riza,ifsa,altyuklenici,hedef,yetkinlik,dokuman,kvkk
+python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --surum <2019|2025> --rol <sorumlu|isleyen|her-ikisi> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <o klasördeki anahtarlar>
 ```
 
-   - `--surum <2019|2025>` (profilden otomatik okunur; açıkça belirtmek sürüm hatasını önler) ve `--rol <sorumlu|isleyen|her-ikisi>` Bildirge kontrollerini `assets/kontroller_27701.json` üzerinden seçer (2019: 49; 2025: 78). `--hangi` listesini onaylı kademe/rol planına göre daralt (`mikro` kademede `--sade` bayrağını ver ve birleşen kayıtları `--hangi` dışına al); `04_Formlar_ve_Planlar/` için ayrı çağrıda `--hangi dof`, `07_Denetim_Hazirlik/` için ayrı çağrıda `--hangi zincir` (geçişte `,gecis`) çalıştır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
+   - Betik anahtarları: `envanter, soa, risk, dpia, basvuru, saklama, aktarim, ihlal, riza, ifsa, altyuklenici, hedef, dof, yetkinlik, dokuman, zincir, kvkk, gecis`.
+   - `--surum <2019|2025>` (profilden otomatik okunur) ve `--rol <sorumlu|isleyen|her-ikisi>` Bildirge kontrollerini `assets/kontroller_27701.json` üzerinden seçer (2019: 49; 2025: 78); `zincir` ve geçişte `gecis` kodsuz yol gösterici olarak `07_Denetim_Hazirlik/` hedefine basılır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
    - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`KVYS-FR-00/01/02/08/13/14`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-FR-02`, `KVYS-PN-03`, `KVYS-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma.
 
 4. **27701/KVKK zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**

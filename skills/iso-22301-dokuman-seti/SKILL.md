@@ -67,13 +67,15 @@ python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_
 ```
 
 3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
+   - **Standart Excel kayıtları (`scripts/kayitlar_22301.py`):** Hangi kayıt anahtarlarının hangi klasöre üretileceğini `references/dokuman-listesi.md` tablosundan (seçili kademe sütunu `✓` olanlar; `B→` olanlar üretilmez) çıkar; her hedef klasör için çalıştır:
 
 ```bash
-python scripts/kayitlar_22301.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/03_Analiz_ve_Degerlendirme --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi bia,risk,strateji,kaynak
+python scripts/kayitlar_22301.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <o klasördeki anahtarlar>
 ```
 
-   - `--hangi` ile kayıtları hedef klasörlerine dağıt (`03_Analiz_ve_Degerlendirme/`: `bia,risk,strateji,kaynak`; `04_Planlar/`: `tatbikat`; `05_Formlar/`: `iletisim,hedef,dof,dokuman,yetkinlik`). `scripts/kayitlar_22301.py` varsayılan çıktı dosya adlarında ASCII `ISYS-` kullanıyorsa dosya adlarını kodlama şemasıyla (`İSYS-`) ve `YS-FR-05` Doküman Ana Listesi ile birebir eşle (aksi hâlde kırık kod atfı blokeri çıkar).
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`İSYS-FR-07`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_22301.py` dışındaki Excel kayıtlar (`İSYS-LS-03`, `İSYS-PN-07`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `BIA-Zincir-Kontrolu.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve kodlu `ISYS-FR-16` olarak `07_Denetim_Hazirlik/` içine koyma (K2 blokeridir).
+   - Betik anahtarları: `bia, risk, strateji, kaynak, tatbikat, iletisim, hedef, dof, dokuman, yetkinlik, zincir`.
+   - `scripts/kayitlar_22301.py` çıktı dosya adlarında ASCII `ISYS-` kullanıyorsa dosya adlarını `İSYS-` ve `YS-FR-05` Doküman Ana Listesi ile birebir eşle (aksi hâlde kırık kod atfı blokeri çıkar). `zincir` anahtarı kodlu `ISYS-FR-16` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir).
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`İSYS-FR-07`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_22301.py` dışındaki Excel kayıtlar (`İSYS-LS-03`, `İSYS-PN-07`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `BIA-Zincir-Kontrolu.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **22301 zinciri, özgüllük ve kayıt dürüstlüğü (`references/bia-ve-strateji.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **Süreklilik zinciri:** İş Etki Analizi (`İSYS-FR-02`, 8.2.2) → **Kurtarma Süresi Hedefi < Azami Tolere Edilebilir Kesinti Süresi** (formülle doğrulanır; Kurtarma Noktası Hedefi veri kaybı eşiği) → strateji (`İSYS-FR-05`, 8.3) → 8 kaynak başlığının tamamı (`İSYS-FR-06`, 8.3.4) → yedek karar vericili müdahale yapısı (`İSYS-PN-01`, 8.4.2) → alternatif kanallı uyarı ve iletişim (`İSYS-PN-06`, 8.4.3) → iş sürekliliği ve **normale dönüş** (8.4.5) planları (`İSYS-PN-03`) → tatbikat programı (`İSYS-PN-04`, 8.5) ve değerlendirme (8.6).

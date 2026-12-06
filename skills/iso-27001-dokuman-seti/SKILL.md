@@ -67,13 +67,14 @@ python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_
 ```
 
 3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
-   - **Standart Excel kayıtları (`scripts/kayitlar_27001.py`):** `--hangi` ile kayıtları onaylı kademe ve hedef klasöre göre dağıt (ör. `04_Formlar_ve_Listeler` için `soa,risk,hedef,dokuman,yetkinlik,dof` + KOBİ/Kurumsal'da `,varlik`; `05_Planlar` için ayrı çağrıda `--hangi tetkik`):
+   - **Standart Excel kayıtları (`scripts/kayitlar_27001.py`):** Hangi kayıt anahtarlarının hangi klasöre üretileceğini `references/dokuman-listesi.md` tablosundan (seçili kademe sütunu `✓` olanlar; `B→` olanlar üretilmez) çıkar; her hedef klasör için çalıştır:
 
 ```bash
-python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi soa,risk,hedef,dokuman,yetkinlik,dof
+python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <o klasördeki anahtarlar>
 ```
 
-   - `--profil` verildiğinde kuruluş unvanı, `kapsam.metin` ve `mikro` kademede `sade=True` (`SADE_ESLEME`) kod eşlemesi otomatik uygulanır. `BGYS-LS-02` (93 kontrol) risk numaralarına, yasal dayanaklara ve onaylı hariç tutma gerekçelerine bağlanır; jenerik "standart gereği" yazılmaz. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla eşle, "Dış Kaynaklı Dokümanlar" sorumlu unvanlarını profille hizala ve `assets/annex_a_93.json` kaynaklı İngilizce kısaltmaları (`SLA`, `MFA`, `PII`, `RTO/RPO`, `NDA`) Türkçe karşılıklarına çevir.
+   - Betik anahtarları: `soa, risk, varlik, hedef, dokuman, yetkinlik, dof, tetkik`.
+   - `--profil` kuruluş unvanını, `kapsam.metin` ve `mikro` kademede `sade=True` (`SADE_ESLEME`) kod eşlemesini otomatik uygular. `BGYS-LS-02` (93 kontrol) risk numaralarına, yasal dayanaklara ve onaylı hariç tutma gerekçelerine bağlanır; jenerik "standart gereği" yazılmaz. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla eşle, "Dış Kaynaklı Dokümanlar" sorumlu unvanlarını profille hizala ve `assets/annex_a_93.json` kaynaklı İngilizce kısaltmaları (`SLA`, `MFA`, `PII`, `RTO/RPO`, `NDA`) Türkçe karşılıklarına çevir.
    - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03`, `BGYS-FR-09` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27001.py` dışındaki Excel kayıtlar (`BGYS-LS-03`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, `Denetçi Soru Listesi.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **27001 zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
