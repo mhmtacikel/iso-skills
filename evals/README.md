@@ -9,7 +9,7 @@ uyumunu nicel olarak ölçmek için kullanılır.
 | Dosya | Rolü |
 |---|---|
 | `evals/olc.py` | Üretilen set klasörünü tarar; dosya listesi, doküman kodları, 1. seviye başlıklar, sayfa boyutları (cm), tutarlılık taraması bloker/uyarı sayıları ve üretim bayrağını JSON olarak çıkarır. |
-| `evals/karsilastir.py` | Aynı senaryonun birden fazla tekrarının (`k1`, `k2`, `k3`) `olc.json` çıktılarından özet metrikleri (`kod_jaccard_min`, `baslik_ayni_orani`, `sayfa_a4_orani`, `bloker_max`, `uretim_orani`) hesaplar. |
+| `evals/karsilastir.py` | Aynı senaryonun birden fazla tekrarının (`k1`, `k2`, `k3`) `olc.json` çıktılarından özet metrikleri (`kod_jaccard_min`, `baslik_ayni_orani`, `sayfa_a4_orani`, `bloker_max`, `uretim_orani`, `tamamlanmayan`) hesaplar. |
 | `evals/kos.py` | Seçili ajan CLI'ı (`claude` veya `agy`) için geçici çalışma klasörü kurar, skill'i ajanın proje skill dizinine kopyalar (`.claude/skills/` veya `.agents/skills/`), senaryoyu koşturur, ham çıktıyı `dokum.jsonl` ve ölçümü `olc.json` olarak kaydeder. |
 | `evals/senaryolar/P1.json` … `P4.json` | 4 standart değerlendirme senaryosu (gerçekçi sahte Türk firmaları, kişi adı yerine unvan/rol). |
 
@@ -57,6 +57,12 @@ gerektirir. Bu nedenle:
   `--zaman-asimi` (varsayılan 60 dakika) ile sınırlıdır; süre aşılırsa süreç
   sonlandırılır, `dokum.jsonl`'a `{"kos_olay": "zaman_asimi"}` yazılır ve sonraki
   tekrara geçilir.
+- **Yarım koşum ve kullanım limiti:** `olc.py`, `dokum.jsonl` çıktısından `tamamlandi`,
+  `kesinti` (`limit`/`hata`/`zaman_asimi`) ve `izin_reddi` alanlarını çıkarır.
+  Herhangi bir tekrarda `tamamlandi: false` ise yarım koşum ölçülemedi sayılır:
+  `karsilastir.py` `bloker_max: -1` ve `tamamlanmayan` sayısını raporlar. Claude
+  limitine takılınca `kos.py` kalan turları atlar; `--limit-bekle` verilirse
+  sıfırlanmayı bekleyip (en çok 6 saat, tur başına 2 deneme) `--continue` ile sürdürür.
 
 ### Sonuçların commit'lenmesi
 - Resmi etiketli koşumların (`v2`, `v3` gibi) `evals/sonuclar/<etiket>/<skill>/<senaryo>/kN/olc.json`

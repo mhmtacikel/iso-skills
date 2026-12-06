@@ -8,7 +8,7 @@ Kullanim:
     python evals/kos.py --ajan claude --skill iso-27001-dokuman-seti \
         --senaryo evals/senaryolar/P1.json --tekrar 3 --etiket v2 \
         [--skill-kaynak <dizin>] [--model <ad>] [--zaman-asimi 60] \
-        [--uzerine-yaz] [--kuru]
+        [--uzerine-yaz] [--limit-bekle] [--kuru]
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -30,12 +31,19 @@ KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from evals.olc import olc
+from evals.olc import dokum_durumu_satirlar, olc
 
 AZAMI_TAKIP_TURU = 3
 VARSAYILAN_ZAMAN_ASIMI_DK = 60.0
 SONUCLAR_KOKU = KOK / "evals" / "sonuclar"
 KOPYALANMAYACAK_DIZINLER = {".claude", ".agents", ".git", "__pycache__"}
+LIMIT_BEKLE_AZAMI_SN = 6 * 3600
+LIMIT_AZAMI_DENEME = 2
+DEVAM_ISTEMI = (
+    "Kullanım limiti nedeniyle yarıda kaldın. "
+    "Kaldığın yerden devam et; tamamlanmış işleri tekrarlama."
+)
+_uyu = time.sleep
 
 # Ajan CLI bayraklari tek bir sabit sozlukte tutulur.
 # Izin atlama bayraklari (orn. --dangerously-skip-permissions) YASAKTIR.
@@ -66,6 +74,18 @@ AJAN_AYARLARI: dict[str, dict[str, Any]] = {
             "Bash(python3 *)",
             "Bash(mkdir *)",
             "Bash(ls *)",
+            "Bash(cd *)",
+            "Bash(echo *)",
+            "Bash(head *)",
+            "Bash(tail *)",
+            "Bash(wc *)",
+            "Bash(cat *)",
+            "Bash(find *)",
+            "Bash(sort *)",
+            "PowerShell(py *)",
+            "PowerShell(python *)",
+            "PowerShell(Get-ChildItem *)",
+            "PowerShell(Get-Content *)",
         ],
     },
     "agy": {
@@ -418,6 +438,7 @@ def _kuru_yazdir(
     model: str | None,
     sonuclar_koku: Path,
     zaman_asimi_dk: float,
+    limit_bekle: bool = False,
 ) -> None:
     senaryo_id = str(senaryo["id"])
     takip_turlari = list(senaryo.get("takip", []))[:AZAMI_TAKIP_TURU]
@@ -436,6 +457,7 @@ def _kuru_yazdir(
         print(f"  Dokum dosyasi   : {sonuc_klasoru / 'dokum.jsonl'}")
         print(f"  Olcum dosyasi   : {sonuc_klasoru / 'olc.json'}")
         print(f"  Zaman asimi     : {zaman_asimi_dk:g} dk")
+        print(f"  Limit bekle     : {'evet' if limit_bekle else 'hayır'}")
         for tur_no, istem in enumerate(turlar, start=1):
             devam = tur_no > 1
             komut, stdin_metni = komut_olustur(
@@ -462,6 +484,7 @@ def kos(
     sonuclar_koku: Path | None = None,
     zaman_asimi_dk: float = VARSAYILAN_ZAMAN_ASIMI_DK,
     uzerine_yaz: bool = False,
+    limit_bekle: bool = False,
 ) -> list[Path]:
     """Senaryoyu belirtilen tekrar sayisi kadar kosturur ve olc.json yollarini dondurur."""
     if tekrar < 1:
@@ -474,7 +497,18 @@ def kos(
     kaynak = skill_kaynak_bul(skill, skill_kaynak)
 
     if kuru:
-        _kuru_yazdir(ajan, skill, kaynak, senaryo, tekrar, etiket, model, hedef_kok, zaman_asimi_dk)
+        _kuru_yazdir(
+            ajan,
+            skill,
+            kaynak,
+            senaryo,
+            tekrar,
+            etiket,
+            model,
+            hedef_kok,
+            zaman_asimi_dk,
+            limit_bekle=limit_bekle,
+        )
         return []
 
     senaryo_id = str(senaryo["id"])
@@ -509,52 +543,112 @@ def kos(
             oturum_id: str | None = None
 
             for tur_no, istem in enumerate(turlar, start=1):
-                devam = tur_no > 1
-                if devam and ajan == "agy" and not oturum_id:
+                aktif_devam = tur_no > 1
+                aktif_istem = istem
+                if aktif_devam and ajan == "agy" and not oturum_id:
                     print(
                         f"UYARI (k{i} tur {tur_no}): agy oturum kimliği bulunamadığı için takip turları atlandı.",
                         file=sys.stderr,
                     )
                     break
 
-                komut, stdin_metni = komut_olustur(
-                    ajan=ajan,
-                    istem=istem,
-                    devam=devam,
-                    oturum_id=oturum_id if devam else None,
-                    model=model,
-                )
-                cikis_kodu, out, err, zaman_asimi_oldu = _tur_calistir(
-                    komut,
-                    calisma,
-                    stdin_metni=stdin_metni,
-                    zaman_asimi_sn=zaman_asimi_sn,
-                )
-                if out:
-                    dokum_parcalari.append(out.rstrip("\n"))
+                limit_deneme = 0
+                tur_durdur = False
+                while True:
+                    komut, stdin_metni = komut_olustur(
+                        ajan=ajan,
+                        istem=aktif_istem,
+                        devam=aktif_devam,
+                        oturum_id=oturum_id if aktif_devam else None,
+                        model=model,
+                    )
+                    cikis_kodu, out, err, zaman_asimi_oldu = _tur_calistir(
+                        komut,
+                        calisma,
+                        stdin_metni=stdin_metni,
+                        zaman_asimi_sn=zaman_asimi_sn,
+                    )
+                    if out:
+                        dokum_parcalari.append(out.rstrip("\n"))
 
-                if ajan == "agy":
-                    durum = agy_durumu_cikar(out, err, zaman_asimi=zaman_asimi_oldu)
-                    agy_durumlari.append(durum)
-                    dokum_parcalari.append(
-                        json.dumps(
-                            {"kos_olay": "ajan_durumu", "tur": tur_no, "ajan_durumu": durum},
-                            ensure_ascii=False,
+                    if ajan == "agy":
+                        durum = agy_durumu_cikar(out, err, zaman_asimi=zaman_asimi_oldu)
+                        agy_durumlari.append(durum)
+                        dokum_parcalari.append(
+                            json.dumps(
+                                {"kos_olay": "ajan_durumu", "tur": tur_no, "ajan_durumu": durum},
+                                ensure_ascii=False,
+                            )
                         )
-                    )
-                    if not oturum_id:
-                        oturum_id = oturum_id_bul(out.splitlines())
+                        if not oturum_id:
+                            oturum_id = oturum_id_bul(out.splitlines())
 
-                if zaman_asimi_oldu:
-                    dokum_parcalari.append(json.dumps({"kos_olay": "zaman_asimi"}, ensure_ascii=False))
-                    print(
-                        f"UYARI (k{i} tur {tur_no}): zaman aşımı ({zaman_asimi_dk:g} dk); sonraki tekrara geçiliyor.",
-                        file=sys.stderr,
-                    )
+                    if zaman_asimi_oldu:
+                        dokum_parcalari.append(json.dumps({"kos_olay": "zaman_asimi"}, ensure_ascii=False))
+                        print(
+                            f"UYARI (k{i} tur {tur_no}): zaman aşımı ({zaman_asimi_dk:g} dk); sonraki tekrara geçiliyor.",
+                            file=sys.stderr,
+                        )
+                        tur_durdur = True
+                        break
+
+                    if cikis_kodu not in (0, None) and err:
+                        print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
+
+                    if ajan == "claude":
+                        tur_durumu = dokum_durumu_satirlar(out.splitlines())
+                        if tur_durumu["kesinti"] == "limit":
+                            sifirlanma = tur_durumu["limit_sifirlanma"]
+                            dokum_parcalari.append(
+                                json.dumps(
+                                    {"kos_olay": "limit", "tur": tur_no, "sifirlanma": sifirlanma},
+                                    ensure_ascii=False,
+                                )
+                            )
+                            if not limit_bekle:
+                                print(
+                                    f"UYARI (k{i} tur {tur_no}): kullanım limiti; kalan turlar atlandı.",
+                                    file=sys.stderr,
+                                )
+                                tur_durdur = True
+                                break
+                            if sifirlanma is None:
+                                print(
+                                    f"UYARI (k{i} tur {tur_no}): kullanım limiti (sıfırlanma zamanı bilinmiyor); kalan turlar atlandı.",
+                                    file=sys.stderr,
+                                )
+                                tur_durdur = True
+                                break
+                            if limit_deneme >= LIMIT_AZAMI_DENEME:
+                                print(
+                                    f"UYARI (k{i} tur {tur_no}): kullanım limiti azami yeniden deneme ({LIMIT_AZAMI_DENEME}) aşıldı; kalan turlar atlandı.",
+                                    file=sys.stderr,
+                                )
+                                tur_durdur = True
+                                break
+                            bekle_sn = max(0, sifirlanma - time.time()) + 120
+                            if bekle_sn > LIMIT_BEKLE_AZAMI_SN:
+                                print(
+                                    f"UYARI (k{i} tur {tur_no}): kullanım limiti bekleme süresi ({bekle_sn:.0f} sn) üst sınırı aştı; kalan turlar atlandı.",
+                                    file=sys.stderr,
+                                )
+                                tur_durdur = True
+                                break
+                            print(
+                                f"BILGI (k{i} tur {tur_no}): kullanım limiti; {bekle_sn:.0f} sn bekleniyor "
+                                f"(deneme {limit_deneme + 1}/{LIMIT_AZAMI_DENEME}).",
+                                file=sys.stderr,
+                            )
+                            _uyu(bekle_sn)
+                            limit_deneme += 1
+                            aktif_devam = True
+                            aktif_istem = DEVAM_ISTEMI
+                            continue
+
                     break
 
-                if cikis_kodu not in (0, None) and err:
-                    print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
+                if tur_durdur:
+                    break
 
             _ciktilari_kopyala(calisma, sonuc_klasoru)
 
@@ -568,7 +662,12 @@ def kos(
         olcum_yolu = sonuc_klasoru / "olc.json"
         olcum_yolu.write_text(json.dumps(olcum, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         olcum_yollari.append(olcum_yolu)
-        print(f"Tamamlandi k{i}/{tekrar}: {olcum_yolu}")
+        yarim_ek = (
+            f" (YARIM: {olcum.get('kesinti') or 'bilinmiyor'})"
+            if olcum.get("tamamlandi") is False
+            else ""
+        )
+        print(f"Tamamlandi k{i}/{tekrar}: {olcum_yolu}{yarim_ek}")
 
     return olcum_yollari
 
@@ -606,6 +705,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Mevcut kN sonuc klasorunu temizleyip uzerine yazar",
     )
+    ap.add_argument(
+        "--limit-bekle",
+        dest="limit_bekle",
+        action="store_true",
+        help="Claude kullanım limitine takılınca sıfırlanmayı bekleyip --continue ile sürdürür",
+    )
     ap.add_argument("--kuru", action="store_true", help="Ajani cagirmadan komutlari ve calisma klasorunu basar")
     args = ap.parse_args(argv)
 
@@ -621,6 +726,7 @@ def main(argv: list[str] | None = None) -> int:
             kuru=args.kuru,
             zaman_asimi_dk=args.zaman_asimi,
             uzerine_yaz=args.uzerine_yaz,
+            limit_bekle=args.limit_bekle,
         )
     except Exception as exc:
         print(f"HATA: {exc}", file=sys.stderr)

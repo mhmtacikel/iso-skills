@@ -46,6 +46,7 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
             "sayfa_a4_orani": 0.0,
             "bloker_max": 0,
             "uretim_orani": 0.0,
+            "tamamlanmayan": 0,
         }
 
     # 1. Kod kumesi minimum ciftler-arasi Jaccard benzerligi
@@ -83,9 +84,13 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
                 sayfa_a4 += 1
     sayfa_a4_orani = round(sayfa_a4 / sayfa_toplam, 4) if sayfa_toplam else 0.0
 
-    # 4. Maksimum bloker sayisi (-1 = tarama olculemedi; herhangi biri -1 ise sonuc -1)
+    # 4. Maksimum bloker sayisi (-1 = tarama olculemedi veya yarim kosum; herhangi biri ise -1)
+    tamamlanmayan = sum(1 for o in olcumler if o.get("tamamlandi") is False)
     bloker_degerleri = [int(o.get("bloker", 0)) for o in olcumler]
-    bloker_max = -1 if any(b < 0 for b in bloker_degerleri) else max(bloker_degerleri)
+    if tamamlanmayan > 0 or any(b < 0 for b in bloker_degerleri):
+        bloker_max = -1
+    else:
+        bloker_max = max(bloker_degerleri)
 
     # 5. Uretim yapilma orani
     uretim_sayisi = sum(1 for o in olcumler if bool(o.get("uretim_yapildi", False)))
@@ -97,6 +102,7 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
         "sayfa_a4_orani": sayfa_a4_orani,
         "bloker_max": bloker_max,
         "uretim_orani": uretim_orani,
+        "tamamlanmayan": tamamlanmayan,
     }
 
 

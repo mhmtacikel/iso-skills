@@ -15,7 +15,7 @@ from evals import karsilastir as karsilastir_mod
 from evals import kos as kos_mod
 from evals import olc as olc_mod
 from evals.karsilastir import karsilastir
-from evals.olc import olc
+from evals.olc import dokum_durumu, dokum_durumu_satirlar, olc
 from ys_docx import Kimlik, standart_belge
 
 KOK = Path(__file__).resolve().parent.parent
@@ -270,6 +270,8 @@ def test_kos_kuru_claude(capsys):
     assert "--model claude-sonnet-4-6" in out
     assert "dokum.jsonl" in out
     assert "--dangerously-skip-permissions" not in out
+    limit_satir = next(s for s in out.splitlines() if "Limit bekle" in s)
+    assert "hayır" in limit_satir
 
     # --allowedTools komuttaki son secenek olmali (sonrasinda baska -- bayragi gelmemeli)
     tur_satirlari = [s for s in out.splitlines() if s.strip().startswith("Tur ")]
@@ -291,6 +293,10 @@ def test_kos_kuru_claude(capsys):
     assert komut[idx + 1:] == [
         "Read", "Glob", "Grep", "Write", "Edit",
         "Bash(py *)", "Bash(python *)", "Bash(python3 *)", "Bash(mkdir *)", "Bash(ls *)",
+        "Bash(cd *)", "Bash(echo *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)",
+        "Bash(cat *)", "Bash(find *)", "Bash(sort *)",
+        "PowerShell(py *)", "PowerShell(python *)",
+        "PowerShell(Get-ChildItem *)", "PowerShell(Get-Content *)",
     ]
 
 
@@ -457,3 +463,491 @@ def test_senaryolar_sema_ve_beklenen():
         assert isinstance(veri["istem"], str) and veri["istem"]
         assert isinstance(veri["takip"], list) and 1 <= len(veri["takip"]) <= 3
         assert veri["beklenen"]["uretim_yapilmali"] is uretim
+
+
+# ---------------------------------------------- dokum_durumu, yarim kosum ve limit
+def _satirlar_yaz(yol: Path, nesneler: list[dict | str]) -> Path:
+    satirlar = [
+        o if isinstance(o, str) else json.dumps(o, ensure_ascii=False)
+        for o in nesneler
+    ]
+    yol.write_text("\n".join(satirlar) + "\n", encoding="utf-8")
+    return yol
+
+
+def test_dokum_durumu_limit_429_ve_sifirlanma(tmp_path: Path):
+    dokum = _satirlar_yaz(
+        tmp_path / "dokum.jsonl",
+        [
+            "bozuk satir json degil",
+            "{bozuk json",
+            {
+                "type": "rate_limit_event",
+                "rate_limit_info": {"status": "rejected", "resetsAt": 1796566800},
+            },
+            {
+                "type": "result",
+                "is_error": True,
+                "api_error_status": 429,
+                "result": "You've hit your 5-hour limit",
+                "permission_denials": [],
+            },
+        ],
+    )
+    d = dokum_durumu(dokum)
+    assert d["tamamlandi"] is False
+    assert d["kesinti"] == "limit"
+    assert d["limit_sifirlanma"] == 1796566800
+    assert d["izin_reddi"] == []
+
+    # api_error_status string "429"
+    d_str = dokum_durumu_satirlar([
+        json.dumps({"type": "result", "is_error": True, "api_error_status": "429"}),
+    ])
+    assert d_str["tamamlandi"] is False
+    assert d_str["kesinti"] == "limit"
+
+    # api_error_status yoksa: metinde "limit" + rejected rate_limit_event -> "limit"
+    d_metin = dokum_durumu_satirlar([
+        json.dumps({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": 1800000000}}),
+        json.dumps({"type": "result", "is_error": True, "result": "5-hour limit reached"}),
+    ])
+    assert d_metin["tamamlandi"] is False
+    assert d_metin["kesinti"] == "limit"
+    assert d_metin["limit_sifirlanma"] == 1800000000
+
+    # rejected rate_limit_event olmadan yalniz metinde "limit" -> "hata"
+    d_yok = dokum_durumu_satirlar([
+        json.dumps({"type": "result", "is_error": True, "result": "5-hour limit reached"}),
+    ])
+    assert d_yok["tamamlandi"] is False
+    assert d_yok["kesinti"] == "hata"
+
+
+def test_dokum_durumu_hata_429_degil(tmp_path: Path):
+    dokum = _satirlar_yaz(
+        tmp_path / "dokum.jsonl",
+        [
+            {"type": "result", "is_error": True, "api_error_status": 500, "result": "Internal server error"},
+        ],
+    )
+    d = dokum_durumu(dokum)
+    assert d["tamamlandi"] is False
+    assert d["kesinti"] == "hata"
+    assert d["limit_sifirlanma"] is None
+
+
+def test_dokum_durumu_normal_biten(tmp_path: Path):
+    dokum = _satirlar_yaz(
+        tmp_path / "dokum.jsonl",
+        [
+            {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": 1796566800}},
+            {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "resetsAt": 1796570000}},
+            {"type": "result", "is_error": False, "result": "Dokuman seti tamamlandi."},
+        ],
+    )
+    d = dokum_durumu(dokum)
+    assert d["tamamlandi"] is True
+    assert d["kesinti"] is None
+    assert d["limit_sifirlanma"] is None
+
+
+def test_dokum_durumu_zaman_asimi(tmp_path: Path):
+    dokum = _satirlar_yaz(
+        tmp_path / "dokum.jsonl",
+        [
+            {"type": "result", "is_error": False, "result": "Ilk tur tamam"},
+            {"kos_olay": "zaman_asimi"},
+        ],
+    )
+    d = dokum_durumu(dokum)
+    assert d["tamamlandi"] is False
+    assert d["kesinti"] == "zaman_asimi"
+
+
+def test_dokum_durumu_yok_veya_bos(tmp_path: Path):
+    beklenen = {"tamamlandi": None, "kesinti": None, "izin_reddi": [], "limit_sifirlanma": None}
+    assert dokum_durumu(tmp_path / "yok.jsonl") == beklenen
+
+    bos = tmp_path / "bos.jsonl"
+    bos.write_text("", encoding="utf-8")
+    assert dokum_durumu(bos) == beklenen
+
+    sadece_bozuk = tmp_path / "bozuk.jsonl"
+    sadece_bozuk.write_text("not json\n[1, 2, 3]\n", encoding="utf-8")
+    assert dokum_durumu(sadece_bozuk) == beklenen
+
+
+def test_dokum_durumu_izin_reddi_tekrarsiz_ve_sinir(tmp_path: Path):
+    uzun_deger = "x" * 250
+    dokum = _satirlar_yaz(
+        tmp_path / "dokum.jsonl",
+        [
+            {
+                "type": "result",
+                "is_error": False,
+                "permission_denials": [
+                    {"tool_name": "Bash", "tool_input": {"command": "cd /a && py b.py"}},
+                    {"tool_name": "PowerShell", "tool_input": {"command": "py hafiza.py"}},
+                ],
+            },
+            {
+                "type": "result",
+                "is_error": False,
+                "permission_denials": [
+                    {"tool_name": "Bash", "tool_input": {"command": "cd /a && py b.py"}},
+                    {"tool_name": "Write", "tool_input": {"file_path": uzun_deger}},
+                ],
+            },
+        ],
+    )
+    d = dokum_durumu(dokum)
+    assert d["tamamlandi"] is True
+    assert len(d["izin_reddi"]) == 3
+    assert d["izin_reddi"][0] == "Bash: cd /a && py b.py"
+    assert d["izin_reddi"][1] == "PowerShell: py hafiza.py"
+    assert d["izin_reddi"][2].startswith("Write: {")
+    assert len(d["izin_reddi"][2].split(": ", 1)[1]) == 200
+
+    # En fazla 20 oge siniri
+    coklu = [
+        {
+            "type": "result",
+            "is_error": False,
+            "permission_denials": [
+                {"tool_name": "Bash", "tool_input": {"command": f"echo {n}"}}
+                for n in range(25)
+            ],
+        }
+    ]
+    d_sinir = dokum_durumu_satirlar([json.dumps(coklu[0])])
+    assert len(d_sinir["izin_reddi"]) == 20
+
+
+def test_dokum_durumu_agy_durumlari(tmp_path: Path):
+    d_err = dokum_durumu(_satirlar_yaz(
+        tmp_path / "err.jsonl",
+        [{"kos_olay": "ajan_durumu", "tur": 1, "ajan_durumu": {"status": "ERROR"}}],
+    ))
+    assert d_err["tamamlandi"] is False
+    assert d_err["kesinti"] == "hata"
+
+    d_wait = dokum_durumu_satirlar([
+        json.dumps({"kos_olay": "ajan_durumu", "tur": 1, "ajan_durumu": {"status": "WAITING"}}),
+    ])
+    assert d_wait["tamamlandi"] is False and d_wait["kesinti"] == "hata"
+
+    d_no = dokum_durumu_satirlar([
+        json.dumps({"kos_olay": "ajan_durumu", "tur": 1, "ajan_durumu": {"status": "NO_RESULT"}}),
+    ])
+    assert d_no["tamamlandi"] is False and d_no["kesinti"] == "hata"
+
+    d_to = dokum_durumu_satirlar([
+        json.dumps({"kos_olay": "ajan_durumu", "tur": 1, "ajan_durumu": {"status": "TIMEOUT"}}),
+    ])
+    assert d_to["tamamlandi"] is False and d_to["kesinti"] == "zaman_asimi"
+
+    d_ok = dokum_durumu_satirlar([
+        json.dumps({"kos_olay": "ajan_durumu", "tur": 1, "ajan_durumu": {"status": "SUCCESS"}}),
+    ])
+    assert d_ok["tamamlandi"] is True and d_ok["kesinti"] is None
+
+
+def test_olc_dokum_durumu_anahtarlari(tmp_path: Path):
+    # dokum.jsonl olmayan klasor
+    bos = tmp_path / "dokumsuz"
+    bos.mkdir()
+    o_yok = olc(bos)
+    assert o_yok["tamamlandi"] is None
+    assert o_yok["kesinti"] is None
+    assert o_yok["izin_reddi"] == []
+
+    # dokum.jsonl olan klasor
+    dolu = tmp_path / "dokumlu"
+    dolu.mkdir()
+    _satirlar_yaz(
+        dolu / "dokum.jsonl",
+        [
+            {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected", "resetsAt": 1796566800}},
+            {
+                "type": "result",
+                "is_error": True,
+                "api_error_status": 429,
+                "result": "You've hit your 5-hour limit",
+                "permission_denials": [
+                    {"tool_name": "Bash", "tool_input": {"command": "wc -l x.py"}},
+                ],
+            },
+        ],
+    )
+    o_var = olc(dolu)
+    assert o_var["tamamlandi"] is False
+    assert o_var["kesinti"] == "limit"
+    assert o_var["izin_reddi"] == ["Bash: wc -l x.py"]
+
+
+def test_karsilastir_tamamlanmayan_ve_eski_olcum():
+    tamam = {
+        "kodlar": ["A-PL-01"], "basliklar": {}, "sayfa": {},
+        "bloker": 2, "uyari": 0, "uretim_yapildi": True, "tamamlandi": True,
+    }
+    yarim = {**tamam, "bloker": 0, "tamamlandi": False}
+    ozet_yarim = karsilastir([tamam, yarim])
+    assert ozet_yarim["bloker_max"] == -1
+    assert ozet_yarim["tamamlanmayan"] == 1
+
+    # tamamlandi anahtari olmayan eski olcumler etkilenmez
+    eski_1 = {"kodlar": ["A-PL-01"], "basliklar": {}, "sayfa": {}, "bloker": 1, "uyari": 0, "uretim_yapildi": True}
+    eski_2 = {**eski_1, "bloker": 4}
+    ozet_eski = karsilastir([eski_1, eski_2])
+    assert ozet_eski["bloker_max"] == 4
+    assert ozet_eski["tamamlanmayan"] == 0
+
+    # tamamlandi None (dokum.jsonl yok) tamamlanmayan sayilmaz
+    belirsiz = {**eski_1, "tamamlandi": None}
+    ozet_belirsiz = karsilastir([belirsiz, eski_2])
+    assert ozet_belirsiz["bloker_max"] == 4
+    assert ozet_belirsiz["tamamlanmayan"] == 0
+
+    assert karsilastir([])["tamamlanmayan"] == 0
+
+
+def test_kos_allowed_tools_genis_ve_izin_atlama_yok(capsys):
+    komut, _ = kos_mod.komut_olustur(ajan="claude", istem="Test", devam=False)
+    idx = komut.index("--allowedTools")
+    izinliler = komut[idx + 1:]
+    assert "PowerShell(py *)" in izinliler
+    assert "Bash(cd *)" in izinliler
+    for beklenen in (
+        "Bash(echo *)", "Bash(head *)", "Bash(tail *)", "Bash(wc *)",
+        "Bash(cat *)", "Bash(find *)", "Bash(sort *)",
+        "PowerShell(python *)", "PowerShell(Get-ChildItem *)", "PowerShell(Get-Content *)",
+    ):
+        assert beklenen in izinliler
+    yasak = {"--dangerously-skip-permissions", "--allow-dangerously-skip-permissions", "--yolo"}
+    for ayar in kos_mod.AJAN_AYARLARI.values():
+        tum = [*ayar.get("temel_bayraklar", []), *ayar.get("devam_bayragi", []), *ayar.get("son_bayraklar", [])]
+        assert yasak.isdisjoint(tum)
+
+    # --kuru --limit-bekle ciktida gorunur
+    senaryo = str(KOK / "evals" / "senaryolar" / "P1.json")
+    rc = kos_mod.main([
+        "--ajan", "claude",
+        "--skill", "iso-27001-dokuman-seti",
+        "--senaryo", senaryo,
+        "--tekrar", "1",
+        "--etiket", "deneme",
+        "--limit-bekle",
+        "--kuru",
+    ])
+    assert rc == 0
+    out = capsys.readouterr().out
+    limit_satir = next(s for s in out.splitlines() if "Limit bekle" in s)
+    assert "evet" in limit_satir
+
+
+def _sahte_senaryo_ve_skill(tmp_path: Path) -> tuple[Path, Path]:
+    skill_dir = tmp_path / "sahte_skill"
+    skill_dir.mkdir(exist_ok=True)
+    (skill_dir / "SKILL.md").write_text("# Sahte skill\n", encoding="utf-8")
+
+    senaryo_yolu = tmp_path / "senaryo_3tur.json"
+    senaryo_yolu.write_text(
+        json.dumps(
+            {
+                "id": "T1",
+                "ad": "Uc turlu limit testi",
+                "firma": {"unvan": "Test A.Ş.", "roller": {"ust_yonetim": "Genel Müdür"}},
+                "istem": "Birinci tur istemi",
+                "takip": ["Ikinci tur istemi", "Ucuncu tur istemi"],
+                "beklenen": {"uretim_yapilmali": True},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return senaryo_yolu, skill_dir
+
+
+def _limit_ciktisi(resets_at: int | None = 2000) -> str:
+    satirlar = []
+    if resets_at is not None:
+        satirlar.append(json.dumps({
+            "type": "rate_limit_event",
+            "rate_limit_info": {"status": "rejected", "resetsAt": resets_at},
+        }))
+    satirlar.append(json.dumps({
+        "type": "result",
+        "is_error": True,
+        "api_error_status": 429,
+        "result": "You've hit your 5-hour limit",
+        "permission_denials": [],
+    }))
+    return "\n".join(satirlar) + "\n"
+
+
+def _basarili_cikti(metin: str = "Tamam") -> str:
+    return json.dumps({"type": "result", "is_error": False, "result": metin}) + "\n"
+
+
+def test_kos_limit_bekle_kapali_kalan_turlari_atlar(tmp_path: Path, monkeypatch, capsys):
+    senaryo_yolu, skill_dir = _sahte_senaryo_ve_skill(tmp_path)
+    cagrilar: list[list[str]] = []
+    uykular: list[float] = []
+
+    def sahte_tur(komut, calisma_klasoru, stdin_metni=None, zaman_asimi_sn=0.0):
+        cagrilar.append(list(komut))
+        return 0, _limit_ciktisi(2000), "", False
+
+    monkeypatch.setattr(kos_mod, "_tur_calistir", sahte_tur)
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uykular.append(sn))
+    monkeypatch.setattr(kos_mod, "skill_kopyala", lambda *a, **kw: None)
+
+    yollar = kos_mod.kos(
+        ajan="claude",
+        skill="sahte_skill",
+        senaryo_yolu=senaryo_yolu,
+        tekrar=1,
+        etiket="test_limit_kapali",
+        skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar",
+        limit_bekle=False,
+    )
+    assert len(cagrilar) == 1
+    assert uykular == []
+
+    cap = capsys.readouterr()
+    assert "UYARI (k1 tur 1): kullanım limiti; kalan turlar atlandı." in cap.err
+    assert "(YARIM: limit)" in cap.out
+
+    olcum_yolu = yollar[0]
+    olcum = json.loads(olcum_yolu.read_text(encoding="utf-8"))
+    assert olcum["tamamlandi"] is False
+    assert olcum["kesinti"] == "limit"
+
+    dokum_satirlari = [
+        json.loads(s)
+        for s in (olcum_yolu.parent / "dokum.jsonl").read_text(encoding="utf-8").splitlines()
+        if s.strip()
+    ]
+    assert {"kos_olay": "limit", "tur": 1, "sifirlanma": 2000} in dokum_satirlari
+
+
+def test_kos_limit_bekle_acik_bekler_ve_devam_eder(tmp_path: Path, monkeypatch, capsys):
+    senaryo_yolu, skill_dir = _sahte_senaryo_ve_skill(tmp_path)
+    cagrilar: list[list[str]] = []
+    uykular: list[float] = []
+
+    def sahte_tur(komut, calisma_klasoru, stdin_metni=None, zaman_asimi_sn=0.0):
+        cagrilar.append(list(komut))
+        if len(cagrilar) == 1:
+            return 0, _limit_ciktisi(1600), "", False
+        return 0, _basarili_cikti(f"cagri-{len(cagrilar)}"), "", False
+
+    monkeypatch.setattr(kos_mod, "_tur_calistir", sahte_tur)
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uykular.append(sn))
+    monkeypatch.setattr(kos_mod.time, "time", lambda: 1000.0)
+    monkeypatch.setattr(kos_mod, "skill_kopyala", lambda *a, **kw: None)
+
+    yollar = kos_mod.kos(
+        ajan="claude",
+        skill="sahte_skill",
+        senaryo_yolu=senaryo_yolu,
+        tekrar=1,
+        etiket="test_limit_acik",
+        skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar",
+        limit_bekle=True,
+    )
+    # 1. tur (429) + 1. tur yeniden deneme + 2. tur + 3. tur = 4 cagri
+    assert len(cagrilar) == 4
+    assert uykular == [720.0]
+
+    # Ilk cagri --continue icermez, ilk istemle gider
+    assert "--continue" not in cagrilar[0]
+    assert cagrilar[0][cagrilar[0].index("-p") + 1] == "Birinci tur istemi"
+
+    # Yeniden deneme --continue ve DEVAM_ISTEMI ile gider
+    assert "--continue" in cagrilar[1]
+    assert cagrilar[1][cagrilar[1].index("-p") + 1] == kos_mod.DEVAM_ISTEMI
+
+    # Kalan 2. ve 3. turlar kendi istemleriyle ve --continue ile surer
+    assert "--continue" in cagrilar[2]
+    assert cagrilar[2][cagrilar[2].index("-p") + 1] == "Ikinci tur istemi"
+    assert "--continue" in cagrilar[3]
+    assert cagrilar[3][cagrilar[3].index("-p") + 1] == "Ucuncu tur istemi"
+
+    cap = capsys.readouterr()
+    assert "(YARIM:" not in cap.out
+
+    olcum = json.loads(yollar[0].read_text(encoding="utf-8"))
+    assert olcum["tamamlandi"] is True
+    assert olcum["kesinti"] is None
+
+
+def test_kos_limit_bekle_sinirlar_ve_azami_deneme(tmp_path: Path, monkeypatch):
+    senaryo_yolu, skill_dir = _sahte_senaryo_ve_skill(tmp_path)
+    monkeypatch.setattr(kos_mod.time, "time", lambda: 1000.0)
+    monkeypatch.setattr(kos_mod, "skill_kopyala", lambda *a, **kw: None)
+
+    # 1) Bekleme suresi 6 saati asiyorsa beklemeden cik
+    uyku_uzun: list[float] = []
+    cagri_uzun: list[list[str]] = []
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uyku_uzun.append(sn))
+    monkeypatch.setattr(
+        kos_mod,
+        "_tur_calistir",
+        lambda komut, *a, **kw: (cagri_uzun.append(list(komut)) or (0, _limit_ciktisi(1000 + 7 * 3600), "", False)),
+    )
+    y1 = kos_mod.kos(
+        ajan="claude", skill="sahte_skill", senaryo_yolu=senaryo_yolu,
+        tekrar=1, etiket="sinir_uzun", skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar", limit_bekle=True,
+    )
+    assert len(cagri_uzun) == 1
+    assert uyku_uzun == []
+    assert json.loads(y1[0].read_text(encoding="utf-8"))["tamamlandi"] is False
+
+    # 2) sifirlanma (resetsAt) bilinmiyorsa beklemeden cik
+    uyku_yok: list[float] = []
+    cagri_yok: list[list[str]] = []
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uyku_yok.append(sn))
+    monkeypatch.setattr(
+        kos_mod,
+        "_tur_calistir",
+        lambda komut, *a, **kw: (cagri_yok.append(list(komut)) or (0, _limit_ciktisi(None), "", False)),
+    )
+    y2 = kos_mod.kos(
+        ajan="claude", skill="sahte_skill", senaryo_yolu=senaryo_yolu,
+        tekrar=1, etiket="sinir_sifirlanma_yok", skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar", limit_bekle=True,
+    )
+    assert len(cagri_yok) == 1
+    assert uyku_yok == []
+    dokum_y2 = [
+        json.loads(s)
+        for s in (y2[0].parent / "dokum.jsonl").read_text(encoding="utf-8").splitlines()
+        if s.strip()
+    ]
+    assert {"kos_olay": "limit", "tur": 1, "sifirlanma": None} in dokum_y2
+
+    # 3) Tur basina en fazla LIMIT_AZAMI_DENEME (2) yeniden deneme
+    uyku_max: list[float] = []
+    cagri_max: list[list[str]] = []
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uyku_max.append(sn))
+    monkeypatch.setattr(
+        kos_mod,
+        "_tur_calistir",
+        lambda komut, *a, **kw: (cagri_max.append(list(komut)) or (0, _limit_ciktisi(1100), "", False)),
+    )
+    y3 = kos_mod.kos(
+        ajan="claude", skill="sahte_skill", senaryo_yolu=senaryo_yolu,
+        tekrar=1, etiket="sinir_deneme", skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar", limit_bekle=True,
+    )
+    assert len(uyku_max) == kos_mod.LIMIT_AZAMI_DENEME
+    assert uyku_max == [220.0, 220.0]
+    assert len(cagri_max) == 1 + kos_mod.LIMIT_AZAMI_DENEME
+    o3 = json.loads(y3[0].read_text(encoding="utf-8"))
+    assert o3["tamamlandi"] is False
+    assert o3["kesinti"] == "limit"

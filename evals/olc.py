@@ -16,7 +16,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 from docx import Document
 
@@ -114,6 +114,135 @@ def _docx_incele(yol: Path) -> tuple[list[str], list[float] | None]:
     return basliklar, sayfa
 
 
+def _izin_reddi_bicimle(red: dict[str, Any]) -> str:
+    tool_name = str(red.get("tool_name") or "").strip()
+    tool_input = red.get("tool_input")
+    if isinstance(tool_input, dict):
+        komut = tool_input.get("command")
+        if isinstance(komut, str) and komut:
+            return f"{tool_name}: {komut}"
+    ham_json = json.dumps(tool_input if tool_input is not None else {}, ensure_ascii=False)[:200]
+    return f"{tool_name}: {ham_json}"
+
+
+def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
+    """Stream-json dokum satirlarindan kosum tamamlanma durumunu cikarir."""
+    zaman_asimi = False
+    son_sonuc: dict[str, Any] | None = None
+    son_ajan_durumu: dict[str, Any] | None = None
+    son_rate_limit_info: dict[str, Any] | None = None
+    rejected_rate_limit_var = False
+    izin_reddi: list[str] = []
+    gorulen_redler: set[str] = set()
+
+    for satir in satirlar:
+        temiz = satir.lstrip("\ufeff").strip()
+        if not temiz or not temiz.startswith("{"):
+            continue
+        try:
+            ev = json.loads(temiz)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(ev, dict):
+            continue
+
+        kos_olay = ev.get("kos_olay")
+        if kos_olay == "zaman_asimi":
+            zaman_asimi = True
+        elif kos_olay == "ajan_durumu" and isinstance(ev.get("ajan_durumu"), dict):
+            son_ajan_durumu = ev["ajan_durumu"]
+
+        ev_tip = ev.get("type")
+        if ev_tip == "rate_limit_event":
+            rli = ev.get("rate_limit_info")
+            son_rate_limit_info = rli if isinstance(rli, dict) else None
+            if isinstance(rli, dict) and rli.get("status") == "rejected":
+                rejected_rate_limit_var = True
+        elif ev_tip == "result":
+            son_sonuc = ev
+            redler = ev.get("permission_denials")
+            if isinstance(redler, list) and len(izin_reddi) < 20:
+                for red in redler:
+                    if not isinstance(red, dict):
+                        continue
+                    oge = _izin_reddi_bicimle(red)
+                    if oge not in gorulen_redler:
+                        gorulen_redler.add(oge)
+                        izin_reddi.append(oge)
+                        if len(izin_reddi) >= 20:
+                            break
+
+    limit_sifirlanma: int | None = None
+    if isinstance(son_rate_limit_info, dict) and son_rate_limit_info.get("status") == "rejected":
+        resets_at = son_rate_limit_info.get("resetsAt")
+        if isinstance(resets_at, (int, float)) and not isinstance(resets_at, bool):
+            limit_sifirlanma = int(resets_at)
+        elif isinstance(resets_at, str) and resets_at.strip().isdigit():
+            limit_sifirlanma = int(resets_at.strip())
+
+    if zaman_asimi:
+        tamamlandi: bool | None = False
+        kesinti: str | None = "zaman_asimi"
+    elif son_sonuc is not None:
+        if son_sonuc.get("is_error") is True:
+            api_status = son_sonuc.get("api_error_status")
+            status_429 = api_status == 429 or (
+                isinstance(api_status, str) and api_status.strip() == "429"
+            )
+            sonuc_metni = str(son_sonuc.get("result") or "").lower()
+            if status_429 or ("limit" in sonuc_metni and rejected_rate_limit_var):
+                kesinti = "limit"
+            else:
+                kesinti = "hata"
+            tamamlandi = False
+        else:
+            tamamlandi = True
+            kesinti = None
+    elif son_ajan_durumu is not None:
+        st = str(son_ajan_durumu.get("status") or "NO_RESULT").strip().upper()
+        if st == "TIMEOUT":
+            tamamlandi = False
+            kesinti = "zaman_asimi"
+        elif st in ("ERROR", "WAITING", "NO_RESULT"):
+            tamamlandi = False
+            kesinti = "hata"
+        else:
+            tamamlandi = True
+            kesinti = None
+    else:
+        tamamlandi = None
+        kesinti = None
+
+    return {
+        "tamamlandi": tamamlandi,
+        "kesinti": kesinti,
+        "izin_reddi": izin_reddi,
+        "limit_sifirlanma": limit_sifirlanma,
+    }
+
+
+def dokum_durumu(dokum_yolu: Path | str) -> dict[str, Any]:
+    """Verilen dokum.jsonl dosyasini okuyup kosum tamamlanma durumunu dondurur."""
+    yol = Path(dokum_yolu)
+    if not yol.is_file():
+        return {
+            "tamamlandi": None,
+            "kesinti": None,
+            "izin_reddi": [],
+            "limit_sifirlanma": None,
+        }
+    try:
+        with yol.open("r", encoding="utf-8", errors="replace") as f:
+            return dokum_durumu_satirlar(f)
+    except OSError:
+        return {
+            "tamamlandi": None,
+            "kesinti": None,
+            "izin_reddi": [],
+            "limit_sifirlanma": None,
+        }
+
+
 def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
     """Verilen klasordeki dokuman setini olcer ve ozet sozluk dondurur."""
     kok = Path(klasor)
@@ -164,6 +293,8 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
     else:
         bloker, uyari = 0, 0
 
+    durum = dokum_durumu(kok / "dokum.jsonl")
+
     sonuc: dict[str, Any] = {
         "dosyalar": dosyalar,
         "kodlar": sorted(kodlar_set),
@@ -173,6 +304,9 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
         "uyari": uyari,
         "uretim_yapildi": uretim_yapildi,
         "okunamayan": okunamayan,
+        "tamamlandi": durum["tamamlandi"],
+        "kesinti": durum["kesinti"],
+        "izin_reddi": durum["izin_reddi"],
     }
     if tarama_hatasi is not None:
         sonuc["tarama_hatasi"] = tarama_hatasi
