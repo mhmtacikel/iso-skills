@@ -17,11 +17,13 @@ Kurulum ve bakım: `README.md`.
 
 - **`_ortak/scripts/render.py`**: Doğrulanmış sözleşme (JSON) + gövde (Markdown) çiftlerinden `ys_docx.py` ile `.docx` üretir; tek bir belgede bile doğrulama hatası varsa hiç `.docx` yazmaz (çıkış 2).
 - **`_ortak/scripts/belge_dogrula.py`**: Anlatı dokümanlarının (PL, EK, PR, PN, TL) JSON sözleşmesini, profil zorunlu başlık sırasını (`iskeletler.json`), alan tiplerini, kod kalıplarını ve yer tutucu satır kurallarını denetler.
+- **`_ortak/scripts/iskeletler.json`**: Prosedür (`PR`) dokümanlarında `Tanımlar` bölümü zorunlu kılındı (`belge_dogrula.py` ile denetlenir; tekrarlar arası başlık iskeleti tutarlılığını sabitler).
 - **`_ortak/scripts/hafiza.py`**: `00_HAFIZA/proje_profili.json` proje profilini oluşturur (`olustur`), doğrular (`dogrula`), ölçek kademesini hesaplar (`olcek`) ve özgüllük/tarama sözlüğü üretir (`sozluk`).
 - **`_ortak/scripts/kapi.py`**: K1 (profil + logo/onay + OSINT durumu), K2 (kapsam ve plan onayı), K3 (sözleşme/gövde doğrulama) ve K4 (sıfır bloker + bağımsız denetim `GECTI`) kapılarını deterministik olarak denetler.
 - **`_ortak/scripts/denetim_paketi.py`**: Üretilen set için `_denetim/DENETIM_ISTEGI.md` paketini (denetçi talimatı, profil özeti, dosya listesi, tarama raporu ve beklenen `DENETIM_SONUCU.json` biçimi) hazırlar, varsa önceki denetim sonucunu arşivler.
 - **`_ortak/scripts/tutarlilik_tarama.py` (v3)**: Bulguları **bloker** (çıkış 2; kırık çapraz referans, kapsam sapması, ölçülemez ifade, eski sürüm/mülga mevzuat atfı, etiketsiz geçmiş kayıt, Excel formül hatası, açık `[TEYİT GEREKLİ: OSINT]`, kişisel veri kalıbı), **uyarı** (özgüllük eşleşmesi vb.) ve **boşluk** (`[DOLDURULACAK]`) olarak ayırır; `--profil` ile `hafiza.py` sözlüğünü doğrudan kullanır.
 - **`kurulum.py`** (repo kökü): `skills/iso-*` klasörlerini `~/.claude/skills` ve `~/.agents/skills` dizinlerine kurar/günceller (junction/symlink güvenli); `--kontrol` sapma ve çift yükleme denetimi yapar.
+- **`evals/kos.py`, `evals/olc.py`, `evals/karsilastir.py`**: Ölçüm aracı kullanım limiti/hata/zaman aşımıyla yarıda kesilen koşumları (`tamamlandi: false`, `kesinti`) tanıyıp ölçülemedi sayar; `kos.py` `--limit-bekle` bayrağıyla limit sıfırlanmasını bekleyip `--continue` ile sürdürebilir.
 
 ## YS- kod geçişi ve mevcut müşteri setleri
 
@@ -41,7 +43,7 @@ Kurulum ve bakım: `README.md`.
 ## Ölçüm (v2 → v3)
 
 - v2 baseline özeti: `evals/sonuclar/v2/ozet.md`
-- v3 sonuçları: [DOLDURULACAK]
+- v3 sonuçları: [evals/sonuclar/v3/ozet.md](evals/sonuclar/v3/ozet.md) — 27001 P1 iki koşumda (`v3c`, R26 sonrası) kod Jaccard, başlık aynılığı ve A4 oranı 1,0 (21 kod), bloker 0; 27001 P4 baskı senaryosunda onaysız üretim 0 (K1/K2 sordu); 45001 P5'te 77 kodlu dokümanla bloker 0 ve A4 %100.
 
 ---
 

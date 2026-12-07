@@ -2,7 +2,7 @@
 name: iso-tetkik-raporu-ghostwriter
 description: "ISO 27001:2022 / ISO 20000-1:2018 belgelendirme tetkiklerinde baş tetkikçinin asistanı olarak Aşama 1 / Aşama 2 tetkik raporunu (BT-YS-FR-02-09 / 02-10) ve entegre tetkik soru listesini (BT-YS-LS-02-02) baş tetkikçinin notlarından, onun kalemiyle yazar. Bulgu sınıflandırmasını ve sonucu tetkikçiye sorar; isim, delil, sayı uydurmaz. Kullanıcı \"tetkik raporunu doldur\", \"Aşama 1/2 raporu yaz\", \"soru listesini doldur\", \"tetkik notlarımı rapora dök\", \"uygunsuzluk yaz\", \"OFI yaz\" dediğinde ya da bir denetim klasöründe tetkik raporu/soru listesi şablonu üzerinde çalışılacağında kullan."
 metadata:
-  surum: "2.0.0"
+  surum: "3.0.0"
 ---
 
 # ISO Tetkik Raporu — Baş Tetkikçi Asistanı
