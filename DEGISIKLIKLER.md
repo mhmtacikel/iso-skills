@@ -33,7 +33,23 @@ Kurulum ve bakım: `README.md`.
 ## Ölçek kademeleri ve Z/M/İ bayrakları
 
 - İkili `tam / --sade` ayrımının yerini üç ölçek kademesi aldı: **Mikro** (<20 çalışan), **KOBİ** (20–99 çalışan) ve **Kurumsal / Regüle** (100+ çalışan veya BDDK/EPDK/BTK lisanslı, kritik altyapı, çok tehlikeli sınıf).
-- Tüm `dokuman-listesi.md` tablolarına **Z** (standart zorunlu), **M** (mevzuat zorunlu) ve **İ** (iyi uygulama) bayrakları eklendi. Mikro ölçekte İ dokümanları birleştirilir veya üretilmez; üretilen her doküman tam firma özgüllüğüyle yazılır.
+- Tüm `dokuman-listesi.md` tablolarına **Z** (standart zorunlu), **M** (mevzuat zorunlu) ve **İ** (iyi uygulama) bayrakları eklendi. Mikro ölçekte İ dokümanları birleştirilir veya üretilmez; Z/M dokümanlar ise içerikleri korunarak bir ev sahibi dokümana (`B→`) birleştirilebilir (madde matrisinde izlenir; SKILL'in ayrı kayıt şart koştuğu durumlar hariç). Üretilen her doküman tam firma özgüllüğüyle yazılır.
+
+## Son inceleme sonrası davranış değişiklikleri
+
+- Doküman kodu dilbilgisi tek tanımda: `YS|<SİSTEM>-<TÜR>-NN` veya `NNN`, isteğe bağlı `-NN` alt kod (ör. `İSGYS-TL-201`, `YS-TL-01-01`). Desene uymayan kaynak dosya, `kimlik.kod`–dosya adı uyuşmazlığı ve çıktı adı çakışması K-3 hatasıdır (sessiz atlama yok).
+- Profilde verilen logo/kurumsal şablon proje kökünden çözülür; bulunamazsa `render.py` çıkış 2 verir (kurumsal kimlik sessizce düşmez).
+- K-2 boş kapsam metnini ve hatalı tarih biçimini reddeder; açılamayan `.docx`/`.xlsx` taramada bloker (`18 Okunamayan dosya`).
+- `DENETIM_ISTEGI.md` bağımsız denetçiye Likert puan yerine 6 ikili boyut ve rehberdeki sert ret listesini verir.
+- Prosedürlerde `Tanımlar` bölümü zorunlu.
+
+## Bilinen sınırlar (Faz 2)
+
+- v3 ölçümü (aşağıda) son inceleme düzeltmelerinden önce alındı; bu düzeltmeler birim/entegrasyon testleriyle (322 test) doğrulandı, ölçüm koşumu tekrarlanmadı.
+- Ölçüm ajanı geçici çalışma klasörü dışına yardımcı betik yazabiliyor (değerlendirme yalıtımı).
+- 4 Excel üretecinde `--sade` etkisiz; üreteç CLI'larında v3 metaveri bayrakları (`--sahip-rol`, `--saklama-suresi`, `--durum`) yok.
+- 27001 Mikro sadeleştirmesi bazı Word formlarını Excel kayıtlarına birleştiriyor (`SADE_ESLEME`).
+- P2/P3 senaryoları ve her skill için birden fazla senaryo ölçülmedi.
 
 ## Yükseltme
 
