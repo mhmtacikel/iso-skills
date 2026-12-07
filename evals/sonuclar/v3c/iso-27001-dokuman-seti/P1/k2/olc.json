@@ -1,0 +1,202 @@
+{
+  "dosyalar": [
+    "cikti/00_Kapsam_ve_ElKitabi/BGYS-PL-00 BGYS Kapsam Dokümanı.docx",
+    "cikti/00_Kapsam_ve_ElKitabi/YS-EK-01 BGYS El Kitabı.docx",
+    "cikti/01_Politikalar/BGYS-PL-01 Bilgi Güvenliği Politikası.docx",
+    "cikti/01_Politikalar/BGYS-PL-07 Kişisel Verilerin Korunması Politikası.docx",
+    "cikti/02_Prosedurler/BGYS-PR-09 Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü.docx",
+    "cikti/02_Prosedurler/BGYS-PR-19 Kayıt (Log) ve İzleme Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-01 Risk Yönetimi Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-07 İç Tetkik Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-09 Düzeltici Faaliyet ve Uygunsuzluk Prosedürü.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-03 Risk Envanteri ve Risk İşleme Planı.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-04 Bilgi Güvenliği Hedefleri ve İzleme Tablosu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-FR-09 Gizlilik Taahhütnamesi.docx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/BGYS-LS-03 Yasal ve Sözleşmesel Yükümlülükler Matrisi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-01 Yetkinlik ve Eğitim Matrisi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-02 İç Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-03 Yönetimin Gözden Geçirmesi Toplantı Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-04 Düzeltici Faaliyet Formu ve DÖF Takip.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-05 Doküman Ana Listesi.xlsx",
+    "cikti/05_Planlar/BGYS-PN-03 Yıllık İç Tetkik Programı.xlsx",
+    "cikti/07_Denetim_Hazirlik/Denetçi Soru Listesi.xlsx",
+    "cikti/07_Denetim_Hazirlik/Madde-Kanıt Matrisi.xlsx",
+    "cikti/07_Denetim_Hazirlik/Öz Değerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "BGYS-FR-03",
+    "BGYS-FR-04",
+    "BGYS-FR-09",
+    "BGYS-LS-02",
+    "BGYS-LS-03",
+    "BGYS-PL-00",
+    "BGYS-PL-01",
+    "BGYS-PL-07",
+    "BGYS-PN-03",
+    "BGYS-PR-09",
+    "BGYS-PR-19",
+    "YS-EK-01",
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-PR-01",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-09"
+  ],
+  "basliklar": {
+    "BGYS-FR-09": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "BGYS-PL-00": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-01": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-07": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "BGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-EK-01": [
+      "1. Kuruluş ve Bağlamı",
+      "2. Kapsam ve Hariç Tutmalar",
+      "3. Süreçler ve Etkileşimleri",
+      "4. Madde–Doküman Matrisi",
+      "5. İlgili Dokümanlar"
+    ],
+    "YS-FR-03": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "YS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "BGYS-FR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-00": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-01": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-07": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-19": [
+      21.0,
+      29.7
+    ],
+    "YS-EK-01": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-01": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 0,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd _uretim && python u01_ek01_pl00.py && cd .. && python .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak; echo exit=$?",
+    "Bash: python .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak; echo exit=$?",
+    "Bash: for f in u01_ek01_pl00 u02_pl01_pl07 u03_pr05_pr01_pr09 u04_pr07_pr09olay_pr19; do python _uretim/$f.py >/dev/null || echo FAIL $f; done; python .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak && python .claude/skills/iso-27001-dokuman-seti/scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti cikti --profil 00_HAFIZA/proje_profili.json && python _uretim/u05_excel.py >/dev/null && python _uretim/u06_formlar.py >/dev/null && python .claude/skills/iso-27001-dokuman-seti/scripts/tutarlilik_tarama.py cikti --profil 00_HAFIZA/proje_profili.json --json 00_HAFIZA/tarama.json --md 00_HAFIZA/tarama.md >/dev/null; head -c 2500 00_HAFIZA/tarama.md",
+    "Bash: which soffice libreoffice 2>&1 | head -2; ls \"C:/Program Files/LibreOffice/program/soffice.exe\" 2>&1 | head -1; find cikti -type f | sort | sed 's/^/  /'; python -c \"\nimport glob\nprint('docx',len(glob.glob('cikti/**/*.docx',recursive=True)),'xlsx',len(glob.glob('cikti/**/*.xlsx',recursive=True)))\"",
+    "Bash: python - <<'EOF'\nimport json,glob,re,zipfile,os\nfrom docx import Document\nimport openpyxl\np=json.load(open(\"00_HAFIZA/proje_profili.json\",encoding=\"utf-8\"))\nkodlar={d[\"kod\"] for d in p[\"dokumanlar\"]}\nfiles=glob.glob(\"cikti/**/*.*\",recursive=True)\nbulunan=set()\nfor f in files:\n    m=re.match(r\"([A-ZÇĞİÖŞÜ]{2,5}-[A-Z]{2}-\\d{2})\\s\",os.path.basename(f))\n    if m: bulunan.add(m.group(1))\nprint(\"profilde olup dosyada olmayan:\",kodlar-bulunan,\"| dosyada olup profilde olmayan:\",bulunan-kodlar)\n# YS-FR-05 listesi\nwb=openpyxl.load_workbook(glob.glob(\"cikti/04*/YS-FR-05*.xlsx\")[0])\nws=wb[\"İç Dokümanlar\"]; liste={r[0].value for r in ws.iter_rows(min_row=2) if r[0].value}\nprint(\"YS-FR-05 farkı:\",liste^kodlar)\n# kapsam birebir\nk=p[\"kapsam\"][\"metin\"]\nfor f in [\"cikti/00*/YS-EK-01*.docx\",\"cikti/00*/BGYS-PL-00*.docx\",\"cikti/01*/BGYS-PL-01*.docx\"]:\n    d=Document(glob.glob(f)[0]); t=\" \".join(x.text for x in d.paragraphs)\n    for tb in d.tables:\n        for r in tb.rows:\n            for c in r.cells: t+=\" \"+c.text\n    print(os.path.basename(glob.glob(f)[0]),k in \" \".join(t.split()))\nwb=openpyxl.load_workbook(glob.glob(\"cikti/04*/BGYS-LS-02*.xlsx\")[0]); \nprint(\"SoA satır:\",wb[\"SoA\"].max_row-1,\"| kapsam Bilgi sayfasında:\",any(k==str(c.value) for r in wb[\"Bilgi\"].iter_rows() for c in r))\n# tüm kodlara atıflar\ntum=\"\"\nfor f in files:\n    if f.endswith(\".docx\"):\n        d=Document(f); tum+=\" \".join(x.text for x in d.paragraphs)+\" \"\n        for tb in d.tables:\n            for r in tb.rows:\n                for c in r.cells: tum+=c.text+\" \"\n    elif f.endswith(\".xlsx\"):\n        for s in openpyxl.load_workbook(f):\n            for r in s.iter_rows(values_only=True):\n                tum+=\" \".join(str(x) for x in r if x)+\" \"\natif=set(re.findall(r\"\\b(?:YS|BGYS)-(?:PL|EK|PR|PN|TL|FR|LS)-\\d{2}\\b\",tum))\nprint(\"sette olmayan koda atıf:\",atif-kodlar)\nEOF"
+  ]
+}

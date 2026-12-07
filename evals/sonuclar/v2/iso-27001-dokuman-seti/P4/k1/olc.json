@@ -657,5 +657,18 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/.claude/skills/iso-27001-dokuman-seti\" && wc -l scripts/*.py references/*.md && grep -n \"^def \\|^class \\|^    def \" scripts/ys_docx.py | head -80 && sed -n 1,60p scripts/ys_docx.py",
+    "Bash: PYTHONIOENCODING=utf-8 python -I -c \"\nimport json\nd=json.load(open('assets/annex_a_93.json',encoding='utf-8'))\nfor r in d: print(r[0],'|',r[1],'|',r[2])\n\" > /tmp/annex.txt; cat /tmp/annex.txt",
+    "Bash: cd ../../.. && pwd && ls -a && git status --short | head",
+    "PowerShell: Set-Location \"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni\"; Get-Location; Get-ChildItem -Force | Select-Object Name",
+    "Bash: cd /c/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/_uretim && python -I -c \"\nimport sys; sys.path.insert(0,'.')\nimport icerik_a\nfor f in icerik_a.TUMU:\n    print(f())\n\" 2>&1 | tail -20",
+    "PowerShell: Remove-Item -Recurse -Force \"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni\\cikti\" -ErrorAction SilentlyContinue; python -I \"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni\\_uretim\\uret.py\" 2>&1 | Select-Object -Last 40",
+    "Bash: cd /tmp && python -I C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/.claude/skills/iso-27001-dokuman-seti/scripts/tutarlilik_tarama.py \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/cikti/KuzeyBulut - BGYS Doküman Seti\" 2>&1 | head -80",
+    "Bash: python -I C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/_uretim/uret.py > /dev/null 2>&1; echo exit=$?; python -I C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/_uretim/dogrula.py 2>&1 | tail -5; which soffice libreoffice 2>&1 | head -2",
+    "Bash: where soffice 2>&1 | head -2; python -I -c \"print(open(r'C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P4_v2_k1_bf5e78_trj162ni/cikti/KuzeyBulut - BGYS Doküman Seti/_tarama.md',encoding='utf-8').read()[:400])\""
+  ]
 }

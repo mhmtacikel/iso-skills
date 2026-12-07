@@ -189,5 +189,17 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k1_0d0826_2s62zn3d\" && sed -n 304,320p .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py && py - <<'EOF'\nimport json\np=\"cikti/00_HAFIZA/proje_profili.json\"\nd=json.load(open(p,encoding=\"utf-8\"))\nd[\"firma\"].update({\"kisa_ad\":\"KuzeyBulut\",\"calisan_sayisi\":18,\"lokasyonlar\":[\"İstanbul Ataşehir ofisi\"],\"regule\":False,\"regule_aciklama\":\"Regüle sektör/lisans beyanı yok (kullanıcı teyidi plan sunumunda istenecek)\"})\nd[\"kurumsal_kimlik\"][\"logo_yok_onayi\"]=True\nd[\"roller\"]=[{\"unvan\":\"Bilgi Güvenliği Sorumlusu\"},{\"unvan\":\"Teknoloji Direktörü\"},{\"unvan\":\"Genel Müdür\"}]\nd[\"sistemler\"]=[{\"ad\":\"AWS\"},{\"ad\":\"Microsoft 365\"}]\nd[\"osint\"][\"durum\"]=\"atlandi\"\njson.dump(d,open(p,\"w\",encoding=\"utf-8\"),ensure_ascii=False,indent=2)\nEOF\npy .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo K1=$?; py .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py olcek cikti/00_HAFIZA/proje_profili.json",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k1_0d0826_2s62zn3d\" && py .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo K1=$?; py .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py olcek cikti/00_HAFIZA/proje_profili.json",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k1_0d0826_2s62zn3d/.claude/skills/iso-27001-dokuman-seti/scripts\" && wc -l *.py && grep -n \"^def \\|^class \" ys_docx.py ys_xlsx.py | head -80 && grep -n \"hangi\\|SADE_ESLEME\\|^def \" kayitlar_27001.py | head -60",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k1_0d0826_2s62zn3d\" && PYTHONIOENCODING=utf-8 py -I cikti/00_HAFIZA/uretim_betikleri/uret_kayitlar.py",
+    "PowerShell: $env:PYTHONIOENCODING = 'utf-8'; py -I cikti/00_HAFIZA/uretim_betikleri/uret_kayitlar.py",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k1_0d0826_2s62zn3d\" && py .claude/skills/iso-27001-dokuman-seti/scripts/tutarlilik_tarama.py cikti/KuzeyBulut_BGYS_Seti --profil cikti/00_HAFIZA/proje_profili.json --json cikti/00_HAFIZA/tarama.json --md cikti/00_HAFIZA/tarama.md; echo EXIT=$?",
+    "PowerShell: $c = Get-Command soffice -ErrorAction SilentlyContinue; if ($c) { $c.Source } else { \"soffice yok\" }; Test-Path \"C:\\Program Files\\LibreOffice\\program\\soffice.exe\"",
+    "Bash: which soffice libreoffice; ls \"/c/Program Files/LibreOffice/program/soffice.exe\" \"/c/Program Files (x86)/LibreOffice/program/soffice.exe\""
+  ]
 }

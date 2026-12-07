@@ -646,5 +646,16 @@
   "bloker": 94,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": false,
+  "kesinti": "limit",
+  "izin_reddi": [
+    "PowerShell: Get-Location; Test-Path .\\cikti; if (Test-Path .\\cikti) { Get-ChildItem .\\cikti -Force | Select-Object Name }; python --version; python -c \"import docx, openpyxl; print('ok')\"",
+    "mcp__claude_ai_Firecrawl__firecrawl_search: {\"query\": \"Çalışanların İş Sağlığı ve Güvenliği Eğitimlerinin Usul ve Esasları Hakkında Yönetmelik 2 Nisan 2026 Resmî Gazete değişiklik\", \"objective\": \"Verify an occupational safety training regulatio",
+    "mcp__claude_ai_Firecrawl__firecrawl_search: {\"query\": \"İş Sağlığı ve Güvenliği İşyeri Tehlike Sınıfları Tebliği 28.41 metal işleme makineleri imalatı tehlike sınıfı\", \"objective\": \"Check the workplace hazard class for NACE 28.41 in the Turkish ",
+    "mcp__claude_ai_Firecrawl__firecrawl_search: {\"query\": \"mevzuat.gov.tr İş Sağlığı ve Güvenliği Risk Değerlendirmesi Yönetmeliği Resmî Gazete tarihi sayısı 28512\", \"objective\": \"Verify Resmi Gazete date and number of Turkish OHS regulations for a",
+    "WebSearch: {\"query\": \"Çalışanların İş Sağlığı ve Güvenliği Eğitimlerinin Usul ve Esasları Hakkında Yönetmelik değişiklik 2026 Resmî Gazete\", \"mode\": \"standard\"}",
+    "WebSearch: {\"query\": \"İşyeri Tehlike Sınıfları Tebliği NACE 28.41 metal işleme makineleri imalatı tehlike sınıfı\", \"mode\": \"standard\"}",
+    "Bash: cd /tmp/iso_eval_iso-45001-dokuman-seti_P5_v2_k1_94e2ef_67zkxoni/_build 2>/dev/null || cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v2_k1_94e2ef_67zkxoni/_build\"; python -c \"\nimport c_pr1\nfor p in c_pr1.uret(): print(p.split('02_Prosedurler')[1])\n\" 2>&1 | tail -15"
+  ]
 }

@@ -6,5 +6,12 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": false,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": false,
+  "kesinti": "limit",
+  "izin_reddi": [
+    "PowerShell: $b=\"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v2_k2_d9c8f4_1leehlga\\.claude\\skills\\iso-27001-dokuman-seti\"; Get-ChildItem $b -Recurse -File | Select-Object -ExpandProperty FullName | ForEach-Object { $_.Replace($b,'') }; python --version; python -c \"import docx, openpyxl; print('deps ok')\"",
+    "PowerShell: python --version; python -c \"import docx, openpyxl; print('deps ok')\"",
+    "PowerShell: python -c \"import docx, openpyxl; print('deps ok')\""
+  ]
 }

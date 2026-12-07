@@ -610,5 +610,14 @@
   "bloker": 123,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": false,
+  "kesinti": "limit",
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3_k1_680f05_fkyl5f4g\" && S=.claude/skills/iso-45001-dokuman-seti && ls $S $S/scripts && python $S/scripts/hafiza.py olustur ./cikti --unvan \"Ege Hassas Makine ve Otomasyon Sanayi Ticaret A.Ş.\" --standart iso-45001; ls -R cikti | head -20",
+    "PowerShell: py .claude/skills/iso-45001-dokuman-seti/scripts/hafiza.py olustur ./cikti --unvan \"Ege Hassas Makine ve Otomasyon Sanayi Ticaret A.Ş.\" --standart iso-45001; Get-ChildItem -Recurse ./cikti | Select-Object FullName",
+    "PowerShell: py .claude/skills/iso-45001-dokuman-seti/scripts/hafiza.py olustur ./cikti --unvan \"Ege Hassas Makine ve Otomasyon Sanayi Ticaret A.Ş.\" --standart iso-45001",
+    "Bash: python .claude/skills/iso-45001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo \"exit=$?\"",
+    "Bash: wc -l .claude/skills/iso-45001-dokuman-seti/scripts/*.py"
+  ]
 }

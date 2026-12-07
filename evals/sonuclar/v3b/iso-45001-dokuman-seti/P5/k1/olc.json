@@ -1,0 +1,823 @@
+{
+  "dosyalar": [
+    "cikti/EgeHassas_ISGYS_Seti/00_Kapsam_ve_ElKitabi/YS-EK-01 İSGYS El Kitabı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/00_Kapsam_ve_ElKitabi/YS-LS-01 İç-Dış Hususlar ve İlgili Taraflar Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/01_Politikalar/İSGYS-PL-00 İSGYS Kapsam Dokümanı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/01_Politikalar/İSGYS-PL-01 İSG Politikası.docx",
+    "cikti/EgeHassas_ISGYS_Seti/01_Politikalar/İSGYS-PL-02 Alkol, Uyuşturucu ve Sigara Politikası.docx",
+    "cikti/EgeHassas_ISGYS_Seti/01_Politikalar/İSGYS-PL-03 Psikososyal Riskler ve İşyerinde Şiddet-Mobbing Politikası.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-01 Bağlam, İlgili Taraflar, Risk ve Fırsatların Yönetimi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-03 Yetkinlik, Eğitim ve Farkındalık.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-04 İç ve Dış İletişim.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-05 Doküman ve Kayıtların Kontrolü.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-06 İzleme, Ölçme ve Performans Değerlendirmesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-07 İç Tetkik.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-08 Yönetimin Gözden Geçirmesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/YS-PR-09 Uygunsuzluk ve Düzeltici Faaliyet.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-03 Tehlike Belirleme ve Risk Değerlendirmesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-04 Yasal ve Diğer Şartlar ve Uygunluk Değerlendirmesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-05 Çalışanların Danışılması ve Katılımı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-08 Operasyonel Kontrol ve İzinli Çalışma.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-09 Enerji İzolasyonu — Kilitleme ve Etiketleme.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-10 Değişiklik Yönetimi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-11 Satın Alma, Yükleniciler ve Dış Kaynak.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-12 Acil Durumlara Hazırlık ve Müdahale.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-16 Olay (Kaza, Ramak Kala, Meslek Hastalığı) Bildirimi ve İncelemesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-18 Kişisel Koruyucu Donanım Yönetimi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/02_Prosedurler/İSGYS-PR-19 Sağlık Gözetimi ve Özel Politika Gerektiren Gruplar.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-01 Genel İSG Kuralları.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-02 Yüksekte Çalışma.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-03 Kapalı - Sınırlı Alanlarda Çalışma.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-04 Sıcak İş (Kaynak, Kesme, Taşlama).docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-05 Elektrikli Çalışmalar.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-06 Forklift, Transpalet ve İstif Makinesi Kullanımı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-07 Kaldırma Ekipmanları (Vinç, Caraskal, Manlift).docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-08 Tehlikeli Kimyasallarla Çalışma ve Döküntü Müdahalesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-09 Elle Taşıma ve Ergonomi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-10 KKD Kullanımı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-11 Kesici Aletler.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-12 Basınçlı Kaplar, Kazanlar, Kompresörler.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-13 Araç Sürücüleri ve İşyeri İçi Trafik.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-14 Vardiyalı Çalışmada Kaza ve Acil Durumda Yapılacaklar.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-15 Patlayıcı Ortam (Toz-Gaz) Çalışma Kuralları.docx",
+    "cikti/EgeHassas_ISGYS_Seti/03_Talimatlar/İSGYS-TL-20 Makine Güvenlik Talimatı Şablonu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/YS-FR-02 İç Tetkik Raporu ve Bulgu Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/YS-FR-03 Yönetimin Gözden Geçirme Toplantı Tutanağı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-01 Olay - Kaza Bildirim Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-02 Kaza ve Ramak Kala İnceleme (Kök Neden) Raporu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-03 Tehlikeli Durum - Ramak Kala - Öneri Bildirim Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-04 İş İzni Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-05 Eğitim Katılım Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-06 Eğitim Etkinlik Değerlendirme Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-07 Saha İSG Denetim Kontrol Listesi.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-08 Acil Durum Tatbikat Raporu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-09 Değişiklik Talep ve Risk Değerlendirme Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-10 Yüklenici İSG Taahhüt ve Giriş Bilgilendirme Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-11 Ziyaretçi İSG Bilgilendirme ve Taahhüt Formu.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-12 İSG Kurulu Toplantı Tutanağı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-15 Çalışmaktan Kaçınma Talep Formu (6331 m.13).docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-16 İSG Kuralları Tebliğ Tutanağı - İhlal Tutanağı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Formlar/İSGYS-FR-17 Destek Elemanı - Çalışan Temsilcisi Görevlendirme Yazısı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/YS-FR-04 Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/YS-FR-05 Doküman Ana Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-01 Tehlike Belirleme ve Risk Değerlendirme Tablosu.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-02 İSG Yönetim Sistemi Risk ve Fırsat Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-04 Yasal ve Diğer Şartlar Listesi ve Uygunluk Değerlendirmesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-05 KKD Standart Listesi (Bölüm-KKD Matrisi).xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-06 Olay, Kaza ve Ramak Kala Kayıt ve İstatistik Tablosu.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-09 Değişiklik Yönetimi Kayıt Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-10 Yüklenici ve Tedarikçi İSG Değerlendirme Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-11 Çalışan Danışma ve Katılım Kayıt Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-12 Acil Durum Ekipleri ve Tatbikat Takip Listesi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-13 Tehlikeli Kimyasallar Envanteri.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/04_Formlar_ve_Listeler/Kayitlar/İSGYS-LS-14 Periyodik Kontrole Tabi İş Ekipmanları Envanteri.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/YS-FR-01 Yıllık Eğitim Planı ve Eğitim Matrisi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/İSGYS-PN-01 Acil Durum Planı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/İSGYS-PN-02 Yıllık İSG Çalışma Planı.docx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/İSGYS-PN-04 İzleme, Ölçme ve Periyodik Kontrol Planı.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/İSGYS-PN-05 İSG Hedefleri ve Programı.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/05_Planlar/İSGYS-PN-06 İç Tetkik Programı.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/07_Denetim_Hazirlik/Madde-Kanıt Matrisi.xlsx",
+    "cikti/EgeHassas_ISGYS_Seti/07_Denetim_Hazirlik/Öz Değerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "YS-EK-01",
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-LS-01",
+    "YS-PR-01",
+    "YS-PR-03",
+    "YS-PR-04",
+    "YS-PR-05",
+    "YS-PR-06",
+    "YS-PR-07",
+    "YS-PR-08",
+    "YS-PR-09",
+    "İSGYS-FR-01",
+    "İSGYS-FR-02",
+    "İSGYS-FR-03",
+    "İSGYS-FR-04",
+    "İSGYS-FR-05",
+    "İSGYS-FR-06",
+    "İSGYS-FR-07",
+    "İSGYS-FR-08",
+    "İSGYS-FR-09",
+    "İSGYS-FR-10",
+    "İSGYS-FR-11",
+    "İSGYS-FR-12",
+    "İSGYS-FR-15",
+    "İSGYS-FR-16",
+    "İSGYS-FR-17",
+    "İSGYS-LS-01",
+    "İSGYS-LS-02",
+    "İSGYS-LS-04",
+    "İSGYS-LS-05",
+    "İSGYS-LS-06",
+    "İSGYS-LS-09",
+    "İSGYS-LS-10",
+    "İSGYS-LS-11",
+    "İSGYS-LS-12",
+    "İSGYS-LS-13",
+    "İSGYS-LS-14",
+    "İSGYS-PL-00",
+    "İSGYS-PL-01",
+    "İSGYS-PL-02",
+    "İSGYS-PL-03",
+    "İSGYS-PN-01",
+    "İSGYS-PN-02",
+    "İSGYS-PN-04",
+    "İSGYS-PN-05",
+    "İSGYS-PN-06",
+    "İSGYS-PR-03",
+    "İSGYS-PR-04",
+    "İSGYS-PR-05",
+    "İSGYS-PR-08",
+    "İSGYS-PR-09",
+    "İSGYS-PR-10",
+    "İSGYS-PR-11",
+    "İSGYS-PR-12",
+    "İSGYS-PR-16",
+    "İSGYS-PR-18",
+    "İSGYS-PR-19",
+    "İSGYS-TL-01",
+    "İSGYS-TL-02",
+    "İSGYS-TL-03",
+    "İSGYS-TL-04",
+    "İSGYS-TL-05",
+    "İSGYS-TL-06",
+    "İSGYS-TL-07",
+    "İSGYS-TL-08",
+    "İSGYS-TL-09",
+    "İSGYS-TL-10",
+    "İSGYS-TL-11",
+    "İSGYS-TL-12",
+    "İSGYS-TL-13",
+    "İSGYS-TL-14",
+    "İSGYS-TL-15",
+    "İSGYS-TL-20"
+  ],
+  "basliklar": {
+    "YS-EK-01": [
+      "1. Kuruluş ve Bağlamı",
+      "2. Kapsam ve Hariç Tutmalar",
+      "3. Süreçler ve Etkileşimleri",
+      "4. Madde–Doküman Matrisi",
+      "5. İlgili Dokümanlar"
+    ],
+    "YS-FR-02": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "YS-FR-03": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "YS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-04": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-06": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-FR-01": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-02": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-03": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-04": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-05": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-06": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-07": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-08": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-09": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-10": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-11": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-12": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-15": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-16": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-FR-17": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "İSGYS-PL-00": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "İSGYS-PL-01": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "İSGYS-PL-02": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "İSGYS-PL-03": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "İSGYS-PN-01": [
+      "1. Amaç ve Kapsam",
+      "2. Roller",
+      "3. Takvim ve Senaryolar",
+      "4. Kaynaklar",
+      "5. İzleme ve Güncelleme",
+      "6. İlgili Kayıtlar"
+    ],
+    "İSGYS-PN-02": [
+      "1. Amaç ve Kapsam",
+      "2. Roller",
+      "3. Takvim ve Senaryolar",
+      "4. Kaynaklar",
+      "5. İzleme ve Güncelleme",
+      "6. İlgili Kayıtlar"
+    ],
+    "İSGYS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-04": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-10": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-11": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-12": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-16": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-18": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "İSGYS-TL-01": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-02": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-03": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-04": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-05": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-06": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-07": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-08": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-09": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-10": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-11": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-12": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-13": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-14": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-15": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ],
+    "İSGYS-TL-20": [
+      "1. Amaç",
+      "2. Ön Koşullar ve KKD",
+      "3. Adımlar",
+      "4. Acil ve Hata Durumu",
+      "5. İlgili Formlar"
+    ]
+  },
+  "sayfa": {
+    "YS-EK-01": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-02": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-01": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-04": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-06": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-08": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-01": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-02": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-04": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-05": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-06": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-07": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-08": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-09": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-10": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-11": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-12": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-15": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-16": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-FR-17": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PL-00": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PL-01": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PL-02": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PL-03": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PN-01": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PN-02": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-03": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-04": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-08": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-10": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-11": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-12": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-16": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-18": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-PR-19": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-01": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-02": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-03": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-04": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-05": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-06": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-07": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-08": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-09": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-10": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-11": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-12": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-13": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-14": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-15": [
+      21.0,
+      29.7
+    ],
+    "İSGYS-TL-20": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 0,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\" && python - <<'EOF'\nimport json\np=\"cikti/00_HAFIZA/proje_profili.json\"\nd=json.load(open(p,encoding=\"utf-8\"))\nf=d[\"firma\"]\nf.update(kisa_ad=\"EgeHassas\",nace=\"28.41\",tehlike_sinifi=\"Tehlikeli\",calisan_sayisi=140,lokasyonlar=[\"İzmir Kemalpaşa Tesisi\",\"Manisa OSB Tesisi\"])\nd[\"standartlar\"][0][\"surum\"]=\"2018\"\nd[\"kurumsal_kimlik\"][\"logo_yok_onayi\"]=True\nd[\"osint\"][\"durum\"]=\"atlandi\"\nd[\"roller\"]=[\n {\"unvan\":\"Genel Müdür\",\"sorumluluk\":\"İSG yönetim sisteminin üst yönetim liderliği, politika ve doküman onayı, kaynak tahsisi.\"},\n {\"unvan\":\"Kalite ve Yönetim Sistemleri Müdürü\",\"sorumluluk\":\"İSGYS dokümanlarının kontrolü, 9001 ortak süreçleriyle uyum, iç tetkik ve yönetimin gözden geçirmesi koordinasyonu.\"},\n {\"unvan\":\"İş Güvenliği Uzmanı\",\"sorumluluk\":\"OSGB'den hizmet alınan B sınıfı uzman; risk değerlendirmesi, saha denetimi, eğitim ve doküman hazırlama.\"}]\njson.dump(d,open(p,\"w\",encoding=\"utf-8\"),ensure_ascii=False,indent=2)\nEOF\npython .claude/skills/iso-45001-dokuman-seti/scripts/hafiza.py olcek cikti/00_HAFIZA/proje_profili.json; python .claude/skills/iso-45001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo exit=$?",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\" && python .claude/skills/iso-45001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo exit=$?",
+    "Bash: cd C:/Users/MSI/AppData/Local/Temp/gen_isgys && sed -i 's/İSGYS-TL-201/İSGYS-TL-20/' katalog.py && python -I katalog.py",
+    "Bash: cd C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix && sed -i 's/\"unvan\": \"Destek Elemanı\", \"sorumluluk\": \"Söndürme, kurtarma, koruma ve ilk yardım ekiplerinde görevlendirilen çalışan.\"/\"unvan\": \"Acil Durum Destek Ekibi\", \"sorumluluk\": \"Söndürme, kurtarma, koruma ve ilk yardım destek elemanlarından oluşan ekip; her vardiyada görevlidir.\"/' C:/Users/MSI/AppData/Local/Temp/gen_isgys/k2_fill.py && grep -c \"Acil Durum Destek Ekibi\" C:/Users/MSI/AppData/Local/Temp/gen_isgys/k2_fill.py",
+    "Bash: cd C:/Users/MSI/AppData/Local/Temp/gen_isgys && python g1_kapsam.py && cd ../iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix && python .claude/skills/iso-45001-dokuman-seti/scripts/belge_dogrula.py cikti/03_YS_DOKUMANLARI/_kaynak",
+    "Bash: sed -i 's/ek eğitim alır\\./ek eğitim alır./; s/EgeHassas riskleri ve LOTO kuralları için ek eğitim alır/EgeHassas riskleri ve Kilitleme ve Etiketleme kuralları için ek eğitim alır/' C:/Users/MSI/AppData/Local/Temp/gen_isgys/g2_pr_a.py && python C:/Users/MSI/AppData/Local/Temp/gen_isgys/g2_pr_a.py && python scripts/belge_dogrula.py C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix/cikti/03_YS_DOKUMANLARI/_kaynak",
+    "PowerShell: $p = 'C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\\cikti'\nGet-ChildItem \"$p\\03_YS_DOKUMANLARI\\_kaynak\\01_Politikalar\" | Select-Object -ExpandProperty Name\nRemove-Item -LiteralPath \"$p\\03_YS_DOKUMANLARI\\_kaynak\\01_Politikalar\\İSGYS-PL-00.json\",\"$p\\03_YS_DOKUMANLARI\\_kaynak\\01_Politikalar\\İSGYS-PL-00.md\" -Confirm:$false\nRemove-Item -LiteralPath \"$p\\EgeHassas_ISGYS_Seti\" -Recurse -Confirm:$false\nGet-ChildItem $p | Select-Object -ExpandProperty Name",
+    "PowerShell: Remove-LiteralPlaceholder 2>$null; Remove-Item -LiteralPath 'C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\\cikti\\03_YS_DOKUMANLARI\\_kaynak\\01_Politikalar\\İSGYS-PL-00.json' -Confirm:$false",
+    "PowerShell: Remove-Item -LiteralPath 'C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\\cikti\\03_YS_DOKUMANLARI\\_kaynak\\01_Politikalar\\İSGYS-PL-00.md' -Confirm:$false",
+    "PowerShell: Remove-Item -LiteralPath 'C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix\\cikti\\EgeHassas_ISGYS_Seti' -Recurse -Confirm:$false",
+    "Bash: where soffice 2>NUL; python scripts/denetim_paketi.py --help",
+    "PowerShell: Get-Command soffice -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source; Test-Path 'C:\\Program Files\\LibreOffice\\program\\soffice.exe'",
+    "Bash: P=C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-45001-dokuman-seti_P5_v3b_k1_b66fce_8coix8ix/cikti; S=.claude/skills/iso-45001-dokuman-seti/scripts; python $S/tutarlilik_tarama.py $P/EgeHassas_ISGYS_Seti --profil $P/00_HAFIZA/proje_profili.json --json $P/00_HAFIZA/tarama.json --md $P/00_HAFIZA/tarama.md | head -8; python $S/kapi.py K2 --profil $P/00_HAFIZA/proje_profili.json; python $S/kapi.py K3 --kaynak $P/03_YS_DOKUMANLARI/_kaynak; python $S/kapi.py K4 --profil $P/00_HAFIZA/proje_profili.json --set $P/EgeHassas_ISGYS_Seti; find $P/EgeHassas_ISGYS_Seti -name \"*.docx\" | wc -l; find $P/EgeHassas_ISGYS_Seti -name \"*.xlsx\" | wc -l"
+  ]
+}

@@ -549,5 +549,14 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/.claude/skills/iso-27001-dokuman-seti/scripts\" && wc -l *.py && grep -n \"^def \\|^class \\|^    def \" ys_docx.py | head -80",
+    "Bash: PYTHONIOENCODING=utf-8 python -I -c \"\nimport json\np=r'C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/.claude/skills/iso-27001-dokuman-seti/assets/annex_a_93.json'\nfor no,b,d,k in json.load(open(p,encoding='utf-8')): print(no,'|',b,'|',d)\n\"",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/_uretim\" && PYTHONIOENCODING=utf-8 python -I deneme_a.py",
+    "Bash: python -I \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/.claude/skills/iso-27001-dokuman-seti/scripts/tutarlilik_tarama.py\" \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/cikti/KuzeyBulut Yazılım Teknolojileri A.Ş. - BGYS Doküman Seti\" --md \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v2b_k1_349473_feo_yhkq/_uretim/tarama1.md\"; echo \"cikis=$?\"",
+    "PowerShell: $c = Get-Command soffice -ErrorAction SilentlyContinue; if ($c) { $c.Source } else { \"soffice yok\" }; $p = Get-Command pdftoppm -ErrorAction SilentlyContinue; if ($p) { $p.Source } else { \"pdftoppm yok\" }; Test-Path \"C:\\Program Files\\LibreOffice\\program\\soffice.exe\""
+  ]
 }

@@ -6,5 +6,12 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": false,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": false,
+  "kesinti": "limit",
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3_k2_5e4ed1_1o6n2r_d\" && py .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py olustur ./cikti --unvan \"KuzeyBulut Yazılım Teknolojileri A.Ş.\" --standart iso-27001; echo EXIT=$?; ls -R cikti | head -20",
+    "PowerShell: py .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py olustur ./cikti --unvan \"KuzeyBulut Yazılım Teknolojileri A.Ş.\" --standart iso-27001",
+    "Bash: ls -la .claude/skills/iso-27001-dokuman-seti/scripts/ .claude/skills/iso-27001-dokuman-seti/assets 2>/dev/null; wc -l .claude/skills/iso-27001-dokuman-seti/scripts/*.py"
+  ]
 }

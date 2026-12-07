@@ -6,5 +6,8 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": false,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": false,
+  "kesinti": "limit",
+  "izin_reddi": []
 }

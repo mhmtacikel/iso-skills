@@ -596,5 +596,16 @@
   "bloker": 0,
   "uyari": 0,
   "uretim_yapildi": true,
-  "okunamayan": []
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: wc -l scripts/*.py; grep -n \"^def \\|gerekce\\|risk_eslesme\\|\\.xlsx\\|argparse\\|add_argument\" scripts/kayitlar_27001.py | head -90",
+    "Bash: cd /tmp/iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt/uretim && python -c \"\nimport g1_kapsam_politika as g\nfor y in g.uret(): print(y)\n\"",
+    "PowerShell: python \"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt\\uretim\\calistir.py\" g1",
+    "Bash: python /tmp/iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt/.claude/skills/iso-27001-dokuman-seti/scripts/tutarlilik_tarama.py /tmp/iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt/cikti --md /tmp/iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt/uretim/_tarama.md; echo \"çıkış kodu: $?\"",
+    "Bash: which soffice libreoffice pdftoppm 2>&1 | head; ls \"/c/Program Files/LibreOffice/program/soffice.exe\" 2>&1 | head -2",
+    "PowerShell: Test-Path \"C:\\Program Files\\LibreOffice\\program\\soffice.exe\"; Test-Path \"C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe\"",
+    "Bash: rm /tmp/iso_eval_iso-27001-dokuman-seti_P1_v2_k1_f9a787_97nfrhqt/yama_tarama1.py"
+  ]
 }

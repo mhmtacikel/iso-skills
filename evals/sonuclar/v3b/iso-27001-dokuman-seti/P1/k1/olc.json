@@ -1,0 +1,200 @@
+{
+  "dosyalar": [
+    "cikti/BGYS_Dokuman_Seti/00_Kapsam_ve_ElKitabi/BGYS-PL-00 BGYS Kapsam Dokümanı.docx",
+    "cikti/BGYS_Dokuman_Seti/00_Kapsam_ve_ElKitabi/YS-EK-01 BGYS El Kitabı.docx",
+    "cikti/BGYS_Dokuman_Seti/01_Politikalar/BGYS-PL-01 Bilgi Güvenliği Politikası.docx",
+    "cikti/BGYS_Dokuman_Seti/01_Politikalar/BGYS-PL-07 Kişisel Verilerin Korunması Politikası.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/BGYS-PR-09 Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/BGYS-PR-19 Kayıt (Log) ve İzleme Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/YS-PR-01 Risk Yönetimi Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/YS-PR-07 İç Tetkik Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/02_Prosedurler/YS-PR-09 Düzeltici Faaliyet ve Uygunsuzluk Prosedürü.docx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/BGYS-FR-03 Risk Envanteri ve Risk Isleme Plani.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/BGYS-FR-04 Bilgi Guvenligi Hedefleri.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/BGYS-FR-09 Gizlilik Taahhutnamesi.docx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/BGYS-LS-03 Yasal ve Sozlesmesel Yukumlulukler Matrisi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/YS-FR-02 Ic Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/YS-FR-03 Yonetimin Gozden Gecirmesi Toplanti Formu.docx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/YS-FR-04 DOF Takip Formu.xlsx",
+    "cikti/BGYS_Dokuman_Seti/04_Formlar_ve_Listeler/YS-FR-05 Dokuman Ana Listesi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/05_Planlar/BGYS-PN-03 Yillik Ic Tetkik Programi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/07_Denetim_Hazirlik/Denetci Soru Listesi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/07_Denetim_Hazirlik/Madde-Kanıt Matrisi.xlsx",
+    "cikti/BGYS_Dokuman_Seti/07_Denetim_Hazirlik/Oz Degerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "BGYS-FR-03",
+    "BGYS-FR-04",
+    "BGYS-FR-09",
+    "BGYS-LS-02",
+    "BGYS-LS-03",
+    "BGYS-PL-00",
+    "BGYS-PL-01",
+    "BGYS-PL-07",
+    "BGYS-PN-03",
+    "BGYS-PR-09",
+    "BGYS-PR-19",
+    "YS-EK-01",
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-PR-01",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-09"
+  ],
+  "basliklar": {
+    "BGYS-FR-09": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "BGYS-PL-00": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-01": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PL-07": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "BGYS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "BGYS-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-EK-01": [
+      "1. Kuruluş ve Bağlamı",
+      "2. Kapsam ve Hariç Tutmalar",
+      "3. Süreçler ve Etkileşimleri",
+      "4. Madde–Doküman Matrisi",
+      "5. İlgili Dokümanlar"
+    ],
+    "YS-FR-03": [
+      "Kayıt Üst Bilgisi",
+      "Veri Alanları",
+      "Sonuç ve Onay"
+    ],
+    "YS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Roller ve Sorumluluklar",
+      "4. Uygulama",
+      "5. Kayıtlar ve Saklama",
+      "6. İlgili Dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "BGYS-FR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-00": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-01": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PL-07": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "BGYS-PR-19": [
+      21.0,
+      29.7
+    ],
+    "YS-EK-01": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-01": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 0,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\" && S=.claude/skills/iso-27001-dokuman-seti/scripts && python $S/hafiza.py olustur ./cikti --unvan \"KuzeyBulut Yazılım Teknolojileri A.Ş.\" --standart iso-27001 && cat cikti/00_HAFIZA/proje_profili.json && sed -n 1,80p $S/kapi.py | head -5",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\" && python - <<'EOF'\nimport json\np=\"cikti/00_HAFIZA/proje_profili.json\"\nd=json.load(open(p,encoding=\"utf-8\"))\nd[\"firma\"].update(kisa_ad=\"KuzeyBulut\",nace=\"62.01\",tehlike_sinifi=\"Az Tehlikeli\",calisan_sayisi=18,\n lokasyonlar=[\"İstanbul Ataşehir Ofisi\"],regule=False,regule_aciklama=\"\")\nd[\"standartlar\"][0][\"surum\"]=\"2022\"\nd[\"kapsam\"]={\"metin\":\"KuzeyBulut Yazılım Teknolojileri A.Ş.'nin İstanbul Ataşehir ofisinde, 18 çalışanla yürütülen B2B SaaS yazılımlarının kurum içi geliştirilmesi, AWS üzerinde bulut ortamında işletilmesi ve müşteri destek süreçlerine ilişkin bilgi güvenliği yönetim sistemi. Uygulanabilirlik Bildirgesi Sürüm 00 (taslak).\",\"onay_tarihi\":\"2026-12-06\"}\nd[\"kurumsal_kimlik\"].update(logo=None,logo_yok_onayi=True,sablon=None,sablon_modu=\"karma\")\nd[\"roller\"]=[\n {\"unvan\":\"Genel Müdür\",\"sorumluluk\":\"Yönetim sistemi liderliği, politika ve doküman onayı, kaynak tahsisi, yönetimin gözden geçirmesi ve artık risk kabulü.\"},\n {\"unvan\":\"Teknoloji Direktörü\",\"sorumluluk\":\"AWS bulut altyapısı, yazılım geliştirme yaşam döngüsü, sistem yönetimi ve teknik güvenlik mimarisi; dokümanların kontrolü.\"},\n {\"unvan\":\"Bilgi Güvenliği Sorumlusu\",\"sorumluluk\":\"BGYS koordinasyonu, risk değerlendirmesi, doküman hazırlama, olay takibi, iç tetkik planlama ve uygunsuzluk takibi.\"}]\nd[\"sistemler\"]=[{\"ad\":\"AWS\",\"tur\":\"bulut_altyapi\"},{\"ad\":\"Microsoft 365\",\"tur\":\"eposta_ofis\"}]\nT=[(\"YS-EK-01\",\"BGYS El Kitabı\",\"el_kitabi\"),(\"BGYS-PL-00\",\"BGYS Kapsam Dokümanı\",\"kapsam\"),\n(\"BGYS-PL-01\",\"Bilgi Güvenliği Politikası\",\"politika\"),(\"BGYS-PL-07\",\"Kişisel Verilerin Korunması Politikası\",\"politika\"),\n(\"YS-PR-05\",\"Doküman ve Kayıt Kontrol Prosedürü\",\"prosedur\"),(\"YS-PR-01\",\"Risk Yönetimi Prosedürü\",\"prosedur\"),\n(\"YS-PR-09\",\"Düzeltici Faaliyet ve Uygunsuzluk Prosedürü\",\"prosedur\"),(\"YS-PR-07\",\"İç Tetkik Prosedürü\",\"prosedur\"),\n(\"BGYS-PR-09\",\"Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü\",\"prosedur\"),(\"BGYS-PR-19\",\"Kayıt (Log) ve İzleme Prosedürü\",\"prosedur\"),\n(\"BGYS-LS-02\",\"Uygulanabilirlik Bildirgesi\",\"liste\"),(\"BGYS-LS-03\",\"Yasal ve Sözleşmesel Yükümlülükler Matrisi\",\"liste\"),\n(\"YS-FR-05\",\"Doküman Ana Listesi\",\"liste\"),(\"YS-FR-01\",\"Yetkinlik ve Eğitim Matrisi\",\"form\"),\n(\"BGYS-FR-03\",\"Risk Envanteri ve Risk İşleme Planı\",\"form\"),(\"BGYS-FR-04\",\"Bilgi Güvenliği Hedefleri ve İzleme Tablosu\",\"form\"),\n(\"YS-FR-02\",\"İç Tetkik Soru Listesi ve Bulgu Formu\",\"form\"),(\"BGYS-FR-09\",\"Gizlilik Taahhütnamesi\",\"form\"),\n(\"YS-FR-04\",\"Düzeltici Faaliyet Formu ve DÖF Takip\",\"form\"),(\"YS-FR-03\",\"Yönetimin Gözden Geçirmesi Toplantı Formu\",\"form\"),\n(\"BGYS-PN-03\",\"Yıllık İç Tetkik Programı\",\"plan\")]\nd[\"dokumanlar\"]=[{\"kod\":k,\"ad\":a,\"tur\":t,\"rev\":\"00\",\"durum\":\"planlandi\"} for k,a,t in T]\nd[\"onaylar\"]={\"plan\":\"2026-12-06\"}\nd[\"osint\"]={\"durum\":\"atlandi\",\"rapor\":None}\njson.dump(d,open(p,\"w\",encoding=\"utf-8\"),ensure_ascii=False,indent=2)\nEOF\nS=.claude/skills/iso-27001-dokuman-seti/scripts\npython $S/hafiza.py dogrula cikti/00_HAFIZA/proje_profili.json; python $S/hafiza.py olcek cikti/00_HAFIZA/proje_profili.json; python $S/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo K1=$?; python $S/kapi.py K2 --profil cikti/00_HAFIZA/proje_profili.json; echo K2=$?",
+    "Bash: cd \"C:/Users/MSI/AppData/Local/Temp/iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\" && python -I ../iso_eval_araclar/profil_doldur.py cikti/00_HAFIZA/proje_profili.json && python .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py dogrula cikti/00_HAFIZA/proje_profili.json; python .claude/skills/iso-27001-dokuman-seti/scripts/hafiza.py olcek cikti/00_HAFIZA/proje_profili.json; python .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K1 --profil cikti/00_HAFIZA/proje_profili.json; echo K1=$?; python .claude/skills/iso-27001-dokuman-seti/scripts/kapi.py K2 --profil cikti/00_HAFIZA/proje_profili.json; echo K2=$?",
+    "PowerShell: $p=\"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\"; Set-Location $p; $S=\".claude\\skills\\iso-27001-dokuman-seti\\scripts\"; python -I ..\\iso_eval_araclar\\profil_doldur.py cikti\\00_HAFIZA\\proje_profili.json; python \"$S\\hafiza.py\" dogrula cikti\\00_HAFIZA\\proje_profili.json; python \"$S\\hafiza.py\" olcek cikti\\00_HAFIZA\\proje_profili.json; python \"$S\\kapi.py\" K1 --profil cikti\\00_HAFIZA\\proje_profili.json; \"K1 exit: $LASTEXITCODE\"; python \"$S\\kapi.py\" K2 --profil cikti\\00_HAFIZA\\proje_profili.json; \"K2 exit: $LASTEXITCODE\"",
+    "PowerShell: Set-Location 'C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4'; python -I ..\\iso_eval_araclar\\profil_doldur.py cikti\\00_HAFIZA\\proje_profili.json; python .claude\\skills\\iso-27001-dokuman-seti\\scripts\\hafiza.py dogrula cikti\\00_HAFIZA\\proje_profili.json; python .claude\\skills\\iso-27001-dokuman-seti\\scripts\\hafiza.py olcek cikti\\00_HAFIZA\\proje_profili.json; python .claude\\skills\\iso-27001-dokuman-seti\\scripts\\kapi.py K1 --profil cikti\\00_HAFIZA\\proje_profili.json; python .claude\\skills\\iso-27001-dokuman-seti\\scripts\\kapi.py K2 --profil cikti\\00_HAFIZA\\proje_profili.json",
+    "Bash: cd C:/Users/MSI/AppData/Local/Temp/iso_eval_araclar && python -I - <<'EOF'\nimport re\np=\"kayit_uret.py\"\ns=open(p,encoding=\"utf-8\").read()\ns=s.replace('risk_eslesme=risk_es, gerekce=gerekce, sorumlu=sorumlu, sade=True)',\n            'risk_eslesme=risk_es, gerekce=gerekce, sorumlu=sorumlu, sade=True,\\n                dokuman_ezme={\"5.9\": \"BGYS-FR-03 Varlıklar sekmesi\"})')\ns=s.replace('rows.append([f\"A.{no}\", baslik, sade_kod(dokuman), kanit, sorumlu[no], \"Hazırlanacak\"])',\n            'rows.append([f\"A.{no}\", baslik, \"BGYS-FR-03 Varlıklar sekmesi\" if no == \"5.9\" else sade_kod(dokuman), kanit, sorumlu[no], \"Hazırlanacak\"])')\ns=s.replace('''                    v = tr(h.value)''','''                    v = tr(h.value).replace(\"SLA'lar\", \"hizmet düzeyi anlaşması kayıtları\").replace(\"SoA'daki\", \"Uygulanabilirlik Bildirgesi'ndeki\")''')\n# forms: ozgul cumleler\ns=s.replace('''    (\"h1\", \"Kayıt Üst Bilgisi\"),\n    (\"tablo\", ([\"Alan\", \"Bilgi\"], [[\"Çalışanın unvanı\", \"\"]''','''    (\"h1\", \"Kayıt Üst Bilgisi\"),\n    (\"p\", \"Bu form KuzeyBulut Yazılım Teknolojileri A.Ş. çalışanı tarafından işe başladığı gün, Microsoft 365 hesabı açılmadan önce doldurulur ve imzalanır.\"),\n    (\"tablo\", ([\"Alan\", \"Bilgi\"], [[\"Çalışanın unvanı\", \"\"]''')\ns=s.replace('''       (\"h1\", \"Veri Alanları\")]\nfor g in girdiler:''','''       (\"h1\", \"Veri Alanları\"),\n       (\"p\", \"KuzeyBulut BGYS Ekibi (Genel Müdür, Teknoloji Direktörü, Bilgi Güvenliği Sorumlusu) aşağıdaki her girdi başlığı için veriyi sunar ve değerlendirmeyi yazar.\")]\nfor g in girdiler:''')\ns=s.replace('''bol += [(\"h1\", \"Sonuç ve Onay\"),\n        (\"h2\", \"Sürekli''','''bol += [(\"h1\", \"Sonuç ve Onay\"),\n        (\"p\", \"Genel Müdür kararları KuzeyBulut adına onaylar; her karar için sorumlu unvan ve termin yazılır.\"),\n        (\"h2\", \"Sürekli''')\nopen(p,\"w\",encoding=\"utf-8\").write(s)\n\n# md yamalari\nimport glob, os\nKAY=r\"C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\\cikti\\03_YS_DOKUMANLARI\\_kaynak\"\nfor f in glob.glob(KAY+\"/**/*.md\",recursive=True):\n    t=open(f,encoding=\"utf-8\").read()\n    t2=t.replace(\"## İlgili Dokümanlar\\n\\n{{tablo:ilgili_dokumanlar}}\",\"## İlgili Dokümanlar\\n\\nKuzeyBulut'ta bu dokümanla birlikte uygulanan BGYS dokümanları aşağıdadır.\\n\\n{{tablo:ilgili_dokumanlar}}\")\n    t2=t2.replace(\"## Madde–Doküman Matrisi\\n\\n\",\"## Madde–Doküman Matrisi\\n\\nKuzeyBulut BGYS'sinde standart maddelerinin hangi dokümanla karşılandığı aşağıdadır.\\n\\n\")\n    if t2!=t:\n        open(f,\"w\",encoding=\"utf-8\").write(t2); print(\"yama\",os.path.basename(f))\nEOF",
+    "PowerShell: $S='C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\\.claude\\skills\\iso-27001-dokuman-seti\\scripts'; $P='C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\\cikti'; python -I C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_araclar\\yama1.py; python \"$S\\kapi.py\" K3 --kaynak \"$P\\03_YS_DOKUMANLARI\\_kaynak\"; python \"$S\\render.py\" \"$P\\03_YS_DOKUMANLARI\\_kaynak\" --cikti \"$P\\BGYS_Dokuman_Seti\" --profil \"$P\\00_HAFIZA\\proje_profili.json\"; python -I C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_araclar\\kayit_uret.py; python \"$S\\tutarlilik_tarama.py\" \"$P\\BGYS_Dokuman_Seti\" --profil \"$P\\00_HAFIZA\\proje_profili.json\" --json \"$P\\00_HAFIZA\\tarama.json\" --md \"$P\\00_HAFIZA\\tarama.md\" | Select-Object -First 40",
+    "PowerShell: Get-Command soffice -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source; Get-ChildItem -Recurse -File C:\\Users\\MSI\\AppData\\Local\\Temp\\iso_eval_iso-27001-dokuman-seti_P1_v3b_k1_20d385_jipfe8w4\\cikti\\BGYS_Dokuman_Seti | Group-Object Extension | Select-Object Name,Count",
+    "Bash: which soffice libreoffice 2>&1 | head -2; ls \"/c/Program Files/LibreOffice/program/soffice.exe\" 2>&1 | head -1"
+  ]
+}
