@@ -214,10 +214,10 @@ Ana Listesi'ne (`YS-FR-05`) girmez.
 Aşağıdaki sayılar yukarıdaki 77 tekil kodlu katalog satırındaki (61 çekirdek + 16
 risk odaklı talimat) `✓` işaretlerinin tam toplamıdır (`07 — Denetim Hazırlık`
 kodsuz yol göstericileri ve makine sayısına göre çoğaltılan ek makine talimatları
-(`İSGYS-TL-201`, `-202`, …; ilki katalogda örnek satırdır, sayıya dahil edilmez) hariç; `YS-LS-01` yalnız bir kez sayılmıştır):
+(`İSGYS-TL-202`, `-203`, …; ilk makine talimatı `İSGYS-TL-201` katalog satırı olarak sayıya dahildir) hariç; `YS-LS-01` yalnız bir kez sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
 | Mikro (`< 20`, az/tehlikeli, regüle değil) | 22 | 13 | 35 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (3 taban talimat dahil); RD'ye göre `M` talimat/kimyasal eklenir |
 | KOBİ (`20–99`, az/tehlikeli, regüle değil) | 52 | 19 | 71 | 16 katalog talimatı dahil; kapsam dışı talimatlar ve `<50` çalışanda `İSGYS-FR-12` düşer (tipik ~60–65) |
-| Kurumsal (`≥ 100` veya regüle veya **Çok Tehlikeli**) | 58 | 19 | 77 | 16 katalog talimatı dahil; ek olarak üretim makinesi kadar `İSGYS-TL-2NN` (201, 202, …) |
+| Kurumsal (`≥ 100` veya regüle veya **Çok Tehlikeli**) | 58 | 19 | 77 | 16 katalog talimatı dahil; ikinci ve sonraki her üretim makinesi için ek `İSGYS-TL-2NN` (202, 203, …) |

@@ -6,7 +6,9 @@
 - 01 — Politikalar
 - 02 — Prosedürler
 - 03 — Talimatlar
-- 04 — Formlar ve Listeler (Excel)
+- 04 — Formlar ve Listeler
+  - 04a — Formlar (Word)
+  - 04b — Kayıtlar ve listeler (Excel)
   - SoA'nın zorunlu sütunları (6.1.3 d)
   - Risk envanterinin zorunlu sütunları
 - 05 — Planlar
