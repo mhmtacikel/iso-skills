@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from typing import Any
@@ -47,7 +48,7 @@ if _BU_KLASOR not in sys.path:
 
 import hafiza  # noqa: E402
 
-KOD_RE = re.compile(r"\b([A-ZÇĞİÖŞÜ]{2,5}-[A-Z]{2,3}-\d{2}(?:-\d{2})?)\b")
+KOD_RE = hafiza.DOKUMAN_KOD_METIN_RE
 K1_HATALI = ["YÖNETIM", "BILGI", "POLITIKA", "ILGILI", "SISTEM", "TETKIK", "DEĞIŞIKLIK",
              "GÜVENLIĞI", "ERIŞIM", "EĞITIM", "KIMLIK", "IHLAL", "TEKNIK", "KRITIK",
              "HIZMET", "IŞ ", "GIZLILIK", "SÜREKLILIK", "IZLEME", "IYILEŞTIRME"]
@@ -89,7 +90,12 @@ TCKN_RE = re.compile(r"(?<!\d)(\d{11})(?!\d)")
 IBAN_RE = re.compile(r"(?<![A-Za-z0-9])(TR\d{2}\s?(?:\d{4}\s?){5}\d{2})(?!\d)")
 GSM_RE = re.compile(r"(?<!\d)(05\d{2}\s?\d{3}\s?\d{2}\s?\d{2})(?!\d)")
 
-EK_DOSYA_RE = re.compile(r"^[A-ZÇĞİÖŞÜ]{2,6}-EK-\d{2}(?:-\d{2})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü])")
+EK_DOSYA_RE = re.compile(
+    rf"^(?:YS|{hafiza.SISTEM_ONEK_DESENI})-EK-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+)
+_YOL_GOSTERICI_KOD_RE = re.compile(
+    rf"^(?:YS|{hafiza.SISTEM_ONEK_DESENI})-[A-ZÇĞİÖŞÜ]{{2,3}}-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+)
 
 
 def _tr_lower(metin: str) -> str:
@@ -253,10 +259,18 @@ def _ek_veya_soa_mi(rel: str) -> bool:
 
 def docx_metin(yol: str) -> str:
     with zipfile.ZipFile(yol) as z:
-        parcalar = [n for n in z.namelist()
+        adlar = z.namelist()
+        if "word/document.xml" not in adlar:
+            raise ValueError("word/document.xml bulunamadı")
+        parcalar = [n for n in adlar
                     if n.startswith("word/") and n.endswith(".xml")
                     and any(k in n for k in ("document", "header", "footer"))]
-        xml = " ".join(z.read(n).decode("utf-8", "ignore") for n in parcalar)
+        xml_parcalari: list[str] = []
+        for n in parcalar:
+            ham = z.read(n)
+            ET.fromstring(ham)  # bozuk/kesik XML'i yakala
+            xml_parcalari.append(ham.decode("utf-8", "ignore"))
+        xml = " ".join(xml_parcalari)
     xml = re.sub(r"</w:p>|<w:br[^>]*/?>", "\n", xml)
     xml = re.sub(r"<w:tab[^>]*/?>", " ", xml)
     return html.unescape(re.sub(r"<[^>]+>", "", xml))
@@ -387,8 +401,9 @@ def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, li
         wb.close()
 
 
-def dosyalari_oku(kok: str) -> dict[str, str]:
+def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
     metinler: dict[str, str] = {}
+    hatalar: dict[str, str] = {}
     for d, dirs, dosyalar in os.walk(kok):
         # Klasor ADI uzerinden ele (kok yolunun ust dizinleri etkilemesin)
         dirs[:] = sorted(alt for alt in dirs
@@ -403,18 +418,27 @@ def dosyalari_oku(kok: str) -> dict[str, str]:
                     metinler[rel] = docx_metin(yol)
                 elif f.lower().endswith((".xlsx", ".xlsm")):
                     metinler[rel] = xlsx_metin(yol)
-            except Exception as e:  # bozuk dosya da bir bulgudur
+            except Exception as e:  # bozuk dosya blokerdir
                 metinler[rel] = ""
+                hatalar[rel] = str(e) or type(e).__name__
                 print(f"UYARI: {rel} okunamadi: {e}", file=sys.stderr)
+    return metinler, hatalar
+
+
+def dosyalari_oku(kok: str) -> dict[str, str]:
+    metinler, _ = _dosyalari_oku_detayli(kok)
     return metinler
 
 
 def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
     sozluk = sozluk if isinstance(sozluk, dict) else {}
-    metinler = dosyalari_oku(kok)
+    metinler, okuma_hatalari = _dosyalari_oku_detayli(kok)
     bloker: dict[str, list[str]] = defaultdict(list)
     uyari: dict[str, list[str]] = defaultdict(list)
     sayim: dict[str, dict[str, int]] = {}
+
+    for rel, hata in sorted(okuma_hatalari.items()):
+        bloker["18 Okunamayan dosya"].append(f"{rel}: dosya okunamadi ({hata})")
 
     dosya_kodlari: set[str] = set()
     yol_gostericiler: list[str] = []
@@ -446,6 +470,8 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
 
     tarihler: Counter[str] = Counter()
     for rel, metin in metinler.items():
+        if rel in okuma_hatalari:
+            continue
         tam_yol = os.path.join(kok, rel)
         kucuk = _tr_lower(metin)
 
@@ -478,7 +504,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
                 bloker["6 Kirik dokuman kodu atfi"].append(f"{rel}: {kod} sette yok")
 
         # 7 yol gosterici kodlu (K2, bloker)
-        if any(p.startswith("07") for p in rel.split(os.sep)) and KOD_RE.match(os.path.basename(rel)):
+        if any(p.startswith("07") for p in rel.split(os.sep)) and _YOL_GOSTERICI_KOD_RE.match(os.path.basename(rel)):
             bloker["7 Yol gosterici kodlu (K2)"].append(f"{rel}: denetim hazirlik dosyasi kodsuz olmali")
 
         # 8 etiket sayimi (bosluk)
@@ -510,6 +536,8 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             try:
                 _xlsx_tara(tam_yol, rel, referans_tarih, bloker)
             except Exception as e:
+                hata = str(e) or type(e).__name__
+                bloker["18 Okunamayan dosya"].append(f"{rel}: Excel taramasi basarisiz ({hata})")
                 print(f"UYARI: {rel} Excel taramasi atlandi: {e}", file=sys.stderr)
 
         # 14 teyitsiz OSINT (bloker)
@@ -554,6 +582,8 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
                             f"{rel} [{baslik}]: profil terimlerinden hicbiri gecmiyor"
                         )
             except Exception as e:
+                hata = str(e) or type(e).__name__
+                bloker["18 Okunamayan dosya"].append(f"{rel}: bolum taramasi basarisiz ({hata})")
                 print(f"UYARI: {rel} bolum taramasi atlandi: {e}", file=sys.stderr)
 
     # 9 yayin tarihi tutarliligi (uyari)

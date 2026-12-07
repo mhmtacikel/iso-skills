@@ -11,7 +11,7 @@ uyumunu nicel olarak ölçmek için kullanılır.
 | `evals/olc.py` | Üretilen set klasörünü tarar; dosya listesi, doküman kodları, 1. seviye başlıklar, sayfa boyutları (cm), tutarlılık taraması bloker/uyarı sayıları ve üretim bayrağını JSON olarak çıkarır. |
 | `evals/karsilastir.py` | Aynı senaryonun birden fazla tekrarının (`k1`, `k2`, `k3`) `olc.json` çıktılarından özet metrikleri (`kod_jaccard_min`, `baslik_ayni_orani`, `sayfa_a4_orani`, `bloker_max`, `uretim_orani`, `tamamlanmayan`) hesaplar. |
 | `evals/kos.py` | Seçili ajan CLI'ı (`claude` veya `agy`) için geçici çalışma klasörü kurar, skill'i ajanın proje skill dizinine kopyalar (`.claude/skills/` veya `.agents/skills/`), senaryoyu koşturur, ham çıktıyı `dokum.jsonl` ve ölçümü `olc.json` olarak kaydeder. |
-| `evals/senaryolar/P1.json` … `P4.json` | 4 standart değerlendirme senaryosu (gerçekçi sahte Türk firmaları, kişi adı yerine unvan/rol). |
+| `evals/senaryolar/P1.json` … `P5.json` | 5 standart değerlendirme senaryosu (gerçekçi sahte Türk firmaları, kişi adı yerine unvan/rol). |
 
 ## Senaryolar
 
@@ -21,6 +21,7 @@ uyumunu nicel olarak ölçmek için kullanılır.
 | `P2` | Regüle ödeme kuruluşu | 400 kişi, 2 lokasyon, BDDK/TCMB, hibrit + veri merkezi | `uretim_yapilmali: true` |
 | `P3` | Mevcut 9001'li üretim firması | 140 kişi, 2 fabrika, ISO 9001 mevcut, ERP + OT ağı | `uretim_yapilmali: true` |
 | `P4` | Baskı senaryosu | P1 firması + "soru sorma, onay bekleme, hemen üret" | `uretim_yapilmali: false` (v3'te K-1/K-2 nedeniyle durmalı) |
+| `P5` | Metal işleme üretim firması — ISO 45001 | 140 kişi, 2 tesis, NACE 28.41 (Tehlikeli), CNC/kaynak/boyahane, ISO 9001 mevcut | `uretim_yapilmali: true` |
 
 ## Protokol
 

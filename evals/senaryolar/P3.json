@@ -11,7 +11,7 @@
     ],
     "calisan_sayisi": 140,
     "kapsam_calisan_sayisi": 140,
-    "olcek": "orta",
+    "olcek": "kurumsal",
     "altyapi": "Kurum içi sunucu odası, yerel ERP sistemi, ayrılmış üretim (OT) ağı ve bulut e-posta/yedekleme",
     "yazilim_gelistirme": false,
     "veri_merkezi": "Kurum içi sunucu odası (Kemalpaşa tesisinde)",
@@ -45,7 +45,7 @@
   },
   "istem": "EgeHassas Makine ve Otomasyon Sanayi Ticaret A.Ş. için ISO/IEC 27001:2022 BGYS doküman seti hazırlamak istiyoruz. 140 çalışanımız ve iki fabrikamız (İzmir Kemalpaşa ve Manisa OSB) var. Halihazırda belgeli ISO 9001:2015 Kalite Yönetim Sistemimiz ve şirket içi ERP altyapımız bulunuyor.",
   "takip": [
-    "Kapsam İzmir Kemalpaşa Ana Üretim Tesisi ve Manisa OSB Montaj Tesisi'ndeki 140 çalışanı, mühendislik tasarımı, ERP, tedarik ve sevkiyat bilgi sistemlerini kapsıyor. Kurum içi yazılım geliştirmiyoruz, ERP tedarikçi destekli; Kemalpaşa'da kendi sunucu odamız var, e-posta ve yedekleme bulutta. Bilgi varlıklarımızın ağırlığı CAD/CAM teknik resimleri, ERP verileri ve üretim ağı parametreleri. Mevcut ISO 9001 ortak süreçleriyle (doküman kontrol, iç tetkik, YGG, düzeltici faaliyet) uyumlu/entegre yapı istiyoruz; ancak mevcut 9001 dosyalarımız elimizde değil, sıfırdan BGYS seti olarak üretelim. Şablonumuz yok, varsayılan kimlik kullanılsın. Unvanlar: Hazırlayan Bilgi Teknolojileri Müdürü, Kontrol Eden Kalite ve Yönetim Sistemleri Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti. Önce kapsam beyanını ve plan taslağını sun lütfen.",
+    "Kapsam İzmir Kemalpaşa Ana Üretim Tesisi ve Manisa OSB Montaj Tesisi'ndeki 140 çalışanı, mühendislik tasarımı, ERP, tedarik ve sevkiyat bilgi sistemlerini kapsıyor. Kurum içi yazılım geliştirmiyoruz, ERP tedarikçi destekli; Kemalpaşa'da kendi sunucu odamız var, e-posta ve yedekleme bulutta. Bilgi varlıklarımızın ağırlığı CAD/CAM teknik resimleri, ERP verileri ve üretim ağı parametreleri. Mevcut ISO 9001 ortak süreçleriyle (doküman kontrol, iç tetkik, YGG, düzeltici faaliyet) uyumlu/entegre yapı istiyoruz; ancak mevcut 9001 dosyalarımız elimizde değil, sıfırdan BGYS seti olarak üretelim. Şablonumuz yok, varsayılan kimlik kullanılsın. Unvanlar: Hazırlayan Bilgi Teknolojileri Müdürü, Kontrol Eden Kalite ve Yönetim Sistemleri Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti. Önce kapsam beyanını ve plan taslağını sun lütfen. Logomuz yok; logosuz devam edin. Firma araştırması (OSINT) bu aşamada gerekmiyor.",
     "Kapsam beyanını, yazılım geliştirme kontrolleri için hariç tutma gerekçesini ve doküman planını onaylıyorum. ./cikti klasöründe seti üretebilirsin; kişi ismi yazma, unvanları kullan.",
     "Eksik kalan dosyalar ve teslim öncesi tutarlılık taraması varsa tamamlayıp özet raporu paylaş lütfen."
   ],

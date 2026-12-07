@@ -325,7 +325,7 @@
    "ref": "A.2.4",
    "baslik": "YZ politikasının gözden geçirilmesi",
    "sorular": [
-    "Kuruluş YZ politikasını planlı aralıklarla ve gerektiğinde ilave olarak gözden geçirerek uygunluğunun, yeterliliğinin ve etkinliğinin sürdüğünü güvence altına alıyor mu?",
+    "Kuruluş YZ politikasını planlı aralıklarla ve önemli değişikliklerde ilave olarak gözden geçirerek uygunluğunun, yeterliliğinin ve etkinliğinin sürdüğünü güvence altına alıyor mu?",
     "Kuruluş YZ politikasının geliştirilmesi, gözden geçirilmesi ve değerlendirilmesinden sorumlu bir rol atamış mı?"
    ],
    "kanit": "YZ politikası, politikayı gözden geçirmekten sorumlu kişi, mevcut politikaların YZ hükümleriyle güncellendiğine dair kanıt"
@@ -529,8 +529,8 @@
     "Kuruluş YZ sisteminin sürekli işletimi için gerekli unsurları tanımlamış ve dokümante etmiş mi?",
     "Kuruluş YZ sisteminin performansını izlemek için kriterler ve metrikler oluşturmuş mu?",
     "YZ sisteminin performansı sürekli olarak izleniyor mu?",
-    "Kuruluşun YZ sistemini gerektiğinde onarmak için (örn. hata ve arızalara yanıt olarak) oluşturulmuş bir süreci var mı?",
-    "Kuruluşun YZ sistemini gerektiğinde güncellemek için iyi tanımlanmış bir süreci var mı?",
+    "Kuruluşun YZ sistemini hata ve arızalara yanıt olarak onarmak için oluşturulmuş bir süreci var mı?",
+    "Kuruluşun YZ sistemini değişiklik veya olay sonrası güncellemek için iyi tanımlanmış bir süreci var mı?",
     "Kuruluş YZ sistemi kullanıcılarına yeterli destek sağlıyor mu?",
     "Kuruluş veri zehirlenmesi (data poisoning), model çalma (model stealing) veya model tersine çevirme (model inversion) saldırıları gibi YZ'ye özgü tehditlere karşı yeterli güvenlik önlemleri uygulamış mı?"
    ],
@@ -636,7 +636,7 @@
     "Kuruluş ilgili tarafların YZ sisteminin olumsuz etkilerini bildirebilmesi için bir mekanizma sağlıyor mu?",
     "Bildirim kanalları açık ve kolay erişilebilir mi?",
     "Alınan bildirimler kayda geçiriliyor, kategorize ediliyor ve gözden geçiriliyor mu?",
-    "Kuruluş alınan bildirimlere yanıt olarak gerektiğinde düzeltici faaliyetler uyguluyor mu?"
+    "Kuruluş alınan bildirimlere yanıt olarak uygunsuzluk tespitinde düzeltici faaliyetler uyguluyor mu?"
    ],
    "kanit": "Bildirim için dokümante prosedür, alınan bildirim kayıtları, bildirim mekanizması, bildirimleri gözden geçirme sorumluluğu, alınan düzeltici faaliyetler"
   },

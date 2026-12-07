@@ -23,7 +23,10 @@ from docx import Document
 KOK = Path(__file__).resolve().parent.parent
 TARAMA_BETIGI = KOK / "_ortak" / "scripts" / "tutarlilik_tarama.py"
 
-KOD_RE = re.compile(r"^([A-ZÇĞİÖŞÜ]{2,5}-[A-ZÇĞİÖŞÜ]{2,3}-\d{2}(?:-\d{2})?)(?![0-9A-Za-zÇĞİÖŞÜçğıöşü-])")
+KOD_RE = re.compile(
+    r"^((?:YS|[A-ZÇĞİÖŞÜ]{2,5})-(?:PL|EK|PR|PN|TL|FR|LS)-\d{2,3}(?:-\d{2})?)"
+    r"(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+)
 BASLIK1_STILLERI = {"Heading 1", "YS Baslik 1", "YS Başlık 1"}
 # ys_docx.standart_belge'nin otomatik ekledigi iskelet basliklari
 ISKELET_BASLIKLAR = {
@@ -57,6 +60,32 @@ def _stderr_ozeti(stderr: str | None, cikis_kodu: int | None = None) -> str:
     return ozet
 
 
+def _profil_bul(kok: Path) -> Path | None:
+    """Taranan klasorde 00_HAFIZA/proje_profili.json varsa yolunu doner.
+
+    Once kok/00_HAFIZA/proje_profili.json aranir; yoksa gizli ve atlanacak
+    dizinler haricinde tekil bir alt klasordeki 00_HAFIZA/proje_profili.json
+    kullanilir (birden fazla profil varsa belirsizlikten kacinmak icin None).
+    """
+    dogrudan = kok / "00_HAFIZA" / "proje_profili.json"
+    if dogrudan.is_file():
+        return dogrudan
+
+    adaylar: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(kok):
+        dirnames[:] = sorted(
+            d for d in dirnames if not d.startswith(".") and d not in ATLANACAK_DIZINLER
+        )
+        if "proje_profili.json" in filenames:
+            ust_ad = os.path.basename(dirpath)
+            ust_kucuk = ust_ad.replace("I\u0307", "i").replace("İ", "i").replace("I", "ı").lower()
+            if ust_kucuk in ("00_hafıza", "00_hafiza"):
+                adaylar.append(Path(dirpath) / "proje_profili.json")
+    if len(adaylar) == 1:
+        return adaylar[0]
+    return None
+
+
 def _tarama_calistir(kok: Path) -> tuple[int, int, str | None]:
     """_ortak/scripts/tutarlilik_tarama.py alt surecini calistirir.
 
@@ -68,12 +97,16 @@ def _tarama_calistir(kok: Path) -> tuple[int, int, str | None]:
         return -1, 0, f"tarama betigi bulunamadi: {TARAMA_BETIGI}"
 
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    profil_yol = _profil_bul(kok)
 
     with tempfile.TemporaryDirectory(prefix="iso_olc_") as gecici:
         json_yol = Path(gecici) / "tarama.json"
+        komut = [sys.executable, str(TARAMA_BETIGI), str(kok), "--json", str(json_yol)]
+        if profil_yol is not None:
+            komut.extend(["--profil", str(profil_yol)])
         try:
             r = subprocess.run(
-                [sys.executable, str(TARAMA_BETIGI), str(kok), "--json", str(json_yol)],
+                komut,
                 capture_output=True,
                 text=True,
                 encoding="utf-8",

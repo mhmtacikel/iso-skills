@@ -262,7 +262,6 @@ Burada `AskUserQuestion` hala izinli.
     assert "AskUserQuestion" in birlesik
     assert "device_" in birlesik
     assert "Agent(" in birlesik
-    assert dogrula.dogrula(str(d_ok), skill_kontrolleri_atla=True) == []
 
     # ### seviyesindeki Çalışma ortamı bir sonraki ### veya ## ile kapanmali
     uc_seviye = """# Deneme
@@ -312,7 +311,6 @@ def test_dogrula_kapi_kontrolleri(tmp_path: Path) -> None:
     )
     hatalar = dogrula.dogrula(str(d_eksik))
     assert any("kapi.py K3" in h for h in hatalar)
-    assert dogrula.dogrula(str(d_eksik), skill_kontrolleri_atla=True) == []
 
     d_entegre = _minimal_skill_olustur(
         tmp_path,
@@ -485,3 +483,37 @@ def test_kontrol_bozuk_damgayi_yakalar(tmp_path: Path, monkeypatch) -> None:
     damga = ev / ".claude" / "skills" / "iso-deneme-dokuman-seti" / kurulum.DAMGA_DOSYASI
     damga.write_text("{bozuk json", encoding="utf-8")
     assert kurulum.kontrol_et(["claude"], kok=depo) == 1
+
+
+def test_dogrula_gecici_bayrak_kaldirildi(capsys) -> None:
+    import inspect
+
+    dogrula = _modul_yukle("dogrula_bayraksiz", KOK / "_ortak" / "dogrula.py")
+    assert list(inspect.signature(dogrula.dogrula).parameters) == ["d"]
+
+    rc = dogrula.main(["--skill-kontrolleri-atla"])
+    assert rc == 1
+    assert "bilinmeyen arguman" in capsys.readouterr().err
+
+
+def test_baglanti_mi_yalniz_symlink_ve_junction_reparse_etiketlerini_sayar(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from types import SimpleNamespace
+
+    hedef = tmp_path / "onedrive_klasor"
+    hedef.mkdir()
+
+    monkeypatch.setattr(Path, "is_symlink", lambda self: False)
+    if hasattr(Path, "is_junction"):
+        monkeypatch.setattr(Path, "is_junction", lambda self: False)
+
+    for etiket, beklenen in (
+        (0xA000000C, True),   # IO_REPARSE_TAG_SYMLINK
+        (0xA0000003, True),   # IO_REPARSE_TAG_MOUNT_POINT (junction)
+        (0x9000001A, False),  # OneDrive / Cloud Files reparse tag
+        (0x80000017, False),  # WOF dosya sikistirma reparse tag
+        (0, False),
+    ):
+        monkeypatch.setattr(kurulum.os, "lstat", lambda _p, tag=etiket: SimpleNamespace(st_reparse_tag=tag))
+        assert kurulum._baglanti_mi(hedef) is beklenen, f"reparse tag {hex(etiket)} hatali siniflandirildi"

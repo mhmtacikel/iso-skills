@@ -7,7 +7,7 @@ Kapi gecmeden sonraki adima gecilmez. Her kapi bir ret nedeni listesi doner;
 bos liste = kapi gecti.
 
     K1  profil gecerli; logo dosyasi var VEYA logo_yok_onayi; osint.durum tamam/atlandi
-    K2  kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1
+    K2  kapsam.metin, kapsam.onay_tarihi ve onaylar.plan gecerli; dokumanlar >= 1
     K3  kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz
     K4  tutarlilik taramasinda bloker = 0 ve <set>/_denetim/DENETIM_SONUCU.json
         mevcut, karar == "GECTI", sert_ret == []
@@ -73,12 +73,7 @@ def _sozluk_al(deger: Any) -> dict[str, Any]:
     return deger if isinstance(deger, dict) else {}
 
 
-def proje_koku(profil_yolu: str | os.PathLike[str]) -> str:
-    """Profil 00_HAFIZA/ icindeyse onun ust klasoru, degilse profilin klasoru."""
-    ust = os.path.dirname(os.path.abspath(os.fspath(profil_yolu)))
-    if os.path.basename(ust).lower() == "00_hafiza":
-        ust = os.path.dirname(ust)
-    return ust
+proje_koku = hafiza.proje_koku
 
 
 # ---------------------------------------------------------------- K1
@@ -101,13 +96,8 @@ def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
     logo = kk.get("logo")
     onay = kk.get("logo_yok_onayi") is True
 
-    logo_var = False
-    if _dolu_metin(logo):
-        yol = os.path.expanduser(logo.strip())
-        if not os.path.isabs(yol):
-            taban = os.fspath(proje_koku) if proje_koku is not None else os.getcwd()
-            yol = os.path.join(taban, yol)
-        logo_var = os.path.isfile(yol)
+    logo_yol = hafiza.profil_yolu_coz(logo, proje_koku)
+    logo_var = bool(logo_yol and os.path.isfile(logo_yol))
 
     if not logo_var and not onay:
         if _dolu_metin(logo):
@@ -136,7 +126,8 @@ def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
 
 
 def kapi_k2(profil: dict[str, Any]) -> list[str]:
-    """K2: profil gecerli; kapsam.onay_tarihi ve onaylar.plan dolu; dokumanlar >= 1."""
+    """K2: profil gecerli; kapsam.metin dolu, kapsam.onay_tarihi ve onaylar.plan
+    gecerli ISO tarih (YYYY-AA-GG); dokumanlar >= 1."""
     if not isinstance(profil, dict):
         return ["profil: nesne (dict) olmalı"]
 
@@ -145,11 +136,27 @@ def kapi_k2(profil: dict[str, Any]) -> list[str]:
     for h in hafiza.profil_dogrula(profil):
         ret.append(f"profil geçersiz: {h}")
 
-    if not _dolu_metin(_sozluk_al(profil.get("kapsam")).get("onay_tarihi")):
-        ret.append("kapsam.onay_tarihi: boş; kapsam kullanıcı tarafından onaylanmamış")
+    kapsam = _sozluk_al(profil.get("kapsam"))
+    if not _dolu_metin(kapsam.get("metin")):
+        ret.append("kapsam.metin: boş; onaylı kapsam metni yazılmadan K2 geçilmez")
 
-    if not _dolu_metin(_sozluk_al(profil.get("onaylar")).get("plan")):
+    onay_tarihi = kapsam.get("onay_tarihi")
+    if not _dolu_metin(onay_tarihi):
+        ret.append("kapsam.onay_tarihi: boş; kapsam kullanıcı tarafından onaylanmamış")
+    elif not _gecerli_iso_tarih(onay_tarihi):
+        ret.append(
+            f"kapsam.onay_tarihi: YYYY-AA-GG biçiminde geçerli tarih olmalı "
+            f"(mevcut: {onay_tarihi!r})"
+        )
+
+    plan_tarihi = _sozluk_al(profil.get("onaylar")).get("plan")
+    if not _dolu_metin(plan_tarihi):
         ret.append("onaylar.plan: boş; doküman planı kullanıcı tarafından onaylanmamış")
+    elif not _gecerli_iso_tarih(plan_tarihi):
+        ret.append(
+            f"onaylar.plan: YYYY-AA-GG biçiminde geçerli tarih olmalı "
+            f"(mevcut: {plan_tarihi!r})"
+        )
 
     dokumanlar = profil.get("dokumanlar")
     if not isinstance(dokumanlar, list) or len(dokumanlar) < 1:

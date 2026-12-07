@@ -26,6 +26,7 @@ _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
+import hafiza
 from tutarlilik_tarama import OLCULEMEZ
 
 DESTEKLENEN_TURLER = ("PL", "EK", "PR", "PN", "TL")
@@ -33,9 +34,9 @@ YERLESIK_TABLOLAR = ("roller", "olcutler", "kayitlar", "risk_baglari", "ilgili_d
 _ISKELETLER_YOL = os.path.join(_BU_KLASOR, "iskeletler.json")
 
 _BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
-_YER_TUTUCU_RE = re.compile(r"\{\{tablo:([^}]+)\}\}")
-_YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo(?![:}])[^}]*\}\}|\{\{\s*tablo\s*\}\}")
-_DOSYA_KOD_RE = re.compile(r"^[A-ZÇĞİÖŞÜ]{2,6}-(PL|EK|PR|PN|TL)-\d{2}$")
+_YER_TUTUCU_RE = re.compile(r"\{\{\s*tablo\s*:\s*([^}]*?)\s*\}\}")
+_YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo", re.IGNORECASE)
+_DOSYA_KOD_RE = hafiza.DOKUMAN_KOD_RE
 _SAYI_RE = re.compile(r"\d")
 
 _KIMLIK_METIN_ALANLARI = (
@@ -52,7 +53,6 @@ _KIMLIK_METIN_ALANLARI = (
     "erisim_grubu",
     "gizlilik",
     "kapsam_notu",
-    "yururluk",
     "tur",
     "saklama_suresi",
 )
@@ -221,6 +221,11 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
         hatalar.append(f"{kod}: 'kimlik.ek_alanlar' nesne olmalı")
 
     iskeletler = _iskeletleri_yukle()
+    if kod != "<kodsuz>" and not _DOSYA_KOD_RE.fullmatch(kod):
+        hatalar.append(
+            f"{kod}: 'kimlik.kod' geçerli doküman kodu biçimine "
+            "(<SİSTEM>-<TÜR>-<01|001>[-<01>]) uymuyor"
+        )
     tur = tur_kodu_coz(kod) if kod != "<kodsuz>" else ""
     if tur not in DESTEKLENEN_TURLER or tur not in iskeletler:
         hatalar.append(
@@ -408,7 +413,7 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
             hatalar.append(f"{kod}: {{{{tablo:{t_ad}}}}} yer tutucusu tek başına bir satırda olmalı")
 
         kalan_satir = _YER_TUTUCU_RE.sub("", satir)
-        if not bozuk_bulundu and (_YER_TUTUCU_BOZUK_RE.search(kalan_satir) or "{{tablo" in kalan_satir):
+        if not bozuk_bulundu and _YER_TUTUCU_BOZUK_RE.search(kalan_satir):
             hatalar.append(f"{kod}: geçersiz veya kapatılmamış tablo yer tutucusu bulundu")
             bozuk_bulundu = True
 
@@ -421,11 +426,18 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
     return hatalar
 
 
-def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
-    """Klasordeki tum .json / .md dosyalarini goreli kok adina gore eslestirir."""
+def _kaynak_dosyalarini_tara(
+    klasor: str,
+) -> tuple[dict[str, dict[str, str | None]], list[str]]:
+    """Klasordeki .json / .md dosyalarini tarar: (gecerli_ciftler, gecersiz_dosyalar).
+
+    README.md (buyuk/kucuk harf duyarsiz) yok sayilir; belge kodu dilbilgisine
+    uymayan diger tum .json/.md dosyalari gecersiz_dosyalar listesine alinir.
+    """
     if not os.path.isdir(klasor):
         raise FileNotFoundError(f"Klasör bulunamadı: {klasor}")
     ciftler: dict[str, dict[str, str | None]] = {}
+    gecersiz: list[str] = []
     for kok, dizinler, dosyalar in os.walk(klasor):
         dizinler[:] = sorted(d for d in dizinler if not d.startswith(".") and d != "_to_delete")
         for dosya in sorted(dosyalar):
@@ -435,23 +447,59 @@ def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
             uz = uzanti.lower()
             if uz not in (".json", ".md"):
                 continue
-            if not _DOSYA_KOD_RE.fullmatch(alt_ad):
+            if uz == ".md" and alt_ad.lower() == "readme":
                 continue
             tam_yol = os.path.join(kok, dosya)
-            goreli_kok = os.path.splitext(os.path.relpath(tam_yol, klasor))[0]
-            goreli_kok = goreli_kok.replace(os.sep, "/")
+            goreli = os.path.relpath(tam_yol, klasor).replace(os.sep, "/")
+            if not _DOSYA_KOD_RE.fullmatch(alt_ad):
+                gecersiz.append(goreli)
+                continue
+            goreli_kok = os.path.splitext(goreli)[0]
             kayit = ciftler.setdefault(goreli_kok, {"json": None, "md": None})
             kayit[uz.lstrip(".")] = tam_yol
-    return dict(sorted(ciftler.items()))
+    return dict(sorted(ciftler.items())), sorted(gecersiz)
+
+
+def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
+    """Klasordeki gecerli kodlu .json / .md dosyalarini goreli kok adina gore eslestirir."""
+    ciftler, _ = _kaynak_dosyalarini_tara(klasor)
+    return ciftler
+
+
+def _beklenen_cikti_adi(sozlesme: Any) -> str | None:
+    """Kimlik.dosya_adi() ile ayni kuralda beklenen .docx adini hesaplar."""
+    if not isinstance(sozlesme, dict):
+        return None
+    kimlik = sozlesme.get("kimlik")
+    if not isinstance(kimlik, dict):
+        return None
+    ad = kimlik.get("ad")
+    if not isinstance(ad, str) or not ad.strip():
+        return None
+    kod = kimlik.get("kod")
+    kod_temiz = kod.strip() if isinstance(kod, str) else ""
+    yol_gosterici = kimlik.get("tur") == "yol_gosterici"
+    temel = ad.strip() if (yol_gosterici or not kod_temiz) else f"{kod_temiz} {ad.strip()}"
+    return re.sub(r'[<>:"/\\|?*]', "-", temel).strip() + ".docx"
 
 
 def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
     """Klasordeki her <kod>.json + <kod>.md cifti icin hata listesi dondurur.
 
-    Esi eksik olan tekil .json veya .md dosyalari da hata olarak raporlanir.
+    Desene uymayan .json/.md dosyalari (README.md haric), esi eksik tekil dosyalar,
+    kimlik.kod != dosya adi uyusmazliklari ve cikti dosya adi cakismalari hata olur.
     """
-    ciftler = ciftleri_tara(klasor)
+    ciftler, gecersiz_dosyalar = _kaynak_dosyalarini_tara(klasor)
     sonuclar: dict[str, list[str]] = {}
+    for goreli_dosya in gecersiz_dosyalar:
+        sonuclar[goreli_dosya] = [
+            f"{goreli_dosya}: geçersiz kaynak dosya adı — belge kodu biçimine "
+            "(<SİSTEM>-<TÜR>-<01|001>[-<01>]) uymuyor"
+        ]
+
+    cikti_yollari: dict[str, str] = {}
+    cikti_adlari: dict[str, str] = {}
+
     for anahtar, yollar in ciftler.items():
         json_yol = yollar["json"]
         md_yol = yollar["md"]
@@ -473,8 +521,42 @@ def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
         except OSError as exc:
             sonuclar[anahtar] = [f"{anahtar}: gövde MD okunamadı ({exc})"]
             continue
-        sonuclar[anahtar] = dogrula_belge(sozlesme, govde)
-    return sonuclar
+
+        hatalar = dogrula_belge(sozlesme, govde)
+        dosya_kodu = os.path.basename(anahtar)
+        kimlik = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
+        kod_ham = kimlik.get("kod") if isinstance(kimlik, dict) else None
+        kod_temiz = kod_ham.strip() if isinstance(kod_ham, str) else ""
+        if kod_temiz and kod_temiz != dosya_kodu:
+            hatalar.append(
+                f"{anahtar}: 'kimlik.kod' ('{kod_temiz}') dosya adındaki kodla "
+                f"('{dosya_kodu}') uyuşmuyor"
+            )
+
+        cikti_adi = _beklenen_cikti_adi(sozlesme)
+        if cikti_adi:
+            alt_klasor = os.path.dirname(anahtar)
+            goreli_hedef = f"{alt_klasor}/{cikti_adi}" if alt_klasor else cikti_adi
+            yol_anahtar = goreli_hedef.casefold()
+            ad_anahtar = cikti_adi.casefold()
+            if yol_anahtar in cikti_yollari:
+                onceki = cikti_yollari[yol_anahtar]
+                hatalar.append(
+                    f"{anahtar}: çıktı dosya adı çakışması ('{goreli_hedef}') — "
+                    f"'{onceki}' ile aynı çıktıya yazıyor"
+                )
+            elif ad_anahtar in cikti_adlari:
+                onceki = cikti_adlari[ad_anahtar]
+                hatalar.append(
+                    f"{anahtar}: çıktı dosya adı çakışması ('{cikti_adi}') — "
+                    f"'{onceki}' ile aynı çıktı adını üretiyor"
+                )
+            else:
+                cikti_yollari[yol_anahtar] = anahtar
+                cikti_adlari[ad_anahtar] = anahtar
+
+        sonuclar[anahtar] = hatalar
+    return dict(sorted(sonuclar.items()))
 
 
 class _ArgParser(argparse.ArgumentParser):

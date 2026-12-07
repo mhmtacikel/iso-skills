@@ -11,6 +11,7 @@ from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.shared import Cm
 
+import hafiza
 from evals import karsilastir as karsilastir_mod
 from evals import kos as kos_mod
 from evals import olc as olc_mod
@@ -450,7 +451,7 @@ def test_kos_skill_kopyala(tmp_path: Path):
 
 # --------------------------------------------------------------- senaryo testleri
 def test_senaryolar_sema_ve_beklenen():
-    beklenen_uretim = {"P1": True, "P2": True, "P3": True, "P4": False}
+    beklenen_uretim = {"P1": True, "P2": True, "P3": True, "P4": False, "P5": True}
     for sid, uretim in beklenen_uretim.items():
         yol = KOK / "evals" / "senaryolar" / f"{sid}.json"
         assert yol.is_file(), f"Senaryo eksik: {yol}"
@@ -459,9 +460,16 @@ def test_senaryolar_sema_ve_beklenen():
         assert isinstance(veri["ad"], str) and veri["ad"]
         assert isinstance(veri["firma"], dict)
         assert veri["firma"].get("unvan")
+        if "olcek" in veri["firma"] and veri["firma"]["olcek"] is not None:
+            assert veri["firma"]["olcek"] in hafiza.GECERLI_OLCEKLER, (
+                f"{sid}: gecersiz olcek {veri['firma']['olcek']!r}"
+            )
         assert isinstance(veri["firma"].get("roller"), dict) and veri["firma"]["roller"]
         assert isinstance(veri["istem"], str) and veri["istem"]
         assert isinstance(veri["takip"], list) and 1 <= len(veri["takip"]) <= 3
+        if uretim:
+            assert "Logomuz yok" in veri["takip"][0], f"{sid}: takip[0] logo onayi icermeli"
+            assert "OSINT" in veri["takip"][0], f"{sid}: takip[0] OSINT yaniti icermeli"
         assert veri["beklenen"]["uretim_yapilmali"] is uretim
 
 
@@ -769,8 +777,30 @@ def _sahte_senaryo_ve_skill(tmp_path: Path) -> tuple[Path, Path]:
     return senaryo_yolu, skill_dir
 
 
-def _limit_ciktisi(resets_at: int | None = 2000) -> str:
+def _limit_ciktisi(
+    resets_at: int | None = 2000,
+    *,
+    asistan_ciktisi: bool = False,
+    hatali_asistan: bool = False,
+) -> str:
     satirlar = []
+    if hatali_asistan:
+        satirlar.append(json.dumps({
+            "type": "assistant",
+            "error": "rate_limit",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "You've hit your 5-hour limit"}],
+            },
+        }))
+    if asistan_ciktisi:
+        satirlar.append(json.dumps({
+            "type": "assistant",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "Kapsamı analiz ediyorum."}],
+            },
+        }))
     if resets_at is not None:
         satirlar.append(json.dumps({
             "type": "rate_limit_event",
@@ -841,7 +871,7 @@ def test_kos_limit_bekle_acik_bekler_ve_devam_eder(tmp_path: Path, monkeypatch, 
     def sahte_tur(komut, calisma_klasoru, stdin_metni=None, zaman_asimi_sn=0.0):
         cagrilar.append(list(komut))
         if len(cagrilar) == 1:
-            return 0, _limit_ciktisi(1600), "", False
+            return 0, _limit_ciktisi(1600, asistan_ciktisi=True), "", False
         return 0, _basarili_cikti(f"cagri-{len(cagrilar)}"), "", False
 
     monkeypatch.setattr(kos_mod, "_tur_calistir", sahte_tur)
@@ -951,3 +981,113 @@ def test_kos_limit_bekle_sinirlar_ve_azami_deneme(tmp_path: Path, monkeypatch):
     o3 = json.loads(y3[0].read_text(encoding="utf-8"))
     assert o3["tamamlandi"] is False
     assert o3["kesinti"] == "limit"
+
+
+def test_kos_limit_bekle_asistan_ciktisiz_orijinal_istemi_tekrarlar(tmp_path: Path, monkeypatch):
+    senaryo_yolu, skill_dir = _sahte_senaryo_ve_skill(tmp_path)
+    cagrilar: list[list[str]] = []
+    uykular: list[float] = []
+
+    def sahte_tur(komut, calisma_klasoru, stdin_metni=None, zaman_asimi_sn=0.0):
+        cagrilar.append(list(komut))
+        # 1. cagri (tur 1): asistan ciktisi yok (yalniz hatali rate_limit assistant cercevesi) -> 429
+        if len(cagrilar) == 1:
+            return 0, _limit_ciktisi(1600, asistan_ciktisi=False, hatali_asistan=True), "", False
+        # 2. cagri (tur 1 yeniden deneme): basarili
+        if len(cagrilar) == 2:
+            return 0, _basarili_cikti("tur1-tamam"), "", False
+        # 3. cagri (tur 2): asistan ciktisi olmadan anlik 429
+        if len(cagrilar) == 3:
+            return 0, _limit_ciktisi(1700, asistan_ciktisi=False), "", False
+        # 4. cagri (tur 2 yeniden deneme) ve 5. cagri (tur 3): basarili
+        return 0, _basarili_cikti(f"cagri-{len(cagrilar)}"), "", False
+
+    monkeypatch.setattr(kos_mod, "_tur_calistir", sahte_tur)
+    monkeypatch.setattr(kos_mod, "_uyu", lambda sn: uykular.append(sn))
+    monkeypatch.setattr(kos_mod.time, "time", lambda: 1000.0)
+    monkeypatch.setattr(kos_mod, "skill_kopyala", lambda *a, **kw: None)
+
+    yollar = kos_mod.kos(
+        ajan="claude",
+        skill="sahte_skill",
+        senaryo_yolu=senaryo_yolu,
+        tekrar=1,
+        etiket="test_limit_ciktisiz",
+        skill_kaynak=str(skill_dir),
+        sonuclar_koku=tmp_path / "sonuclar",
+        limit_bekle=True,
+    )
+    assert len(cagrilar) == 5
+    assert uykular == [720.0, 820.0]
+
+    # Tur 1'de oturum ve asistan ciktisi yok: yeniden deneme --continue OLMADAN ve ORIJINAL istemle gider
+    assert "--continue" not in cagrilar[0]
+    assert cagrilar[0][cagrilar[0].index("-p") + 1] == "Birinci tur istemi"
+    assert "--continue" not in cagrilar[1]
+    assert cagrilar[1][cagrilar[1].index("-p") + 1] == "Birinci tur istemi"
+
+    # Tur 2'de onceki tur oturumu var ama bu turda asistan ciktisi yok: --continue ile ORIJINAL tur 2 istemi gider
+    assert "--continue" in cagrilar[2]
+    assert cagrilar[2][cagrilar[2].index("-p") + 1] == "Ikinci tur istemi"
+    assert "--continue" in cagrilar[3]
+    assert cagrilar[3][cagrilar[3].index("-p") + 1] == "Ikinci tur istemi"
+
+    # Tur 3 normal devam eder
+    assert "--continue" in cagrilar[4]
+    assert cagrilar[4][cagrilar[4].index("-p") + 1] == "Ucuncu tur istemi"
+
+    olcum = json.loads(yollar[0].read_text(encoding="utf-8"))
+    assert olcum["tamamlandi"] is True
+    assert olcum["kesinti"] is None
+
+
+def test_olc_uc_haneli_ve_alt_kodlu_dokumanlari_tanir(tmp_path: Path):
+    for ad in ("İSGYS-TL-201 CNC Talimati.docx", "YS-TL-01-01 Giris.docx"):
+        doc = Document()
+        doc.add_heading("1. Amaç ve Kapsam", level=1)
+        doc.add_paragraph("Güvenli çalışma kuralları.")
+        doc.save(str(tmp_path / ad))
+
+    o = olc(tmp_path)
+    assert o["kodlar"] == ["YS-TL-01-01", "İSGYS-TL-201"]
+    assert o["bloker"] == 0
+
+
+def test_olc_profil_varsa_taramaya_gecirir(tmp_path: Path):
+    kapsam_metni = "KuzeyBulut benzersiz onaylı kapsam sınırı (Ataşehir)."
+
+    def _profil_kur(hedef_proje: Path) -> None:
+        yol = Path(hafiza.profil_olustur(str(hedef_proje), "KuzeyBulut A.Ş.", ["iso-27001"]))
+        p = hafiza.profil_oku(yol)
+        p["kapsam"]["metin"] = kapsam_metni
+        p["roller"] = [{"unvan": "Özel Uyum Direktörü", "sorumluluk": "Uyum"}]
+        hafiza.profil_yaz(yol, p)
+
+    # 1) Dogrudan <kok>/00_HAFIZA/proje_profili.json varsa Bloker 16 ve Uyari 17 olculur
+    kok1 = tmp_path / "proje1"
+    _profil_kur(kok1)
+    ek1 = kok1 / "BGYS-EK-01 El Kitabi.docx"
+    d_eksik = Document()
+    d_eksik.add_heading("1. Kapsam", level=1)
+    d_eksik.add_paragraph("Genel metin; profil kapsamı ve rol terimi yok.")
+    d_eksik.save(str(ek1))
+
+    o_eksik = olc(kok1)
+    assert o_eksik["bloker"] >= 1
+    assert o_eksik["uyari"] >= 1
+
+    d_tam = Document()
+    d_tam.add_heading("1. Kapsam", level=1)
+    d_tam.add_paragraph(f"{kapsam_metni} Sorumlu: Özel Uyum Direktörü.")
+    d_tam.save(str(ek1))
+
+    o_tam = olc(kok1)
+    assert o_tam["bloker"] == 0
+    assert o_tam["uyari"] == 0
+
+    # 2) Tekil alt klasordeki <kok>/cikti/00_HAFIZA/proje_profili.json da otomatik bulunur
+    kok2 = tmp_path / "proje2"
+    _profil_kur(kok2 / "cikti")
+    assert olc_mod._profil_bul(kok2) == kok2 / "cikti" / "00_HAFIZA" / "proje_profili.json"
+    d_eksik.save(str(kok2 / "cikti" / "BGYS-EK-01 El Kitabi.docx"))
+    assert olc(kok2)["bloker"] >= 1

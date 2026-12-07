@@ -9,10 +9,12 @@ import sys
 from pathlib import Path
 
 import pytest
+from docx import Document
 from openpyxl import load_workbook
 
 import hafiza
 import tutarlilik_tarama as tt
+import ys_xlsx
 from conftest import KOK
 from ys_xlsx import YSKayit
 
@@ -45,7 +47,8 @@ def _profil_yaz(yol: Path, calisan_sayisi: int = 40, olcek: str | None = None,
                 unvan: str = "KuzeyBulut Yazılım Teknolojileri A.Ş.",
                 tehlike_sinifi: str = "Az Tehlikeli",
                 kapsam: str = "Bulut yazılım geliştirme ve işletim.",
-                standart: str = "iso-27001") -> Path:
+                standart: str = "iso-27001",
+                surum: str = "2022") -> Path:
     p = {
         "sema_surum": "1",
         "firma": {
@@ -59,7 +62,7 @@ def _profil_yaz(yol: Path, calisan_sayisi: int = 40, olcek: str | None = None,
             "regule_aciklama": "",
         },
         "olcek": olcek,
-        "standartlar": [{"kod": standart, "surum": "2022", "durum": "planlandi"}],
+        "standartlar": [{"kod": standart, "surum": surum, "durum": "planlandi"}],
         "kapsam": {"metin": kapsam, "onay_tarihi": None},
         "kurumsal_kimlik": {
             "logo": None,
@@ -366,3 +369,109 @@ def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
     assert r2.returncode == 0, r2.stderr
     _, alanlar2 = _bilgi_alanlari(next(cikti2.glob("*Uygulanabilirlik*.xlsx")))
     assert "Kapsam" not in alanlar2
+
+
+# ------------------------- W1: motor surumu, 22301 İSYS-, 6 uretec x tarama
+def test_ys_xlsx_motor_surum_v3():
+    assert ys_xlsx.MOTOR_SURUM == "3.0.0"
+
+
+def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):
+    betik = _betik_yolu("iso-22301-dokuman-seti", "kayitlar_22301.py")
+    cikti = tmp_path / "set_22301"
+    r = _calistir(betik, "--kurulus", "KuzeyBulut A.Ş.", "--cikti", str(cikti), "--tarih", "2026-12-05")
+    assert r.returncode == 0, r.stderr
+
+    xlsxler = sorted(cikti.glob("*.xlsx"))
+    assert len(xlsxler) == 11
+    assert not any(p.name.startswith("ISYS-") for p in xlsxler)
+    assert sum(1 for p in xlsxler if p.name.startswith("İSYS-")) == 8
+
+
+TUM_URETEC_TARAMA = [
+    ("iso-22301-dokuman-seti", "kayitlar_22301.py", "iso-22301", "2019", True),
+    ("iso-20000-1-dokuman-seti", "kayitlar_20000.py", "iso-20000-1", "2018", True),
+    ("iso-45001-dokuman-seti", "kayitlar_45001.py", "iso-45001", "2018", True),
+    ("iso-27001-dokuman-seti", "kayitlar_27001.py", "iso-27001", "2022", False),
+    ("iso-27701-dokuman-seti", "kayitlar_27701.py", "iso-27701", "2025", False),
+    ("iso-42001-dokuman-seti", "kayitlar_42001.py", "iso-42001", "2023", False),
+]
+
+
+@pytest.mark.parametrize(
+    ("skill", "dosya", "standart", "surum", "dogrudan_sifir_bloker"),
+    TUM_URETEC_TARAMA,
+)
+def test_alti_uretec_tam_cikti_taramada_sifir_bloker(
+    skill: str,
+    dosya: str,
+    standart: str,
+    surum: str,
+    dogrudan_sifir_bloker: bool,
+    tmp_path: Path,
+):
+    kapsam = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri (İstanbul)."
+    profil_yol = _profil_yaz(
+        tmp_path / "00_HAFIZA" / "proje_profili.json",
+        calisan_sayisi=40,
+        kapsam=kapsam,
+        standart=standart,
+        surum=surum,
+    )
+    cikti = tmp_path / f"set_{skill}"
+
+    r = _calistir(
+        _betik_yolu(skill, dosya),
+        "--profil", str(profil_yol),
+        "--cikti", str(cikti),
+        "--tarih", "2026-12-05",
+    )
+    assert r.returncode == 0, f"{dosya} hata verdi:\nSTDOUT:\n{r.stdout}\nSTDERR:\n{r.stderr}"
+
+    xlsxler = sorted(cikti.glob("*.xlsx"))
+    assert len(xlsxler) >= 8
+
+    # Her kodlu calisma kitabinin dosya adi Bilgi sayfasindaki Dokuman No ile birebir ortusmeli
+    uretilen_kodlar: set[str] = set()
+    for xlsx_yol in xlsxler:
+        _, alanlar = _bilgi_alanlari(xlsx_yol)
+        dok_no = alanlar.get("Doküman No", "").strip()
+        if hafiza.DOKUMAN_KOD_RE.fullmatch(dok_no):
+            assert xlsx_yol.name.startswith(f"{dok_no} "), (
+                f"{xlsx_yol.name}: Bilgi.Doküman No='{dok_no}' dosya adiyla uyusmuyor"
+            )
+            uretilen_kodlar.add(dok_no)
+
+    sozluk = tt.profilden_sozluk(hafiza.profil_oku(str(profil_yol)))
+    sonuc = tt.tara(str(cikti), sozluk)
+
+    # Tum 6 uretecte Bloker 6 disindaki tum kategoriler (4 Olculemez, 5 K1, 11, 12, 13, 16, 18...) sifir olmali
+    diger_bloker = {k: v for k, v in sonuc["bloker"].items() if k != "6 Kirik dokuman kodu atfi"}
+    assert diger_bloker == {}, f"{dosya} beklenmeyen blokerler uretti: {diger_bloker}"
+
+    if dogrudan_sifir_bloker:
+        assert sonuc["bloker"] == {}, f"{dosya} taramada bloker uretti: {sonuc['bloker']}"
+        return
+
+    # 27001/27701/42001 SoA ve risk kitaplari Word/ek dokuman kodlarina atif verir;
+    # kendi urettigi Excel kodlarindan hicbiri kirik olmamali ve eslesik Word kodlari eklenince bloker = 0 olmali.
+    kirik_satirlar = sonuc["bloker"].get("6 Kirik dokuman kodu atfi", [])
+    eksik_eslesikler: set[str] = set()
+    for satir in kirik_satirlar:
+        dosya_parcasi, detay = satir.split(": ", 1)
+        assert ("Uygulanabilirlik" in dosya_parcasi) or ("Risk Envanteri" in dosya_parcasi), (
+            f"Beklenmeyen kitapta Bloker 6: {satir}"
+        )
+        atif_kodu = detay.split(" ", 1)[0]
+        assert atif_kodu not in uretilen_kodlar, (
+            f"Uretilen Excel kitabinin kendi kodu Bloker 6 verdi: {satir}"
+        )
+        eksik_eslesikler.add(atif_kodu)
+
+    for kod in sorted(eksik_eslesikler):
+        doc = Document()
+        doc.add_paragraph(kapsam)
+        doc.save(str(cikti / f"{kod} Eslesik Dokuman.docx"))
+
+    sonuc_tam = tt.tara(str(cikti), sozluk)
+    assert sonuc_tam["bloker"] == {}, f"{dosya} eslesik dokumanlarla bile bloker verdi: {sonuc_tam['bloker']}"

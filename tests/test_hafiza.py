@@ -10,13 +10,18 @@ from pathlib import Path
 
 import pytest
 
+import hafiza
 from conftest import ORTAK_SCRIPTS
 from hafiza import (
+    DOKUMAN_KOD_METIN_RE,
+    DOKUMAN_KOD_RE,
     olcek_hesapla,
     profil_dogrula,
     profil_oku,
     profil_olustur,
     profil_yaz,
+    profil_yolu_coz,
+    proje_koku,
     sozluk_uret,
     uretec_kimligi,
 )
@@ -493,3 +498,68 @@ def test_uretec_kimligi_bozuk_veya_eksik_profil_value_error(tmp_path: Path):
     profil_yaz(yol, gecersiz_olcek)
     with pytest.raises(ValueError, match="Profil okunamadı"):
         uretec_kimligi("ACME", str(yol), False)
+
+
+# ------------------------------------ tek dokuman kodu dilbilgisi ve yollar
+@pytest.mark.parametrize(
+    "kod",
+    [
+        "BGYS-PL-01",
+        "BGYS-PR-03",
+        "YS-EK-01",
+        "YS-TL-01-01",
+        "İSYS-FR-02",
+        "İSYS-PN-04",
+        "İSGYS-TL-201",
+        "İSGYS-LS-14",
+        "HYYS-LS-08",
+        "KVYS-FR-05",
+        "YZYS-LS-01",
+        "EYS-PR-102-02",
+    ],
+)
+def test_dokuman_kod_dilbilgisi_gecerliler(kod: str):
+    assert DOKUMAN_KOD_RE.fullmatch(kod) is not None
+    assert DOKUMAN_KOD_METIN_RE.findall(f"Bkz. ({kod}) ve {kod}.") == [kod, kod]
+
+
+@pytest.mark.parametrize(
+    "kod",
+    [
+        "BGYS-PR-1",
+        "BGYS-PR-1234",
+        "BGYS-RP-01",
+        "TLS-AES-256",
+        "KVYS-PR-12b",
+        "BGYS-PR-03-1",
+        "BGYS-PR-03-01-02",
+        "proje_profili",
+        "README",
+    ],
+)
+def test_dokuman_kod_dilbilgisi_gecersizler(kod: str):
+    assert DOKUMAN_KOD_RE.fullmatch(kod) is None
+    assert DOKUMAN_KOD_METIN_RE.findall(f"Metin {kod} sonu") == []
+
+
+def test_proje_koku_ve_profil_yolu_coz(tmp_path: Path, monkeypatch):
+    proje = tmp_path / "Şafak_Proje"
+    for alt in ("00_HAFIZA", "00_hafiza", "00_Hafıza"):
+        p_yol = proje / alt / "proje_profili.json"
+        assert Path(proje_koku(p_yol)).resolve() == proje.resolve()
+
+    duz = tmp_path / "duz_klasor" / "proje_profili.json"
+    assert Path(proje_koku(duz)).resolve() == (tmp_path / "duz_klasor").resolve()
+
+    cozulen = profil_yolu_coz("00_HAFIZA/logo.png", proje)
+    assert cozulen is not None and Path(cozulen) == proje / "00_HAFIZA" / "logo.png"
+
+    sahte_ev = tmp_path / "ev"
+    monkeypatch.setenv("HOME", str(sahte_ev))
+    monkeypatch.setenv("USERPROFILE", str(sahte_ev))
+    ev_logo = profil_yolu_coz("~/firma/logo.png", proje)
+    assert ev_logo is not None and Path(ev_logo) == sahte_ev / "firma" / "logo.png"
+
+    assert profil_yolu_coz(None, proje) is None
+    assert profil_yolu_coz("   ", proje) is None
+    assert hafiza.DOKUMAN_TURLERI == ("PL", "EK", "PR", "PN", "TL", "FR", "LS")

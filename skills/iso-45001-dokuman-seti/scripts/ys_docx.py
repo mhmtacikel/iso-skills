@@ -161,7 +161,6 @@ class Kimlik:
     onaylayan: str = ""
     gizlilik: str = "İç Kullanım"
     kapsam_notu: str = ""
-    yururluk: str = ""            # ilk yürürlük tarihi (boşsa tarih kullanılır)
     ek_alanlar: dict = field(default_factory=dict)
     tur: str = "kodlu"            # "kodlu" | "yol_gosterici" (K2)
     durum: str = "Taslak"
@@ -330,8 +329,14 @@ class YSBelge:
         profiller = _profilleri_yukle()
         if profil not in profiller:
             raise ValueError(f"Bilinmeyen profil: {profil!r} ({', '.join(profiller)})")
-        if logo and str(logo).lower().endswith(".svg"):
+        logo_yol = os.fspath(logo).strip() if logo is not None else ""
+        sablon_yol = os.fspath(sablon).strip() if sablon is not None else ""
+        if logo_yol and logo_yol.lower().endswith(".svg"):
             raise ValueError("SVG desteklenmiyor; PNG verin")
+        if logo_yol and not os.path.isfile(logo_yol):
+            raise FileNotFoundError(f"Logo dosyası bulunamadı: {logo_yol}")
+        if sablon_yol and not os.path.isfile(sablon_yol):
+            raise FileNotFoundError(f"Şablon dosyası bulunamadı: {sablon_yol}")
         self.k = kimlik
         self.profil = profil
         self.profil_ayar = profiller[profil]
@@ -343,17 +348,17 @@ class YSBelge:
         self.kontrol_gerekli = False    # sablon anteti yer tutucusuz: govdede kontrol tablosu
         self.terim_cevir = terim_cevir
         self.sozluk = sozluk or {}
-        self.logo = logo if (logo and os.path.exists(logo)) else None
-        self.sablon_kullanildi = bool(sablon and os.path.exists(sablon))
+        self.logo = logo_yol or None
+        self.sablon_kullanildi = bool(sablon_yol)
         sablon_tema = {}
         if self.sablon_kullanildi:
-            st = sablon_temasi(sablon)
+            st = sablon_temasi(sablon_yol)
             sablon_tema = {a: st[a] for a in ("govde_font", "baslik_font", "ana_renk")}
         self.tema = {**VARSAYILAN_TEMA, **sablon_tema, **(tema or {})}
         self.birebir = self.sablon_kullanildi and sablon_modu == "birebir"
 
         if self.sablon_kullanildi:
-            self.doc = Document(sablon)
+            self.doc = Document(sablon_yol)
             self._sablonu_temizle()
         else:
             self.doc = Document()
@@ -476,7 +481,8 @@ class YSBelge:
 
         ozel = {
             "YS Kapak Kurum": dict(size=13, bold=False, color=t["gri"], align="center", after=2),
-            "YS Kapak Baslik": dict(size=26, bold=True, color=t["ana_renk"], align="center", after=6, before=24),
+            "YS Kapak Baslik": dict(size=26, bold=True, color=t["ana_renk"], align="center",
+                                    after=6, before=24, font=t["baslik_font"]),
             "YS Kapak Alt": dict(size=12, bold=False, color=t["gri"], align="center", after=24),
             "YS Govde": dict(size=t["govde_punto"], bold=False, color="000000", align="justify", after=6),
             "YS Not": dict(size=9.5, bold=False, color=t["gri"], align="left", after=6, italic=True),
@@ -485,13 +491,13 @@ class YSBelge:
             "YS Sekil Yazisi": dict(size=9, bold=False, color=t["gri"], align="center", after=8, italic=True),
             # Heading 1 gorunumunde ama outlineLvl'siz: icindekiler/onay basliklari TOC'a girmez.
             "YS Sabit Baslik": dict(size=15, bold=True, color=t["ana_renk"], align="left",
-                                    after=6, before=14, keep=True),
+                                    after=6, before=14, keep=True, font=t["baslik_font"]),
         }
         for ad, cfg in ozel.items():
             st, yeni = self._stil(ad)
             if not yeni:
                 continue
-            self._font_yaz(st, t["govde_font"])
+            self._font_yaz(st, cfg.get("font", t["govde_font"]))
             st.font.size = Pt(cfg["size"])
             st.font.bold = cfg["bold"]
             st.font.italic = cfg.get("italic", False)
@@ -532,7 +538,8 @@ class YSBelge:
         if self.sablon_kullanildi:
             # Kurumsal sablonun kendi anteti varsa ona dokunma; yalniz yer tutucular dolar.
             hdr = self.doc.sections[0].header
-            if any(p.text.strip() for p in hdr.paragraphs) or hdr.tables:
+            gorsel_var = bool(hdr._element.xpath(".//*[local-name()='drawing' or local-name()='pict']"))
+            if any(p.text.strip() for p in hdr.paragraphs) or hdr.tables or gorsel_var:
                 k = self.k
                 bulundu = yer_tutucu_doldur(self.doc, {
                     "DOK_KOD": "Yol Gösterici" if k.yol_gosterici else k.kod, "DOK_AD": k.ad,

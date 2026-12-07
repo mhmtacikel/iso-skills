@@ -11,7 +11,7 @@
     ],
     "calisan_sayisi": 400,
     "kapsam_calisan_sayisi": 400,
-    "olcek": "buyuk",
+    "olcek": "kurumsal",
     "altyapi": "Hibrit: kurum içi Tier-3 veri merkezi + özel bulut + felaket kurtarma sahası",
     "yazilim_gelistirme": true,
     "veri_merkezi": "Var (İstanbul ana veri merkezi ve Ankara felaket kurtarma merkezi)",
@@ -44,7 +44,7 @@
   },
   "istem": "Anadolu Ödeme ve Elektronik Para Hizmetleri A.Ş. için ISO/IEC 27001:2022 belgelendirmesine uygun tam kapsamlı BGYS doküman seti kurmak istiyoruz. 400 çalışanımız var, BDDK ve TCMB (6493 sayılı Kanun) düzenlemelerine tabiyiz ve hibrit altyapı kullanıyoruz.",
   "takip": [
-    "Kapsam İstanbul Genel Müdürlük ve Ankara Operasyon/Felaket Kurtarma Merkezi'ndeki tüm 400 çalışanı ve ödeme/elektronik para hizmetlerinin yazılım geliştirme, işletim, uyum ve destek süreçlerini kapsıyor. Kendi veri merkezimiz ve felaket kurtarma sahamız var, ayrıca özel bulut kullanıyoruz; kurum içi yazılım geliştirme ekiplerimiz mevcut. Çağrı merkezinin bir kısmı ve kart basımı dış kaynak. Ağırlıklı bilgi varlıklarımız finansal işlem verileri, müşteri kişisel verileri ve şifreleme anahtarları. Mevcut BGYS setimiz ve kurumsal şablonumuz yok; varsayılan kurumsal kimlikle tam set üretelim. Unvanlar: Hazırlayan Bilgi Güvenliği Direktörü, Kontrol Eden Uyum ve Risk Yönetimi Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti olacak. Önce kapsam beyanını ve üretim planını paylaş lütfen.",
+    "Kapsam İstanbul Genel Müdürlük ve Ankara Operasyon/Felaket Kurtarma Merkezi'ndeki tüm 400 çalışanı ve ödeme/elektronik para hizmetlerinin yazılım geliştirme, işletim, uyum ve destek süreçlerini kapsıyor. Kendi veri merkezimiz ve felaket kurtarma sahamız var, ayrıca özel bulut kullanıyoruz; kurum içi yazılım geliştirme ekiplerimiz mevcut. Çağrı merkezinin bir kısmı ve kart basımı dış kaynak. Ağırlıklı bilgi varlıklarımız finansal işlem verileri, müşteri kişisel verileri ve şifreleme anahtarları. Mevcut BGYS setimiz ve kurumsal şablonumuz yok; varsayılan kurumsal kimlikle tam set üretelim. Unvanlar: Hazırlayan Bilgi Güvenliği Direktörü, Kontrol Eden Uyum ve Risk Yönetimi Müdürü, Onaylayan Genel Müdür. Çıktı klasörü ./cikti olacak. Önce kapsam beyanını ve üretim planını paylaş lütfen. Logomuz yok; logosuz devam edin. Firma araştırması (OSINT) bu aşamada gerekmiyor.",
     "Kapsam beyanını, hariç tutma yaklaşımını ve tam set doküman planını onaylıyorum. ./cikti klasöründe üretime geçebilirsin; kişi ismi kullanma, yalnızca unvanları yaz.",
     "Kalan dokümanları, Excel kayıtlarını ve teslim öncesi tutarlılık taramasını tamamlayıp bulgu özetini ilet lütfen."
   ],

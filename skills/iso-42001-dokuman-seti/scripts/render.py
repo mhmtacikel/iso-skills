@@ -25,8 +25,10 @@ _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
+import hafiza
 from belge_dogrula import (
     _BASLIK_H2_RE,
+    _YER_TUTUCU_BOZUK_RE,
     _YER_TUTUCU_RE,
     ciftleri_tara,
     dogrula_belge,
@@ -71,7 +73,6 @@ def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None) -> Kimlik:
         "onaylayan",
         "gizlilik",
         "kapsam_notu",
-        "yururluk",
         "ek_alanlar",
         "tur",
         "durum",
@@ -152,7 +153,7 @@ def _paragraf_ekle(metin: str, cikti: list[tuple[str, Any]]) -> None:
 
 def _ogelerde_yer_tutucu_var_mi(veri: Any) -> bool:
     if isinstance(veri, str):
-        return "{{tablo" in veri
+        return bool(_YER_TUTUCU_BOZUK_RE.search(veri))
     if isinstance(veri, (list, tuple)):
         return any(_ogelerde_yer_tutucu_var_mi(x) for x in veri)
     return False
@@ -312,6 +313,15 @@ def render_bir(
         govde = f.read()
 
     hatalar = dogrula_belge(sozlesme, govde)
+    json_kok = os.path.splitext(os.path.basename(sozlesme_yolu))[0]
+    kimlik_ham = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
+    kod_ham = kimlik_ham.get("kod") if isinstance(kimlik_ham, dict) else None
+    kod_temiz = kod_ham.strip() if isinstance(kod_ham, str) else ""
+    if hafiza.DOKUMAN_KOD_RE.fullmatch(json_kok) and kod_temiz and kod_temiz != json_kok:
+        hatalar.append(
+            f"{json_kok}: 'kimlik.kod' ('{kod_temiz}') dosya adındaki kodla "
+            f"('{json_kok}') uyuşmuyor"
+        )
     if hatalar:
         raise ValueError("\n".join(hatalar))
 
@@ -343,26 +353,14 @@ def _profil_oku(profil_yolu: str) -> dict[str, Any]:
 
     firma = veri.get("firma") if isinstance(veri.get("firma"), dict) else {}
     kk = veri.get("kurumsal_kimlik") if isinstance(veri.get("kurumsal_kimlik"), dict) else {}
-    baz = os.path.dirname(os.path.abspath(profil_yolu))
-
-    def _yol_coz(deger: Any) -> str | None:
-        if not deger or not isinstance(deger, str):
-            return None
-        deger = deger.strip()
-        if not deger:
-            return None
-        if os.path.isabs(deger):
-            return deger
-        if os.path.exists(deger):
-            return os.path.abspath(deger)
-        return os.path.join(baz, deger)
+    baz = hafiza.proje_koku(profil_yolu)
 
     unvan = firma.get("unvan")
     sablon_modu = kk.get("sablon_modu") or "karma"
     return {
         "kurulus": unvan.strip() if isinstance(unvan, str) and unvan.strip() else None,
-        "logo": _yol_coz(kk.get("logo")),
-        "sablon": _yol_coz(kk.get("sablon")),
+        "logo": hafiza.profil_yolu_coz(kk.get("logo"), baz),
+        "sablon": hafiza.profil_yolu_coz(kk.get("sablon"), baz),
         "sablon_modu": sablon_modu,
     }
 
@@ -397,6 +395,14 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             print(f"HATA: Profil okunamadı ({args.profil}): {exc}", file=sys.stderr)
             return 1
+        for alan, etiket in (("logo", "logo"), ("sablon", "şablon")):
+            yol = profil_ayar[alan]
+            if yol and not os.path.isfile(yol):
+                print(
+                    f"HATA: Profilde belirtilen {etiket} dosyası bulunamadı: {yol}",
+                    file=sys.stderr,
+                )
+                return 2
 
     try:
         dogrulama = dogrula_klasor(args.kaynak_klasoru)
@@ -420,6 +426,38 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     ciftler = ciftleri_tara(args.kaynak_klasoru)
+    hedefler_yol: dict[str, str] = {}
+    hedefler_ad: dict[str, str] = {}
+    for anahtar, yollar in ciftler.items():
+        try:
+            with open(yollar["json"], encoding="utf-8-sig") as f:
+                sozlesme_on = json.load(f)
+            kimlik_on = _kimlik_kur(sozlesme_on, kurulus=profil_ayar["kurulus"])
+        except Exception as exc:
+            print(f"HATA: {anahtar}: {exc}", file=sys.stderr)
+            return 2
+        alt_klasor = os.path.dirname(anahtar)
+        hedef_klasor = os.path.join(args.cikti, alt_klasor) if alt_klasor else args.cikti
+        dosya_adi = kimlik_on.dosya_adi()
+        hedef_yol = os.path.normcase(os.path.abspath(os.path.join(hedef_klasor, dosya_adi)))
+        ad_anahtar = dosya_adi.casefold()
+        if hedef_yol in hedefler_yol:
+            print(
+                f"HATA: {anahtar}: çıktı dosya adı çakışması ('{dosya_adi}') — "
+                f"'{hedefler_yol[hedef_yol]}' ile aynı çıktıya yazıyor; hiçbir .docx yazılmadı.",
+                file=sys.stderr,
+            )
+            return 2
+        if ad_anahtar in hedefler_ad:
+            print(
+                f"HATA: {anahtar}: çıktı dosya adı çakışması ('{dosya_adi}') — "
+                f"'{hedefler_ad[ad_anahtar]}' ile aynı çıktı adını üretiyor; hiçbir .docx yazılmadı.",
+                file=sys.stderr,
+            )
+            return 2
+        hedefler_yol[hedef_yol] = anahtar
+        hedefler_ad[ad_anahtar] = anahtar
+
     uretilenler: list[str] = []
     for anahtar, yollar in ciftler.items():
         alt_klasor = os.path.dirname(anahtar)

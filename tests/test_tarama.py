@@ -721,3 +721,90 @@ def test_bloker_13_array_formula_gecerli_sayfa_bloker_degil(tmp_path: Path):
 
     sonuc = tt.tara(str(tmp_path), {})
     assert "13 Excel formul hatasi" not in sonuc["bloker"]
+
+
+# ----------------------------------------- Bloker 18: okunamayan bozuk dosya
+def test_bloker_18_okunamayan_bozuk_dosyalar_fail_closed(tmp_path: Path, monkeypatch):
+    import zipfile
+    import kapi
+
+    set_dir = tmp_path / "set"
+    set_dir.mkdir()
+    _docx_yaz(set_dir / "BGYS-PL-01 Politika.docx", ["Geçerli politika metni."])
+    (set_dir / "BGYS-PR-01 BozukZip.docx").write_bytes(b"zip degil bu dosya")
+    (set_dir / "BGYS-FR-01 BozukExcel.xlsx").write_bytes(b"bozuk xlsx icerigi")
+
+    # Gecerli zip ama kesik/bozuk XML iceren docx de yakalanmali
+    bozuk_xml_docx = set_dir / "BGYS-PR-02 BozukXml.docx"
+    with zipfile.ZipFile(bozuk_xml_docx, "w") as z:
+        z.writestr("word/document.xml", "<w:document><w:body><w:p>kesik")
+
+    sonuc = tt.tara(str(set_dir), {})
+    okunamayan = sonuc["bloker"].get("18 Okunamayan dosya", [])
+    assert any("BGYS-PR-01 BozukZip.docx" in s for s in okunamayan)
+    assert any("BGYS-FR-01 BozukExcel.xlsx" in s for s in okunamayan)
+    assert any("BGYS-PR-02 BozukXml.docx" in s for s in okunamayan)
+
+    r = _cli(str(set_dir))
+    assert r.returncode == 2
+    assert "18 Okunamayan dosya" in r.stdout
+
+    # K4 kapisi da bozuk dosya varken gecmemeli
+    proje_dir = tmp_path / "proje"
+    profil_yol = Path(hafiza.profil_olustur(str(proje_dir), "KuzeyBulut A.Ş.", ["iso-27001"]))
+    profil = hafiza.profil_oku(profil_yol)
+    denetim_sonuc = set_dir / "_denetim" / "DENETIM_SONUCU.json"
+    denetim_sonuc.parent.mkdir(parents=True, exist_ok=True)
+    denetim_sonuc.write_text(
+        json.dumps(
+            {
+                "karar": "GECTI",
+                "denetci": "alt-ajan",
+                "tarih": "2026-12-05",
+                "sert_ret": [],
+                "asama1": [{"madde": "Madde 5.2", "sonuc": "E", "not": "Var"}],
+                "asama2": [{"madde": "Firma özgüllüğü", "sonuc": "E", "not": "Uygun"}],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    ret_k4 = kapi.kapi_k4(set_dir, profil)
+    assert any("18 Okunamayan dosya" in s for s in ret_k4)
+
+    # docx_bolumler hatasi da yutulmamali, Bloker 18 uretmeli
+    set_temiz = tmp_path / "set_bolum_hatasi"
+    _docx_yaz(set_temiz / "BGYS-PL-01 Politika.docx", bolumler=[("1. Amaç", ["KuzeyBulut metni."])])
+    monkeypatch.setattr(
+        tt, "docx_bolumler", lambda _yol: (_ for _ in ()).throw(RuntimeError("xml kirik"))
+    )
+    sonuc_bolum = tt.tara(str(set_temiz), {"terimler": ["KuzeyBulut"]})
+    assert any("bolum taramasi basarisiz" in s for s in sonuc_bolum["bloker"].get("18 Okunamayan dosya", []))
+
+
+# ------------------------------- W1: 3 haneli ve alt kodlu dokuman kodlari
+def test_uc_haneli_ve_alt_kodlu_belge_kodlari_taramada_taninir(tmp_path: Path):
+    assert tt.KOD_RE is hafiza.DOKUMAN_KOD_METIN_RE
+
+    set_dir = tmp_path / "set_kodlar"
+    _docx_yaz(
+        set_dir / "İSGYS-TL-201 CNC Talimati.docx",
+        ["İlgili talimat: YS-TL-01-01 ile birlikte uygulanır."],
+    )
+    _docx_yaz(
+        set_dir / "YS-TL-01-01 Giris Talimati.docx",
+        ["Makine güvenliği için İSGYS-TL-201 geçerlidir."],
+    )
+    sonuc = tt.tara(str(set_dir), {})
+    assert sonuc["kodlu"] == 2
+    assert sonuc["bloker"] == {}
+
+    # Var olmayan 3 haneli / alt kod atfi Bloker 6 uretmeli
+    _docx_yaz(
+        set_dir / "İSGYS-TL-201 CNC Talimati.docx",
+        ["Eksik atıflar: İSGYS-TL-202 ve YS-TL-01-02."],
+    )
+    sonuc2 = tt.tara(str(set_dir), {})
+    kirik = sonuc2["bloker"].get("6 Kirik dokuman kodu atfi", [])
+    assert any("İSGYS-TL-202" in s for s in kirik)
+    assert any("YS-TL-01-02" in s for s in kirik)

@@ -133,6 +133,44 @@ def _kimlik_ara(sozlukler: Iterable[dict[str, Any]]) -> str | None:
     return None
 
 
+def _claude_asistan_ciktisi_var(satirlar: Iterable[str]) -> bool:
+    """Claude stream-json ciktisinda hatasiz gercek asistan/arac ciktisi var mi?"""
+    for satir in satirlar:
+        temiz = satir.strip()
+        if not temiz or not temiz.startswith("{"):
+            continue
+        try:
+            ev = json.loads(temiz)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(ev, dict) or ev.get("type") != "assistant":
+            continue
+        if ev.get("error") or ev.get("is_error") is True or ev.get("isApiErrorMessage") is True:
+            continue
+        mesaj = ev.get("message")
+        if isinstance(mesaj, dict):
+            if mesaj.get("error") or mesaj.get("is_error") is True:
+                continue
+            icerik = mesaj.get("content")
+        else:
+            icerik = ev.get("content")
+        if isinstance(icerik, str) and icerik.strip():
+            return True
+        if isinstance(icerik, list):
+            for parca in icerik:
+                if isinstance(parca, str) and parca.strip():
+                    return True
+                if isinstance(parca, dict):
+                    tip = parca.get("type")
+                    if tip in ("tool_use", "server_tool_use"):
+                        return True
+                    if tip == "text" and isinstance(parca.get("text"), str) and parca["text"].strip():
+                        return True
+                    if tip == "thinking" and isinstance(parca.get("thinking"), str) and parca["thinking"].strip():
+                        return True
+    return False
+
+
 def oturum_id_bul(satirlar: Iterable[str]) -> str | None:
     """agy stream-json ciktisindaki result / step_update olaylarindan oturum kimligini cikarir."""
     step_aday: str | None = None
@@ -541,10 +579,12 @@ def kos(
 
             turlar = [str(senaryo["istem"]), *(str(t) for t in takip_turlari)]
             oturum_id: str | None = None
+            oturum_var = False
 
             for tur_no, istem in enumerate(turlar, start=1):
-                aktif_devam = tur_no > 1
+                aktif_devam = (tur_no > 1) or oturum_var
                 aktif_istem = istem
+                tur_asistan_ciktisi = False
                 if aktif_devam and ajan == "agy" and not oturum_id:
                     print(
                         f"UYARI (k{i} tur {tur_no}): agy oturum kimliği bulunamadığı için takip turları atlandı.",
@@ -596,7 +636,11 @@ def kos(
                         print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
 
                     if ajan == "claude":
-                        tur_durumu = dokum_durumu_satirlar(out.splitlines())
+                        cikti_satirlari = out.splitlines()
+                        if _claude_asistan_ciktisi_var(cikti_satirlari):
+                            tur_asistan_ciktisi = True
+                            oturum_var = True
+                        tur_durumu = dokum_durumu_satirlar(cikti_satirlari)
                         if tur_durumu["kesinti"] == "limit":
                             sifirlanma = tur_durumu["limit_sifirlanma"]
                             dokum_parcalari.append(
@@ -641,10 +685,15 @@ def kos(
                             )
                             _uyu(bekle_sn)
                             limit_deneme += 1
-                            aktif_devam = True
-                            aktif_istem = DEVAM_ISTEMI
+                            if tur_asistan_ciktisi:
+                                aktif_devam = True
+                                aktif_istem = DEVAM_ISTEMI
+                            else:
+                                aktif_devam = (tur_no > 1) or oturum_var
+                                aktif_istem = istem
                             continue
 
+                    oturum_var = True
                     break
 
                 if tur_durdur:

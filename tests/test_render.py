@@ -423,7 +423,7 @@ def test_ilgisiz_dosyalar_yok_sayilir(tmp_path):
     for uz in (".json", ".md"):
         shutil.copy(FIKSTUR / f"kaynak/BGYS-PR-03{uz}", kaynak / f"BGYS-PR-03{uz}")
     (kaynak / "README.md").write_text("# Notlar\n", encoding="utf-8")
-    (kaynak / "proje_profili.json").write_text('{"firma": {"unvan": "Test A.Ş."}}', encoding="utf-8")
+    (kaynak / "notlar.txt").write_text("Yardimci metin\n", encoding="utf-8")
 
     assert dogrula_klasor(str(kaynak)) == {"BGYS-PR-03": []}
 
@@ -432,7 +432,246 @@ def test_ilgisiz_dosyalar_yok_sayilir(tmp_path):
     assert r.returncode == 0, r.stderr
     assert len(list(cikti.glob("*.docx"))) == 1
 
+    # Karar R28: README.md disinda belge kodu desenine uymayan .json/.md K-3 hatasidir
+    for bozuk_ad, icerik in (
+        ("proje_profili.json", '{"firma": {"unvan": "Test A.Ş."}}'),
+        ("BGYS-PR-1.json", "{}"),
+        ("taslak.md", "## Not\n"),
+    ):
+        hatali_kaynak = tmp_path / f"hatali_{bozuk_ad.replace('.', '_')}"
+        shutil.copytree(kaynak, hatali_kaynak)
+        (hatali_kaynak / bozuk_ad).write_text(icerik, encoding="utf-8")
+        sonuc = dogrula_klasor(str(hatali_kaynak))
+        assert bozuk_ad in sonuc and sonuc[bozuk_ad]
+
+        cikti_hata = tmp_path / f"cikti_{bozuk_ad.replace('.', '_')}"
+        r_hata = run_cli("render.py", str(hatali_kaynak), "--cikti", str(cikti_hata))
+        assert r_hata.returncode == 2
+        assert "HATA:" in r_hata.stderr
+        assert not cikti_hata.exists() or not list(cikti_hata.glob("*.docx"))
+
 
 def test_tek_desen_ortak_import():
     assert render._BASLIK_H2_RE is belge_dogrula._BASLIK_H2_RE
     assert render._YER_TUTUCU_RE is belge_dogrula._YER_TUTUCU_RE
+    assert render._YER_TUTUCU_BOZUK_RE is belge_dogrula._YER_TUTUCU_BOZUK_RE
+
+
+def test_goreli_logo_ve_sablon_proje_kokunden_cozulur(tmp_path, monkeypatch):
+    from docx.shared import RGBColor
+
+    proje = tmp_path / "Şafak_Proje"
+    hafiza_dir = proje / "00_HAFIZA"
+    hafiza_dir.mkdir(parents=True)
+    png(hafiza_dir, 300, 100, "firma_logo.png")
+
+    sablon_yol = hafiza_dir / "kurumsal_sablon.docx"
+    sdoc = Document()
+    sdoc.styles["Heading 1"].font.color.rgb = RGBColor.from_string("C00000")
+    sdoc.save(str(sablon_yol))
+
+    profil_yol = hafiza_dir / "proje_profili.json"
+    profil_yol.write_text(
+        json.dumps(
+            {
+                "firma": {"unvan": "Şafak Teknoloji A.Ş."},
+                "kurumsal_kimlik": {
+                    "logo": "00_HAFIZA/firma_logo.png",
+                    "sablon": "00_HAFIZA/kurumsal_sablon.docx",
+                    "sablon_modu": "karma",
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    # Baska bir calisma dizininden cagrilsa bile proje kokunden (00_HAFIZA'nin ustu) cozulmeli
+    baska_cwd = tmp_path / "baska_calisma_dizini"
+    baska_cwd.mkdir()
+    cikti = tmp_path / "cikti_proje_koku"
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(ORTAK_SCRIPTS / "render.py"),
+            str(FIKSTUR / "kaynak"),
+            "--cikti",
+            str(cikti),
+            "--profil",
+            str(profil_yol),
+        ],
+        cwd=str(baska_cwd),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
+    )
+    assert r.returncode == 0, r.stderr
+    docxler = list(cikti.glob("*.docx"))
+    assert len(docxler) == 1
+    doc = Document(str(docxler[0]))
+    en, boy = antet_logo_cm(doc)
+    assert en > 0 and boy > 0
+    assert str(doc.styles["Heading 1"].font.color.rgb) == "C00000"
+
+    # expanduser (~) destegi
+    sahte_ev = tmp_path / "ev"
+    monkeypatch.setenv("HOME", str(sahte_ev))
+    monkeypatch.setenv("USERPROFILE", str(sahte_ev))
+    profil_ev = hafiza_dir / "profil_ev.json"
+    profil_ev.write_text(
+        json.dumps({"kurumsal_kimlik": {"logo": "~/logo.png", "sablon": "~/sablon.docx"}}),
+        encoding="utf-8",
+    )
+    ayar = render._profil_oku(str(profil_ev))
+    assert Path(ayar["logo"]) == sahte_ev / "logo.png"
+    assert Path(ayar["sablon"]) == sahte_ev / "sablon.docx"
+
+
+@pytest.mark.parametrize("alan,etiket", [("logo", "logo"), ("sablon", "şablon")])
+def test_profilde_eksik_logo_veya_sablon_cikis_2(tmp_path, alan, etiket):
+    proje = tmp_path / "proje"
+    hafiza_dir = proje / "00_HAFIZA"
+    hafiza_dir.mkdir(parents=True)
+    profil_yol = hafiza_dir / "proje_profili.json"
+    profil_yol.write_text(
+        json.dumps(
+            {
+                "firma": {"unvan": "KuzeyBulut A.Ş."},
+                "kurumsal_kimlik": {alan: f"00_HAFIZA/olmayan_{alan}.bin", "sablon_modu": "karma"},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    cikti = tmp_path / f"cikti_{alan}"
+    r = run_cli("render.py", "tests/fikstur/kaynak", "--cikti", str(cikti), "--profil", str(profil_yol))
+    assert r.returncode == 2
+    assert "HATA:" in r.stderr and etiket in r.stderr
+    assert "Traceback" not in r.stderr
+    assert not cikti.exists() or not list(cikti.glob("*.docx"))
+
+
+def test_uc_haneli_ve_alt_kodlu_kaynaklar_dogrulanir_ve_basilir(tmp_path):
+    kaynak = tmp_path / "kaynak"
+    kaynak.mkdir()
+    tl_govde = (
+        "## Amaç\n\nCNC tezgahı güvenli kullanım adımlarını tanımlar.\n\n"
+        "## Ön Koşullar ve KKD\n\n- Koruyucu gözlük ve çelik burunlu iş ayakkabısı giyilir.\n\n"
+        "## Adımlar\n\n1. İşe başlamadan önce acil durdurma düğmesini kontrol edin.\n"
+        "2. Koruyucu kapağı kapatmadan tezgahı çalıştırmayın.\n\n"
+        "## Acil ve Hata Durumu\n\n- Anormal ses veya titreşimde acil durdurma düğmesine basın.\n\n"
+        "## İlgili Formlar\n\n- İSGYS-LS-01 Tehlike Belirleme ve Risk Değerlendirme Tablosu.\n"
+    )
+    for kod, ad in (
+        ("İSGYS-TL-201", "CNC Tezgahı Güvenlik Talimatı"),
+        ("YS-TL-01-01", "Sunucu Odası Giriş Talimatı"),
+    ):
+        soz = {
+            "kimlik": {
+                "kurulus": "KuzeyBulut A.Ş.",
+                "kod": kod,
+                "ad": ad,
+                "tarih": "2026-12-05",
+                "hazirlayan": "İş Güvenliği Uzmanı",
+                "kontrol_eden": "Üretim Müdürü",
+                "onaylayan": "Genel Müdür",
+            }
+        }
+        (kaynak / f"{kod}.json").write_text(json.dumps(soz, ensure_ascii=False), encoding="utf-8")
+        (kaynak / f"{kod}.md").write_text(tl_govde, encoding="utf-8")
+
+    assert dogrula_klasor(str(kaynak)) == {"YS-TL-01-01": [], "İSGYS-TL-201": []}
+
+    cikti = tmp_path / "cikti"
+    r = run_cli("render.py", str(kaynak), "--cikti", str(cikti))
+    assert r.returncode == 0, r.stderr
+    adlar = sorted(p.name for p in cikti.glob("*.docx"))
+    assert adlar == [
+        "YS-TL-01-01 Sunucu Odası Giriş Talimatı.docx",
+        "İSGYS-TL-201 CNC Tezgahı Güvenlik Talimatı.docx",
+    ]
+
+
+def test_kimlik_kod_dosya_adi_uyusmazligi_ve_cikti_cakismasi(tmp_path):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+
+    # 1) Dosya adi ile kimlik.kod farkli -> K-3 ve render_bir reddetmeli
+    uyusmaz = tmp_path / "uyusmaz"
+    uyusmaz.mkdir()
+    (uyusmaz / "BGYS-PR-02.json").write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+    (uyusmaz / "BGYS-PR-02.md").write_text(govde, encoding="utf-8")
+    sonuc_u = dogrula_klasor(str(uyusmaz))
+    assert any("uyuşmuyor" in h for h in sonuc_u["BGYS-PR-02"])
+
+    with pytest.raises(ValueError, match="uyuşmuyor"):
+        render_bir(str(uyusmaz / "BGYS-PR-02.json"), str(uyusmaz / "BGYS-PR-02.md"), str(tmp_path / "out_u"))
+
+    r_u = run_cli("render.py", str(uyusmaz), "--cikti", str(tmp_path / "out_u_cli"))
+    assert r_u.returncode == 2
+    assert not (tmp_path / "out_u_cli").exists() or not list((tmp_path / "out_u_cli").glob("*.docx"))
+
+    # 2) Iki kaynak ayni cikti dosya adini uretirse -> K-3 ve render.py reddetmeli (0 docx)
+    cakisma = tmp_path / "cakisma"
+    (cakisma / "alt1").mkdir(parents=True)
+    (cakisma / "alt2").mkdir(parents=True)
+    for alt in ("alt1", "alt2"):
+        (cakisma / alt / "BGYS-PR-03.json").write_text(
+            json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8"
+        )
+        (cakisma / alt / "BGYS-PR-03.md").write_text(govde, encoding="utf-8")
+    sonuc_c = dogrula_klasor(str(cakisma))
+    assert any("çakışması" in h for hatalar in sonuc_c.values() for h in hatalar)
+
+    cikti_c = tmp_path / "out_cakisma"
+    r_c = run_cli("render.py", str(cakisma), "--cikti", str(cikti_c))
+    assert r_c.returncode == 2
+    assert "çakışması" in r_c.stderr
+    assert not cikti_c.exists() or not list(cikti_c.rglob("*.docx"))
+
+
+def test_bosluklu_tablo_yer_tutucu_dogrulanir_ve_basilir(tmp_path, monkeypatch):
+    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+
+    # Tek basina satirda bosluklu {{ tablo:roller }} ve {{ tablo : roller }} gecer ve tabloya donusur
+    for varyant in ("{{ tablo:roller }}", "{{ tablo : roller }}"):
+        govde_bosluklu = govde.replace("{{tablo:roller}}", varyant)
+        assert dogrula_belge(sozlesme, govde_bosluklu) == []
+        j_yol = tmp_path / "BGYS-PR-03.json"
+        m_yol = tmp_path / "BGYS-PR-03.md"
+        j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+        m_yol.write_text(govde_bosluklu, encoding="utf-8")
+        yol = render_bir(str(j_yol), str(m_yol), str(tmp_path / "out"))
+        metin = tum_metin_yol(yol)
+        assert "{{ tablo" not in metin and "{{tablo" not in metin
+        assert "Bilgi Güvenliği Sorumlusu" in metin
+
+    # Satir ici, tanimsiz, bos veya kapatilmamis bosluklu yer tutucular reddedilmeli
+    assert any(
+        "tek başına bir satırda olmalı" in h
+        for h in dogrula_belge(sozlesme, govde.replace("{{tablo:roller}}", "- {{ tablo:roller }}"))
+    )
+    assert any(
+        "tanımlı değil" in h
+        for h in dogrula_belge(sozlesme, govde + "\n{{ tablo:olmayan }}\n")
+    )
+    assert any(
+        "boş tablo yer tutucusu" in h
+        for h in dogrula_belge(sozlesme, govde + "\n{{ tablo: }}\n")
+    )
+    assert any(
+        "geçersiz veya kapatılmamış" in h
+        for h in dogrula_belge(sozlesme, govde + "\n{{ tablo:roller\n")
+    )
+
+    # render.py guvencesi de bosluklu kalan yer tutucuyu yakalamali
+    j_yol = tmp_path / "BGYS-PR-03.json"
+    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+    m_yol.write_text(govde.replace("{{tablo:roller}}", "- {{ tablo:roller }}"), encoding="utf-8")
+    monkeypatch.setattr(render, "dogrula_belge", lambda *a, **kw: [])
+    cikti_guvence = tmp_path / "out_guvence"
+    with pytest.raises(ValueError, match=r"\{\{tablo"):
+        render_bir(str(j_yol), str(m_yol), str(cikti_guvence))
+    assert not cikti_guvence.exists() or not list(cikti_guvence.glob("*.docx"))

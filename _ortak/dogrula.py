@@ -5,7 +5,6 @@ dogrula.py — iso-* skill'lerini yayinlamadan once dogrular, istenirse paketler
 
     python _ortak/dogrula.py                          # yalniz dogrula
     python _ortak/dogrula.py --paketle                # dogrula + dist/<skill>.zip uret
-    python _ortak/dogrula.py --skill-kontrolleri-atla # yeni SKILL.md kontrollerini gecici atla
 
 Kontroller (Agent Skills spesifikasyonu + Anthropic en iyi uygulamalari):
   - frontmatter yalniz name/description/license/compatibility/metadata/allowed-tools
@@ -116,7 +115,7 @@ def _kapi_kontrolleri(ad: str, govde: str) -> list[str]:
     return [f"{ad}: SKILL.md icinde eksik kapi referansi: {eksik_metin}"]
 
 
-def dogrula(d: str, skill_kontrolleri_atla: bool = False) -> list[str]:
+def dogrula(d: str) -> list[str]:
     hatalar = []
     ad = os.path.basename(d)
     with open(os.path.join(d, "SKILL.md"), encoding="utf-8") as f:
@@ -147,9 +146,8 @@ def dogrula(d: str, skill_kontrolleri_atla: bool = False) -> list[str]:
     for ref in sorted(set(re.findall(r"`((?:references|scripts|assets)/[\w\-./]+)`", s))):
         if "<" in ref or not os.path.exists(os.path.join(d, ref)):
             hatalar.append(f"{ad}: atif verilen dosya yok: {ref}")
-    if not skill_kontrolleri_atla:
-        hatalar += _ajan_araci_kontrolleri(ad, s)
-        hatalar += _kapi_kontrolleri(ad, govde)
+    hatalar += _ajan_araci_kontrolleri(ad, s)
+    hatalar += _kapi_kontrolleri(ad, govde)
     for r in glob.glob(os.path.join(d, "references", "*.md")):
         with open(r, encoding="utf-8") as rf:
             t = rf.read()
@@ -180,18 +178,17 @@ def paketle(d: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     _utf8_cikti()
     args = sys.argv[1:] if argv is None else list(argv)
-    gecerli_bayraklar = {"--paketle", "--skill-kontrolleri-atla"}
+    gecerli_bayraklar = {"--paketle"}
     bilinmeyen = [a for a in args if a not in gecerli_bayraklar]
     if bilinmeyen:
         print(f"HATA: bilinmeyen arguman: {' '.join(bilinmeyen)}", file=sys.stderr)
         return 1
-    skill_kontrolleri_atla = "--skill-kontrolleri-atla" in args
     paketle_istenmis = "--paketle" in args
 
     skilller = sorted(x for x in glob.glob(os.path.join(KOK, "skills", "iso-*")) if os.path.isdir(x))
     hatalar = []
     for d in skilller:
-        hatalar += dogrula(d, skill_kontrolleri_atla=skill_kontrolleri_atla)
+        hatalar += dogrula(d)
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     r = subprocess.run(
         [sys.executable, os.path.join(KOK, "_ortak", "senkron.py"), "--kontrol"],

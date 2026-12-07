@@ -74,7 +74,7 @@ python scripts/kayitlar_22301.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 ```
 
    - Betik anahtarları: `bia, risk, strateji, kaynak, tatbikat, iletisim, hedef, dof, dokuman, yetkinlik, zincir`.
-   - `scripts/kayitlar_22301.py` çıktı dosya adlarında ASCII `ISYS-` kullanıyorsa dosya adlarını `İSYS-` ve `YS-FR-05` Doküman Ana Listesi ile birebir eşle (aksi hâlde kırık kod atfı blokeri çıkar). `zincir` anahtarı kodlu `ISYS-FR-16` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir).
+   - `zincir` anahtarı kodlu `İSYS-FR-16` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir).
    - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`İSYS-FR-07`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_22301.py` dışındaki Excel kayıtlar (`İSYS-LS-03`, `İSYS-PN-07`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `BIA-Zincir-Kontrolu.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **22301 zinciri, özgüllük ve kayıt dürüstlüğü (`references/bia-ve-strateji.md`, `references/olcek-ve-bayraklar.md` §4–5):**

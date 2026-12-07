@@ -8,7 +8,7 @@ from docx import Document
 from docx.oxml.ns import qn
 from docx.shared import Cm, RGBColor
 
-from conftest import _kimlik
+from conftest import _kimlik, png
 from ys_docx import Kimlik, YSBelge, profil_sec, sablon_temasi, standart_belge
 
 BOLUMLER_PL = [("h1", "1. Amaç ve Kapsam"), ("p", "Politika metni.")]
@@ -226,3 +226,52 @@ def test_gecersiz_sablon_modu():
 def test_geriye_uyum_antet_param():
     with pytest.warns(DeprecationWarning):
         YSBelge(K(), antet="klasik")
+
+
+def test_eksik_logo_ve_sablon_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError, match="Logo"):
+        YSBelge(K(), logo=str(tmp_path / "yok_logo.png"))
+    with pytest.raises(FileNotFoundError, match="Şablon"):
+        YSBelge(K(), sablon=str(tmp_path / "yok_sablon.docx"))
+
+
+def test_sadece_gorsel_iceren_sablon_anteti_korunur(tmp_path):
+    from docx.oxml import OxmlElement
+
+    # 1) Metinsiz/tablosuz ama w:drawing (logo resmi) iceren antet korunmali
+    sablon_drawing = tmp_path / "s_drawing.docx"
+    doc = Document()
+    doc.sections[0].header.paragraphs[0].add_run().add_picture(png(tmp_path, 80, 40, "l.png"))
+    doc.save(str(sablon_drawing))
+
+    d1 = YSBelge(K(), sablon=str(sablon_drawing))
+    hdr1 = d1.doc.sections[0].header
+    assert not hdr1.tables
+    assert hdr1._element.xpath(".//*[local-name()='drawing']")
+
+    # 2) Eski bicim w:pict iceren antet de korunmali
+    sablon_pict = tmp_path / "s_pict.docx"
+    doc2 = Document()
+    run2 = doc2.sections[0].header.paragraphs[0].add_run()
+    run2._r.append(OxmlElement("w:pict"))
+    doc2.save(str(sablon_pict))
+
+    d2 = YSBelge(K(), sablon=str(sablon_pict))
+    assert not d2.doc.sections[0].header.tables
+
+
+def test_kimlik_yururluk_alani_kaldirildi():
+    assert "yururluk" not in Kimlik.__dataclass_fields__
+    assert not hasattr(K(), "yururluk")
+
+
+def test_kapak_ve_sabit_baslik_baslik_fontunu_kullanir():
+    d = YSBelge(K(), tema={"govde_font": "Calibri", "baslik_font": "Georgia"})
+    for ad in ("YS Kapak Baslik", "YS Sabit Baslik"):
+        rf = d.doc.styles[ad].element.rPr.find(qn("w:rFonts"))
+        assert rf is not None
+        assert all(rf.get(qn(f"w:{a}")) == "Georgia" for a in ("ascii", "hAnsi", "eastAsia", "cs"))
+
+    rf_govde = d.doc.styles["YS Govde"].element.rPr.find(qn("w:rFonts"))
+    assert rf_govde is not None
+    assert rf_govde.get(qn("w:ascii")) == "Calibri"

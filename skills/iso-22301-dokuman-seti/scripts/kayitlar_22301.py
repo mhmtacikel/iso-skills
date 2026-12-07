@@ -357,17 +357,17 @@ def zincir_kontrolu(bilgi: dict, cikti: str) -> str:
 
 
 URETICILER = {
-    "bia": (bia, "ISYS-FR-02 Is Etki Analizi (BIA).xlsx"),
-    "risk": (risk, "ISYS-FR-03 Sureklilik Risk Degerlendirmesi.xlsx"),
-    "strateji": (strateji, "ISYS-FR-05 Strateji ve Bosluk Analizi.xlsx"),
-    "kaynak": (kaynak, "ISYS-FR-06 Kaynak Gereksinimleri.xlsx"),
-    "tatbikat": (tatbikat, "ISYS-PN-04 Yillik Tatbikat Programi.xlsx"),
-    "iletisim": (iletisim, "ISYS-FR-09 Acil Durum Iletisim Listesi.xlsx"),
-    "hedef": (hedefler, "ISYS-FR-04 Is Surekliligi Hedefleri.xlsx"),
+    "bia": (bia, "İSYS-FR-02 Is Etki Analizi (BIA).xlsx"),
+    "risk": (risk, "İSYS-FR-03 Sureklilik Risk Degerlendirmesi.xlsx"),
+    "strateji": (strateji, "İSYS-FR-05 Strateji ve Bosluk Analizi.xlsx"),
+    "kaynak": (kaynak, "İSYS-FR-06 Kaynak Gereksinimleri.xlsx"),
+    "tatbikat": (tatbikat, "İSYS-PN-04 Yillik Tatbikat Programi.xlsx"),
+    "iletisim": (iletisim, "İSYS-FR-09 Acil Durum Iletisim Listesi.xlsx"),
+    "hedef": (hedefler, "İSYS-FR-04 Is Surekliligi Hedefleri.xlsx"),
     "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
     "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
     "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "zincir": (zincir_kontrolu, "ISYS-FR-16 Zincir Kontrolu.xlsx"),
+    "zincir": (zincir_kontrolu, "İSYS-FR-16 Zincir Kontrolu.xlsx"),
 }
 
 

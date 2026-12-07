@@ -131,9 +131,8 @@ def _gecerli_denetim_sonucu(**ozel) -> dict:
         ],
         "asama2": [
             {
-                "madde": "Firmaya özgülük",
+                "madde": "Firma özgüllüğü",
                 "sonuc": "E",
-                "puan": 4,
                 "not": "Roller ve sistemler profille uyumlu",
             },
         ],
@@ -650,7 +649,7 @@ def test_cli_ret_satir_sayisi_ve_ozet_oneki(tmp_path: Path):
 
     yol, p = _profil_hazirla(tmp_path, duzenle)
     beklenen_n = len(kapi.kapi_k2(p))
-    assert beklenen_n == 2
+    assert beklenen_n == 3
 
     r = _cli(KAPI_PY, "K2", "--profil", str(yol))
     assert r.returncode == 2
@@ -682,3 +681,74 @@ def test_denetim_paketi_eski_sonucu_arsivler(tmp_path: Path):
     denetim_paketi.hazirla(set_dir, profil_yol)
     arsivler2 = sorted((set_dir / "_denetim").glob("DENETIM_SONUCU.eski-*.json"))
     assert len(arsivler2) == 2
+
+
+def test_k2_bos_kapsam_metni_ve_gecersiz_tarih_ret(tmp_path: Path):
+    def duzenle_bos_kapsam(p: dict) -> None:
+        p["kapsam"]["metin"] = "   "
+        p["kapsam"]["onay_tarihi"] = "2026-12-05"
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = [
+            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+        ]
+
+    _, p_bos = _profil_hazirla(tmp_path / "bos_kapsam", duzenle_bos_kapsam)
+    ret_bos = kapi.kapi_k2(p_bos)
+    assert any("kapsam.metin" in r for r in ret_bos)
+
+    def duzenle_gecersiz_tarih(p: dict) -> None:
+        p["kapsam"]["metin"] = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
+        p["kapsam"]["onay_tarihi"] = "05.12.2026"
+        p["onaylar"]["plan"] = "2026-02-29"
+        p["dokumanlar"] = [
+            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+        ]
+
+    _, p_tarih = _profil_hazirla(tmp_path / "gecersiz_tarih", duzenle_gecersiz_tarih)
+    ret_tarih = kapi.kapi_k2(p_tarih)
+    assert any("kapsam.onay_tarihi" in r and "YYYY-AA-GG" in r for r in ret_tarih)
+    assert any("onaylar.plan" in r and "YYYY-AA-GG" in r for r in ret_tarih)
+
+
+def test_denetim_paketi_rehberle_hizali_ikili_rubrik_ve_sert_ret(tmp_path: Path):
+    profil_yol, _ = _profil_hazirla(
+        tmp_path / "proje",
+        lambda p: p["kapsam"].update({"metin": "KuzeyBulut bulut hizmetleri.", "onay_tarihi": "2026-12-05"}),
+    )
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+
+    istek_yol = Path(denetim_paketi.hazirla(set_dir, profil_yol))
+    metin = istek_yol.read_text(encoding="utf-8")
+
+    # Likert / puanlama yok; ornek JSON'da puan alani yok
+    assert "Likert puanlama (1–5) kullanılmaz" in metin
+    assert '"puan"' not in metin
+    assert all("puan" not in oge for oge in denetim_paketi._SONUC_ORNEGI["asama2"])
+
+    # Alti ikili boyutun tamami hem metinde hem ornekte
+    alti_boyut = (
+        "Madde izlenebilirliği",
+        "Firma özgüllüğü",
+        "İç tutarlılık",
+        "Ölçülebilirlik ve terim",
+        "Uygulanabilirlik ve ölçek",
+        "Dürüstlük",
+    )
+    ornek_boyutlar = [oge["madde"] for oge in denetim_paketi._SONUC_ORNEGI["asama2"]]
+    assert ornek_boyutlar == list(alti_boyut)
+    for boyut in alti_boyut:
+        assert boyut in metin
+
+    # Yedi sert ret maddesi ve aciklamali [DOLDURULACAK] muafiyeti
+    for ifade in (
+        "Sahte kayıt",
+        "Kapsam uyuşmazlığı",
+        "Madde 4–10 hariç tutma",
+        "Kırık çapraz referans",
+        "Kapatılmamış teyitsiz OSINT",
+        "Eski standart sürümü",
+        "Çözümlenmemiş şablon yer tutucusu",
+        "müşteri boşlukları sert ret değildir",
+    ):
+        assert ifade in metin

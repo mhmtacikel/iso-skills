@@ -382,7 +382,8 @@ def egitim(bilgi, yol):
 def kkd(bilgi, yol):
     k = _kayit(bilgi, "kkd")
     k.bilgi_sayfasi(aciklama="KKD Kullanımı Yönetmeliği ve risk değerlendirmesine dayalı bölüm-KKD matrisi. "
-                             "'Z' zorunlu, 'G' gerektiğinde. KKD, kontrol hiyerarşisinde son kademedir.",
+                             "'Z' zorunlu, 'G' risk değerlendirmesinde belirtilen görev/koşulda. "
+                             "KKD, kontrol hiyerarşisinde son kademedir.",
                     kullanim_notu="Her satır bir risk değerlendirmesi satırına bağlanmalı (RD No).")
     kkdler = ["Baret / bone", "Koruyucu gözlük / yüz siperi", "Kulak koruyucu", "Toz maskesi (FFP2/3)",
               "Gaz maskesi", "Kesilmeye dayanıklı eldiven", "Kimyasal eldiven", "Isıya dayanıklı eldiven",

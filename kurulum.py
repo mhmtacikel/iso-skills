@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -158,6 +159,12 @@ def elle_degisen_dosyalar(hedef_skill: Path) -> list[str]:
     return degisen
 
 
+_BAGLANTI_REPARSE_ETIKETLERI = frozenset({
+    getattr(stat, "IO_REPARSE_TAG_SYMLINK", 0xA000000C),
+    getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003),
+})
+
+
 def _baglanti_mi(yol: Path) -> bool:
     """Hedefin sembolik baglanti veya Windows junction (kirik dahil) olup olmadigini doner."""
     if yol.is_symlink():
@@ -171,7 +178,7 @@ def _baglanti_mi(yol: Path) -> bool:
             pass
     try:
         st = os.lstat(yol)
-        if getattr(st, "st_reparse_tag", 0):
+        if getattr(st, "st_reparse_tag", 0) in _BAGLANTI_REPARSE_ETIKETLERI:
             return True
     except OSError:
         pass

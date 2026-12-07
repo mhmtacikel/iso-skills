@@ -32,6 +32,17 @@ GECERLI_OLCEKLER = ("mikro", "kobi", "kurumsal")
 GECERLI_SABLON_MODLARI = ("karma", "birebir")
 GECERLI_OSINT_DURUMLARI = ("yok", "atlandi", "tamam")
 
+SISTEM_ONEK_DESENI = r"[A-ZÇĞİÖŞÜ]{2,5}"
+DOKUMAN_TURLERI = ("PL", "EK", "PR", "PN", "TL", "FR", "LS")
+DOKUMAN_KOD_PARCA = (
+    rf"(?:YS|{SISTEM_ONEK_DESENI})-"
+    rf"(?:{'|'.join(DOKUMAN_TURLERI)})-\d{{2,3}}(?:-\d{{2}})?"
+)
+DOKUMAN_KOD_RE = re.compile(rf"^{DOKUMAN_KOD_PARCA}$")
+DOKUMAN_KOD_METIN_RE = re.compile(
+    rf"(?<![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])({DOKUMAN_KOD_PARCA})(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+)
+
 KISI_ONEKLERI = ("bay ", "bayan ", "sn. ", "sayın ")
 
 UNVAN_ANAHTAR_KELIMELER = frozenset({
@@ -85,6 +96,31 @@ def _kisi_adi_mi(unvan: str) -> bool:
         if not any(k in UNVAN_ANAHTAR_KELIMELER for k in temiz):
             return True
     return False
+
+
+def proje_koku(profil_yolu: str | os.PathLike[str]) -> str:
+    """Profil 00_HAFIZA/ icindeyse onun ust klasoru, degilse profilin klasoru."""
+    ust = os.path.dirname(os.path.abspath(os.fspath(profil_yolu)))
+    if _tr_lower(os.path.basename(ust)) in ("00_hafıza", "00_hafiza"):
+        ust = os.path.dirname(ust)
+    return ust
+
+
+def profil_yolu_coz(
+    deger: Any,
+    taban: str | os.PathLike[str] | None = None,
+) -> str | None:
+    """Profildeki goreli/mutlak dosya yolunu expanduser + taban ile cozer."""
+    if not isinstance(deger, str):
+        return None
+    temiz = deger.strip()
+    if not temiz:
+        return None
+    yol = os.path.expanduser(temiz)
+    if os.path.isabs(yol):
+        return yol
+    kok = os.fspath(taban) if taban is not None else os.getcwd()
+    return os.path.join(kok, yol)
 
 
 def profil_yaz(yol: str | os.PathLike[str], p: dict[str, Any]) -> str:

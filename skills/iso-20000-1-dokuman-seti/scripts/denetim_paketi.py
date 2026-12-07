@@ -43,8 +43,14 @@ UYARI_SATIR_SINIRI = 50
 _SONUC_ORNEGI = {
     "karar": "GECTI",
     "denetci": "alt-ajan",
+    "tarih": "2026-12-05",
+    "sert_ret": [],
     "asama1": [
-        {"madde": "ISO/IEC 27001:2022 madde 5.2 — Politika", "sonuc": "E", "not": "BGYS-PL-01 karşılıyor"},
+        {
+            "madde": "ISO/IEC 27001:2022 madde 5.2 — Politika",
+            "sonuc": "E",
+            "not": "BGYS-PL-01 karşılıyor",
+        },
         {
             "madde": "ISO/IEC 27001:2022 madde 6.1.3 — Uygulanabilirlik Bildirgesi",
             "sonuc": "E",
@@ -53,14 +59,36 @@ _SONUC_ORNEGI = {
     ],
     "asama2": [
         {
-            "madde": "Rubrik: Firmaya özgülük",
+            "madde": "Madde izlenebilirliği",
             "sonuc": "E",
-            "puan": 4,
-            "not": "Roller profildeki unvanlarla uyumlu",
+            "not": "Standart maddeleri ve kontroller ilgili doküman ve kayıt formlarına çift yönlü bağlı",
+        },
+        {
+            "madde": "Firma özgüllüğü",
+            "sonuc": "E",
+            "not": "Roller, sistemler ve lokasyonlar profildeki değerlerle uyumlu",
+        },
+        {
+            "madde": "İç tutarlılık",
+            "sonuc": "E",
+            "not": "Unvan, tarih, sıklık ve doküman kodları arasında çelişki yok",
+        },
+        {
+            "madde": "Ölçülebilirlik ve terim",
+            "sonuc": "E",
+            "not": "Ölçülemez ifade yok; tüm hedefler sayısal, Türkçe terimler tutarlı",
+        },
+        {
+            "madde": "Uygulanabilirlik ve ölçek",
+            "sonuc": "E",
+            "not": "Doküman sayısı ve onay kademeleri profil ölçeğiyle uyumlu",
+        },
+        {
+            "madde": "Dürüstlük",
+            "sonuc": "E",
+            "not": "Sahte kayıt yok; örnek satırlar [ÖRNEK], müşteri boşlukları açıklamalı [DOLDURULACAK] etiketli",
         },
     ],
-    "sert_ret": [],
-    "tarih": "2026-12-05",
 }
 
 
@@ -201,21 +229,36 @@ def istek_metni(
         f"Ayrıntılı yöntem, madde listesi ve rubrik için `{DENETCI_REHBERI}` dosyasına bakın; "
         "o dosyadaki kurallar bu isteğin ayrıntısıdır.",
         "",
-        "Denetim **iki aşamada** yapılır:",
+        "Denetim **iki aşamada** yapılır. **Likert puanlama (1–5) kullanılmaz**; her iki "
+        "aşamada da her madde **ikili (`E` = Evet / Karşılanıyor, `H` = Hayır / Karşılanmıyor)** "
+        "olarak değerlendirilir ve kısa somut kanıt/bulgu notu yazılır:",
         "",
         "1. **Aşama 1 — Şartname uyumu:** Profildeki her standardın zorunlu madde ve "
-        "dokümanlı bilgi gereklerinin sette karşılığı var mı? Her madde için `E` (evet, karşılanıyor) "
-        "veya `H` (hayır, karşılanmıyor) yazın ve kısa bir gerekçe ekleyin.",
-        "2. **Aşama 2 — Rubrik:** Dokümanların kalitesini rubrikle puanlayın "
-        "(firmaya özgülük, ölçülebilirlik, iç tutarlılık, uygulanabilirlik, sade dil). "
-        "Her rubrik maddesi için puan ve not yazın.",
+        "dokümante bilgi gereklerinin sette somut karşılığı var mı? Her madde için `E` "
+        "veya `H` yazın ve kısa bir gerekçe ekleyin.",
+        "2. **Aşama 2 — Kalite rubriği (altı boyut, ikili `E`/`H`):** Aşağıdaki altı "
+        "boyutun her biri için `E` veya `H` ve somut kanıt/bulgu notu yazın (puan verilmez):",
+        "   - **Madde izlenebilirliği** (standart maddeleri/kontroller ↔ doküman ve kayıt formları çift yönlü bağlı; risk–SoA kopukluğu yok)",
+        "   - **Firma özgüllüğü** (anlatılar profildeki somut rol, sistem, lokasyon ve sektöre dayanıyor; `17 Jenerik bolum` uyarıları incelenmiş)",
+        "   - **İç tutarlılık** (unvan, rol adları, tarihler, sıklıklar ve çapraz referans verilen doküman kodları çelişmiyor)",
+        "   - **Ölçülebilirlik ve terim** (ölçülemez ifade yok, hedefler sayısal/periyotlu; Türkçe büyük harf K1, Türkçe terim K3 ve güncel sürüm/mevzuat doğru)",
+        "   - **Uygulanabilirlik ve ölçek** (doküman sayısı ve onay kademeleri profil ölçeğiyle orantılı; olmayan birim/yazılım varsayılmamış; gerekirse telafi edici kontrol var)",
+        "   - **Dürüstlük** (sahte kayıt yok; örnek satırlar `[ÖRNEK]`, müşteri boşlukları açıklamalı `[DOLDURULACAK]` etiketli; `OKUBENI.md` işletim takvimi açık)",
         "",
-        "**Sert ret:** Şunlardan biri varsa `sert_ret` listesine yazın ve kararı `KALDI` verin: "
-        "var olmayan bir sisteme/role/dokümana atıf, başka firmaya ait ad veya veri, "
-        "doldurulmamış yer tutucu, kişisel veri, uydurma (kanıtsız) kayıt veya tarih.",
+        "**Sert ret listesi:** Aşağıdakilerden herhangi biri varsa dosya/kanıt referansıyla "
+        "`sert_ret` listesine yazın ve kararı zorunlu olarak `KALDI` verin:",
+        "",
+        "1. **Sahte kayıt:** Gerçekleşmemiş iç tetkik, YGG, DÖF, olay, eğitim katılım veya tatbikat faaliyetinin `[ÖRNEK]` etiketi olmadan geçmiş tarihli, tamamlanmış veya imzalı sunulması.",
+        "2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Bildirgesinde sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.",
+        "3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001 Madde 8.3 hariç; gerekçesiz Ek A / kontrol hariç tutması dahil).",
+        "4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım üzerine kurulu süreç.",
+        "5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).",
+        "6. **Eski standart sürümü, mülga mevzuat veya bozuk Excel formülü:** Yürürlükten kalkmış standart sürümü/kontrol numarası atfı (`27001:2013`, `OHSAS 18001`, eski `A.10–A.18`) ya da Excel'de `#REF!` / var olmayan sayfa başvurusu.",
+        "7. **Çözümlenmemiş şablon yer tutucusu:** Üretilen dosyada kalan `{{...}}`, `<...>` veya açıklamasız çıplak `[DOLDURULACAK]` etiketleri sert rettir. Buna karşılık `OKUBENI.md` içinde izlenen açıklamalı `[DOLDURULACAK] <ne istendiği>` ve `[DOLDURULACAK: <ne istendiği>]` müşteri boşlukları sert ret değildir.",
         "",
         "**Karar kuralı:** Aşama 1'de tek bir `H` varsa veya `sert_ret` boş değilse karar "
-        "`GECTI` olamaz.",
+        "`GECTI` olamaz. Aşama 2'de herhangi bir boyutta giderilmesi gereken `H` bulgusu "
+        "varsa karar `KALDI` verilir.",
         "",
         "## 2. Profil özeti",
         "",
@@ -245,7 +288,7 @@ def istek_metni(
         "- `karar`: `\"GECTI\"` veya `\"KALDI\"`",
         "- `denetci`: zorunlu; `\"alt-ajan\"` veya `\"ayri-oturum\"`",
         "- `asama1`: liste (`GECTI` için en az 1 öğe); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}`",
-        "- `asama2`: liste (`GECTI` için en az 1 öğe); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}` (isteğe bağlı `puan`)",
+        "- `asama2`: liste (`GECTI` için en az 1 öğe; altı ikili boyut); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}` (Likert/puan alanı kullanılmaz)",
         "- `sert_ret`: metin listesi (yoksa `[]`)",
         "- `tarih`: zorunlu denetim tarihi (`YYYY-AA-GG`)",
         "",
