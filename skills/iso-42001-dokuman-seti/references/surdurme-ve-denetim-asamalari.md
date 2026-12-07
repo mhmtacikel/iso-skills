@@ -28,7 +28,7 @@ Kullanıcının isteğinden modu çıkar; belirsizse tek soruyla sor.
 
 | Mod | Sinyal | Ne üretilir |
 |---|---|---|
-| **Kurulum** | "42001 dokümanları hazırla", set yok | Tam veya sadeleştirilmiş set (Çalışma akışı §3) |
+| **Kurulum** | "42001 dokümanları hazırla", set yok | Profildeki ölçek kademesine (Mikro / KOBİ / Kurumsal) göre set (`references/dokuman-listesi.md`) |
 | **Sürdürme** | Set var; "yeni YZ aracı alıyoruz", "envanteri güncelle", "YGG hazırlığı", "iç tetkik zamanı" | Mevcut kayıtlarda revizyon + değişiklik kaydı; yeni doküman değil |
 | **Denetim hazırlığı** | "Aşama 1/2 denetimi geliyor", "gözetim denetimi", tarih verilmiş | §4'teki aşamaya özgü paket |
 | **Boşluk analizi** | Kullanıcı mevcut dokümanları verdi | Mevcut Doküman Değerlendirme ve Boşluk Raporu |
@@ -40,7 +40,7 @@ değerlendirmesine kayıt ve gerekiyorsa SoA'da revizyondur.
 ## 2. Sürdürme modu — olay güdümlü akışlar
 
 Her akışın sonunda: etkilenen kayıtların revizyon numarası ve tarihi artar,
-Doküman Ana Listesi (LS-09) güncellenir, değişiklik 6.3 kapsamında kayda
+Doküman Ana Listesi (YS-FR-05) güncellenir, değişiklik 6.3 kapsamında kayda
 geçer.
 
 ### 2a. Yeni YZ kullanım talebi
@@ -104,7 +104,7 @@ kullanıcı bildirimi (A.8) kanıtı istenir. Kaydı silme — denetçi geçmiş
 ## 3. Sürdürme modu — periyodik takvim
 
 Takvimi kuruluşa öner; kullanıcı isterse zamanlanmış görev olarak kur
-(`create_trigger`; yerel cron araçları değil). Zamanlanmış görev isteminin
+(ortamın zamanlanmış görev yeteneğiyle, bkz. `references/calisma-ortami.md` §1; yerel cron araçları değil). Zamanlanmış görev isteminin
 tek başına anlaşılır olması gerekir — matter slug'ı, klasör yolu ve hangi
 yeteneklerin çalışacağı yazılmalıdır.
 
@@ -206,7 +206,7 @@ Doküman setinin yanına, denetim sırasında hızlı erişim için:
 ├── 04_Tedarikci/                   (LS-06, sözleşme inceleme sonuç özetleri)
 ├── 05_Izleme_ve_Olcum/             (hedef ölçümleri, gözetim müdahale kayıtları, günlük örnekleri)
 ├── 06_Olay_ve_DOF/
-├── 07_Egitim_ve_Okuryazarlik/      (LS-07, katılım kayıtları)
+├── 07_Egitim_ve_Okuryazarlik/      (YS-FR-01, katılım kayıtları)
 ├── 08_Ic_Tetkik_ve_YGG/
 └── 09_Yasal_Uyum/                  (LS-10, doğrulama günlüğü özeti)
 ```

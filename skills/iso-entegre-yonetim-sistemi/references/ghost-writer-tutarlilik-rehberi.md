@@ -26,7 +26,7 @@
 
 ## Her türde geçerli, hiçbirinde çiğnenmeyen beş kural
 
-1. **Yasaklı klişe listesi tüm sette aynı ve sabit.** "Kapsamlı bir şekilde", "önemli ölçüde", "titizlikle", "genel olarak değerlendirildiğinde", "ayrıca belirtmek gerekir ki", "sağlam bir temel oluşturmaktadır" — hiçbir dosyada, hiçbir standardın setinde geçmez (`references/kaynak-yazimi.md` §4).
+1. **Yasaklı klişe listesi tüm sette aynı ve sabit.** "Kapsamlı bir şekilde", "önemli ölçüde", "titizlikle", "genel olarak değerlendirildiğinde", "ayrıca belirtmek gerekir ki", "sağlam bir temel oluşturmaktadır" — hiçbir dosyada, hiçbir standardın setinde geçmez (liste `scripts/tutarlilik_tarama.py` içindeki `KLISELER`; `references/kaynak-yazimi.md` §4 yalnız 8 ölçülemez ifadeyi kapsar).
 2. **Ölçülemez ifade yasak, her yerde aynı biçimde sayısallaştırılır.** 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır olmalıdır. Aynı faaliyet birden fazla standardın dokümanında geçiyorsa (ör. erişim gözden geçirmesi hem BGYS hem KVYS dokümanında) **aynı sıklık ve eşik** yazılır.
 3. **Kayıt dürüstlüğü ve etiket disiplini tüm sette aynı.** Gerçekleşmemiş faaliyetler dolu/imzalı üretilmez. Gösterim amaçlı örnek satır en fazla 1–2 adet ve açık `[ÖRNEK]` etiketlidir; teyitsiz bilgi `[TEYİT GEREKLİ]` teslimde `0` kalır; müşteriden beklenen bilinmeyen bilgi açıklamasını yazarak `[DOLDURULACAK]` bırakılır (`references/olcek-ve-bayraklar.md` §5).
 4. **Kuruluşa özgü yaz, jenerik cümleyi çıkar.** Her `##` bölümünde profildeki onaylı rol, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; başka şirkete kopyalandığında anlamı değişmeyen jenerik paragraflar temizlenir.

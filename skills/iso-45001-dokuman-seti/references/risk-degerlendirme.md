@@ -64,7 +64,7 @@ L-matris varsayılan eşikleri (kuruluş farklıysa onunkini kullan):
 ## 3. Ekip ve katılım (5.4 bağlantısı)
 
 Risk değerlendirmesi 5.4 e-2'nin doğrudan konusudur. Kayıtta ekip listesi
-**adıyla ve göreviyle** tutulur; içinde en az bir yönetici olmayan çalışan ve
+**unvanı ve görevi/rolüyle** tutulur (kişi adı şablonda yazılmaz; isim sütunu `[DOLDURULACAK]` kalır); içinde en az bir yönetici olmayan çalışan ve
 çalışan temsilcisi bulunur. Saha turu tarihleri ve katılan çalışanlar İSGYS-LS-11'e
 "e2 Tehlike/risk belirleme" satırı olarak işlenir — 5.4 kanıtı buradan çıkar.
 
@@ -117,8 +117,8 @@ değerlendirildi mi?"
 
 ## 6. Sektöre göre başlangıç katalogları (ÖRNEK satır üretirken)
 
-**Gıda / şekerleme / kakao-çikolata işleme:** hareketli makine aksamı (karıştırıcı,
-değirmen, konç, kalıplama), sıcak yüzey ve sıcak ürün (temperleme, kavurma),
+**Gıda / şekerleme işleme:** hareketli makine aksamı (karıştırıcı,
+değirmen, kalıplama), sıcak yüzey ve sıcak ürün (temperleme, kavurma),
 buhar/kazan, toz patlaması (kakao, şeker, un — ATEX bölgelendirmesi), CIP
 kimyasalları (kostik, asit), soğuk oda/donma, forklift-yaya çarpışması, elle
 taşıma (çuval), gürültü (değirmen, kırıcı), kayma (yağlı zemin), fümigasyon

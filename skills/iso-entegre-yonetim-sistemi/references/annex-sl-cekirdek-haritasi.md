@@ -12,7 +12,7 @@ Bu dosya, kapsamdaki standartların Madde 4–10'unun nerede **birleştirilebile
 nerede **ortak çerçeve + standarda özgü içerik** gerektirdiğini ve nerede
 **tamamen ayrışacağını** gösterir. Amaç: her standardın kendi `madde-4-10.md`
 (veya eşdeğeri, örn. 42001'de aynı isimli dosya, 27701'de kendi referans seti)
-dosyasını beşer kez okuyup beşer ayrı doküman yazmak yerine, tek geçişte doğru
+dosyasını her standart için ayrı ayrı okuyup her biri için ayrı doküman yazmak yerine, tek geçişte doğru
 kararı vermek.
 
 Ölçek kademeleri (**Mikro**, **KOBİ**, **Kurumsal**) ile bayrak tanımları
@@ -56,7 +56,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-PR-08 | Yönetimin Gözden Geçirmesi Prosedürü | 9.3 | Z | B→YS-PR-07 | ✓ | ✓ | Ortak girdi başlıkları + her standardın performans özeti YGG gündeminde alt madde |
 | YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet Prosedürü | 10.1–10.2 | Z | ✓ | ✓ | ✓ | **Alt madde sırası (10.1/10.2) sürüme göre değişir** — madde adını esas al, "Standart madde ilişkisi" tablosunda her standart için doğru numarayı ayrı yaz |
 | YS-FR-01 | Yetkinlik ve Eğitim Kayıt Matrisi | 7.2 | Z | ✓ | ✓ | ✓ | Standarda özgü yetkinlik boyutları (YZ okuryazarlığı, KVKK hukuki/teknik yetkinlik) ek sütun/satır olarak girer |
-| YS-FR-02 | İç Tetkik Planı, Soru Listesi ve Raporu | 9.2 | Z | ✓ | ✓ | ✓ | Kapsamdaki standartların kontrol soruları tek raporda bölümlenir |
+| YS-FR-02 | İç Tetkik Planı, Soru Listesi ve Raporu | 9.2 | Z | ✓ | ✓ | ✓ | **Ortak format: Excel** (tüm alt skill'lerde aynı); kapsamdaki standartların kontrol soruları tek dosyada sekmelenir |
 | YS-FR-03 | YGG Tutanağı Formu | 9.3 | Z | ✓ | ✓ | ✓ | Tüm standartların YGG girdi ve kararları tek tutanakta kaydedilir |
 | YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | 10.1–10.2 | Z | ✓ | ✓ | ✓ | "İlgili Standart" sütunu ile tüm DÖF kayıtları tek defterde izlenir |
 | YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ | Tüm setin tek listesi; "İlgili Standart(lar)" sütunuyla filtrelenir |
@@ -81,11 +81,11 @@ tabloya sıkıştırmayı zorlama; ortak bir "Genel Risk ve Fırsat Yönetimi Ç
 standardın kendi kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı
 sesle** yaz.
 
-| Madde | Ortak olan | 27001 | 22301 | 27701 | 42001 | 20000-1 |
-|---|---|---|---|---|---|---|
-| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski |
-| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski |
-| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri |
+| Madde | Ortak olan | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 |
+|---|---|---|---|---|---|---|---|
+| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) |
+| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) |
+| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) |
 
 **42001'e özgü not:** ISO/IEC 42001 madde 6'ya ek olarak kendi Annex A'sı yanında
 **etki değerlendirmesini** risk değerlendirmesinden ayrı bir kayıt olarak ister
@@ -110,6 +110,7 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
 | 27701 | Veri işleme envanteri, DPIA, aydınlatma/rıza süreçleri, saklama-imha, yurt dışı aktarım, veri ihlali yönetimi | Envanter, DPIA formu, aydınlatma metinleri, ihlal prosedürü |
 | 42001 | YZ sistem yaşam döngüsü kontrolü, veri yönetişimi, üçüncü taraf/tedarik zinciri | YZ sistem envanteri, model kartları, veri kökeni kayıtları, Ek A + SoA |
 | 20000-1 | Hizmet portföyü/kataloğu, talep/olay/problem/değişiklik/sürüm/konfigürasyon yönetimi, kapasite ve süreklilik, tedarikçi yönetimi | Hizmet kataloğu, SLA/OLA, CMDB, süreç prosedürleri |
+| 45001 | 8.1 Operasyonel planlama ve kontrol (tehlikelerin ortadan kaldırılması, değişikliklerin yönetimi, satın alma/yüklenici), 8.2 Acil durumlara hazırlık ve müdahale | İş izni, acil durum planı, saha ve makine güvenlik talimatları, yüklenici yönetimi, İSG risk değerlendirme tablosu |
 
 ## Kararı hızlı vermek için
 
@@ -122,8 +123,8 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
    ayrı doküman, standardın kendi öneki.**
 
 Bu üç sorunun cevabı belirsizse kullanıcıya sor — yanlış birleştirme (farklı
-riskleri tek tabloya sıkıştırmak) yanlış ayırmaktan (aynı prosedürü beş kez
-yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata gizlenmiş olur.
+riskleri tek tabloya sıkıştırmak) yanlış ayırmaktan (aynı prosedürü her standart için
+yeniden yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata gizlenmiş olur.
 
 ## İklim değişikliği tadilatı (Amd 1:2024)
 

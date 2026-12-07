@@ -118,12 +118,12 @@ Denetçi sonucu UTF-8 JSON olarak `<set_klasoru>/_denetim/DENETIM_SONUCU.json` y
     {
       "madde": "ISO/IEC 27001:2022 Madde 4.3 — Kapsam tutarlılığı",
       "sonuc": "E",
-      "not": "Profildeki kapsam metni BGYS-EK-01, BGYS-PL-01 ve BGYS-LS-02 içinde birebir aynı."
+      "not": "Profildeki kapsam metni YS-EK-01, BGYS-PL-01 ve BGYS-LS-02 içinde birebir aynı."
     },
     {
       "madde": "ISO/IEC 27001:2022 Madde 6.1.3 — Uygulanabilirlik Bildirgesi ve risk izlenebilirliği",
       "sonuc": "E",
-      "not": "BGYS-LS-02 (93 kontrol) ile BGYS-LS-03 risk envanteri çift yönlü eşleşiyor."
+      "not": "BGYS-LS-02 (93 kontrol) ile BGYS-FR-03 risk envanteri çift yönlü eşleşiyor."
     }
   ],
   "asama2": [

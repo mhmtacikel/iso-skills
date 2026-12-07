@@ -230,7 +230,7 @@ silinmez.
 | `OKUBENI.md` | Ne üretildi, ne eksik, sonraki adımlar |
 
 `Denetim-Soru-Bankasi.xlsx`, `assets/denetim_sorulari_42001.json` dosyasından
-`scripts/kayitlar_42001.py soru_bankasi` komutuyla üretilir. Bu dosya iki işi
+`scripts/kayitlar_42001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/07_Denetim_Hazirlik --hangi soru_bankasi` komutuyla üretilir. Bu dosya iki işi
 birden görür: **iç tetkik soru listesi** (9.2) ve **belgelendirme öncesi öz
 değerlendirme**. Kuruluş bunu doldurduğunda hem 9.2 kanıtı üretmiş hem de
 denetimde nerede zorlanacağını önceden görmüş olur.

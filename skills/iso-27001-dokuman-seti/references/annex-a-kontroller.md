@@ -15,14 +15,14 @@ karşılıklarıdır.
 **Hariç tutma:** Ek A kontrolleri gerekçelendirilerek hariç tutulabilir. Madde 4–10
 gereklilikleri hariç tutulamaz. Her hariç tutmanın SoA'da yazılı gerekçesi olmalı.
 
-**Doküman kodları Kurumsal (tam) sete göredir.** Mikro (`--sade`) set üretiyorsan
+**Doküman kodları Kurumsal (tam) sete göredir.** Mikro kademe set üretiyorsan
 `İ` bayraklı politika, prosedür, talimat, envanter ve planlar ayrı dosya olarak
 üretilmez (`dokuman-listesi.md` Mikro sütunu `B→` hedeflerinde birleşir) — bunları
 olduğu gibi SoA'ya yazarsan **var olmayan dokümana atıf** bulgusu alırsın.
 `scripts/kayitlar_27001.py` bunu otomatik çözer:
 
 ```bash
-python3 scripts/kayitlar_27001.py --kurulus "..." --cikti "..." --hangi soa --sade
+python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --hangi soa
 ```
 
 Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.

@@ -135,7 +135,7 @@ kimse krizde onu okumaz. Yapı:
    2.2 Aktivasyon yetkisi ve yedek yetkili
    2.3 Aktivasyon bildirim akışı (kim → kimi → hangi kanaldan → ne kadar sürede)
 3. Roller ve ekipler
-   3.1 Müdahale ekibi ve yedekleri (isim + yedek + iletişim)
+   3.1 Müdahale ekibi ve yedekleri (unvan + yedek unvan + iletişim kanalı; isim ve telefon sütunları şablonda `[DOLDURULACAK]` kalır)
    3.2 Karar yetkileri ve limitler
 4. Müdahale adımları
    4.1 İlk 1 saat        ← kontrol listesi formatında

@@ -172,7 +172,7 @@
    "v2019": "7.4.7",
    "v2025": "A.1.4.8",
    "baslik": "Saklama (tutma)",
-   "dokuman": "KVYS-LS-02 Saklama ve İmha Politikası/Tablosu",
+   "dokuman": "KVYS-PL-09 Saklama ve İmha Politikası; KVYS-LS-02 Saklama ve İmha Tablosu",
    "kanit": "Veri türü bazında saklama süresi ve mevzuat dayanağı"
   },
   {
@@ -372,7 +372,7 @@
    "v2025": "A.3.6",
    "iso27002": "5.13",
    "baslik": "Bilgilerin etiketlenmesi",
-   "dokuman": "KVYS-TL-01 Etiketleme Talimatı",
+   "dokuman": "KVYS-PL-04 §Etiketleme",
    "kanit": "Etiketlenmiş örnekler"
   },
   {
@@ -386,14 +386,14 @@
    "v2025": "A.3.8",
    "iso27002": "5.16",
    "baslik": "Kimlik yönetimi",
-   "dokuman": "KVYS-PR-12b Erişim ve Kimlik Yönetimi",
+   "dokuman": "KVYS-PR-21 Erişim ve Kimlik Yönetimi",
    "kanit": "Kimlik yaşam döngüsü kayıtları"
   },
   {
    "v2025": "A.3.9",
    "iso27002": "5.18",
    "baslik": "Erişim hakları",
-   "dokuman": "KVYS-PR-12b §Erişim Hakları",
+   "dokuman": "KVYS-PR-21 §Erişim Hakları",
    "kanit": "Periyodik erişim gözden geçirme; kişisel veriye erişim log'u"
   },
   {
@@ -442,7 +442,7 @@
    "v2025": "A.3.16",
    "iso27002": "5.36",
    "baslik": "Bilgi güvenliğine yönelik politikalar, kurallar ve standartlara uygunluk",
-   "dokuman": "YS-PR-09 Uygunluk Gözden Geçirme",
+   "dokuman": "YS-PR-07 §Uygunluk Gözden Geçirme",
    "kanit": "Uyum kontrol listeleri ve sonuçları"
   },
   {
@@ -491,7 +491,7 @@
    "v2025": "A.3.23",
    "iso27002": "8.5",
    "baslik": "Güvenli kimlik doğrulama",
-   "dokuman": "KVYS-PR-12b §Kimlik Doğrulama",
+   "dokuman": "KVYS-PR-21 §Kimlik Doğrulama",
    "kanit": "MFA yapılandırma kanıtı"
   },
   {

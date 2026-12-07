@@ -166,7 +166,7 @@ dokümanları tek standartlı kurulumda bile **`YS-`** ön ekiyle kodlanır; 277
 | KVYS-PL-06 | Uç Nokta Güvenliği Politikası | Word | A.3.22 | İ | B→KVYS-PL-03 *(27001 varsa atıf)* | B→KVYS-PL-03 *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
 | KVYS-PL-07 | Kriptografi Politikası | Word | A.3.26 | İ | B→KVYS-PL-03 *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
 | KVYS-PL-08 | Test Verisi ve Maskeleme Politikası | Word | A.3.31 | İ | – | B→KVYS-PL-04 *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
-| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | A.1.4.8–A.1.4.9 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
+| KVYS-PL-09 | Kişisel Veri Saklama ve İmha Politikası | Word | A.1.4.8–A.1.4.9 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 
 **27001 belgesi olan kuruluşta** `KVYS-PL-03`…`KVYS-PL-08`'i yeniden yazma; mevcut
 BGYS politikalarına atıf ver ve SoA'nın "uygulayan doküman" sütununa BGYS
@@ -190,9 +190,9 @@ kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 | YS-PR-02 | Değişiklik Yönetimi Prosedürü | Word | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ |
 | KVYS-PR-13 | Veri İhlali Yönetim Prosedürü | Word | **A.3.11–A.3.12** | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 | YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | Word | **7.5 Z**, A.3.14 | Z | ✓ | ✓ | ✓ |
-| YS-PR-07 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z**, A.3.15 | Z | ✓ | ✓ | ✓ |
-| YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet | Word | **10 Z**, A.3.16 | Z | ✓ | ✓ | ✓ |
-| KVYS-PR-12b | Erişim ve Kimlik Yönetimi | Word | A.3.8–A.3.9, A.3.23 | Z | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
+| YS-PR-07 | İç Tetkik ve YGG Prosedürü | Word | **9.2, 9.3 Z**, A.3.15–A.3.16 | Z | ✓ | ✓ | ✓ |
+| YS-PR-09 | Uygunsuzluk ve Düzeltici Faaliyet | Word | **10 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-PR-21 | Erişim ve Kimlik Yönetimi | Word | A.3.8–A.3.9, A.3.23 | Z | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
 | KVYS-PR-17 | Ortam Yönetimi ve Güvenli İmha | Word | A.3.20–A.3.21 | İ | B→KVYS-PR-06 | B→KVYS-PR-06 | ✓ *(27001 varsa atıf)* |
 | KVYS-PR-18 | Yedekleme Prosedürü | Word | A.3.24 | İ | B→KVYS-PR-19 *(27001 varsa atıf)* | B→KVYS-PR-19 *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
 | KVYS-PR-19 | Log Yönetimi ve İzleme | Word | A.3.25 | M (5651 s. Kanun) | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* | ✓ *(27001 varsa atıf)* |
@@ -203,6 +203,7 @@ kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 | Kod | Doküman | Kontrol / Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|
 | KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **A.1.2.9 / A.2.2.7 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-02 | **Saklama ve İmha Tablosu** (`KVYS-PL-09`'un veri tablosu) | A.1.4.8–A.1.4.9 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 | KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1 Z** | Z | ✓ | ✓ | ✓ |
 | KVYS-FR-05 | **Risk Envanteri** (kuruluş + ilgili kişi etkisi) | **6.1, 8 Z** | Z | ✓ | ✓ | ✓ |
 | KVYS-FR-03 | **DPIA Kayıtları** | **A.1.2.6 Z** | Z | ✓ | ✓ | ✓ |
@@ -251,16 +252,16 @@ kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 
 ## 3. Sayısal beklenti
 
-Aşağıdaki sayılar 2025 sürümündeki 64 tekil kodlu doküman satırı içindir
-(bağımsız kurulum, her iki rol kapsamda; `KVYS-LS-02` ve `KVYS-PN-02` çift
-formatlı olup tek kalem sayılmıştır; `07 — Denetim hazırlık` yol göstericileri
+Aşağıdaki sayılar 2025 sürümündeki 65 tekil kodlu doküman satırı içindir
+(bağımsız kurulum, her iki rol kapsamda; `KVYS-PN-02` çift formatlı olup
+tek kalem sayılmıştır; `07 — Denetim hazırlık` yol göstericileri
 hariç):
 
 | Ölçek | Word | Excel | Toplam | 27001 belgeli / tek rol notu |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 25 | 16 | 41 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa; 27001 belgeli ise 38; yalnız sorumlu + 27001 belgeli ise 37 |
-| KOBİ (`20–99`, regüle değil) | 38 | 20 | 58 | 27001 belgeli ise ~52; yalnız sorumlu + 27001 belgeli ise ~41 |
-| Kurumsal (`≥ 100` veya regüle) | 44 | 20 | 64 | 27001 belgeli ise ~53 (A.3 dokümanları BGYS'ye atıfla karşılanır) |
+| Mikro (`< 20`, regüle değil) | 25 | 17 | 42 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa; 27001 belgeli ise 39; yalnız sorumlu + 27001 belgeli ise 38 |
+| KOBİ (`20–99`, regüle değil) | 38 | 21 | 59 | 27001 belgeli ise ~53; yalnız sorumlu + 27001 belgeli ise ~42 |
+| Kurumsal (`≥ 100` veya regüle) | 44 | 21 | 65 | 27001 belgeli ise ~54 (A.3 dokümanları BGYS'ye atıfla karşılanır) |
 
 Bağımsız kurulumda sayı daha büyüktür çünkü A.3'ün 29 bilgi güvenliği kontrolü
 için doküman üretmek gerekir. 27001 belgesi varsa bu yük büyük ölçüde ortadan

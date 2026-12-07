@@ -1,7 +1,7 @@
 # İçerik Rehberi — Doküman Bazında Ne Yazılır
 
 Genel iskelet (kapak, revizyon, amaç, kapsam, tanımlar, sorumluluklar, uygulama,
-ilgili dokümanlar, madde ilişkisi, kayıtlar, onay) `dokuman-mimarisi.md` §4'tedir.
+ilgili dokümanlar, madde ilişkisi, kayıtlar, onay) `ideal-sablon.md` §3'te ve `scripts/iskeletler.json`'dadır.
 Burada her İSGYS dokümanının **gövdesinde mutlaka olması gerekenler** var.
 
 ## İçindekiler
@@ -45,8 +45,8 @@ Bir sayfa. Kuruluşun kendi cümleleri; jenerik slogan değil. İçermesi gereke
 - Sürekli iyileştirme taahhüdü
 - **Çalışanların ve varsa temsilcilerinin danışılması ve katılımı** taahhüdü
 - İSG hedefleri için çerçeve
-- Kuruluşun büyüklüğü, faaliyeti ve risklerine uygunluk (bir cümle: "kakao işleme ve
-  çikolata üretiminde makine, sıcak yüzey, toz ve elle taşıma kaynaklı riskleri...")
+- Kuruluşun büyüklüğü, faaliyeti ve risklerine uygunluk (bir cümle: "gıda işleme
+  tesisinde makine, sıcak yüzey, toz ve elle taşıma kaynaklı riskleri...")
 - Gözden geçirme sıklığı sayıyla ("yılda en az bir kez YGG'de")
 - Tarih + üst yönetim imzası; yüklenici ve ziyaretçilere erişilebilirlik
 
@@ -154,7 +154,7 @@ konumları kullanıcıdan gelmeden `[DOLDURULACAK]` kalır.
 
 ## 5. Talimatlar
 
-Talimat bir sayfaya sığmalı ve sahaya asılabilmeli. Klasik antet + numaralı adımlar,
+Talimat bir sayfaya sığmalı ve sahaya asılabilmeli. Tek antet (`ideal-sablon.md` §2) + numaralı adımlar,
 her adım eylem fiiliyle başlar; "YASAKLAR" ve "ACİL DURUMDA" kutuları; gerekli KKD
 piktogram yer tutucusu. Talimat RD satırına atıf verir.
 
@@ -171,7 +171,7 @@ piktogram yer tutucusu. Talimat RD satırına atıf verir.
 
 ## 6. Formlar
 
-Sahada doldurulan formlar kısa, kutucuklu, okunur olmalı; kapak sayfası yok, klasik
+Sahada doldurulan formlar kısa, kutucuklu, okunur olmalı; kapak sayfası yok, tek
 antet yeter. Sağlık verisi istenmez (tanı yerine "yaralanma türü / vücut bölgesi").
 İş izni formu: iş tanımı, yer, tarih-saat aralığı, tehlikeler ve önlemler kontrol
 listesi, gaz ölçümü (kapalı alan), yangın gözcüsü (sıcak iş), izin veren/alan/alan

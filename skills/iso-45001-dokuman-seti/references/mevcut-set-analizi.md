@@ -3,8 +3,8 @@
 Türkiye'de 45001 işi çoğu zaman sıfırdan kurulum değil, **yıllardır biriken bir
 setin yenilenmesidir**: OHSAS 18001 döneminden kalma prosedürler, sonradan eklenmiş
 talimatlar, iki farklı kodlama düzeni, arşivle karışmış güncel dosyalar. Bu dosya
-gerçek bir gıda üreticisinin ~280 dosyalık İSG klasörünün incelenmesinden
-genelleştirilmiş desenleri ve izlenecek yolu verir.
+çok dosyalı, yıllar içinde büyümüş İSG klasörlerinde sık görülen
+desenleri ve izlenecek yolu verir.
 
 > Kuruluşun dosyaları **asla silinmez, üzerine yazılmaz**. Yeni sürümler ayrı
 > klasöre / ayrı adla üretilir. Silme/taşıma kararı kullanıcınındır.
@@ -90,9 +90,9 @@ uygunsuzluk adayı (5.4, 8.1.3, 8.1.4, 6.1.2 yöntem), (3) doküman kontrolü, (
 
 ## 4. Proje belleği (çok oturumlu işler)
 
-Büyük bir seti yenilemek tek oturumda bitmez. Kullanıcının klasöründe bir proje
-belleği tut (kullanıcı onaylarsa): `00-PROJE/00-PROJE-DURUM.md` (nerede kalındı,
-açık sorular), `01-KARARLAR.md` (K-01, K-02 … kalıcı kararlar), `02-BULGULAR.md`
-(envanter ve boşluk özeti). Her oturum bu dosyaları okuyarak başlar, güncelleyerek
-biter. Kuruluşa özel bir proje skill'i varsa (ör. `altinmarka-cisg-dokuman-sistemi`)
+Büyük bir seti yenilemek tek oturumda bitmez. Süreklilik v3 proje belleğiyle
+sağlanır: `<proje_klasoru>/00_HAFIZA/proje_profili.json` (`scripts/hafiza.py`
+ile oluşturulur ve doğrulanır; kapsam, onaylar, roller, dokümanlar). Envanter ve
+boşluk özeti gibi çalışma raporları aynı `00_HAFIZA/` klasörüne yazılır. Her
+oturum profili okuyarak başlar, onaylanan kararları yazarak biter. Kuruluşa özel bir proje skill'i varsa (ör. `acme-isg-dokuman-sistemi`)
 onun kararları bu skill'in varsayılanlarının önüne geçer.

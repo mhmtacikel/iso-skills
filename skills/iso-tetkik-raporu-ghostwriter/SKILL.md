@@ -90,8 +90,8 @@ Teknik yöntem için Bölüm 5'i, soru listesi için Bölüm 6'yı, rapor için 
 Bölüm 9'daki listeyi **betikle** geç. Teslimde tetkikçiye üç liste ver:
 (1) hangi alanlar notlardan, hangileri klasör evrakından dolduruldu;
 (2) tetkikçinin onayına taslak olarak bırakılan cümleler; (3) boş kalan alanlar
-ve nedeni. Bağlı klasör varsa dosyaları oraya yaz (Cowork'te
-`mcp__cowork__present_files` ile sun; Claude Code'da dosya yollarını ver).
+ve nedeni. Bağlı klasör varsa dosyaları oraya yaz; dosyaları ortamın dosya sunma
+yeteneğiyle ver (bkz. `## Çalışma ortamı`).
 
 ## Yazım kuralı — tetkikçinin kalemi (sıfır yapay zekâ izi)
 
@@ -153,7 +153,7 @@ Yapay Zekâ / İş Sürekliliği blokları boş kalır.
 
 ## 5) Teknik yöntem — şablona zarar verme
 
-1. Önce `docx` skill'ini oku ve uygula; PDF okuma için `pdf` skill'i.
+1. DOCX düzenleme ve PDF okuma için ortamın yeteneğini kullan (bkz. `## Çalışma ortamı`).
 2. Düzenlemeden önce her dosyanın `_ORIJINAL` ekli yedeğini al.
 3. **Önce keşif:** her DOCX'in tüm tablolarını, satır/sütun sayılarını ve mevcut
    hücre metinlerini dök. Sütun başlıklarını çalışma anında doğrula, varsayma.
@@ -268,3 +268,8 @@ kurulu yazılmaz; görev birleştirme ve dış kaynak bu ölçekte normaldir.
 - [ ] `İ/I` doğru; edilgen geçmiş zaman tutarlı
 - [ ] Bir sayfa LibreOffice ile PDF'e çevrilip görsel kontrol edildi
 - [ ] Teslimde üç liste (kaynak, taslak, boş alan) verildi
+
+## Çalışma ortamı
+
+- **Dosya sunma:** Cowork'te `mcp__cowork__present_files` ile sun; Claude Code'da dosya yollarını ver; diğer ortamlarda yolları yaz.
+- **DOCX / PDF:** Claude Code ve Cowork'te `docx` skill'ini oku ve uygula, PDF okuma için `pdf` skill'ini kullan; skill yoksa ortamdaki DOCX/PDF yeteneğini kullan.

@@ -13,8 +13,9 @@ Kontroller (Agent Skills spesifikasyonu + Anthropic en iyi uygulamalari):
   - SKILL.md govdesi <= 500 satir
   - 100 satiri asan references dosyalarinda "## İçindekiler"
   - SKILL.md'de atif verilen references/scripts/assets dosyalari mevcut
-  - SKILL.md'de ajan-ozgu arac adlari (AskUserQuestion, device_, Agent() yalniz
-    "Çalışma ortamı" bolumu icinde gecebilir
+  - SKILL.md'de ajan-ozgu arac adlari (AskUserQuestion, device_, Agent(, mcp__)
+    yalniz "Çalışma ortamı" bolumu icinde gecebilir; references/*.md dosyalarinda
+    (calisma-ortami.md haric) hic gecemez
   - iso-*-dokuman-seti SKILL.md'lerinde kapi.py K1..K4 dordu de gecmeli
   - Python betikleri derleniyor; ortak motor ve referans kopyalari senkron
 """
@@ -32,7 +33,7 @@ import yaml
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IZINLI = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
-AJAN_ARACLARI = ("AskUserQuestion", "device_", "Agent(")
+AJAN_ARACLARI = ("AskUserQuestion", "device_", "Agent(", "mcp__")
 KAPILAR = ("K1", "K2", "K3", "K4")
 DOKUMAN_SETI_RE = re.compile(r"^iso-.+-dokuman-seti$")
 
@@ -151,6 +152,13 @@ def dogrula(d: str) -> list[str]:
     for r in glob.glob(os.path.join(d, "references", "*.md")):
         with open(r, encoding="utf-8") as rf:
             t = rf.read()
+        if os.path.basename(r) != "calisma-ortami.md":
+            for arac in AJAN_ARACLARI:
+                if arac in t:
+                    hatalar.append(
+                        f"{ad}: ajan-ozgu arac adi references/{os.path.basename(r)} "
+                        f"icinde geciyor (yalniz calisma-ortami.md'de olabilir): {arac}"
+                    )
         if len(t.split("\n")) > 100 and "## İçindekiler" not in t:
             hatalar.append(f"{ad}: icindekiler yok: {os.path.basename(r)}")
     for py in glob.glob(os.path.join(d, "scripts", "*.py")):

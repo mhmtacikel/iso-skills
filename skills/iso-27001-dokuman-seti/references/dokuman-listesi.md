@@ -121,29 +121,40 @@ Talimatlar sektöre göre değişir; kuruluşun gerçek işine karşılık gelmi
 
 ---
 
-## 04 — Formlar ve Listeler (Excel)
+## 04 — Formlar ve Listeler
 
-| Kod | Doküman | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
-|---|---|---|---|---|---|---|
-| BGYS-LS-01 | Varlık Envanteri | A.5.9 | İ | B→BGYS-FR-03 | ✓ | ✓ |
-| BGYS-LS-02 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-LS-03 | Yasal ve Sözleşmesel Yükümlülükler Matrisi | A.5.31 | M (KVKK, 5651, sektörel) | ✓ | ✓ | ✓ |
-| YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ |
-| BGYS-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | A.5.19 | İ | B→BGYS-FR-03 | ✓ | ✓ |
-| YS-LS-01 | İlgili Taraflar Analizi *(bkz. 00)* | 4.2 | İ | B→YS-EK-01 *(00'da sayıldı)* | ✓ *(00'da sayıldı)* | ✓ *(00'da sayıldı)* |
-| YS-FR-01 | Yetkinlik ve Eğitim Matrisi | **7.2 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-03 | **Risk Envanteri ve Risk İşleme Planı** | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-04 | Bilgi Güvenliği Hedefleri ve İzleme Tablosu | **6.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-05 | Erişim Talep ve Yetkilendirme Formu | A.5.18 | İ | B→YS-FR-01 | ✓ | ✓ |
-| YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | 9.2 | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-07 | İşe Giriş / Çıkış Güvenlik Kontrol Formu | A.6.5, A.5.11 | İ | B→YS-FR-01 | ✓ | ✓ |
-| BGYS-FR-08 | İş Sözleşmesi Bilgi Güvenliği Eki | A.6.2 | İ | B→BGYS-FR-09 | ✓ | ✓ |
-| BGYS-FR-09 | Gizlilik Taahhütnamesi (NDA) | A.6.6 | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
-| BGYS-FR-10 | Tedarikçi Güvenlik Sözleşme Eki | A.5.20 | İ | B→BGYS-FR-09 | ✓ | ✓ |
-| BGYS-FR-11 | Bilgi Güvenliği Olay Bildirim ve Kayıt Formu | A.6.8, A.5.25 | İ | B→YS-FR-04 | ✓ | ✓ |
-| YS-FR-04 | Düzeltici Faaliyet Formu / DÖF Takip | **10.2 Z** | Z | ✓ | ✓ | ✓ |
-| YS-FR-03 | Yönetimin Gözden Geçirmesi Toplantı Formu | **9.3 Z** | Z | ✓ | ✓ | ✓ |
-| BGYS-FR-14 | Değişiklik Talep ve Onay Formu | A.8.32 | İ | B→YS-FR-05 | ✓ | ✓ |
+Word formlar (`ys_docx.py`, boş alan ve imza bloklu) ile Excel kayıtlar/listeler
+(`kayitlar_27001.py` veya `ys_xlsx.py`) ayrı tablolarda verilir; `Format` sütunu
+plandaki Word/Excel dağılımının tek kaynağıdır.
+
+### 04a — Formlar (Word)
+
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| BGYS-FR-05 | Erişim Talep ve Yetkilendirme Formu | Word | A.5.18 | İ | B→YS-FR-01 | ✓ | ✓ |
+| BGYS-FR-07 | İşe Giriş / Çıkış Güvenlik Kontrol Formu | Word | A.6.5, A.5.11 | İ | B→YS-FR-01 | ✓ | ✓ |
+| BGYS-FR-08 | İş Sözleşmesi Bilgi Güvenliği Eki | Word | A.6.2 | İ | B→BGYS-FR-09 | ✓ | ✓ |
+| BGYS-FR-09 | Gizlilik Taahhütnamesi (NDA) | Word | A.6.6 | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
+| BGYS-FR-10 | Tedarikçi Güvenlik Sözleşme Eki | Word | A.5.20 | İ | B→BGYS-FR-09 | ✓ | ✓ |
+| BGYS-FR-11 | Bilgi Güvenliği Olay Bildirim ve Kayıt Formu | Word | A.6.8, A.5.25 | İ | B→YS-FR-04 | ✓ | ✓ |
+| YS-FR-03 | Yönetimin Gözden Geçirmesi Toplantı Formu | Word | **9.3 Z** | Z | ✓ | ✓ | ✓ |
+| BGYS-FR-14 | Değişiklik Talep ve Onay Formu | Word | A.8.32 | İ | B→YS-FR-05 | ✓ | ✓ |
+
+### 04b — Kayıtlar ve listeler (Excel)
+
+| Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
+|---|---|---|---|---|---|---|---|
+| BGYS-LS-01 | Varlık Envanteri | Excel | A.5.9 | İ | B→BGYS-FR-03 | ✓ | ✓ |
+| BGYS-LS-02 | **Uygulanabilirlik Bildirgesi (SoA)** | Excel | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
+| BGYS-LS-03 | Yasal ve Sözleşmesel Yükümlülükler Matrisi | Excel | A.5.31 | M (KVKK, 5651, sektörel) | ✓ | ✓ | ✓ |
+| YS-FR-05 | Doküman Ana Listesi | Excel | 7.5.3 | Z | ✓ | ✓ | ✓ |
+| BGYS-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | Excel | A.5.19 | İ | B→BGYS-FR-03 | ✓ | ✓ |
+| YS-LS-01 | İlgili Taraflar Analizi *(bkz. 00)* | Excel | 4.2 | İ | B→YS-EK-01 *(00'da sayıldı)* | ✓ *(00'da sayıldı)* | ✓ *(00'da sayıldı)* |
+| YS-FR-01 | Yetkinlik ve Eğitim Matrisi | Excel | **7.2 Z** | Z | ✓ | ✓ | ✓ |
+| BGYS-FR-03 | **Risk Envanteri ve Risk İşleme Planı** | Excel | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | ✓ | ✓ | ✓ |
+| BGYS-FR-04 | Bilgi Güvenliği Hedefleri ve İzleme Tablosu | Excel | **6.2, 9.1 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
+| YS-FR-04 | Düzeltici Faaliyet Formu / DÖF Takip | Excel | **10.2 Z** | Z | ✓ | ✓ | ✓ |
 
 ### SoA'nın zorunlu sütunları (6.1.3 d)
 
@@ -205,9 +216,9 @@ yalnız bir kez sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 10 | 11 | 21 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
-| KOBİ (`20–99`, regüle değil) | 37 | 21 | 58 | Yazılım geliştirme yoksa `BGYS-PR-20`/`BGYS-TL-04` düşer (56); `BGYS-PN-02` tek kalem sayılmıştır |
-| Kurumsal (`≥ 100` veya regüle) | 47 | 22 | 69 | `BGYS-PN-01`, `BGYS-FR-03` içinde sekme tutulursa 68 |
+| Mikro (`< 20`, regüle değil) | 12 | 9 | 21 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
+| KOBİ (`20–99`, regüle değil) | 45 | 13 | 58 | Yazılım geliştirme yoksa `BGYS-PR-20`/`BGYS-TL-04` düşer (56); `BGYS-PN-02` tek kalem sayılmıştır |
+| Kurumsal (`≥ 100` veya regüle) | 55 | 14 | 69 | `BGYS-PN-01`, `BGYS-FR-03` içinde sekme tutulursa 68 |
 
 Çelişki görürsen **tablolar esastır**. Mikro kademede azalma gereklilik silmekten
 değil *birleştirmeden* gelir: 22 prosedür 6'ya, 15 politika 2'ye iner; tüm `İ`

@@ -69,7 +69,6 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 │   ├── YS-PN-02 İletişim Planı (Mikro'da YS-EK-01 ile birleşir)
 │   ├── YS-PN-03 Yıllık İç Tetkik Programı (tek program, "hangi standart(lar)" sütunu)
 │   └── [standarda özgü planlar — süreklilik/tatbikat planı, risk işleme planı…]
-├── 06_Kayitlar_ORNEK/          ← yalnızca kullanıcı açıkça isterse (bkz. dokuman-mimarisi.md §3)
 ├── 07_Denetim_Hazirlik/
 │   ├── Birleşik Kanıt Matrisi (yol gösterici, kodsuz) (gereklilik → standart(lar) → doküman → kanıt → sorumlu)
 │   └── Öz Değerlendirme (yol gösterici, kodsuz) (ortak geçiş + her standardın kendine özgü geçişi)
@@ -77,7 +76,7 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 ```
 
 **Standart başına ayrı üst klasör açma.** `00_BGYS/`, `00_İSYS/` gibi bir yapı
-tam olarak önlemeye çalıştığımız şeyi yeniden yaratır: beş ayrı sistem görüntüsü.
+tam olarak önlemeye çalıştığımız şeyi yeniden yaratır: standart sayısı kadar ayrı sistem görüntüsü.
 Klasörler doküman **tipine** göre ayrılır (politika, prosedür, form…), standarda
 göre değil; standart ayrımı dosya önekinde ve `YS-FR-05`'in "ilgili standart"
 sütununda yaşar.
@@ -92,7 +91,7 @@ Kod | Doküman Adı | Format | Tip | İlgili Standart(lar) | İlgili Madde(ler) 
 
 "İlgili Standart(lar)" sütunu çoklu değer alabilir (örn. "27001, 22301, 42001")
 — bu, Katman 1 dokümanlarının çoklu standarda hizmet ettiğini tek satırda
-gösterir ve denetçiye "bu doküman beş kez değil bir kez yazıldı, kasıtlı"
+gösterir ve denetçiye "bu doküman standart başına ayrı ayrı değil bir kez yazıldı, kasıtlı"
 mesajını verir.
 
 ## Kanıt matrisi — birleşik format
@@ -104,4 +103,4 @@ Madde | Gereklilik (kısa) | İlgili Standart(lar) | Doküman Kodu | Kanıt Tür
 Katman 1 satırları tek satırda birden fazla standardı işaretler (✓27001 ✓22301
 ✓42001). Katman 3 satırları yalnızca kendi standardını işaretler. Bu matris
 `iso-*-dokuman-seti` skill'lerinin ayrı ayrı ürettiği kanıt matrislerinin yerine
-geçer — beşini yan yana koyma, tek matriste birleştir.
+geçer — kapsamdaki matrisleri yan yana koyma, tek matriste birleştir.

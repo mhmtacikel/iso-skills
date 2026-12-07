@@ -6,7 +6,7 @@ alt mevzuatıdır. Bu dosya iki şeyi verir: (1) dokümanlara gömülecek sayıs
 kuralların özet tablosu, (2) yasal şart listesinin nasıl kurulacağı.
 
 > **Güncellik kuralı:** Aşağıdaki değerler skill yazıldığı tarihte (Ekim 2026)
-> bilinen durumdur. Üretim sırasında `WebSearch`/Firecrawl ile mevzuat.gov.tr ve
+> bilinen durumdur. Üretim sırasında ortamın web arama/getirme yeteneğiyle (`references/calisma-ortami.md` §1) mevzuat.gov.tr ve
 > Resmî Gazete'den teyit et; teyit edilemeyen künyeyi `[TEYİT: RG tarih/sayı]`
 > olarak bırak. Uydurma Resmî Gazete tarihi/sayısı yazmak, yanlış yazmaktan daha
 > kötüdür — denetçi tek bir hatada tüm listeye güvenini kaybeder.
@@ -86,7 +86,7 @@ Mühendisi" gibi üç ayrı unvan görülür — denetçi bunu tutarsızlık ola
 
 ## 4. Yasal şart listesinin kurulması
 
-`kayitlar_45001.py yasal` çekirdek listeyi (yalnız ad, künyesiz) üretir. Sonra:
+`kayitlar_45001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --hangi yasal` çekirdek listeyi (yalnız ad, künyesiz) üretir. Sonra:
 
 1. Kuruluşun faaliyetine göre uygulanabilirliği işaretle; uygulanmayanı silme, "Hayır + gerekçe"
 2. Künyeyi mevzuat.gov.tr'den yaz (ilk yayın + son değişiklik)

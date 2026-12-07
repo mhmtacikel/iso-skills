@@ -32,7 +32,7 @@ Kurulum ve bakım: `README.md`.
 
 ## Ölçek kademeleri ve Z/M/İ bayrakları
 
-- İkili `tam / --sade` ayrımının yerini üç ölçek kademesi aldı: **Mikro** (<20 çalışan), **KOBİ** (20–100 çalışan) ve **Kurumsal / Regüle** (100+ çalışan veya BDDK/EPDK/BTK lisanslı, kritik altyapı, çok tehlikeli sınıf).
+- İkili `tam / --sade` ayrımının yerini üç ölçek kademesi aldı: **Mikro** (<20 çalışan), **KOBİ** (20–99 çalışan) ve **Kurumsal / Regüle** (100+ çalışan veya BDDK/EPDK/BTK lisanslı, kritik altyapı, çok tehlikeli sınıf).
 - Tüm `dokuman-listesi.md` tablolarına **Z** (standart zorunlu), **M** (mevzuat zorunlu) ve **İ** (iyi uygulama) bayrakları eklendi. Mikro ölçekte İ dokümanları birleştirilir veya üretilmez; üretilen her doküman tam firma özgüllüğüyle yazılır.
 
 ## Yükseltme

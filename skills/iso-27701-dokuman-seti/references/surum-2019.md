@@ -109,7 +109,7 @@ kodlanır.
 |---|---|---|---|---|---|---|---|
 | KVYS-PL-01 | Kişisel Veri Koruma / Gizlilik Politikası | Word | **5.3.2 Z** | Z | ✓ | ✓ | ✓ |
 | KVYS-PL-02 | Veri İşleyen Politikası *(işleyen rolü varsa)* | Word | 8.2 | İ | B→KVYS-PL-01 *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
-| KVYS-LS-02 | Kişisel Veri Saklama ve İmha Politikası | Word + Excel | 7.4.7–7.4.8 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
+| KVYS-PL-09 | Kişisel Veri Saklama ve İmha Politikası | Word | 7.4.7–7.4.8 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 
 BGYS'nin bilgi güvenliği politikası kişisel veri koruma taahhüdünü içerecek
 şekilde **revize edilmeli** (5.3.2) — ayrı politika yazmak yetmez, mevcut
@@ -141,6 +141,7 @@ yeniden yazma, kişisel veri boyutunu ekleyecek şekilde revize et.
 | Kod | Doküman | Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|
 | KVYS-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **7.2.8 / 8.2.6 Z** | Z | ✓ | ✓ | ✓ |
+| KVYS-LS-02 | **Saklama ve İmha Tablosu** (`KVYS-PL-09`'un veri tablosu) | 7.4.7–7.4.8 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
 | KVYS-LS-11 | **Uygulanabilirlik Bildirgesi (KVYS eki)** | 27001 6.1.3 d) uzantısı | Z | ✓ | ✓ | ✓ |
 | KVYS-LS-03 | KVKK / Mevzuat Uyum Matrisi | Madde 6 uygunluk | M (6698 KVKK) | ✓ | ✓ | ✓ |
 | KVYS-LS-04 | Yurt Dışı Aktarım Envanteri | 7.5.x / 8.5.x | M (KVKK m.9) | ✓ | ✓ | ✓ |
@@ -184,15 +185,15 @@ içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
 
 ## 3. Sayısal beklenti
 
-Aşağıdaki sayılar 2019 sürümündeki 39 tekil kodlu doküman satırı içindir (her iki
-rol kapsamda; `KVYS-LS-02` ve `KVYS-FR-03` çift formatlı olup tek kalem sayılmıştır;
+Aşağıdaki sayılar 2019 sürümündeki 40 tekil kodlu doküman satırı içindir (her iki
+rol kapsamda; `KVYS-FR-03` çift formatlı olup tek kalem sayılmıştır;
 `07 — Denetim hazırlık` yol göstericileri hariç):
 
 | Ölçek | Word | Excel | Toplam | Rol notu |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 17 | 8 | 25 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa; yalnız sorumlu ise 24, yalnız işleyen ise 22 |
-| KOBİ (`20–99`, regüle değil) | 26 | 12 | 38 | Koşullu belgeler (`KVYS-FR-09`, `KVYS-FR-10`) yoksa 36 |
-| Kurumsal (`≥ 100` veya regüle) | 27 | 12 | 39 | Her iki rol tam set |
+| Mikro (`< 20`, regüle değil) | 17 | 9 | 26 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa; yalnız sorumlu ise 25, yalnız işleyen ise 23 |
+| KOBİ (`20–99`, regüle değil) | 26 | 13 | 39 | Koşullu belgeler (`KVYS-FR-09`, `KVYS-FR-10`) yoksa 37 |
+| Kurumsal (`≥ 100` veya regüle) | 27 | 13 | 40 | Her iki rol tam set |
 
 BGYS ve ortak `YS-` dokümanları bu sayıya dahil değildir; 2019'da onlar zaten var
 kabul edilir. Var olmayan BGYS dokümanına atıf verme — 27001 seti yoksa kullanıcıya

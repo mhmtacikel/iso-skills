@@ -247,7 +247,7 @@ T+72 sa : Kurul bildirimi (gerekliyse) — bilgi eksikse aşamalı bildirim
 Sonra   : İlgili kişilere bildirim, kök neden analizi, DÖF
 ```
 
-**Karar verici ve yedeği isimle/unvanla tanımlı olmalı.** İhlal gece yarısı
+**Karar verici ve yedeği unvan/rol ile tanımlı olmalı** (kişi adı şablonda yazılmaz; isim sütunu `[DOLDURULACAK]` kalır). İhlal gece yarısı
 olur; o an kimin karar vereceği belli değilse 72 saat kaçar.
 
 İhlal kayıt defteri sütunları: `İhlal No | Tespit Tarihi/Saati | Öğrenme

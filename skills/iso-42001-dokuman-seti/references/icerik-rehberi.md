@@ -23,10 +23,10 @@ Her örneğin zayıf ve güçlü sürümü verilmiştir.
 > Bu yapay zekâ yönetim sistemi, ACME Sigorta A.Ş.'nin İstanbul Genel Müdürlük
 > lokasyonunda;
 >
-> - **geliştirici ve sağlayıcı** sıfatıyla ürettiği **hasar dosyası ön
+> - **YZ sağlayıcı ve YZ üreticisi** sıfatıyla ürettiği **hasar dosyası ön
 >   değerlendirme modeli** (YZS-001) ve **müşteri talep sınıflandırma modeli**
 >   (YZS-002),
-> - **kullanıcı** sıfatıyla işlettiği **üçüncü taraf büyük dil modeli tabanlı
+> - **YZ müşterisi** sıfatıyla işlettiği **üçüncü taraf büyük dil modeli tabanlı
 >   müşteri asistanı** (YZS-003)
 >
 > sistemlerinin tasarım, geliştirme, devreye alma, işletim ve emekliye ayırma
@@ -54,7 +54,7 @@ gereklilikleri arayacağını netleştirir.
 |---|---|
 | Sistem No / Adı | YZS-003 / Müşteri Asistanı (poliçe bilgilendirme sohbet botu) |
 | Sağlayıcı / Model tipi | [Sağlayıcı] · üçüncü taraf büyük dil modeli, RAG mimarisi ile poliçe dokümanlarına bağlı |
-| Kuruluşun rolü | Kullanıcı (model geliştirilmiyor; sistem entegrasyonu kuruluşa ait) |
+| Kuruluşun rolü | YZ müşterisi (model geliştirilmiyor; sistem entegrasyonu kuruluşa ait) |
 | Amaçlanan kullanım | Mevcut poliçe sahiplerinin teminat kapsamı, prim ve yenileme tarihi sorularının yanıtlanması |
 | **Yasak / amaç dışı kullanım** | Hasar kararı verme, teminat kapsamı dışı beyanı, tıbbi veya hukuki tavsiye, yeni poliçe satışı, fiyat taahhüdü |
 | Kullanıcı grubu | Poliçe sahipleri (web ve mobil) |

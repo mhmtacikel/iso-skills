@@ -13,7 +13,7 @@
 - 9. Ton kontrolü
 
 Bu dosya "nasıl yazılacağını" örnekle gösterir. Doküman iskeletleri
-`dokuman-mimarisi.md` §5'te; burada **metnin kendisi** var.
+`ideal-sablon.md` §3'te ve `scripts/iskeletler.json`'da; burada **metnin kendisi** var.
 
 Kural şu: her örneğin bir zayıf, bir güçlü sürümü verilmiştir. Zayıf sürümler
 gerçek denetimlerde bulgu almış kalıplardır — tanıyıp kaçınman için buradalar.

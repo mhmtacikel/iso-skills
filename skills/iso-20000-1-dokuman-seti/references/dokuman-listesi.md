@@ -69,7 +69,7 @@ gereği) birleştirilen `İ` başlıkları için çapa doküman olarak korunur.
 | HYYS-PR-02 | Hizmet Seviyesi Yönetimi Prosedürü | Word | **8.3.3** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-03 | Problem Yönetimi Prosedürü | Word | **8.6.3** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-04 | Değişiklik Yönetimi Prosedürü | Word | **8.5.1** | Z | ✓ | ✓ | ✓ |
-| HYYS-PR-05 | Sürüm ve Dağıtım Yönetimi Prosedürü | Word | **8.5.3** | Z | B→HYYS-PR-04 | ✓ | ✓ |
+| HYYS-PR-05 | Sürüm ve Dağıtım Yönetimi Prosedürü | Word | **8.5.3** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-06 | Kapasite Yönetimi Prosedürü | Word | **8.4.3** | Z | ✓ | ✓ | ✓ |
 | HYYS-PR-07 | Hizmet Erişilebilirliği Yönetimi Prosedürü | Word | 8.7.1 | İ | B→HYYS-PR-02 | B→HYYS-PR-02 | ✓ |
 | HYYS-PR-08 | Konfigürasyon Yönetimi Prosedürü | Word | **8.2.6** | Z | ✓ | ✓ | ✓ |
@@ -130,7 +130,7 @@ sütunlarını atlama** — 8.2.6'nın doğrulama gerekliliğinin tek kanıtıd�
 | HYYS-FR-09 | İyileştirme Kayıt Defteri (CSI Register) | Excel | 10.2 | İ | B→YS-FR-04 | ✓ | ✓ |
 | HYYS-FR-10 | Kapasite Planı ve Trend Tablosu | Excel | **8.4.3 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-FR-11 | Müşteri Memnuniyeti ve Şikâyet Kayıt Formu | Excel | 8.3.1, 9.3.2 | İ | B→HYYS-FR-02 | ✓ | ✓ |
-| HYYS-FR-12 | Sürüm ve Dağıtım Kayıt Defteri | Excel | **8.5.3 Z** | Z | B→HYYS-FR-05 | ✓ | ✓ |
+| HYYS-FR-12 | Sürüm ve Dağıtım Kayıt Defteri | Excel | **8.5.3 Z** | Z | ✓ | ✓ | ✓ |
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
 | HYYS-FR-14 | Hizmet Geçiş (Transition) Kontrol Listesi | Excel | **8.5.2 Z** | Z | ✓ | ✓ | ✓ |
 | HYYS-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** | Z | ✓ | ✓ | ✓ |
@@ -167,6 +167,6 @@ ve `HYYS-PN-02` çift formatlı olup tek kalem sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 18 | 15 | 33 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir) |
+| Mikro (`< 20`, regüle değil) | 19 | 16 | 35 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (`İ` başlıkları birleştirilir; Değişiklik 8.5.1 ve Sürüm 8.5.3 kayıtları Mikro'da da ayrı kalır) |
 | KOBİ (`20–99`, regüle değil) | 26 | 21 | 47 | 27001 belgesi varsa `HYYS-PL-03` atıfla karşılanır (46) |
 | Kurumsal (`≥ 100` veya regüle) | 30 | 22 | 52 | Tam set; 27001 varsa `HYYS-PL-03` atıfla karşılanır (51) |

@@ -252,7 +252,7 @@ Burada `AskUserQuestion` hala izinli.
     d_ok = _minimal_skill_olustur(tmp_path, "iso-deneme-dokuman-seti", gecerli_govde)
     assert dogrula.dogrula(str(d_ok)) == []
 
-    hatali_govde = gecerli_govde + "\nBurada `AskUserQuestion`, `device_read` ve `Agent(` disarida.\n"
+    hatali_govde = gecerli_govde + "\nBurada `AskUserQuestion`, `device_read`, `Agent(` ve `mcp__cowork__present_files` disarida.\n"
     (d_ok / "SKILL.md").write_text(
         "---\nname: iso-deneme-dokuman-seti\ndescription: \"Deneme.\"\n---\n\n" + hatali_govde,
         encoding="utf-8",
@@ -262,6 +262,17 @@ Burada `AskUserQuestion` hala izinli.
     assert "AskUserQuestion" in birlesik
     assert "device_" in birlesik
     assert "Agent(" in birlesik
+    assert "mcp__" in birlesik
+
+    # references/*.md: calisma-ortami.md disinda arac adi yasak
+    (d_ok / "references").mkdir()
+    (d_ok / "references" / "calisma-ortami.md").write_text("`mcp__x` serbest.\n", encoding="utf-8")
+    (d_ok / "references" / "baska.md").write_text("`mcp__x` yasak.\n", encoding="utf-8")
+    ref_hatalar = [h for h in dogrula.dogrula(str(d_ok)) if "references/" in h]
+    assert len(ref_hatalar) == 1 and "baska.md" in ref_hatalar[0]
+    (d_ok / "references" / "baska.md").unlink()
+    (d_ok / "references" / "calisma-ortami.md").unlink()
+    (d_ok / "references").rmdir()
 
     # ### seviyesindeki Çalışma ortamı bir sonraki ### veya ## ile kapanmali
     uc_seviye = """# Deneme

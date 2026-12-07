@@ -118,7 +118,7 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 ## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, politika ve irtibat kişisi/komite atamalarının üst yönetim onayı | KVYS-PL-00, KVYS-PL-01, YS-LS-02 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, politika ve irtibat kişisi/komite atamalarının üst yönetim onayı | KVYS-PL-00, KVYS-PL-01, YS-EK-01 | Genel Müdür | [DOLDURULACAK: tarih] |
 | Aşama 2 | Gerçek veri işleme envanteri, VERBİS uyumu, risk/etki kaydı, iç tetkik, YGG, farkındalık kayıtları | KVYS-LS-01, KVYS-FR-05, YS-FR-02, YS-FR-03 | KVYS Sorumlusu | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)

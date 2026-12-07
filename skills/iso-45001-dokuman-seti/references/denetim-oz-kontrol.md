@@ -120,7 +120,7 @@ Bağımsız denetim yöntemi için `references/denetci-rehberi.md`, alt ajansız
 
 ## 4. Doğrulanması gereken [ÖRNEK] satırlar ve karar maddeleri
 - [ÖRNEK etiketli satırların dosya bazında listesi]
-- Tahliye krokisi (`İSGYS-PN-01`), makine listesi (`İSGYS-TL-2xx`), mevcut ortak prosedür birleştirme kararları (varsa)
+- Tahliye krokisi (`İSGYS-PN-01`), makine listesi (`İSGYS-TL-201`, `-202`, …), mevcut ortak prosedür birleştirme kararları (varsa)
 
 ## 5. Birleştirilen veya üretilmeyen dokümanlar
 [Ölçek kademesine göre B-> hedefleri ve işyerinde bulunmayan tehlike/talimat gerekçeleri]

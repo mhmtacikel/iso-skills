@@ -63,7 +63,7 @@ sorumludur. İkisini tek kişiye vermek mümkün ama tanımın ayrı olması ger
 
 | Madde | Gereklilik | Doküman |
 |---|---|---|
-| 6.1 | Risk ve fırsatların belirlenmesi ve ele alınması | YS-PR-01 + HYYS-FR-03 |
+| 6.1 | Risk ve fırsatların belirlenmesi ve ele alınması | YS-PR-01 + HYYS-PN-01 |
 | 6.2 **Z** | Hizmet yönetimi hedefleri: ölçülebilir, izlenen, duyurulan, güncellenen; ne/kaynak/kim/ne zaman/nasıl değerlendirilecek | HYYS-FR-04 |
 | 6.3 | **Hizmet yönetim sisteminin planlanması** — HYYS'nin nasıl kurulacağı, kaynaklar, roller, süreç arayüzleri, zaman çizelgesi | HYYS-PN-01 **Hizmet Yönetim Planı** |
 

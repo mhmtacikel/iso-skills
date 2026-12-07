@@ -66,7 +66,7 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 
 ## 4. Kodlama ve Sürümleme Kuralı
 
-- **Biçim:** `[SİSTEM]-[TÜR]-[NO]` (ör. `YS-PR-01`, `BGYS-PR-03`). Sistem ön eki **2–5 büyük harf** (`[A-ZÇĞİÖŞÜ]{2,5}`) olmalıdır; aksi hâlde doğrulama ve tarama betikleri kodu atlayabilir. Ana prosedüre bağlı alt formlarda `[SİSTEM]-[TÜR]-[NO]-[ALT]` kullanılabilir (ör. `YS-FR-01-01`).
+- **Biçim:** `[SİSTEM]-[TÜR]-[NO]` (ör. `YS-PR-01`, `BGYS-PR-09`). Sistem ön eki **2–5 büyük harf** (`[A-ZÇĞİÖŞÜ]{2,5}`) olmalıdır; aksi hâlde doğrulama ve tarama betikleri kodu atlayabilir. Ana prosedüre bağlı alt formlarda `[SİSTEM]-[TÜR]-[NO]-[ALT]` kullanılabilir (ör. `YS-FR-01-01`).
 - **Ortak Annex SL ön eki (`YS-`):** Madde 4–10'daki doğrudan birleşen ortak yönetim sistemi dokümanları **tek standartlı kurulumda bile `YS-`** ön ekiyle başlar; ileride ikinci bir ISO standardı eklendiğinde yeniden kodlama gerekmez. `YS-` kapsamındaki ortak Annex SL dokümanları şunlardır:
   - Bağlam ve İlgili Taraflar (4.1–4.2, iklim değişikliği dahil)
   - El Kitabı / Kapsam (4.4)
@@ -100,13 +100,12 @@ Her kodlu dokümanın `Kimlik` nesnesinde (sözleşme JSON'undaki `kimlik` bloğ
 | Alan | Zorunluluk | Açıklama / Örnek Değer |
 |---|---|---|
 | `kurulus` | Zorunlu (`--profil` verilirse profilden gelir) | Tüzel kişi tam unvanı (`KuzeyBulut Yazılım Teknolojileri A.Ş.`) |
-| `kod` | Zorunlu (yol gösterici hariç) | `BGYS-PR-03` |
+| `kod` | Zorunlu (yol gösterici hariç) | `BGYS-PR-09` |
 | `ad` | Zorunlu | `Bilgi Güvenliği Olay Yönetimi` |
 | `tarih` | Zorunlu | Yayın/revizyon tarihi, `YYYY-AA-GG` |
 | `sistem` | Önerilen (boşsa koddan çözülür) | `BGYS`, `YS`, `İSGYS` vb. |
 | `standart` | Önerilen | `ISO/IEC 27001:2022` |
 | `revizyon` | Varsayılan `"00"` | `"00"`, `"01"` |
-| `yururluk` | İsteğe bağlı (boşsa `tarih`) | İlk yürürlük tarihi, `YYYY-AA-GG` |
 | `tur` | Varsayılan `"kodlu"` | `"kodlu"` veya `"yol_gosterici"` |
 | `durum` | Varsayılan `"Taslak"` | `"Taslak"`, `"Yürürlükte"` veya `"İptal"` |
 | `sahip_rol` | Önerilen (7.5.2) | Dokümandan sorumlu rol/unvan (`Bilgi Güvenliği Yöneticisi`) |

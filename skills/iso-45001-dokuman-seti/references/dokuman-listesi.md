@@ -127,7 +127,7 @@ Tipik katalog:
 | İSGYS-TL-13 | Araç Sürücüleri ve İşyeri İçi Trafik | Word | 8.1.2 (lojistik) | İ | – *(risk varsa B→İSGYS-TL-01)* | ✓ *(risk varsa)* | ✓ *(risk varsa)* |
 | İSGYS-TL-14 | Gece Vardiyasında Kaza ve Acil Durumda Yapılacaklar | Word | 8.2 (vardiyalı çalışma) | M (4857 m.69) | – *(vardiya varsa ✓)* | ✓ *(vardiya varsa)* | ✓ *(vardiya varsa)* |
 | İSGYS-TL-15 | Patlayıcı Ortam (toz/gaz) Çalışma Kuralları | Word | 8.1.2 (toz/gaz patlama riski) | M (Patlayıcı Ortam Yön.) | – *(risk varsa ✓)* | ✓ *(risk varsa)* | ✓ *(risk varsa)* |
-| İSGYS-TL-2xx | **Makine Güvenlik Talimatı — [makine adı]** *(makine başına)* | Word | 8.1.2 (üretim makinesi varsa) | İ | – *(makine varsa B→İSGYS-TL-01)* | ✓ *(makine varsa)* | ✓ *(makine varsa)* |
+| İSGYS-TL-201 | **Makine Güvenlik Talimatı — [makine adı]** *(makine başına `İSGYS-TL-201`, `-202`, … numaralandır)* | Word | 8.1.2 (üretim makinesi varsa) | İ | – *(makine varsa B→İSGYS-TL-01)* | ✓ *(makine varsa)* | ✓ *(makine varsa)* |
 
 Makine talimatları için tek bir **şablon** üret (çalıştırma öncesi kontroller,
 güvenli çalıştırma, tehlikeli bölgeler, koruyucular, temizlik/bakımda LOTO,
@@ -174,7 +174,7 @@ yasaklar, KKD, acil durdurma), makineleri kullanıcıdan liste olarak al ve yaln
 | İSGYS-FR-11 | Ziyaretçi İSG Bilgilendirme ve Taahhüt Formu | Word | 8.1.4, 7.4 | İ | B→İSGYS-TL-01 | B→İSGYS-TL-01 | ✓ |
 | İSGYS-FR-12 | İSG Kurulu Toplantı Tutanağı | Word | 5.4 | M (6331 m.22 — ≥50 çalışan) | – *(kurul varsa ✓)* | ✓ *(≥50 çalışan)* | ✓ |
 | YS-FR-03 | Yönetimin Gözden Geçirme Toplantı Tutanağı | Word | **9.3 Z** | Z | ✓ | ✓ | ✓ |
-| YS-FR-02 | İç Tetkik Raporu ve Bulgu Formu | Word | **9.2 Z** | Z | ✓ | ✓ | ✓ |
+| YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | **9.2 Z** | Z | ✓ | ✓ | ✓ |
 | İSGYS-FR-15 | Çalışmaktan Kaçınma Talep Formu (6331 m.13) | Word | 5.4 | M (6331 m.13) | ✓ | ✓ | ✓ |
 | İSGYS-FR-16 | İSG Kuralları Tebliğ Tutanağı / İhlal Tutanağı | Word | 7.3, 7.4 | İ | B→İSGYS-TL-01 | B→İSGYS-TL-01 | ✓ |
 | İSGYS-FR-17 | Destek Elemanı / Çalışan Temsilcisi Görevlendirme Yazısı | Word | 5.3, 8.2 | M (6331 m.20, Acil Dur. Yön.) | ✓ | ✓ | ✓ |
@@ -213,11 +213,11 @@ Ana Listesi'ne (`YS-FR-05`) girmez.
 
 Aşağıdaki sayılar yukarıdaki 77 tekil kodlu katalog satırındaki (61 çekirdek + 16
 risk odaklı talimat) `✓` işaretlerinin tam toplamıdır (`07 — Denetim Hazırlık`
-kodsuz yol göstericileri ve makine sayısına göre çoğaltılan ek `İSGYS-TL-2xx`
-dosyaları hariç; `YS-LS-01` yalnız bir kez sayılmıştır):
+kodsuz yol göstericileri ve makine sayısına göre çoğaltılan ek makine talimatları
+(`İSGYS-TL-201`, `-202`, …; ilki katalogda örnek satırdır, sayıya dahil edilmez) hariç; `YS-LS-01` yalnız bir kez sayılmıştır):
 
 | Ölçek | Word | Excel | Toplam | Not |
 |---|---|---|---|---|
-| Mikro (`< 20`, az/tehlikeli, regüle değil) | 23 | 12 | 35 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (3 taban talimat dahil); RD'ye göre `M` talimat/kimyasal eklenir |
-| KOBİ (`20–99`, az/tehlikeli, regüle değil) | 53 | 18 | 71 | 16 katalog talimatı dahil; kapsam dışı talimatlar ve `<50` çalışanda `İSGYS-FR-12` düşer (tipik ~60–65) |
-| Kurumsal (`≥ 100` veya regüle veya **Çok Tehlikeli**) | 59 | 18 | 77 | 16 katalog talimatı dahil; ek olarak üretim makinesi kadar `İSGYS-TL-2xx` |
+| Mikro (`< 20`, az/tehlikeli, regüle değil) | 22 | 13 | 35 | Yalnız `Z` + geçerli `M` + `YS-EK-01` çapa (3 taban talimat dahil); RD'ye göre `M` talimat/kimyasal eklenir |
+| KOBİ (`20–99`, az/tehlikeli, regüle değil) | 52 | 19 | 71 | 16 katalog talimatı dahil; kapsam dışı talimatlar ve `<50` çalışanda `İSGYS-FR-12` düşer (tipik ~60–65) |
+| Kurumsal (`≥ 100` veya regüle veya **Çok Tehlikeli**) | 58 | 19 | 77 | 16 katalog talimatı dahil; ek olarak üretim makinesi kadar `İSGYS-TL-2NN` (201, 202, …) |

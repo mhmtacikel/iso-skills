@@ -20,6 +20,15 @@ Bu skill koleksiyonu tek bir araca bağlı değildir. `SKILL.md` talimatları ar
 | **agy (Antigravity CLI)** | `search_web` aracı. Çevrimdışıysa kullanıcıdan bilgi iste veya OSINT'i `"atlandi"` kaydet. | `invoke_subagent` ile taze bağlamda denetçi (`"denetci": "alt-ajan"`). Kısıtlıysa `denetim_paketi.py` + ayrı oturum. | `write_file` / `edit_file` ile proje klasörüne doğrudan. | `run_command` ile Windows'ta `py`, Linux/macOS'ta `python3` (`scripts/*.py`). Komut izni yoksa komutu kullanıcıya ver. | Çoktan seçmeli kararlar için `ask_question`, açık uçlu soru ve K-1/K-2 onayları için metin. |
 | **Copilot CLI** | Etkinse yerleşik web/MCP arama aracı. Yoksa kullanıcıdan bilgi iste veya OSINT'i `"atlandi"` kaydet. | Destekleniyorsa alt ajan/görev aracı (`"denetci": "alt-ajan"`). Yoksa `denetim_paketi.py` + ayrı oturum (`"denetci": "ayri-oturum"`). | Proje klasöründe dosya yazma aracı veya yerel kabuk. | Yerel kabukta `python` / `py` ile `scripts/*.py`. | Terminalde doğrudan metinle; onay gelmeden sonraki faza geçilmez. |
 
+**Ortama özgü araç adları (yalnız bu dosyada geçer; diğer referanslar yeteneği adlandırır):**
+
+| Yetenek | Claude Code / Cowork | agy / Copilot CLI |
+|---|---|---|
+| Klasör erişimi isteme | Cowork'te `device_request_folder_access` | Kullanıcıdan klasör yolunu iste |
+| Zamanlanmış görev kurma | Cowork/Claude Code'da `create_trigger` | Kullanıcıya takvim/cron önerisini metin olarak ver |
+| Mevzuat teyidi için web arama/getirme | `WebSearch` / Firecrawl | agy'de `search_web`; yoksa kullanıcıdan künye iste |
+| Dosya sunma | Cowork'te `mcp__cowork__present_files`; Claude Code'da dosya yollarını ver | Dosya yollarını yaz |
+
 ## 2. Alt Ajansız Ortamda Bağımsız Denetim (Yedek Yol)
 
 Bulunduğun ortamda taze bağlamlı alt ajan başlatılamıyorsa (ör. claude.ai web veya kısıtlı CLI) K-4 kapısını atlama; aşağıdaki yedek yolu uygula:

@@ -1,6 +1,6 @@
 # v3 ölçüm özeti (2026-12-07)
 
-Ajan: Claude Code (`--model sonnet`), skill kaynağı: v3 (`v3-tasarim`). Matris: R17 (kota nedeniyle daraltıldı; P2 ve P3 ölçülmedi). Etiketler: `v3`, `v3b`, `v3c`.
+Ajan: Claude Code (`--model sonnet`), skill kaynağı: v3 (`v3-tasarim`). Matris: R17 (kota nedeniyle daraltıldı; P2 ve P3 ölçülmedi). Etiketler: `v3`, `v3b` (R26 öncesi iskelet) ve `v3c` (R26 sonrası, `c8ae40f`).
 
 ## Ölçüm matrisi (R17) ve tamamlanan koşumlar
 
@@ -54,7 +54,7 @@ Aşağıdaki koşumlar Claude'un 5 saatlik kullanım limitine (`429`) takılarak
 
 - **(a) 45001 `v3` koşumundaki 123 bloker = yarım koşum (skill hatası değil):** `v3/45001/P5/k1` koşumu formlar üretilmeden 5 saatlik kullanım limitiyle kesildi (60 kodlu doküman üretilmişti); üretilmemiş formlara yapılan atıflar nedeniyle 123 kırık referans blokeri göründü. Tekrarlanan ve tamamlanan `v3b/k1` koşumunda 77 kodlu doküman üretildi ve bloker **0** oldu.
 - **(b) 27001 P1 `v3/k2` izin reddi:** `evals/kos.py` içindeki `--allowedTools` listesi PowerShell çağrılarını ve `cd … &&` zincirlerini kapsamıyordu; reddedilen kabuk komutları tur ve kota kaybına yol açtı. `--allowedTools` listesi PowerShell ve yaygın kabuk kalıplarını kapsayacak biçimde genişletildi (izin atlama bayrağı kullanılmadan).
-- **(c) Başlık aynılığı `0,5` → `1,0` (R26):** İlk dört v3 koşumunda (`v3/k1`, `v3b/k1`, `v3c/k1`, `v3c/k2`) başlık aynılığının `0,5` çıkmasının kök nedeni prosedür (`PR`) iskeletinde `Tanımlar` bölümünün isteğe bağlı olmasıydı. R26 ile `Tanımlar` bölümü prosedürlerde zorunlu kılındı (commit `c8ae40f`); sonrasında koşulan `v3c/k1` ve `v3c/k2` tekrarlarında başlık aynılığı **1,0** oldu.
+- **(c) Başlık aynılığı `0,5` → `1,0` (R26):** Dört koşumdan R26 öncesi iskeletle koşulan ikisinde (`v3/k1`, `v3b/k1`) başlık aynılığının `0,5` çıkmasının kök nedeni prosedür (`PR`) iskeletinde `Tanımlar` bölümünün isteğe bağlı olmasıydı. R26 ile `Tanımlar` bölümü prosedürlerde zorunlu kılındı (commit `c8ae40f`); R26 sonrası koşulan diğer iki koşumda (`v3c/k1`, `v3c/k2`) başlık aynılığı **1,0** oldu.
 
 ## Kabul tablosu
 
