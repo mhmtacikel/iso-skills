@@ -200,6 +200,17 @@ Yeni bir skill; doküman seti skill'leri onu "kurulum/hafıza" adımı olarak ku
 | 2 | 6.7, 6.8; `iso-proje` skill'i, `hafiza.py`, `maskele.py`, OSINT protokolü; tetkik skill'ine tarafsızlık duvarı; v3.1.0 | Uçtan uca örnek proje (kurgusal firma) Claude Code'da başlar, agy'de devam eder; OSINT raporu kaynaklı ve güven dereceli; logo talep edilir; toplantı notu profile işlenir |
 | 3 | 6.10; paket mimarisi + 9001:2026; v4.0.0 | Yeni standart yalnız paket doldurarak eklenir; build çıktısı claude.ai limitlerine uyar |
 
+### 7.1 Faz 1'den Faz 2'ye devreden işler (2026-12-07, v3.0.0 sonrası)
+
+Faz 1, R17 bütçe kararıyla daraltılmış ölçüm matrisinde kabul edildi (`evals/sonuclar/v3/ozet.md`). Aşağıdakiler Faz 2'nin **ilk işleri** olarak, `iso-proje` çalışmasından önce ele alınır:
+
+1. **v3 ölçümünü düzeltmelerle tekrarla:** v3 ölçümü son inceleme düzeltmelerinden (W1/W2: tek kod dilbilgisi, logo fail-closed, K-2 kapsam, okunamayan dosya blokeri, `Tanımlar` zorunlu, kod yeniden adlandırmaları) **önce** alındı. 27001 P1 ×2, 27001 P4 ×1, 45001 P5 ×1 yeniden koşulur (`kos.py --limit-bekle`). Kabul Faz 1 ile aynı.
+2. **Ölçüm matrisini tamamla:** P2/P3 senaryoları (v3 şemasına güncellendi) ve 27001 dışındaki skill'ler için en az birer senaryo; mümkünse 3 koşum (Faz 1 kabulündeki asıl hedef).
+3. **Değerlendirme yalıtımı:** ölçüm ajanı geçici çalışma klasörü dışına (ör. `Temp/iso_eval_araclar`) yardımcı betik yazabiliyor; `kos.py` çalışma klasörünü kilitlesin veya dışarı yazılan dosyaları tespit edip `olc.json`'a işlesin.
+4. **Üreteç sadeleştirme:** 4 Excel üretecinde (`kayitlar_20000/22301/27701/42001.py`) `--sade` etkisiz; Mikro kademesi davranışı tanımlanıp uygulanır. Üreteç CLI'larına v3 metaveri bayrakları (`--sahip-rol`, `--saklama-suresi`, `--durum`) eklenir.
+5. **27001 Mikro `SADE_ESLEME`:** bazı Word formlarını (`BGYS-FR-05/07/11/14`) Excel kayıtlarına birleştiriyor; format açısından doğal ev sahibi dokümanlara taşınır, `dokuman-listesi.md` ile birlikte güncellenir.
+6. **Küçük kalıntılar (son inceleme, ertelenen):** `_ortak` örneklerinin `BGYS-` kodlu olması; 27701 `icerik-rehberi`/`ideal-sablon` örnek kodlarının kendi listesinde olmaması; entegre `YS-FR-02` ad farkı; `zincir` çıktısının kodlu üretilmesi; 42001 RACI'de `A` eksiği; `kvkk-eslesme` sütun sırası; `araclar/kod_gecir.py` `assets/*.json` kapsamı ve testi; 27701 `gecis` kitabının Bloker 11 etkileşimi.
+
 ## 8. Kararların sahipleri
 
 **Danışmanın kararları:** C yaklaşımı; platform bağımsızlığı; derinlik = firmaya özgüllük; OSINT, logo talebi, toplantı notları, proje hafızası, tek ideal şablon istekleri.
