@@ -31,6 +31,8 @@ SEMA_SURUM = "1"
 GECERLI_OLCEKLER = ("mikro", "kobi", "kurumsal")
 GECERLI_SABLON_MODLARI = ("karma", "birebir")
 GECERLI_OSINT_DURUMLARI = ("yok", "atlandi", "tamam")
+GECERLI_CEVRE_IZIN = ("Ek-1", "Ek-2", "Yok")
+GECERLI_CED = ("ÇED Olumlu", "ÇED Gerekli Değildir", "Yok")
 
 SISTEM_ONEK_DESENI = r"[A-ZÇĞİÖŞÜ]{2,5}"
 DOKUMAN_TURLERI = ("PL", "EK", "PR", "PN", "TL", "FR", "LS")
@@ -240,6 +242,22 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             if alan in firma and not isinstance(firma[alan], str):
                 hatalar.append(f"firma.{alan}: metin (str) olmalı")
 
+        if "cevre_izin_sinifi" in firma:
+            izin = firma["cevre_izin_sinifi"]
+            if not isinstance(izin, str):
+                hatalar.append("firma.cevre_izin_sinifi: metin (str) olmalı")
+            elif izin.strip() and izin.strip().replace(" ", "") not in GECERLI_CEVRE_IZIN:
+                hatalar.append("firma.cevre_izin_sinifi: '', 'Ek-1', 'Ek-2' veya 'Yok' olmalı")
+        if "ced_karari" in firma:
+            ced = firma["ced_karari"]
+            if not isinstance(ced, str):
+                hatalar.append("firma.ced_karari: metin (str) olmalı")
+            elif ced.strip() and ced.strip() not in GECERLI_CED:
+                hatalar.append("firma.ced_karari: '', 'ÇED Olumlu', 'ÇED Gerekli Değildir' veya 'Yok' olmalı")
+        if "atik_isleme_lisansi" in firma and not isinstance(firma["atik_isleme_lisansi"], bool):
+            hatalar.append("firma.atik_isleme_lisansi: mantıksal (bool) olmalı")
+
+
         if "calisan_sayisi" in firma:
             cs = firma["calisan_sayisi"]
             if not _tam_sayi_mi(cs):
@@ -419,11 +437,39 @@ def olcek_hesapla(p: dict[str, Any]) -> str:
     if not isinstance(tehlike, str):
         raise ValueError("firma.tehlike_sinifi: metin (str) olmalı")
 
-    if regule or _tr_lower(tehlike.strip()) == "çok tehlikeli" or calisan >= 100:
+    cevre = _cevre_kademesi(firma)
+
+    if regule or _tr_lower(tehlike.strip()) == "çok tehlikeli" or calisan >= 100 or cevre == "kurumsal":
         return "kurumsal"
-    if calisan >= 20:
+    if calisan >= 20 or cevre == "kobi":
         return "kobi"
     return "mikro"
+
+
+def _cevre_kademesi(firma: dict[str, Any]) -> str | None:
+    """ISO 14001 cevre risk alanlarindan asgari olcek kademesini doner.
+
+    - cevre_izin_sinifi "Ek-1" (Cevre Izin ve Lisans Yonetmeligi Ek-1 tesisi),
+      ced_karari "ÇED Olumlu" veya atik_isleme_lisansi true -> "kurumsal"
+    - cevre_izin_sinifi "Ek-2" veya ced_karari "ÇED Gerekli Değildir" -> en az "kobi"
+    Alanlar yoksa veya bossa None (diger standartlar etkilenmez).
+    """
+    izin = firma.get("cevre_izin_sinifi", "")
+    if not isinstance(izin, str):
+        raise ValueError("firma.cevre_izin_sinifi: metin (str) olmalı")
+    ced = firma.get("ced_karari", "")
+    if not isinstance(ced, str):
+        raise ValueError("firma.ced_karari: metin (str) olmalı")
+    lisans = firma.get("atik_isleme_lisansi", False)
+    if not isinstance(lisans, bool):
+        raise ValueError("firma.atik_isleme_lisansi: mantıksal (bool) olmalı")
+    izin_n = _tr_lower(izin.strip()).replace(" ", "")
+    ced_n = _tr_lower(ced.strip())
+    if izin_n in ("ek-1", "ek1") or ced_n == "çed olumlu" or lisans:
+        return "kurumsal"
+    if izin_n in ("ek-2", "ek2") or ced_n == "çed gerekli değildir":
+        return "kobi"
+    return None
 
 
 def sozluk_uret(p: dict[str, Any]) -> dict[str, Any]:

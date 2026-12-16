@@ -808,3 +808,23 @@ def test_uc_haneli_ve_alt_kodlu_belge_kodlari_taramada_taninir(tmp_path: Path):
     kirik = sonuc2["bloker"].get("6 Kirik dokuman kodu atfi", [])
     assert any("İSGYS-TL-202" in s for s in kirik)
     assert any("YS-TL-01-02" in s for s in kirik)
+
+
+def test_bloker_11_eski_14001_10002_10001_surumleri(tmp_path: Path):
+    _docx_yaz(tmp_path / "ÇYS-PR-03 Prosedur.docx", [
+        "ISO 14001:2004 gereğince çevre boyutları belirlenir.",
+        "Şikâyetler ISO 10002:2014 ve ISO 10001:2007 rehberine göre yönetilir.",
+    ])
+    sonuc = tt.tara(str(tmp_path), {})
+    metin = "\n".join(sonuc["bloker"].get("11 Eski surum/mulga atif", []))
+    for beklenen in ("14001:2004", "10002:2014", "10001:2007"):
+        assert beklenen in metin
+
+
+def test_bloker_11_guncel_14001_10002_surumleri_bloker_degil(tmp_path: Path):
+    _docx_yaz(tmp_path / "MMYS-PR-03 Prosedur.docx", [
+        "TS EN ISO 14001:2015 ve ISO 14001:2026 geçişi dikkate alınır.",
+        "ISO 10002:2018 ve ISO 10001:2018 kılavuzları uygulanır.",
+    ])
+    sonuc = tt.tara(str(tmp_path), {})
+    assert "11 Eski surum/mulga atif" not in sonuc["bloker"]

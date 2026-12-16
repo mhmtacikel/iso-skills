@@ -69,6 +69,9 @@ ESKI_SURUM_KALIPLARI = (
     ("27001:2013", re.compile(r"27001:2013")),
     ("OHSAS 18001", re.compile(r"\bOHSAS\s+18001\b", re.IGNORECASE)),
     ("9001:2008", re.compile(r"9001:2008")),
+    ("14001:2004", re.compile(r"14001\s*:\s*2004")),
+    ("10002:2014", re.compile(r"10002\s*:\s*(?:2004|2014)")),
+    ("10001:2007", re.compile(r"10001\s*:\s*2007")),
 )
 ESKI_EK_A_RE = re.compile(r"\bA\.1[0-8]\.\d(?:\.\d+)*")
 ESKI_27701_RE = re.compile(r"27701:2019")

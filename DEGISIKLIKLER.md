@@ -1,3 +1,25 @@
+# 3.1.0 değişiklikleri (2026-12-16)
+
+## Yeni skill'ler
+
+- **`iso-14001-dokuman-seti`**: TS EN ISO 14001:2015 (+ Amd 1:2024) Çevre Yönetim Sistemi doküman seti (`ÇYS-` ön eki). Türk çevre mevzuatı katmanı (Çevre Kanunu, ÇED, çevre izin/lisans, atık, emisyon, gürültü, su vb.; RG atıfları `[TEYİT]` işaretli), yaşam döngüsü bakışlı çevre boyutu analizi ve iki seçmeli önemlilik yöntemi (`--yontem puanlama` varsayılan, `--yontem filtre`). ISO 14001:2026 geçişi `references/gecis-2026.md` altında: 2026 metni yalnız ikincil kaynaklardan özetlendi, TS metniyle teyit edilmeden madde atfı yapılmaz. `kayitlar_14001.py` 18 kayıt üretir; standart sürümü profilden (`--surum`) okunur.
+- **`iso-10002-dokuman-seti`**: ISO 10002:2018 Müşteri Memnuniyeti Yönetim Sistemi / şikâyet yönetimi doküman seti (`MMYS-` ön eki); ISO 10001:2018 davranış kodu isteğe bağlı modül. Tüketici mevzuatı + KVKK çekirdeği ve düzenlenmiş sektör katmanı (sektörel süreler `[TEYİT]`). `kayitlar_10002.py`: formüllü şikâyet kaydı (öncelik, WORKDAY tabanlı hedef bildirim/yanıt tarihi, SLA durumu; kişisel veri sütunu yok), kanal, yetki/eskalasyon, yasal yükümlülük, risk-fırsat, KPI, memnuniyet ve ortak kayıtlar; `MMYS-LS-08` davranış kodu izleme yalnız `--kod-modulu` ya da profilde `iso-10001` varsa üretilir.
+
+## Motor ve ortak referanslar
+
+- `hafiza.py`: isteğe bağlı `firma.cevre_izin_sinifi` (ÇİL Ek-1/Ek-2), `firma.ced_karari` ve `firma.atik_isleme_lisansi` alanları; ölçek hesabına çevre alt sınırı: Ek-1, ÇED Olumlu veya atık işleme lisansı → `kurumsal`; Ek-2 veya "ÇED Gerekli Değildir" → en az `kobi`. Yalnız tehlikeli atık üreticisi olmak otomatik `kurumsal` yapmaz (çok yaygın olduğu için bilinçli olarak dışarıda bırakıldı).
+- `tutarlilik_tarama.py`: Bloker 11'e eski sürüm kalıpları ISO 14001:2004, ISO 10002:2004/2014 ve ISO 10001:2007 eklendi.
+- `ideal-sablon.md` ve `olcek-ve-bayraklar.md`: `ÇYS` / `MMYS` ön ekleri ve 14001 çevre alt sınırı.
+- `MOTOR_SURUM` 3.1.0.
+
+## Entegre YS
+
+- `iso-entegre-yonetim-sistemi` 14001 (ÇYS) ve 10002 (MMYS) standartlarını tanır: kapsam görüşme soruları, Annex SL çekirdek haritası (6.1/6.2 ve Katman 3), kod/klasör şeması ve ghost-writer tutarlılık rehberi güncellendi. 10002'nin Annex SL yapısında olmadığı ve eşleme tablosu belirtildi. `iso-tetkik-raporu-ghostwriter` kapsamı değişmedi.
+
+## Testler
+
+- `test_hafiza.py`: çevre alt sınırı ve geçersiz değer testleri; `test_tarama.py`: yeni eski-sürüm blokerleri; `test_kayitlar.py`: 14001 ve 10002 üreteçleri (yöntem seçimi, profilden sürüm, mikro sade dışı, davranış kodu modülü, şikâyet formülleri) ve tam çıktı taraması.
+
 # 3.0.0 değişiklikleri (2026-12-06)
 
 Kurulum ve bakım: `README.md`.

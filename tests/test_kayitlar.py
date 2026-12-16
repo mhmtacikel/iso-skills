@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Excel kimlik seridi (ys_xlsx.py) ve 6 kayit ureteci (--profil / --sade) testleri."""
+"""Excel kimlik seridi (ys_xlsx.py) ve 8 kayit ureteci (--profil / --sade) testleri."""
 from __future__ import annotations
 
 import importlib.util
@@ -27,6 +27,8 @@ URETECLER = [
     ("iso-27701-dokuman-seti", "kayitlar_27701.py", "envanter"),
     ("iso-42001-dokuman-seti", "kayitlar_42001.py", "envanter"),
     ("iso-45001-dokuman-seti", "kayitlar_45001.py", "risk"),
+    ("iso-14001-dokuman-seti", "kayitlar_14001.py", "boyut"),
+    ("iso-10002-dokuman-seti", "kayitlar_10002.py", "sikayet"),
 ]
 
 
@@ -97,6 +99,15 @@ def _bilgi_alanlari(xlsx_yol: Path) -> tuple[str | None, dict[str, str]]:
             deger = ws.cell(r, 3).value
             alanlar[str(etiket)] = "" if deger is None else str(deger)
         return kurulus, alanlar
+    finally:
+        wb.close()
+
+
+def _bilgi_standart(xlsx_yol: Path) -> str:
+    """Bilgi sayfasında standart etiketi B4'e yazılır."""
+    wb = load_workbook(str(xlsx_yol), data_only=True)
+    try:
+        return str(wb["Bilgi"]["B4"].value or "")
     finally:
         wb.close()
 
@@ -373,7 +384,7 @@ def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
 
 # ------------------------- W1: motor surumu, 22301 İSYS-, 6 uretec x tarama
 def test_ys_xlsx_motor_surum_v3():
-    assert ys_xlsx.MOTOR_SURUM == "3.0.0"
+    assert ys_xlsx.MOTOR_SURUM == "3.1.0"
 
 
 def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):
@@ -395,6 +406,8 @@ TUM_URETEC_TARAMA = [
     ("iso-27001-dokuman-seti", "kayitlar_27001.py", "iso-27001", "2022", False),
     ("iso-27701-dokuman-seti", "kayitlar_27701.py", "iso-27701", "2025", False),
     ("iso-42001-dokuman-seti", "kayitlar_42001.py", "iso-42001", "2023", False),
+    ("iso-14001-dokuman-seti", "kayitlar_14001.py", "iso-14001", "2015", True),
+    ("iso-10002-dokuman-seti", "kayitlar_10002.py", "iso-10002", "2018", True),
 ]
 
 
@@ -475,3 +488,110 @@ def test_alti_uretec_tam_cikti_taramada_sifir_bloker(
 
     sonuc_tam = tt.tara(str(cikti), sozluk)
     assert sonuc_tam["bloker"] == {}, f"{dosya} eslesik dokumanlarla bile bloker verdi: {sonuc_tam['bloker']}"
+
+
+# ------------------------------------------ 3.1.0: 14001 ve 10002 üreteçleri
+def _formul_hucreleri(xlsx_yol: Path, sayfa: str, baslik: str) -> list[str]:
+    wb = load_workbook(str(xlsx_yol))
+    try:
+        ws = wb[sayfa]
+        idx = {c.value: c.column for c in ws[1]}
+        return [str(ws.cell(r, idx[baslik]).value or "") for r in range(2, 6)]
+    finally:
+        wb.close()
+
+
+def test_kayitlar_14001_puanlama_ve_filtre_yontemi(tmp_path: Path):
+    betik = _betik_yolu("iso-14001-dokuman-seti", "kayitlar_14001.py")
+    for yontem in ("puanlama", "filtre"):
+        cikti = tmp_path / yontem
+        r = _calistir(betik, "--kurulus", "ÖRNEK Metal A.Ş.", "--cikti", str(cikti),
+                      "--yontem", yontem, "--hangi", "boyut")
+        assert r.returncode == 0, r.stderr
+        xlsx = next(cikti.glob("ÇYS-LS-01 *.xlsx"))
+        wb = load_workbook(str(xlsx))
+        try:
+            ws = wb["Çevre Boyutları"]
+            basliklar = [c.value for c in ws[1]]
+        finally:
+            wb.close()
+        hucreler = _formul_hucreleri(xlsx, "Çevre Boyutları", "Önemli mi?")
+        if yontem == "puanlama":
+            assert "Skor" in basliklar
+            # "" >= 24 Excel'de TRUE döner; N() koruması şart
+            assert all("N(" in h and ">=24" in h for h in hucreler)
+        else:
+            assert "S1 Yasal sınır / izin şartı var mı?" in basliklar
+            assert all("COUNTIF(" in h for h in hucreler)
+
+
+def test_kayitlar_14001_surum_profilden_okunur(tmp_path: Path):
+    betik = _betik_yolu("iso-14001-dokuman-seti", "kayitlar_14001.py")
+    profil = _profil_yaz(tmp_path / "p.json", standart="iso-14001", surum="2026")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--profil", str(profil), "--cikti", str(cikti), "--hangi", "yasal")
+    assert r.returncode == 0, r.stderr
+    assert "14001:2026" in _bilgi_standart(next(cikti.glob("*.xlsx")))
+
+
+def test_kayitlar_14001_mikro_sade_disi(tmp_path: Path):
+    betik = _betik_yolu("iso-14001-dokuman-seti", "kayitlar_14001.py")
+    mikro = _profil_yaz(tmp_path / "m.json", calisan_sayisi=8, standart="iso-14001", surum="2015")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--profil", str(mikro), "--cikti", str(cikti),
+                  "--hangi", "boyut,degisiklik,tedarikci")
+    assert r.returncode == 0, r.stderr
+    adlar = {p.name for p in cikti.glob("*.xlsx")}
+    assert any(a.startswith("ÇYS-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("ÇYS-LS-10 ", "ÇYS-LS-12 ")) for a in adlar)
+
+
+def test_kayitlar_10002_kod_modulu_yalniz_secilince(tmp_path: Path):
+    betik = _betik_yolu("iso-10002-dokuman-seti", "kayitlar_10002.py")
+    profil = _profil_yaz(tmp_path / "p.json", standart="iso-10002", surum="2018")
+
+    varsayilan = tmp_path / "varsayilan"
+    r = _calistir(betik, "--profil", str(profil), "--cikti", str(varsayilan))
+    assert r.returncode == 0, r.stderr
+    assert not any(p.name.startswith("MMYS-LS-08 ") for p in varsayilan.glob("*.xlsx"))
+
+    p = hafiza.profil_oku(str(profil))
+    p["standartlar"].append({"kod": "iso-10001", "surum": "2018", "durum": "planlandi"})
+    hafiza.profil_yaz(profil, p)
+    modul = tmp_path / "modul"
+    r = _calistir(betik, "--profil", str(profil), "--cikti", str(modul))
+    assert r.returncode == 0, r.stderr
+    kod_dosyasi = next(modul.glob("MMYS-LS-08 *.xlsx"))
+    assert "10001:2018" in _bilgi_standart(kod_dosyasi)
+
+
+def test_kayitlar_10002_mikro_sade_disi(tmp_path: Path):
+    betik = _betik_yolu("iso-10002-dokuman-seti", "kayitlar_10002.py")
+    mikro = _profil_yaz(tmp_path / "m.json", calisan_sayisi=8, standart="iso-10002", surum="2018")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--profil", str(mikro), "--cikti", str(cikti), "--hangi", "sikayet,kanal,yetki")
+    assert r.returncode == 0, r.stderr
+    adlar = {p.name for p in cikti.glob("*.xlsx")}
+    assert any(a.startswith("MMYS-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("MMYS-LS-02 ", "MMYS-LS-03 ")) for a in adlar)
+
+
+def test_kayitlar_10002_sikayet_listesi_kisisel_veri_sutunu_yok_ve_formullu(tmp_path: Path):
+    betik = _betik_yolu("iso-10002-dokuman-seti", "kayitlar_10002.py")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--kurulus", "ÖRNEK Perakende A.Ş.", "--cikti", str(cikti), "--hangi", "sikayet")
+    assert r.returncode == 0, r.stderr
+    xlsx = next(cikti.glob("MMYS-LS-01 *.xlsx"))
+    wb = load_workbook(str(xlsx))
+    try:
+        assert {"Şikâyetler", "Öncelik Kuralları"} <= set(wb.sheetnames)
+        basliklar = " ".join(str(c.value) for c in wb["Şikâyetler"][1]).lower()
+        for yasak in ("ad soyad", "ad-soyad", "tckn", "telefon", "e-posta", "adres"):
+            assert yasak not in basliklar
+        kurallar = [[c.value for c in satir] for satir in wb["Öncelik Kuralları"].iter_rows(min_row=2, max_row=5)]
+        assert [s[0] for s in kurallar] == ["Acil", "Yüksek", "Orta", "Düşük"]
+    finally:
+        wb.close()
+    for baslik, parca in (("Öncelik", '"Acil"'), ("Hedef Yanıt Tarihi", "WORKDAY("),
+                          ("Süre Durumu", "Yasal Süre Aşıldı"), ("Yanıt Süresi (iş günü)", "NETWORKDAYS(")):
+        assert all(parca in h for h in _formul_hucreleri(xlsx, "Şikâyetler", baslik)), baslik

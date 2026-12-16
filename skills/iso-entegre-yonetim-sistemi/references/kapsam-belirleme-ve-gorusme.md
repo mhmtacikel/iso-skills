@@ -20,8 +20,10 @@ Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten her sk
 - `iso-27701-dokuman-seti` → ISO/IEC 27701 — Kişisel Veri (KVYS)
 - `iso-42001-dokuman-seti` → ISO/IEC 42001 — Yapay Zekâ (YZYS)
 - `iso-45001-dokuman-seti` → ISO 45001 — İş Sağlığı ve Güvenliği (İSGYS)
+- `iso-14001-dokuman-seti` → ISO 14001 — Çevre (ÇYS)
+- `iso-10002-dokuman-seti` → ISO 10002 — Müşteri Memnuniyeti ve Şikâyet Yönetimi (MMYS; ISO 10001 davranış kodu modülü dahil)
 
-Bulunduğun ortamda etkileşimli soru sorma aracı varsa çoklu seçimle sor; yoksa tek mesajda numaralı liste sun. Kullanıcı listede olmayan bir standart isterse (ISO 9001, 14001 gibi) dürüstçe söyle: o standardın doküman listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL metodolojisiyle yalnızca doğrulanmamış bir Madde 4–10 iskeleti kurulabileceğini belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
+Bulunduğun ortamda etkileşimli soru sorma aracı varsa çoklu seçimle sor; yoksa tek mesajda numaralı liste sun. Kullanıcı listede olmayan bir standart isterse (ISO 9001 gibi) dürüstçe söyle: o standardın doküman listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL metodolojisiyle yalnızca doğrulanmamış bir Madde 4–10 iskeleti kurulabileceğini belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
 
 ## Adım 2 — Ortak açılış soruları ve K1 kurumsal kimlik (bir kez sor)
 
@@ -53,6 +55,8 @@ Yalnız kapsama alınan standartların ek sorularını sor, kapsam dışındakil
 - **27701 (KVYS):** Hedef sürüm (2019 eklenti / 2025 bağımsız / geçiş), veri sorumlusu/işleyen rolü, özel nitelikli veri, yurt dışı aktarım ve mevcut VERBİS/envanter durumu?
 - **42001 (YZYS):** 42001 YZ rolü (`sağlayıcı/üretici/müşteri/ortak`), somut YZ sistem listesi, kişi etkisi, karar özerkliği, AB bağlantısı ve `ai-governance-legal` eklenti durumu?
 - **45001 (İSGYS):** 6331 tehlike sınıfı (Az Tehlikeli / Tehlikeli / Çok Tehlikeli), OSGB/İSG profesyonelleri, tercih edilen risk değerlendirme yöntemi (`l-matris` [5×5] / `fine-kinney`), yüksek riskli iş izni faaliyetleri ve çalışan temsilcisi/kurul yapısı (Madde 5.4)?
+- **14001 (ÇYS):** Çevre izni sınıfı (Ek-1 / Ek-2 / kapsam dışı), ÇED kararı, atık işleme lisansı, çevre profili (baca, atıksu/arıtma, tehlikeli atık, kimyasal, soğutucu gaz, sıfır atık), önemlilik yöntemi (`puanlama` / `filtre`) ve hedef sürüm (2015 + Amd 1:2024 / 2026)?
+- **10002 (MMYS):** Şikâyetçi grupları (tüketici / kurumsal / bayi / vatandaş), şikâyet kanalları ve CRM, düzenlenmiş sektör ve düzenleyici kurum, mevcut yanıt süreleri ve tazmin yetkileri, şikâyet yönetim temsilcisi unvanı ve ISO 10001 davranış kodu modülü isteniyor mu?
 
 ## Soru sırası ve baskı yönetimi (K1/K2)
 

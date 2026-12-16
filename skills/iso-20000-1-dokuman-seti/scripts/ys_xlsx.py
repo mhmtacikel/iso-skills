@@ -31,7 +31,7 @@ Kullanim:
 
 from __future__ import annotations
 
-MOTOR_SURUM = "3.0.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "3.1.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 
 import re as _re
 

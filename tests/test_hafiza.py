@@ -563,3 +563,37 @@ def test_proje_koku_ve_profil_yolu_coz(tmp_path: Path, monkeypatch):
     assert profil_yolu_coz(None, proje) is None
     assert profil_yolu_coz("   ", proje) is None
     assert hafiza.DOKUMAN_TURLERI == ("PL", "EK", "PR", "PN", "TL", "FR", "LS")
+
+
+# ------------------------------- 3.1.0: ISO 14001 çevre alt sınırı (olcek)
+@pytest.mark.parametrize(
+    ("alanlar", "calisan", "beklenen"),
+    [
+        ({"cevre_izin_sinifi": "Ek-1"}, 5, "kurumsal"),
+        ({"ced_karari": "ÇED Olumlu"}, 5, "kurumsal"),
+        ({"atik_isleme_lisansi": True}, 5, "kurumsal"),
+        ({"cevre_izin_sinifi": "Ek-2"}, 5, "kobi"),
+        ({"ced_karari": "ÇED Gerekli Değildir"}, 5, "kobi"),
+        ({"cevre_izin_sinifi": "Ek-2"}, 150, "kurumsal"),
+        ({"cevre_izin_sinifi": "Yok", "ced_karari": "Yok", "atik_isleme_lisansi": False}, 5, "mikro"),
+        ({"cevre_izin_sinifi": ""}, 5, "mikro"),
+    ],
+)
+def test_olcek_cevre_alt_siniri(alanlar: dict, calisan: int, beklenen: str):
+    p = _temel_profil(calisan_sayisi=calisan)
+    p["firma"].update(alanlar)
+    assert profil_dogrula(p) == []
+    assert olcek_hesapla(p) == beklenen
+
+
+def test_cevre_alanlari_gecersiz_deger_reddedilir():
+    p = _temel_profil()
+    p["firma"]["cevre_izin_sinifi"] = "Ek-3"
+    p["firma"]["ced_karari"] = "Olumlu"
+    p["firma"]["atik_isleme_lisansi"] = "evet"
+    hatalar = "\n".join(profil_dogrula(p))
+    assert "cevre_izin_sinifi" in hatalar
+    assert "ced_karari" in hatalar
+    assert "atik_isleme_lisansi" in hatalar
+    with pytest.raises(ValueError):
+        olcek_hesapla(p)

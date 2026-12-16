@@ -2,7 +2,7 @@
 name: iso-22301-dokuman-seti
 description: "Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde; ISO 22301:2019 (TS EN ISO 22301) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "3.0.0"
+  surum: "3.1.0"
 ---
 
 # ISO 22301:2019 İş Sürekliliği Doküman Seti Üretimi
