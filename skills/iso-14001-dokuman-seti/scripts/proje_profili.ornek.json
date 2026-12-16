@@ -1,0 +1,104 @@
+{
+  "sema_surum": "1",
+  "firma": {
+    "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
+    "kisa_ad": "KuzeyBulut",
+    "nace": "62.01",
+    "tehlike_sinifi": "Az Tehlikeli",
+    "calisan_sayisi": 16,
+    "lokasyonlar": [
+      "İstanbul Ataşehir Merkez Ofis",
+      "Uzaktan Çalışma Ortamı"
+    ],
+    "regule": false,
+    "regule_aciklama": ""
+  },
+  "olcek": null,
+  "standartlar": [
+    {
+      "kod": "iso-27001",
+      "surum": "2022",
+      "durum": "planlandi"
+    }
+  ],
+  "kapsam": {
+    "metin": "KuzeyBulut Yazılım Teknolojileri A.Ş. tarafından bulut tabanlı kurumsal görev ve iş akışı SaaS platformunun yazılım geliştirme, barındırma, destek ve bilgi teknolojileri operasyon süreçleri (İstanbul Ataşehir Merkez Ofis ve uzaktan çalışma ortamları dahil).",
+    "onay_tarihi": "2026-12-05"
+  },
+  "kurumsal_kimlik": {
+    "logo": "00_HAFIZA/logo.png",
+    "logo_yok_onayi": false,
+    "sablon": null,
+    "sablon_modu": "karma"
+  },
+  "roller": [
+    {
+      "unvan": "Genel Müdür",
+      "sorumluluk": "Yönetim sistemi liderliği, politika onayı, kaynak tahsisi ve yönetim gözden geçirmesi."
+    },
+    {
+      "unvan": "Teknoloji Direktörü",
+      "sorumluluk": "Bulut altyapısı, yazılım geliştirme yaşam döngüsü ve teknik güvenlik mimarisi yönetimi."
+    },
+    {
+      "unvan": "Bilgi Güvenliği Yöneticisi",
+      "sorumluluk": "BGYS koordinasyonu, risk değerlendirme, iç tetkik planlama ve uygunsuzluk takibi."
+    },
+    {
+      "unvan": "Sistem Yöneticisi",
+      "sorumluluk": "Sunucu, kimlik erişim, yedekleme, yama ve günlük izleme operasyonları."
+    },
+    {
+      "unvan": "İnsan Kaynakları Sorumlusu",
+      "sorumluluk": "İşe alım/ayrılış güvenlik kontrolleri, farkındalık eğitimleri ve yetkinlik kayıtları."
+    }
+  ],
+  "sistemler": [
+    {
+      "ad": "AWS Frankfurt Bulut Altyapısı",
+      "tur": "bulut_altyapi"
+    },
+    {
+      "ad": "GitHub Enterprise",
+      "tur": "kaynak_kod"
+    },
+    {
+      "ad": "Google Workspace",
+      "tur": "eposta_dokuman"
+    },
+    {
+      "ad": "Jira ve Confluence",
+      "tur": "is_takip_bilgi_bankasi"
+    }
+  ],
+  "dokumanlar": [
+    {
+      "kod": "BGYS-PL-01",
+      "ad": "Bilgi Güvenliği Politikası",
+      "tur": "politika",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "BGYS-PR-01",
+      "ad": "Doküman ve Kayıt Kontrol Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "BGYS-PR-02",
+      "ad": "Risk Değerlendirme ve İşleme Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    }
+  ],
+  "onaylar": {
+    "plan": "2026-12-05"
+  },
+  "osint": {
+    "durum": "tamam",
+    "rapor": "00_HAFIZA/osint_raporu.md"
+  }
+}

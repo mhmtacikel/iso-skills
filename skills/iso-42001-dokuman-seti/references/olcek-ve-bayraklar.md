@@ -18,7 +18,9 @@ Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden b
 |---|---|---|
 | `mikro` | `calisan_sayisi < 20` **ve** `regule == false` **ve** `tehlike_sinifi != "Çok Tehlikeli"` | Yalnız `Z` ve geçerli `M` içerik/kayıtları; `İ` dokümanları birleştirilir veya üretilmez; listede Mikro hücresi `B→` olan `Z`/`M` belgeler ev sahibi dokümana birleştirilebilir (§3 madde 4). Kayıt üreteçlerinde (`kayitlar_<std>.py`) sade kip otomatik açılır. |
 | `kobi` | `20 <= calisan_sayisi <= 99` **ve** `regule == false` **ve** `tehlike_sinifi != "Çok Tehlikeli"` | Tüm `Z` ve geçerli `M` dokümanları; firmanın fiili süreçlerine karşılık gelen `İ` dokümanları seçilerek eklenir. |
-| `kurumsal` | `calisan_sayisi >= 100` **VEYA** `regule == true` (BDDK, EPDK, BTK lisanslı, kritik altyapı vb.) **VEYA** `tehlike_sinifi == "Çok Tehlikeli"` | Tam set: `Z`, geçerli `M` ve operasyonla ilgili tüm `İ` dokümanları ayrı kontrollü doküman olarak planlanır. |
+| `kurumsal` | `calisan_sayisi >= 100` **VEYA** `regule == true` (BDDK, EPDK, BTK lisanslı, kritik altyapı vb.) **VEYA** `tehlike_sinifi == "Çok Tehlikeli"` **VEYA** (14001) `cevre_izin_sinifi == "Ek-1"`, `ced_karari == "ÇED Olumlu"` ya da `atik_isleme_lisansi == true` | Tam set: `Z`, geçerli `M` ve operasyonla ilgili tüm `İ` dokümanları ayrı kontrollü doküman olarak planlanır. |
+
+**Çevre alt sınırı (ISO 14001):** `firma.cevre_izin_sinifi` (`"Ek-1"` / `"Ek-2"` / `"Yok"` / `""`), `firma.ced_karari` (`"ÇED Olumlu"` / `"ÇED Gerekli Değildir"` / `"Yok"` / `""`) ve `firma.atik_isleme_lisansi` (`bool`) isteğe bağlı alanlardır. Ek-1 tesisi, ÇED Olumlu kararı veya atık işleme lisansı çalışan sayısından bağımsız `kurumsal`; Ek-2 tesisi veya ÇED Gerekli Değildir kararı en az `kobi` kademesi verir. Alanlar boşsa diğer standartların hesabı değişmez.
 
 **Danışman geçersiz kılması (override):**
 - `proje_profili.json` içinde `"olcek": null` bırakılırsa kademe yukarıdaki kuralla otomatik hesaplanır.

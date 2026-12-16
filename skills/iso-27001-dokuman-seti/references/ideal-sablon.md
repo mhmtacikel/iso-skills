@@ -88,7 +88,9 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
   - `KVYS` — ISO/IEC 27701
   - `YZYS` — ISO/IEC 42001
   - `İSGYS` — ISO 45001
-  - İleride eklenecek standartlar (Faz 3): `KYS` (9001), `ÇYS` (14001), `ENYS` (50001).
+  - `ÇYS` — ISO 14001
+  - `MMYS` — ISO 10002 (Müşteri Memnuniyeti / Şikâyet Yönetimi; ISO 10001 davranış kodu modülü dahil)
+  - İleride eklenecek standartlar (Faz 3): `KYS` (9001), `ENYS` (50001).
 - **Tür kodları:** `PL` (Politika), `EK` (El Kitabı / Kapsam), `PR` (Prosedür), `PN` (Plan), `TL` (Talimat), `FR` (Form), `LS` (Liste/Envanter).
 - **Revizyon numarası:** İlk yayın `"00"`, sonraki revizyonlar `"01"`, `"02"`... Taslak aşamasındaki belgelerde `durum: "Taslak"` yazılır.
 - **Yol göstericiler (K2 kuralı):** Denetim hazırlık kılavuzları, boşluk raporları ve `OKUBENI.md` **kodsuz** üretilir; `Kimlik(tur="yol_gosterici")` kullanılır ve dosya adına kod konmaz.
