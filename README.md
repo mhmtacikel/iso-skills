@@ -30,12 +30,12 @@ Tek hedef için `--hedef claude` veya `--hedef agents` verilebilir.
 **Claude Code plugin marketplace** (isteğe bağlı):
 
 ```
-/plugin marketplace add <github-kullanici>/iso-skills
+/plugin marketplace add mhmtacikel/iso-skills
 /plugin install iso-skills@iso-skills
 ```
 
-Güncelleme: `/plugin marketplace update iso-skills`. Private repo olduğu için
-makinede GitHub'a erişim (git kimlik bilgisi) gerekir.
+Güncelleme: `/plugin marketplace update iso-skills`. Repo herkese açık
+olduğu için ek GitHub kimlik bilgisi gerekmez.
 
 > **Çift yükleme uyarısı:** Plugin marketplace kurulumu ile `python kurulum.py`
 > (`~/.claude/skills`) birlikte kullanılmamalıdır; aynı skill iki kez yüklenir.
