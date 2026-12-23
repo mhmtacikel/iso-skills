@@ -39,8 +39,8 @@ STANDART = "TS ISO/IEC 42001 (ISO/IEC 42001:2023)"
 # ilgili taraftir; bu nedenle listede yok (bkz. references/roller-ve-yetkinlik.md).
 ROLLER = ["YZ sağlayıcı", "YZ üreticisi", "YZ müşterisi", "YZ ortağı",
           "YZ üreticisi + sağlayıcı", "YZ sağlayıcı + müşteri"]
-OZERKLIK = ["Destekleyici (YZ önerir, insan karar verir)",
-            "Tamamlayıcı (paylaşımlı kontrol, insan onaylar)",
+OZERKLIK = ["Destekleyici (YZ önerir / insan karar verir)",
+            "Tamamlayıcı (paylaşımlı kontrol / insan onaylar)",
             "Otonom (korkuluklarla otomatik hareket eder)"]
 ASAMALAR = ["Fikir/İnceleme", "Tasarım", "Geliştirme", "Doğrulama/Geçerleme",
             "Devreye alma", "İşletim", "Emekliye ayırma"]

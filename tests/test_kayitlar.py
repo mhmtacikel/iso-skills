@@ -677,3 +677,51 @@ def test_kayitlar_9001_tedarikci_agirliklari_ve_formuller(tmp_path: Path):
         wb.close()
     kalibrasyon = next(cikti.glob("KYS-LS-07 *.xlsx"))
     assert all("EDATE(" in h for h in _formul_hucreleri(kalibrasyon, "Ölçüm Kaynakları", "Sonraki Kalibrasyon"))
+
+
+# ------------------------------------------ açılır listeler ve mevzuat adları
+_LISTE_DENETCISI = """
+import runpy, sys
+sys.path.insert(0, sys.argv[1])
+import ys_xlsx
+asil = ys_xlsx.YSKayit.sayfa
+def sayfa(self, ad, *a, **k):
+    for sutun, secenekler in (k.get("listeler") or (a[3] if len(a) > 3 else None) or {}).items():
+        for s in secenekler:
+            if "," in str(s):
+                print(f"VIRGULLU|{ad}|{sutun}|{s}")
+    return asil(self, ad, *a, **k)
+ys_xlsx.YSKayit.sayfa = sayfa
+betik = sys.argv[2]
+sys.argv = sys.argv[2:]
+runpy.run_path(betik, run_name="__main__")
+"""
+
+
+@pytest.mark.parametrize(("skill", "dosya", "_hangi"), URETECLER)
+def test_acilir_liste_secenekleri_virgul_icermez(skill: str, dosya: str, _hangi: str, tmp_path: Path):
+    """Excel satır içi listede virgül ayırıcıdır; virgüllü seçenek birden çok seçeneğe bölünür."""
+    betik = _betik_yolu(skill, dosya)
+    r = subprocess.run(
+        [sys.executable, "-X", "utf8", "-c", _LISTE_DENETCISI, str(betik.parent), str(betik),
+         "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(tmp_path / "out")],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert r.returncode == 0, r.stderr
+    assert list((tmp_path / "out").glob("*.xlsx"))
+    assert [s for s in r.stdout.splitlines() if s.startswith("VIRGULLU|")] == []
+
+
+def test_kayitlar_14001_atik_yonetmelikleri_guncel_ad(tmp_path: Path):
+    betik = _betik_yolu("iso-14001-dokuman-seti", "kayitlar_14001.py")
+    r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(tmp_path), "--hangi", "yasal")
+    assert r.returncode == 0, r.stderr
+    wb = load_workbook(str(next(tmp_path.glob("*.xlsx"))))
+    try:
+        adlar = {c.value for ws in wb for satir in ws.iter_rows() for c in satir}
+    finally:
+        wb.close()
+    assert "Atık Yağların Yönetimi Yönetmeliği" in adlar
+    assert "Atık Yağların Kontrolü Yönetmeliği" not in adlar
+    assert "Atık Elektrikli ve Elektronik Eşyaların Yönetimi Hakkında Yönetmelik" in adlar
+    assert "Atık Elektrikli ve Elektronik Eşyaların Kontrolü Yönetmeliği" not in adlar

@@ -19,9 +19,15 @@
 - **Değişiklik yönetimi kodu:** 45001'de `İSGYS-PR-10`, 14001'de `ÇYS-PR-11` olan Değişiklik Yönetimi prosedürü, diğer setlerdeki (9001, 27001, 22301, 27701, 42001, entegre) gibi ortak `YS-PR-02` koduna alındı. 45001:2018'de ayrı 6.3 yoktur, `YS-PR-02` 8.1.3'ü karşılar; 14001'de 8.1 ve 2026'da 6.3. Entegre skill ve Annex SL haritası, 45001/14001 birlikteliğinde tek `YS-PR-02` yazılacağını açıkça söyler. Eski kodlar `araclar/kod_esleme/` altına eklendi (`iso-14001-dokuman-seti.json` yeni).
 - **9001 + 10002 şikâyet ve memnuniyet:** 10002 skill'inin "9001 9.1.2 ve 10002 8.3 tek prosedürde birleşebilir" notu ile entegre skill'in "şikâyet akışı `MMYS-`'de kalır" kuralı tek kurala indirildi: şikâyet akışı ve süreleri yalnız `MMYS-` dokümanlarında; memnuniyet ölçümü tek prosedür, `MMYS-PR-06` `KYS-PR-11`'e birleştirilir (9.1.2 genel memnuniyet ve 10002 8.3 şikâyetçi memnuniyeti ayrı bölüm); kayıtlar ayrı (`KYS-LS-11`, `MMYS-LS-07`). Kural 9001, 10002 ve entegre skill'lerde aynı sözlerle yazıldı.
 
+## Düzeltmeler
+
+- **Açılır listeler:** `kayitlar_14001.py` (Boyut Kategorisi, İşletme Koşulu, Kontrol / Etki Düzeyi), `kayitlar_42001.py` (Karar Özerkliği) ve `kayitlar_9001.py` (Ders Alınanlar, Kaynak) içinde virgül geçen seçenekler Excel'de birden çok seçeneğe bölünüyordu; seçenek içi virgüller ` / ` ile değiştirildi.
+- **14001 mevzuat adları:** "Atık Yağların Yönetimi Yönetmeliği" ve "Atık Elektrikli ve Elektronik Eşyaların Yönetimi Hakkında Yönetmelik" güncel adlarıyla yazıldı; eski "Kontrolü" adları kaldırıldı.
+
 ## Testler
 
 - `test_kayitlar.py`: 9001 üreteci tüm-üreteç listelerine eklendi (2026 ve 2015 tam çıktı taraması 0 bloker); profilden sürüm, ayrı risk/fırsat sayfaları, sürüme göre tetkik programı, mikro sade dışı ve tedarikçi ağırlık/kalibrasyon formülü testleri.
+- `test_kayitlar.py`: bütün üreteçlerde açılır liste seçeneklerinin virgül içermediği ve 14001 atık yönetmeliklerinin güncel adı testleri.
 
 # 3.1.0 değişiklikleri (2026-12-16)
 

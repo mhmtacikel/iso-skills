@@ -122,11 +122,12 @@ DURUM = ["Açık", "Devam", "Kapalı", "Gecikti"]
 UYGUNLUK = ["Uygun", "Kısmen Uygun", "Uygun Değil"]
 YASAM_DONGUSU = ["Hammadde temini", "Tasarım ve geliştirme", "Üretim / hizmet sunumu",
                  "Depolama", "Taşıma / teslimat", "Kullanım", "Ömür sonu işlem", "Nihai bertaraf"]
+# Seçenek içinde virgül kullanılmaz: Excel satır içi listede virgülü ayırıcı sayar.
 BOYUT_KATEGORI = ["Havaya emisyon", "Suya deşarj", "Toprağa salım", "Hammadde ve doğal kaynak",
-                  "Enerji kullanımı", "Enerji salımı (ısı, gürültü, titreşim, ışık)",
+                  "Enerji kullanımı", "Enerji salımı (ısı / gürültü / titreşim / ışık)",
                   "Atık ve yan ürün", "Alan kullanımı ve biyoçeşitlilik"]
-KOSUL = ["Normal", "Anormal (bakım, devreye alma, duruş)", "Acil durum"]
-KONTROL = ["Doğrudan kontrol", "Etkilenebilir (tedarikçi, müşteri, dış kaynak)"]
+KOSUL = ["Normal", "Anormal (bakım / devreye alma / duruş)", "Acil durum"]
+KONTROL = ["Doğrudan kontrol", "Etkilenebilir (tedarikçi / müşteri / dış kaynak)"]
 
 # ---------------------------------------------------------------- boyut
 # Puanlama: Şiddet × Olasılık/Sıklık × Kapsam (1–75). Eşik >= 24 önemli.
@@ -295,10 +296,10 @@ MEVZUAT = [
     ("Yönetmelik", "Atık Yönetimi Yönetmeliği", "Atık kodu, geçici depolama süresi, lisanslı tesis, yıllık beyan"),
     ("Yönetmelik", "Sıfır Atık Yönetmeliği", "Sıfır atık yönetim sistemi ve belge"),
     ("Yönetmelik", "Ambalaj Atıklarının Kontrolü Yönetmeliği", "Piyasaya süren / ambalaj üreticisi yükümlülükleri"),
-    ("Yönetmelik", "Atık Yağların Kontrolü Yönetmeliği", ""),
+    ("Yönetmelik", "Atık Yağların Yönetimi Yönetmeliği", ""),
     ("Yönetmelik", "Bitkisel Atık Yağların Kontrolü Yönetmeliği", "Yemekhane varsa"),
     ("Yönetmelik", "Atık Pil ve Akümülatörlerin Kontrolü Yönetmeliği", ""),
-    ("Yönetmelik", "Atık Elektrikli ve Elektronik Eşyaların Kontrolü Yönetmeliği", ""),
+    ("Yönetmelik", "Atık Elektrikli ve Elektronik Eşyaların Yönetimi Hakkında Yönetmelik", ""),
     ("Yönetmelik", "Ömrünü Tamamlamış Lastiklerin Kontrolü Yönetmeliği", "Araç filosu varsa"),
     ("Yönetmelik", "Hafriyat Toprağı, İnşaat ve Yıkıntı Atıklarının Kontrolü Yönetmeliği", "İnşaat/tadilat varsa"),
     ("Yönetmelik", "Tıbbi Atıkların Kontrolü Yönetmeliği", "Revir/sağlık birimi varsa"),

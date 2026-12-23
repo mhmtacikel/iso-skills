@@ -564,7 +564,7 @@ def bilgi_envanteri(bilgi, yol):
     k.sayfa("Ders Alınanlar", ["Tarih", "Kaynak", "Öğrenilen Ders", "Paylaşım Yöntemi", "Güncellenen Doküman",
             "Sorumlu (rol)"], [],
             listeler={"Kaynak": ["Proje kapanışı", "Uygunsuzluk", "Müşteri geri bildirimi", "Başarılı uygulama",
-                                 "Dış kaynak (seminer, standart)"]}, bos_satir=40)
+                                 "Dış kaynak (seminer / standart)"]}, bos_satir=40)
     return k.kaydet(yol)
 
 
