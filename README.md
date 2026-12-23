@@ -67,3 +67,9 @@ eklenti bağlantısı için isteğe bağlıdır). Geliştirme ve test araçları
   SKILL.md'lerdeki `metadata.surum` değerini artırın, `DEGISIKLIKLER.md`'yi
   güncelleyin, `git tag vX.Y.Z && git push --tags`. Yayın iş akışı
   `python _ortak/dogrula.py --paketle` ile ürettiği zip'leri Release'e ekler.
+
+## Lisans
+
+Bu repo [Apache License 2.0](LICENSE) ile lisanslanmıştır; telif ve atıf
+bilgisi için `NOTICE` dosyasına bakın. ISO standartlarının metni repoda yer
+almaz; standartların telif hakkı ISO ve ulusal standart kuruluşlarına aittir.
