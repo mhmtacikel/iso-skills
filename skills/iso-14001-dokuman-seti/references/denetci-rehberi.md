@@ -67,7 +67,7 @@ Aşağıdakilerden **herhangi biri** tespit edilirse denetçi ilgili maddeyi dos
 
 1. **Sahte kayıt:** Gerçekleşmemiş iç tetkik, YGG, DÖF, olay, eğitim katılım veya tatbikat faaliyetinin `[ÖRNEK]` etiketi olmadan geçmiş tarihli, tamamlanmış veya imzalı sunulması.
 2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Bildirgesinde sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.
-3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001 Madde 8.3 hariç; Ek A / kontrol hariç tutmalarında somut operasyonel gerekçe bulunmaması da reddedilir).
+3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3; Ek A / kontrol hariç tutmalarında somut operasyonel gerekçe bulunmaması da reddedilir).
 4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım (ör. 15 kişilik firmada 7/24 SOC) üzerine kurulu süreç.
 5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).
 6. **Eski standart sürümü, mülga mevzuat veya bozuk Excel formülü:** Yürürlükten kalkmış standart sürümü/kontrol numarası atfı (`27001:2013`, `OHSAS 18001`, eski `A.10–A.18`) ya da Excel'de `#REF!` / var olmayan sayfa başvurusu.
@@ -79,7 +79,7 @@ Bağımsız denetim, setin belgelendirme Aşama 1 ve Aşama 2 denetiminden geçe
 
 1. **Kapsam metni tekliği:** Kapsam beyanı tüzel unvanı, fiziksel ve uzaktan çalışma alanlarını ve faaliyet sınırlarını kapsar; Kapsam, Politika, El Kitabı ve Uygulanabilirlik Bildirgesinde kelimesi kelimesine aynıdır.
 2. **Başvuru ve saha mutabakatı:** Çalışan sayısı, vardiya düzeni, NACE kodu ve lokasyon listesi profil ve belgelendirme başvuru bilgileriyle birebir örtüşür; fark varsa revizyon açıklaması eklenmiştir.
-3. **Meşru hariç tutma sınırları:** Madde 4–10'dan hariç tutma yapılmamıştır (ISO 9001 Madde 8.3 hariç); Ek A veya süreç hariç tutmaları kuruluşun gerçek iş modeline dayalı gerekçeler taşır.
+3. **Meşru hariç tutma sınırları:** Madde 4–10'dan hariç tutma yapılmamıştır (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3); Ek A veya süreç hariç tutmaları kuruluşun gerçek iş modeline dayalı gerekçeler taşır.
 4. **Zorunlu dokümante bilgi tamlığı:** Standardın muhafaza (*maintain*) ve saklama (*retain*) şartı koyduğu tüm doküman ve kayıt şablonları Madde–Doküman/Kanıt matrisinde karşılıklı eşlenmiştir.
 5. **Çift yönlü risk–kontrol–kanıt bağı:** Risk envanterindeki her risk, ilgili kontrol veya iyileştirme aksiyonuna, oradan da sorumlu prosedüre ve kanıt formuna izlenebilir biçimde bağlanmıştır.
 6. **Sahte kayıt bulunmaması:** Henüz gerçekleşmemiş iç tetkik, YGG, DÖF, eğitim katılımı, olay veya tatbikat için doldurulmuş kayıt üretilmemiştir; gösterim amaçlı örnek satırlar açıkça `[ÖRNEK]` etiketlidir.

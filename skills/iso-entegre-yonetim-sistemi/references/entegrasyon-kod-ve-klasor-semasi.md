@@ -22,7 +22,7 @@ için `references/olcek-ve-bayraklar.md` dosyasını esas al.
 | Önek | Ne zaman kullanılır |
 |---|---|
 | `YS-` | Katman 1 dokümanları (bkz. `annex-sl-cekirdek-haritasi.md`) — tek veya çoklu standartta ortak Annex SL Madde 4–10 dokümanları |
-| `BGYS-` / `İSYS-` / `HYYS-` / `KVYS-` / `YZYS-` / `İSGYS-` / `ÇYS-` / `MMYS-` | Katman 3 dokümanları ve standarda özgü politikalar — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
+| `KYS-` / `BGYS-` / `İSYS-` / `HYYS-` / `KVYS-` / `YZYS-` / `İSGYS-` / `ÇYS-` / `MMYS-` | Katman 3 dokümanları ve standarda özgü politikalar — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
 | Standarda özgü önek + `YS-` çapraz referansı | Katman 2 dokümanları — çerçeve `YS-PR-01` ile, standarda özgü kayıt seti kendi önekiyle, ikisi birbirine "İlgili dokümanlar" bölümünden bağlanır |
 
 Kullanıcının kendi kurumsal kodlama kuralı varsa (görüşmede sorulur, bkz.

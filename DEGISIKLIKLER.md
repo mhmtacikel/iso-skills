@@ -1,3 +1,23 @@
+# 3.2.0 değişiklikleri (2026-12-23)
+
+## Yeni skill
+
+- **`iso-9001-dokuman-seti`**: ISO 9001:2026 (altıncı baskı, Eylül 2026) esaslı Kalite Yönetim Sistemi doküman seti (`KYS-` ön eki); ISO 9001:2015 (+ Amd 1:2024) hedefi K1'de seçilebilir. 2026 farkları madde madde `references/gecis-2015-2026.md` altında (3 Terimler standardın içinde, 5.1.1 kalite kültürü ve etik davranış, 5.3 dürüstlük, 6.1.2 riskler / 6.1.3 fırsatlar ayrımı, 6.3 a–g, 7.3 e, 8.2.1 e kesinti bilgilendirmesi, 9.1.3 ve 9.3.2 genişlemesi, 10.1 sürekli iyileştirme / 10.2 uygunsuzluk sırası); IAF geçiş süresi ve TS EN ISO 9001:2026 Türkçe metni `[TEYİT]` işaretli. Doküman listesi tasarım, ölçüm cihazı, mülkiyet, fiziksel ürün, hizmet, özel proses ve proje bazlı iş koşullarına göre seçilir (KOBİ 45–63, Kurumsal 48–66 dosya). `kayitlar_9001.py` 22 Excel kayıt üretir: süreç envanteri ve etkileşim matrisi, ayrı sayfalı risk ve fırsat kaydı, formüllü sözleşme gözden geçirme, ağırlıklı tedarikçi değerlendirme, kalibrasyon takibi (EDATE, kalan gün, geçerlilik), iş günü bazlı geri bildirim süreleri, serbest bırakma ve uygun olmayan çıktı kayıtları; sürüm profilden (`--surum`) okunur, varsayılan 2026; mikro kademede `altyapi, bilgi` düşer.
+
+## Motor ve ortak referanslar
+
+- `ideal-sablon.md`: `KYS` ön eki Faz 3'ten çıkarılıp tanımlı ön eklere alındı.
+- `denetci-rehberi.md` ve `denetim_paketi.py`: Sert Ret 3 ve Kabul Kriteri 3'teki 9001 istisnası "4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar (tipik 8.3, 7.1.5.2, 8.5.3)" olarak düzeltildi; önceki metin yalnız 8.3'ü sayıyordu.
+- `MOTOR_SURUM` 3.2.0.
+
+## Entegre YS
+
+- `iso-entegre-yonetim-sistemi` 9001 (KYS) standardını tanır: açıklama, standart listesi ve görüşme soruları, `kayitlar_9001.py` çağrısı ve mikro tuzağı, Annex SL çekirdek haritası (6.1/6.2 sütunu, Katman 3 satırı, iklim tadilatı ve 2026 madde sırası notu), kod/klasör şeması ve ghost-writer rehberi güncellendi. 9001 ile 10002 birlikteliğinde şikâyet akışının `MMYS-` dokümanlarında kalacağı yazıldı.
+
+## Testler
+
+- `test_kayitlar.py`: 9001 üreteci tüm-üreteç listelerine eklendi (2026 ve 2015 tam çıktı taraması 0 bloker); profilden sürüm, ayrı risk/fırsat sayfaları, sürüme göre tetkik programı, mikro sade dışı ve tedarikçi ağırlık/kalibrasyon formülü testleri.
+
 # 3.1.0 değişiklikleri (2026-12-16)
 
 ## Yeni skill'ler

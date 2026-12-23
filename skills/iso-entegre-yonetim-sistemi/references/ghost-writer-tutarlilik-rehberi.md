@@ -30,7 +30,7 @@
 2. **Ölçülemez ifade yasak, her yerde aynı biçimde sayısallaştırılır.** 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır olmalıdır. Aynı faaliyet birden fazla standardın dokümanında geçiyorsa (ör. erişim gözden geçirmesi hem BGYS hem KVYS dokümanında) **aynı sıklık ve eşik** yazılır.
 3. **Kayıt dürüstlüğü ve etiket disiplini tüm sette aynı.** Gerçekleşmemiş faaliyetler dolu/imzalı üretilmez. Gösterim amaçlı örnek satır en fazla 1–2 adet ve açık `[ÖRNEK]` etiketlidir; teyitsiz bilgi `[TEYİT GEREKLİ]` teslimde `0` kalır; müşteriden beklenen bilinmeyen bilgi açıklamasını yazarak `[DOLDURULACAK]` bırakılır (`references/olcek-ve-bayraklar.md` §5).
 4. **Kuruluşa özgü yaz, jenerik cümleyi çıkar.** Her `##` bölümünde profildeki onaylı rol, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; başka şirkete kopyalandığında anlamı değişmeyen jenerik paragraflar temizlenir.
-5. **Terminoloji ve isimlendirme tek kaynaktan (`00_HAFIZA/proje_profili.json`) beslenir.** Kuruluş unvanının yazımı, onaylı rol unvanları (kişi adı değil), sistem adları, standart kod ön ekleri (`YS` / `BGYS` / `HYYS` / `İSYS` / `KVYS` / `YZYS` / `İSGYS` / `ÇYS` / `MMYS`) ve K1/K3 Türkçe terim karşılıkları her dosyada birebir aynıdır.
+5. **Terminoloji ve isimlendirme tek kaynaktan (`00_HAFIZA/proje_profili.json`) beslenir.** Kuruluş unvanının yazımı, onaylı rol unvanları (kişi adı değil), sistem adları, standart kod ön ekleri (`YS` / `KYS` / `BGYS` / `HYYS` / `İSYS` / `KVYS` / `YZYS` / `İSGYS` / `ÇYS` / `MMYS`) ve K1/K3 Türkçe terim karşılıkları her dosyada birebir aynıdır.
 
 ## Son geçiş — deterministik tarama ve anlam denetimi
 

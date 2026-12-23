@@ -6,7 +6,7 @@
       "name": "iso-skills",
       "source": "./",
       "description": "ISO yönetim sistemi doküman setleri, entegre yönetim sistemi ve baş tetkikçi asistanı skill'leri (v3: tek ideal şablon, K1–K4 kapıları, proje profili ve bağımsız denetim).",
-      "version": "3.1.0"
+      "version": "3.2.0"
     }
   ]
 }

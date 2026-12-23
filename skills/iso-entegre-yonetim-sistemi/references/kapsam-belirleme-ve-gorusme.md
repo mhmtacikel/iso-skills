@@ -14,6 +14,7 @@
 
 Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten her skill'i bul (`iso-tetkik-raporu-ghostwriter` hariç). Bunu her çalışmada tekrar yap, sabit bir listeye güvenme — yeni bir standart skill'i eklendiyse otomatik yakalanmalıdır. Bulduklarını kullanıcıya kısa adlarıyla sun:
 
+- `iso-9001-dokuman-seti` → ISO 9001 — Kalite (KYS)
 - `iso-27001-dokuman-seti` → ISO/IEC 27001 — Bilgi Güvenliği (BGYS)
 - `iso-20000-1-dokuman-seti` → ISO/IEC 20000-1 — Hizmet Yönetimi (HYYS)
 - `iso-22301-dokuman-seti` → ISO 22301 — İş Sürekliliği (İSYS)
@@ -23,7 +24,7 @@ Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten her sk
 - `iso-14001-dokuman-seti` → ISO 14001 — Çevre (ÇYS)
 - `iso-10002-dokuman-seti` → ISO 10002 — Müşteri Memnuniyeti ve Şikâyet Yönetimi (MMYS; ISO 10001 davranış kodu modülü dahil)
 
-Bulunduğun ortamda etkileşimli soru sorma aracı varsa çoklu seçimle sor; yoksa tek mesajda numaralı liste sun. Kullanıcı listede olmayan bir standart isterse (ISO 9001 gibi) dürüstçe söyle: o standardın doküman listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL metodolojisiyle yalnızca doğrulanmamış bir Madde 4–10 iskeleti kurulabileceğini belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
+Bulunduğun ortamda etkileşimli soru sorma aracı varsa çoklu seçimle sor; yoksa tek mesajda numaralı liste sun. Kullanıcı listede olmayan bir standart isterse (ISO 50001 gibi) dürüstçe söyle: o standardın doküman listesi ve Ek A/madde eşlemesi bu ortamda mevcut değil; genel Annex SL metodolojisiyle yalnızca doğrulanmamış bir Madde 4–10 iskeleti kurulabileceğini belirt, uydurma standarda özgü içerik (Ek A listesi, madde numaraları) üretme.
 
 ## Adım 2 — Ortak açılış soruları ve K1 kurumsal kimlik (bir kez sor)
 
@@ -49,6 +50,7 @@ Bunlar yalnızca birden fazla standart birlikte kurulduğunda anlamlıdır ve st
 
 Yalnız kapsama alınan standartların ek sorularını sor, kapsam dışındakileri sorma:
 
+- **9001 (KYS):** Tasarım ve geliştirme yapılıyor mu (ürün, hizmet, yazılım, kalıp/reçete)? Fiziksel ürün mü hizmet mi? Fason/taşeron süreçler ve sonradan doğrulanamayan özel prosesler? Ölçüm cihazı, müşteri veya tedarikçi mülkü, proje bazlı iş? Gerekçeli uygulanamaz şart adayları ve hedef sürüm (2026 / 2015 + Amd 1:2024)?
 - **27001 (BGYS):** Bilgi varlıklarının ağırlığı (müşteri verisi, fikri mülkiyet, kişisel/finansal/sağlık verisi)? Yazılım geliştirme (A.8.25–A.8.34) ve kendi veri merkezi/bulut yapısı (A.7)?
 - **20000-1 (HYYS):** Hizmet kataloğu var mı, iç/dış müşteri tipi ve kullanılan BT hizmet yönetimi (ITSM) aracı ne?
 - **22301 (İSYS):** Kritik süreçler hangileri, Azami Tolere Edilebilir Kesinti Süresi (MTPD) beklentisi ve geçmiş kesinti/tatbikat deneyimi?

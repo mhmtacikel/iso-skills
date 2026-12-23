@@ -250,7 +250,7 @@ def istek_metni(
         "",
         "1. **Sahte kayıt:** Gerçekleşmemiş iç tetkik, YGG, DÖF, olay, eğitim katılım veya tatbikat faaliyetinin `[ÖRNEK]` etiketi olmadan geçmiş tarihli, tamamlanmış veya imzalı sunulması.",
         "2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Bildirgesinde sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.",
-        "3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001 Madde 8.3 hariç; gerekçesiz Ek A / kontrol hariç tutması dahil).",
+        "3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3; gerekçesiz Ek A / kontrol hariç tutması dahil).",
         "4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım üzerine kurulu süreç.",
         "5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).",
         "6. **Eski standart sürümü, mülga mevzuat veya bozuk Excel formülü:** Yürürlükten kalkmış standart sürümü/kontrol numarası atfı (`27001:2013`, `OHSAS 18001`, eski `A.10–A.18`) ya da Excel'de `#REF!` / var olmayan sayfa başvurusu.",

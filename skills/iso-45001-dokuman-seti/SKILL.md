@@ -2,7 +2,7 @@
 name: iso-45001-dokuman-seti
 description: "Kullanıcı \"45001 dokümanları hazırla\", \"İSG yönetim sistemi kur\", \"İSG prosedürü yaz\", \"risk değerlendirmesi formu\", \"acil durum planı\", \"İSG doküman setimi incele/yenile\", \"OHSAS'tan 45001'e geçiş\", \"İSG belgelendirmeye hazırlan\", \"iş güvenliği talimatı\" dediğinde; ISO 45001:2018 (+Amd 1:2024, TS EN ISO 45001) ve 6331 sayılı Kanun kapsamlı İSG dokümantasyonu, boşluk analizi, mevcut İSG klasörü yenileme veya iş sağlığı ve güvenliği yönetim sistemi (İSGYS) belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "3.1.0"
+  surum: "3.2.0"
 ---
 
 # ISO 45001:2018 (+Amd 1:2024) İSG Doküman Seti Üretimi ve Yenilenmesi

@@ -2,7 +2,7 @@
 name: iso-14001-dokuman-seti
 description: "Kullanıcı \"14001 dokümanları hazırla\", \"çevre yönetim sistemi kur\", \"ÇYS prosedürü yaz\", \"çevre boyutları tablosu\", \"çevresel etki değerlendirmesi formu\", \"atık yönetim prosedürü\", \"uygunluk yükümlülükleri listesi\", \"çevre doküman setimi incele/yenile\", \"14001:2026 geçişi\", \"çevre belgelendirmeye hazırlan\" dediğinde; ISO 14001:2015 (+Amd 1:2024, TS EN ISO 14001) veya ISO 14001:2026 ve Türk çevre mevzuatı (2872, Çevre İzin ve Lisans, Atık Yönetimi, Sıfır Atık, ÇED) kapsamlı çevre dokümantasyonu, boşluk analizi, mevcut çevre klasörü yenileme veya çevre yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "3.1.0"
+  surum: "3.2.0"
 ---
 
 # ISO 14001 Çevre Yönetim Sistemi (ÇYS) Doküman Seti Üretimi ve Yenilenmesi

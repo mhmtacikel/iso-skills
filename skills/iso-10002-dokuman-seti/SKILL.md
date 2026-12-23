@@ -2,7 +2,7 @@
 name: iso-10002-dokuman-seti
 description: "Kullanıcı \"10002 dokümanları hazırla\", \"müşteri memnuniyeti yönetim sistemi kur\", \"şikâyet yönetimi prosedürü yaz\", \"müşteri şikâyet formu\", \"şikâyet takip listesi\", \"müşteri memnuniyeti anketi\", \"davranış kodu / 10001 hazırla\", \"şikâyet doküman setimi incele/yenile\", \"10002 belgelendirmeye hazırlan\" dediğinde; ISO 10002:2018 müşteri memnuniyeti ve şikâyet yönetimi (isteğe bağlı ISO 10001:2018 davranış kodu modülü), 6502 sayılı Tüketici Kanunu, KVKK ve düzenlenmiş sektör (BDDK, BTK, EPDK, sigorta, sağlık, kamu) şikâyet süreçleri kapsamlı dokümantasyon, boşluk analizi veya belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "3.1.0"
+  surum: "3.2.0"
 ---
 
 # ISO 10002:2018 Müşteri Memnuniyeti ve Şikâyet Yönetim Sistemi (MMYS) Doküman Seti

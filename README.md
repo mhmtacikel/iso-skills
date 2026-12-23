@@ -4,6 +4,7 @@ ISO yönetim sistemi skill'leri (Agent Skills formatı):
 
 | Skill | Ne yapar |
 |---|---|
+| `iso-9001-dokuman-seti` | KYS doküman seti (2026 esas, 2015 geçişi ve boşluk analizi) |
 | `iso-27001-dokuman-seti` | BGYS doküman seti |
 | `iso-20000-1-dokuman-seti` | HYYS doküman seti |
 | `iso-22301-dokuman-seti` | İSYS doküman seti |

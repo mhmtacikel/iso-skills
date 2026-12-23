@@ -81,11 +81,11 @@ tabloya sıkıştırmayı zorlama; ortak bir "Genel Risk ve Fırsat Yönetimi Ç
 standardın kendi kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı
 sesle** yaz.
 
-| Madde | Ortak olan | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 10002 |
-|---|---|---|---|---|---|---|---|---|---|
-| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
-| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
-| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
+| Madde | Ortak olan | 9001 | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 10002 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
+| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `KYS-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
+| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Kalite hedefleri (ürün/hizmet uygunluğu ve müşteri memnuniyeti; 2026 6.2.1 a–h) | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
 
 **42001'e özgü not:** ISO/IEC 42001 madde 6'ya ek olarak kendi Annex A'sı yanında
 **etki değerlendirmesini** risk değerlendirmesinden ayrı bir kayıt olarak ister
@@ -105,6 +105,7 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
 
 | Standart | Madde 8 alt kapsamı | Tipik çıktı |
 |---|---|---|
+| 9001 | 8.2 Ürün ve hizmet şartları, 8.3 Tasarım ve geliştirme, 8.4 Dış kaynaklı süreç/ürün/hizmet kontrolü, 8.5 Üretim ve hizmet sunumu, 8.6 Serbest bırakma, 8.7 Uygun olmayan çıktı | Sözleşme gözden geçirme kaydı, tasarım proje dosyası, tedarikçi değerlendirme listesi, kontrol planı, kalibrasyon takip listesi, serbest bırakma ve uygun olmayan çıktı kayıtları (`KYS-`) |
 | 27001 | 8.2 Risk değerlendirmesinin çalıştırılması, 8.3 Risk işleme planının uygulanması | Risk envanteri (tarihli), Risk İşleme Planı, SoA |
 | 22301 | 8.2 İş Etki Analizi ve risk değerlendirmesi, 8.3 Süreklilik stratejisi, 8.4 Süreklilik planları, 8.5 Tatbikat programı, 8.6 Dokümantasyonun değerlendirilmesi | BIA raporu, strateji dokümanı, olay müdahale/iş sürekliliği planları, tatbikat programı ve raporları |
 | 27701 | Veri işleme envanteri, DPIA, aydınlatma/rıza süreçleri, saklama-imha, yurt dışı aktarım, veri ihlali yönetimi | Envanter, DPIA formu, aydınlatma metinleri, ihlal prosedürü |
@@ -130,4 +131,14 @@ yeniden yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata 
 
 ## İklim değişikliği tadilatı (Amd 1:2024)
 
-Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024, 14001:2015/Amd 1:2024 (14001:2026'da metne bütünleşik). ISO 10002 Annex SL standardı değildir ve tadilat almamıştır; entegre sette iklim kararı ortak `YS-LS-01`'de verilir. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. Entegre sistemde bu iki ekleme **bir kez**, ortak Bağlam ve İlgili Taraflar Analizi'nde (`YS-LS-01`) karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.
+Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024, 14001:2015/Amd 1:2024 (14001:2026'da metne bütünleşik), 9001:2015/Amd 1:2024 (9001:2026'da metne bütünleşik). ISO 10002 Annex SL standardı değildir ve tadilat almamıştır; entegre sette iklim kararı ortak `YS-LS-01`'de verilir. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. Entegre sistemde bu iki ekleme **bir kez**, ortak Bağlam ve İlgili Taraflar Analizi'nde (`YS-LS-01`) karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.
+
+## ISO 9001:2026 ile madde sırası farkı
+
+ISO 9001:2026 Uyumlaştırılmış Yapı'nın güncel sırasını kullanır: **10.1 Sürekli
+iyileştirme, 10.2 Uygunsuzluk ve düzeltici faaliyet**; 6.1 de 6.1.1 genel, 6.1.2
+riskler, 6.1.3 fırsatlar olarak ayrılır. Entegre sette 2015/2018/2019/2022 sürümündeki
+standartlar eski sırayı korur (10.1 genel, 10.2 uygunsuzluk, 10.3 sürekli iyileştirme).
+Ortak `YS-PR-01` ve `YS-PR-09` dokümanlarının "Madde İlişkisi" tablosunda her standart
+**kendi sürümünün** madde numarasıyla ayrı sütunda yazılır; tek bir numara bütün
+standartlara uygulanmaz.

@@ -29,6 +29,7 @@ URETECLER = [
     ("iso-45001-dokuman-seti", "kayitlar_45001.py", "risk"),
     ("iso-14001-dokuman-seti", "kayitlar_14001.py", "boyut"),
     ("iso-10002-dokuman-seti", "kayitlar_10002.py", "sikayet"),
+    ("iso-9001-dokuman-seti", "kayitlar_9001.py", "surec"),
 ]
 
 
@@ -384,7 +385,7 @@ def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
 
 # ------------------------- W1: motor surumu, 22301 İSYS-, 6 uretec x tarama
 def test_ys_xlsx_motor_surum_v3():
-    assert ys_xlsx.MOTOR_SURUM == "3.1.0"
+    assert ys_xlsx.MOTOR_SURUM == "3.2.0"
 
 
 def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):
@@ -408,6 +409,8 @@ TUM_URETEC_TARAMA = [
     ("iso-42001-dokuman-seti", "kayitlar_42001.py", "iso-42001", "2023", False),
     ("iso-14001-dokuman-seti", "kayitlar_14001.py", "iso-14001", "2015", True),
     ("iso-10002-dokuman-seti", "kayitlar_10002.py", "iso-10002", "2018", True),
+    ("iso-9001-dokuman-seti", "kayitlar_9001.py", "iso-9001", "2026", True),
+    ("iso-9001-dokuman-seti", "kayitlar_9001.py", "iso-9001", "2015", True),
 ]
 
 
@@ -595,3 +598,82 @@ def test_kayitlar_10002_sikayet_listesi_kisisel_veri_sutunu_yok_ve_formullu(tmp_
     for baslik, parca in (("Öncelik", '"Acil"'), ("Hedef Yanıt Tarihi", "WORKDAY("),
                           ("Süre Durumu", "Yasal Süre Aşıldı"), ("Yanıt Süresi (iş günü)", "NETWORKDAYS(")):
         assert all(parca in h for h in _formul_hucreleri(xlsx, "Şikâyetler", baslik)), baslik
+
+
+# ------------------------------------------ 3.2.0: 9001 üreteci
+def _sayfa_ilk_sutun(xlsx_yol: Path, sayfa: str) -> list[str]:
+    wb = load_workbook(str(xlsx_yol))
+    try:
+        ws = wb[sayfa]
+        return [str(r[0].value or "") for r in ws.iter_rows(min_row=2) if r[0].value]
+    finally:
+        wb.close()
+
+
+def test_kayitlar_9001_surum_profilden_okunur_varsayilan_2026(tmp_path: Path):
+    betik = _betik_yolu("iso-9001-dokuman-seti", "kayitlar_9001.py")
+    profil = _profil_yaz(tmp_path / "p.json", standart="iso-9001", surum="2015")
+    cikti = tmp_path / "out15"
+    r = _calistir(betik, "--profil", str(profil), "--cikti", str(cikti), "--hangi", "yasal")
+    assert r.returncode == 0, r.stderr
+    assert "9001:2015" in _bilgi_standart(next(cikti.glob("*.xlsx")))
+
+    varsayilan = tmp_path / "out26"
+    r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(varsayilan), "--hangi", "yasal")
+    assert r.returncode == 0, r.stderr
+    assert "9001:2026" in _bilgi_standart(next(varsayilan.glob("*.xlsx")))
+
+
+def test_kayitlar_9001_risk_ve_firsat_ayri_sayfalar(tmp_path: Path):
+    betik = _betik_yolu("iso-9001-dokuman-seti", "kayitlar_9001.py")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti), "--hangi", "riskfirsat")
+    assert r.returncode == 0, r.stderr
+    xlsx = next(cikti.glob("KYS-LS-02 *.xlsx"))
+    wb = load_workbook(str(xlsx))
+    try:
+        assert {"Riskler", "Fırsatlar", "Yöntem"} <= set(wb.sheetnames)
+    finally:
+        wb.close()
+
+
+def test_kayitlar_9001_tetkik_programi_surume_gore(tmp_path: Path):
+    betik = _betik_yolu("iso-9001-dokuman-seti", "kayitlar_9001.py")
+    satirlar = {}
+    for surum in ("2015", "2026"):
+        cikti = tmp_path / surum
+        r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti),
+                      "--surum", surum, "--hangi", "tetkik")
+        assert r.returncode == 0, r.stderr
+        satirlar[surum] = _sayfa_ilk_sutun(next(cikti.glob("KYS-PN-05 *.xlsx")), "Program")
+    assert "10.3 Sürekli iyileştirme" in satirlar["2015"]
+    assert "6.1.3 Fırsatlar" in satirlar["2026"]
+    assert "10.1 Sürekli iyileştirme" in satirlar["2026"]
+
+
+def test_kayitlar_9001_mikro_sade_disi(tmp_path: Path):
+    betik = _betik_yolu("iso-9001-dokuman-seti", "kayitlar_9001.py")
+    mikro = _profil_yaz(tmp_path / "m.json", calisan_sayisi=8, standart="iso-9001", surum="2026")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--profil", str(mikro), "--cikti", str(cikti), "--hangi", "surec,altyapi,bilgi")
+    assert r.returncode == 0, r.stderr
+    adlar = {p.name for p in cikti.glob("*.xlsx")}
+    assert any(a.startswith("KYS-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("KYS-LS-08 ", "KYS-LS-09 ")) for a in adlar)
+
+
+def test_kayitlar_9001_tedarikci_agirliklari_ve_formuller(tmp_path: Path):
+    betik = _betik_yolu("iso-9001-dokuman-seti", "kayitlar_9001.py")
+    cikti = tmp_path / "out"
+    r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti), "--hangi", "tedarikci,kalibrasyon")
+    assert r.returncode == 0, r.stderr
+    tedarikci = next(cikti.glob("KYS-LS-06 *.xlsx"))
+    wb = load_workbook(str(tedarikci))
+    try:
+        ws = wb["Kriterler"]
+        agirliklar = [ws.cell(r, 2).value for r in range(2, 9)]
+        assert sum(int(a) for a in agirliklar) == 100
+    finally:
+        wb.close()
+    kalibrasyon = next(cikti.glob("KYS-LS-07 *.xlsx"))
+    assert all("EDATE(" in h for h in _formul_hucreleri(kalibrasyon, "Ölçüm Kaynakları", "Sonraki Kalibrasyon"))
