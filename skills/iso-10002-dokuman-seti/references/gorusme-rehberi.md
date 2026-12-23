@@ -87,7 +87,11 @@ Kapsam dışı bırakılmaz; sözleşmede kayıt, süre, kişisel veri, eğitim 
 
 ### Entegre sistem sinyali
 9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ine geçmeyi öner;
-9001 9.1.2 müşteri memnuniyeti ve 10002 8.3 tek prosedürde birleşebilir.
+Şikâyet akışı (kabul, kayıt, önceliklendirme, yanıt, kapanış) `MMYS-` dokümanlarında
+kalır. Memnuniyet ölçümü tek prosedürdür: `MMYS-PR-06`, 9001'in `KYS-PR-11`'ine
+birleştirilir; 9001 9.1.2 genel müşteri memnuniyeti ve 10002 8.3 şikâyetçi memnuniyeti
+orada ayrı bölüm olur. Kayıtlar ayrı kalır (`KYS-LS-11` genel geri bildirim ve
+memnuniyet, `MMYS-LS-07` şikâyetçi memnuniyeti sonuçları).
 
 ### Gerçek veri talebi
 "Anket sonuçlarını / göstergeleri sen doldur" → gerçekleşmemiş ölçüm, eğitim, iç

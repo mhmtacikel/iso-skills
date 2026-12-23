@@ -98,7 +98,8 @@ alt kümesi değildir — o durumda bu seti önermeden önce kullanıcıyla netl
 14001/45001/27001/10002 birlikte kurulacaksa `iso-entegre-yonetim-sistemi` skill'ine
 geçmeyi öner; ortak dokümanlar zaten `YS-` kodludur. ISO 10002 kapsamdaysa şikâyet
 yönetimi `MMYS-` dokümanlarında yürür; `KYS-LS-11` yalnız geri bildirim ve memnuniyet
-ölçümü için kullanılır.
+ölçümü için kullanılır. Memnuniyet ölçümü tek prosedürdür: `MMYS-PR-06`, `KYS-PR-11`'e
+birleştirilir (10002 8.3 şikâyetçi memnuniyeti ayrı bölüm; `MMYS-LS-07` ayrı kayıt).
 
 ### Gerçek veri talebi
 "Kalibrasyon tarihlerini / tedarikçi puanlarını / memnuniyet sonuçlarını sen doldur" →

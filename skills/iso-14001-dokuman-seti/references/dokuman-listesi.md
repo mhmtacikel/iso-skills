@@ -80,7 +80,7 @@ politika `YS-PL-01` olur; çevre taahhütleri ayrı paragrafta korunur.
 | ÇYS-PR-08 | Atık Yönetimi *(sıfır atık, ayrıştırma, geçici depolama, lisanslı firma, beyan)* | Word | 8.1 | M (Atık Yönetimi Yön., Sıfır Atık Yön.) | ✓ | ✓ | ✓ |
 | ÇYS-PR-09 | Tehlikeli Madde ve Kimyasal Yönetimi | Word | 8.1, 8.2 | M (KKDİK, GBF Yön.) | B→ÇYS-PR-07 | ✓ *(kimyasal varsa)* | ✓ *(kimyasal varsa)* |
 | ÇYS-PR-10 | Satın Alma, Dış Kaynak ve Tedarikçi Çevre Kontrolü | Word | 8.1 (dış kaynak, b–c) | Z *(8.1 kontrol türü tanımlı)* | B→ÇYS-PR-07 | ✓ | ✓ |
-| ÇYS-PR-11 | Değişiklik Yönetimi *(2026 geçişinde 6.3)* | Word | 8.1, 6.1.2 a | İ | B→ÇYS-PR-07 | ✓ | ✓ |
+| YS-PR-02 | Değişiklik Yönetimi *(ortak Annex SL dokümanı; 2026 geçişinde 6.3)* | Word | 8.1, 6.1.2 a; 2026: **6.3** | İ | B→ÇYS-PR-07 | ✓ | ✓ |
 | ÇYS-PR-12 | Acil Duruma Hazırlık ve Müdahale | Word | **8.2 Z** | Z | ✓ | ✓ | ✓ |
 | ÇYS-PR-13 | Enerji, Su ve Sera Gazı Yönetimi | Word | 6.1.2, 9.1.1 | İ / M (7552, Sera Gazı İzleme Yön. kapsamındaysa) | – | B→ÇYS-PR-07 | ✓ |
 | YS-PR-06 | İzleme, Ölçme, Analiz ve Değerlendirme *(kalibrasyon dahil)* | Word | **9.1.1 Z** | Z | B→YS-PR-05 | ✓ | ✓ |
@@ -95,7 +95,7 @@ sahiplerinin onayını gerektirir; bunu `OKUBENI.md`'de karar maddesi yap.
 
 Mikro kademede `YS-PR-05` + `YS-PR-03` + `YS-PR-04` + `YS-PR-06` + `YS-PR-07` +
 `YS-PR-08` + `YS-PR-09` → **`YS-PR-05` Birleşik Yönetim Sistemi Prosedürü**;
-`ÇYS-PR-07` + `ÇYS-PR-09` + `ÇYS-PR-10` + `ÇYS-PR-11` → **`ÇYS-PR-07`**;
+`ÇYS-PR-07` + `ÇYS-PR-09` + `ÇYS-PR-10` + `YS-PR-02` → **`ÇYS-PR-07`**;
 `YS-PR-01` → **`ÇYS-PR-03`** altında toplanır. Sonuç: 17 prosedür Mikro'da 6'ya,
 KOBİ'de 16'ya (kimyasal yoksa 15'e) iner.
 

@@ -31,7 +31,7 @@
 | 2015 sertifikalı, geçiş henüz planlanmıyor | 2015; OKUBENI'de geçiş son tarihi uyarısı | `"2015"` | `2015` |
 
 Hangi sürüm seçilirse seçilsin set **Uyumlaştırılmış Yapı (Harmonized Structure)**
-mantığıyla kurulur: değişikliklerin planlanması ayrı bir süreç (`ÇYS-PR-11`) olarak
+mantığıyla kurulur: değişikliklerin planlanması ayrı bir süreç (`YS-PR-02`) olarak
 zaten vardır; iklim değişikliği 4.1'de gerekçeli değerlendirilir. Böylece 2015 seti
 2026'ya küçük revizyonla geçer.
 
@@ -52,7 +52,7 @@ zaten vardır; iklim değişikliği 4.1'de gerekçeli değerlendirilir. Böylece
 |---|---|---|---|
 | Yapı | Annex SL (2012 yüksek seviye yapı) | Uyumlaştırılmış Yapı (Harmonized Structure) ile hizalama | Madde başlıkları ve eşleme tablosu (`YS-EK-01` madde matrisi) güncellenir |
 | İklim değişikliği | Amd 1:2024 ile 4.1/4.2'ye eklendi | Metne bütünleşik; çevresel durumlar (iklim, biyoçeşitlilik, kirlilik, kaynak erişimi) vurgusu güçlü | `YS-LS-01` çevresel durum satırları; 6.1 risk/fırsat bağlantısı |
-| Değişikliklerin planlanması | 8.1 ve Ek A.1 içinde dağınık | Ayrı alt madde (Uyumlaştırılmış Yapı 6.3) | `ÇYS-PR-11` 6.3'e eşlenir; YGG ve 4.4'e bağlanır |
+| Değişikliklerin planlanması | 8.1 ve Ek A.1 içinde dağınık | Ayrı alt madde (Uyumlaştırılmış Yapı 6.3) | `YS-PR-02` 6.3'e eşlenir; YGG ve 4.4'e bağlanır |
 | Risk ve fırsatlar | 6.1.1 içinde boyut/yükümlülük ile birlikte | Boyutlar, uygunluk yükümlülükleri ve risk/fırsat belirleme alt maddeleri daha net ayrıştırıldı | `YS-PR-01` ve `ÇYS-LS-02` bölüm başlıkları; madde numaraları teyit edilir |
 | Yaşam döngüsü ve dış kaynak | 8.1 a–d | Dışarıdan temin edilen prosesler ve değer zinciri kontrolüne açıklık | `ÇYS-PR-10` kontrol türü ve kapsamı tablosu |
 | İyileştirme sırası | 10.1 Genel, 10.2 Uygunsuzluk, 10.3 Sürekli iyileştirme | Uyumlaştırılmış Yapıya göre başlık sırası değişebilir | Yalnız madde matrisi |

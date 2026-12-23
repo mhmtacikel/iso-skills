@@ -117,10 +117,13 @@ tablosu: dış kaynaklı proses | çevresel risk | kontrol türü (sözleşme ş
 formu, saha denetimi, belge kontrolü) | sıklık | kayıt. Tedarikçi değerlendirme
 (`ÇYS-LS-10`) ve taşeron bilgilendirme (`ÇYS-FR-05`).
 
-**ÇYS-PR-11 Değişiklik Yönetimi:** planlı değişiklik (yeni ekipman, proses, hammadde,
+**YS-PR-02 Değişiklik Yönetimi:** planlı değişiklik (yeni ekipman, proses, hammadde,
 yerleşim, mevzuat) → boyut/uygunluk etkisi → izin ihtiyacı (ÇED/çevre izni
 değişikliği) → onay → kayıt (`ÇYS-LS-12`, `ÇYS-FR-04`); planlanmamış değişikliğin
 sonuçlarının gözden geçirilmesi. 2026 geçişinde 6.3 ile eşlenir (`gecis-2026.md`).
+Diğer setlerde olduğu gibi ortak `YS-` dokümanıdır; 9001, 45001 veya 27001 ile entegre
+sette tek `YS-PR-02` yazılır ve çevre adımları (boyut/uygunluk etkisi, izin ihtiyacı)
+onun çevre bölümü olur.
 
 **ÇYS-PR-12 Acil Duruma Hazırlık:** senaryo listesi (`ÇYS-LS-09`: döküntü, yangın
 söndürme suyu, arıtma arızası, baca filtre arızası, sızıntı, sel/aşırı hava —

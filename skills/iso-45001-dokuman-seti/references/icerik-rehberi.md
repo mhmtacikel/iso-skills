@@ -98,10 +98,13 @@ kapanış ve alan teslimi; yüklenici işlerinde izin; LOTO'ya (İSGYS-PR-09) ba
 **İSGYS-PR-09 LOTO:** enerji türleri, kilit/etiket sahipliği, sıfır enerji doğrulaması,
 grup kilitleme, kilidin zorla açılması prosedürü, makine bazlı izolasyon noktaları listesi.
 
-**İSGYS-PR-10 Değişiklik Yönetimi:** değişiklik türleri (makine, proses, kimyasal, yerleşim,
+**YS-PR-02 Değişiklik Yönetimi:** değişiklik türleri (makine, proses, kimyasal, yerleşim,
 organizasyon/kilit personel, vardiya düzeni, mevzuat, yazılım/otomasyon, geçici
 değişiklikler), talep → RD → önlem → eğitim → doküman güncelleme → İSG onayı →
 devreye alma → sonrası gözden geçirme; **plansız değişikliklerin** sonuçlarının ele alınması.
+Değişiklik yönetimi diğer setlerde olduğu gibi ortak `YS-` dokümanıdır: 45001:2018'de ayrı
+6.3 maddesi yoktur, `YS-PR-02` 8.1.3'ü karşılar; 9001, 14001 veya 27001 ile entegre sette
+tek `YS-PR-02` yazılır ve İSG adımları (RD yenileme, İSG onayı) onun İSG bölümü olur.
 
 **İSGYS-PR-11 Satın Alma ve Yükleniciler:** satın almada İSG şartları (KKD standardı,
 makine CE + uygunluk beyanı, kimyasal SDS), yüklenici seçim kriterleri (İSGYS-LS-10

@@ -134,7 +134,9 @@ faktörleri ve kabul değerleri (sıcaklık, temizlik, aydınlatma; iş yükü v
 kaydı, öncelik ve yanıt süreleri (formüldeki 2/5/10 iş günüyle birebir); memnuniyet
 bilgisi kaynakları ve yöntemleri (anket, toplantı, garanti analizi, sosyal medya);
 sonuçların analizi ve YGG'ye aktarımı. 10002 kapsamdaysa şikâyet bölümü `MMYS-`
-dokümanlarına atıf verir.
+dokümanlarına atıf verir, süreleri yeniden yazmaz; 10002'nin memnuniyet ölçümü
+(`MMYS-PR-06`) bu prosedüre birleştirilir ve 10002 8.3 şikâyetçi memnuniyeti ayrı bölüm
+olur (sonuçlar `MMYS-LS-07`'de kalır).
 
 **YS-PR-06 İzleme ve Ölçme / YS-PR-07 İç Tetkik / YS-PR-08 YGG / YS-PR-09 DÖF ve
 Sürekli İyileştirme:** ortak Annex SL içeriği; 9.1.3 a–h analiz konuları; iç tetkik

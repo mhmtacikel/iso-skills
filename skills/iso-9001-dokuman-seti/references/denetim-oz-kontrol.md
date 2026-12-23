@@ -57,7 +57,8 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 - [ ] Risk ve fırsat ölçekleri ve eşikleri `YS-PR-01` ile `KYS-LS-02` Yöntem sayfasında aynı.
 - [ ] Tedarikçi kriter ağırlıkları `KYS-PR-05` ile `KYS-LS-06` Kriterler sayfasında aynı;
       şikâyet yanıt süreleri `KYS-PR-11` ile `KYS-LS-11` formülünde aynı (2/5/10 iş günü
-      veya kuruluşun seçtiği değerler).
+      veya kuruluşun seçtiği değerler); 10002 kapsamdaysa süreler yalnız `MMYS-`
+      dokümanlarında yazılır, `KYS-PR-11` onlara atıf verir.
 - [ ] Standart sürümü (2026 veya 2015 + Amd 1:2024) tüm kimlik bloklarında, Excel
       şeritlerinde ve madde ilişkisi tablolarında aynı (2026'da 6.1.3 ve 10.1 = sürekli
       iyileştirme; 2015'te 6.1.2 ve 10.3); çapraz referans verilen tüm `YS-` / `KYS-`

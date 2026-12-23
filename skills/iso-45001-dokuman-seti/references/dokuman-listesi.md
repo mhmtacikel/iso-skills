@@ -79,7 +79,7 @@ budur. 14001 ile entegre ise ortak politika `YS-PL-01` olur.
 | YS-PR-04 | İç ve Dış İletişim | Word | 7.4 | İ | B→YS-PR-05 | B→YS-EK-01 | ✓ |
 | İSGYS-PR-08 | Operasyonel Kontrol ve İzinli Çalışma *(iş izni sistemi)* | Word | **8.1 Z** | Z | ✓ | ✓ | ✓ |
 | İSGYS-PR-09 | Enerji İzolasyonu — Kilitleme ve Etiketleme | Word | 8.1.2 | İ | B→İSGYS-PR-08 | ✓ *(makine/enerji varsa)* | ✓ *(makine/enerji varsa)* |
-| İSGYS-PR-10 | Değişiklik Yönetimi | Word | **8.1.3** | İ | B→İSGYS-PR-08 | ✓ | ✓ |
+| YS-PR-02 | Değişiklik Yönetimi *(ortak Annex SL dokümanı)* | Word | **8.1.3** | İ | B→İSGYS-PR-08 | ✓ | ✓ |
 | İSGYS-PR-11 | Satın Alma, Yükleniciler ve Dış Kaynak | Word | **8.1.4** | M (6331 m.23) | ✓ | ✓ | ✓ |
 | İSGYS-PR-12 | Acil Durumlara Hazırlık ve Müdahale | Word | **8.2 Z** | Z | ✓ | ✓ | ✓ |
 | YS-PR-06 | İzleme, Ölçme ve Performans Değerlendirmesi *(periyodik kontrol, ortam ölçümü, sağlık gözetimi)* | Word | **9.1 Z** | Z | B→YS-PR-05 | ✓ | ✓ |
@@ -98,7 +98,7 @@ karar maddesi olarak yaz, tek taraflı birleştirme.
 
 Mikro kademede `YS-PR-05` + `YS-PR-03` + `YS-PR-04` + `YS-PR-06` + `YS-PR-07` +
 `YS-PR-08` + `İSGYS-PR-19` → **`YS-PR-05` Birleşik Yönetim Sistemi Prosedürü**;
-`İSGYS-PR-08` + `İSGYS-PR-09` + `İSGYS-PR-10` + `İSGYS-PR-18` → **`İSGYS-PR-08`**;
+`İSGYS-PR-08` + `İSGYS-PR-09` + `YS-PR-02` + `İSGYS-PR-18` → **`İSGYS-PR-08`**;
 `İSGYS-PR-16` + `YS-PR-09` → **`İSGYS-PR-16`** altında toplanır. Sonuç: 19
 prosedür Mikro'da 8'e, KOBİ'de 16'ya iner.
 

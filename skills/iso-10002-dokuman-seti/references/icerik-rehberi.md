@@ -77,6 +77,8 @@ kararı, yanıt yazısı içeriği.
 memnuniyeti ayrımı; örneklem (ör. kapanan şikâyetlerin %20'si veya ayda en az 30
 yanıt), yöntem, soru seti (`MMYS-LS-07`), yanıt oranı hedefi, aydınlatma ve İYS
 kontrolü, sonuçların YGG'ye aktarımı; kurumsal kademede gizli müşteri (`MMYS-FR-07`).
+9001 ile entegre sette ayrı yazılmaz: `KYS-PR-11`'e birleştirilir ve orada 10002 8.3
+şikâyetçi memnuniyeti bölümü olur; `MMYS-LS-07` ayrı kayıt olarak kalır.
 
 **MMYS-PR-07 Gizlilik ve Kişisel Veriler:** veri kategorileri, hukuki sebep,
 aydınlatma, erişim yetkileri (rol bazlı), saklama/imha süresi, yurt dışı aktarım

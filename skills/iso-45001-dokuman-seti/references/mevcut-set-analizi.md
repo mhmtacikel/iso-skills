@@ -56,7 +56,7 @@ desenleri ve izlenecek yolu verir.
 | Prosedürlerde "OHSAS 18001", "Yönetimin Çevre ve İSG Temsilcisi" zorunlu rol, "Düzeltici ve **Önleyici** Faaliyet" | Genel, 10.2 | Revizyon rehberinde işaretle; yeni sürümde 45001 terimleri |
 | YGG prosedürü 27001/9001/22000 için ortak ama İSG girdileri (danışma-katılım, olay eğilimleri, yasal uygunluk, iklim) yok | 9.3 | EYS YGG'ye İSG girdi listesi ekle |
 | Çalışan danışma ve katılımı için süreç yok; yalnız kurul | 5.4 | İSGYS-PR-05 + İSGYS-LS-11 |
-| Değişiklik yönetimi yalnız "yeni makine devreye alma" | 8.1.3 | İSGYS-PR-10 (tüm değişiklik türleri) |
+| Değişiklik yönetimi yalnız "yeni makine devreye alma" | 8.1.3 | YS-PR-02 (tüm değişiklik türleri) |
 | Yükleniciler yalnız ceza şartnamesi/tebliğ tutanağıyla yönetiliyor | 8.1.4 | İSGYS-PR-11 + İSGYS-LS-10 (seçim kriteri, RD koordinasyonu, izleme); ceza şartnamesi prosedür eki olarak korunur |
 | SWOT var, ilgili taraf ihtiyaç-beklenti analizi ve iklim kararı yok | 4.1, 4.2 | YS-LS-01 |
 | Risk ve fırsat listesi var ama tehlike RD'siyle aynı kavramlar karışmış | 6.1.1 / 6.1.2 | İkisini ayır |

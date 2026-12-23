@@ -47,7 +47,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | B→YS-EK-01 | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
 | YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi vb.) ek satır |
 | YS-PR-01 | Genel Risk ve Fırsat Yönetimi Çerçeve Prosedürü | 6.1 | Z | ✓ | ✓ | ✓ | Ortak kriter ve ölçek çerçevesi; standarda özgü envanterler Katman 2'de kendi ön ekiyle yaşar |
-| YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir |
+| YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir; 45001:2018'de 6.3 yoktur, aynı doküman 8.1.3'ü karşılar (İSG bölümü); 14001'de 8.1 (2026'da 6.3) çevre bölümü olur |
 | YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-EK-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
 | YS-PR-04 | İletişim Prosedürü | 7.4 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ | İç/dış iletişim kuralları ortak; standarda özgü bildirim kanalları (KVKK 72 saat, 22301 acil iletişim) ek satır |
 | YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | 7.5 | Z | ✓ | ✓ | ✓ | Tüm standartların doküman yaşam döngüsü tek prosedürde yönetilir |
