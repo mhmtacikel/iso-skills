@@ -24,7 +24,7 @@ def ornek_set(tmp_path: Path) -> str:
     k1 = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Bilgi Güvenliği Politikası",
-        kod="BGYS-PL-01",
+        kod="YS-BG-PL-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         revizyon="00",
@@ -49,7 +49,7 @@ def ornek_set(tmp_path: Path) -> str:
     k2 = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Doküman Kontrol",
-        kod="BGYS-PR-01",
+        kod="YS-BG-PR-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         revizyon="00",
@@ -64,7 +64,7 @@ def ornek_set(tmp_path: Path) -> str:
             ("h1", "1. Amaç"),
             ("p", "Bu prosedür kontrollü dokümanların hazırlanması, onayı ve yayın kurallarını belirler."),
             ("h1", "2. Kapsam"),
-            ("p", "BGYS-PL-01 dahil tüm kontrollü yönetim sistemi dokümanları bu prosedüre tabidir."),
+            ("p", "YS-BG-PL-01 dahil tüm kontrollü yönetim sistemi dokümanları bu prosedüre tabidir."),
         ],
     )
     d2.kaydet(str(tmp_path / k2.dosya_adi()))
@@ -98,7 +98,7 @@ def png(klasor, genislik: int, yukseklik: int, ad: str = "logo.png") -> str:
     return yol
 
 
-def _kimlik(kod="BGYS-PR-01", ad="Doküman Kontrol") -> Kimlik:
+def _kimlik(kod="YS-BG-PR-01", ad="Doküman Kontrol") -> Kimlik:
     return Kimlik(kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.", ad=ad, kod=kod,
                   sistem="BGYS", standart="ISO/IEC 27001:2022", revizyon="00",
                   tarih="2026-12-05", hazirlayan="Bilgi Güvenliği Sorumlusu",
@@ -125,7 +125,7 @@ def belge(**kw):
         return _Document(yol)
 
 
-def belge_kaydet(klasor, kod="BGYS-PR-01", ad="Doküman Kontrol", **kw) -> str:
+def belge_kaydet(klasor, kod="YS-BG-PR-01", ad="Doküman Kontrol", **kw) -> str:
     d = belge_nesnesi(_kimlik(kod, ad), **kw)
     return d.kaydet(os.path.join(str(klasor), d.k.dosya_adi()))
 

@@ -1,0 +1,366 @@
+{
+ "std": "iso-22301",
+ "surum": "2019",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2.1", "4.2.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.2", "6.3", "7.5", "8.1", "9.1", "9.2", "9.3", "10.1", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İş Etki Analizi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Öncelikli faaliyetleri ve kabul edilebilir kesinti süresini belirlemek.",
+   "maddeler": ["4.2.2", "8.2.1", "8.2.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yeni faaliyetin analize girmemesi",
+     "kontrol": "Organizasyon değişikliğinde analiz güncellemesi",
+     "olcut": "Analizi olmayan öncelikli faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İş etki analizi", "Öncelikli faaliyet listesi"],
+   "kpi": [
+    {
+     "ad": "Hedef süresi karşılanabilen faaliyet",
+     "tur": "İş sonucu",
+     "formul": "Çözümü hedef süreyi sağlayan / öncelikli faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "6 aylık",
+     "madde": ["8.2.2", "9.1"]
+    },
+    {
+     "ad": "Güncel iş etki analizi",
+     "tur": "Kontrol",
+     "formul": "Son 12 ayda gözden geçirilen / toplam analiz × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["8.2.2", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Süreklilik Risk Yönetimi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Öncelikli faaliyetleri kesintiye uğratacak riskleri azaltmak.",
+   "maddeler": ["6.1", "8.2.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tek noktaya bağımlı kaynak",
+     "kontrol": "Yıllık tek nokta analizi",
+     "olcut": "Yedeği olmayan kritik kaynak en çok 1"
+    }
+   ],
+   "kanitlar": ["Risk değerlendirmesi", "Risk işleme kaydı"],
+   "kpi": [
+    {
+     "ad": "Kabul düzeyine inen kesinti riski",
+     "tur": "İş sonucu",
+     "formul": "Kabul düzeyine inen / yüksek risk × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 85,
+     "uyari": 75,
+     "siklik": "6 aylık",
+     "madde": ["8.2.3", "9.1"]
+    },
+    {
+     "ad": "Termininde tamamlanan önlem",
+     "tur": "Kontrol",
+     "formul": "Termininde biten / termini gelen önlem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["6.1", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Strateji ve Kaynak Hazırlığı",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Süreklilik çözümlerini seçmek, kurmak ve kaynağını hazır tutmak.",
+   "maddeler": ["7.1", "8.3.1", "8.3.2", "8.3.3", "8.3.4", "8.3.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yedek kaynağın kesintide kullanılamaması",
+     "kontrol": "Üç ayda bir hazır olma kontrolü",
+     "olcut": "Hazır olmayan yedek: 0"
+    }
+   ],
+   "kanitlar": ["Strateji seçim kaydı", "Kaynak gereksinimleri tablosu", "Hazır olma kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Uygulanan süreklilik çözümü",
+     "tur": "İş sonucu",
+     "formul": "Devrede olan / onaylanan çözüm × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["8.3.5", "9.1"]
+    },
+    {
+     "ad": "Hazır bulunan yedek kaynak",
+     "tur": "Kontrol",
+     "formul": "Kontrolde hazır / listelenen kaynak × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["8.3.4", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Müdahale ve Kriz İletişimi",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Kesintiyi yetkili ekiple yönetmek ve tarafları bilgilendirmek.",
+   "maddeler": ["7.4", "8.4.1", "8.4.2", "8.4.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "İletişim listesinin güncel olmaması",
+     "kontrol": "Üç ayda bir arama testi",
+     "olcut": "Ulaşılamayan kritik kişi: 0"
+    }
+   ],
+   "kanitlar": ["Olay günlüğü", "İletişim listesi", "Bilgilendirme kaydı"],
+   "kpi": [
+    {
+     "ad": "Müdahale ekibinin toplanma süresi",
+     "tur": "İş sonucu",
+     "formul": "Uyarıdan ekibin toplanmasına geçen süre",
+     "birim": "dakika",
+     "yon": "Düşük iyi",
+     "hedef": 30,
+     "uyari": 45,
+     "siklik": "6 aylık",
+     "madde": ["8.4.2", "9.1"]
+    },
+    {
+     "ad": "Arama testinde ulaşılan kişi",
+     "tur": "Kontrol",
+     "formul": "30 dakikada ulaşılan / aranan kişi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.4.3", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Plan Yönetimi ve Kurtarma",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Süreklilik planlarını kullanılabilir tutmak ve normale dönüşü sağlamak.",
+   "maddeler": ["8.4.4", "8.4.5", "8.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Planın eski organizasyona göre kalması",
+     "kontrol": "Değişiklikten sonra 30 günde güncelleme",
+     "olcut": "Güncel olmayan plan: 0"
+    }
+   ],
+   "kanitlar": ["İş sürekliliği planı", "Plan güncelleme kaydı", "Normale dönüş kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedef sürede kurtarılan faaliyet",
+     "tur": "İş sonucu",
+     "formul": "Hedef sürede kurtarılan / kesintiye uğrayan faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "6 aylık",
+     "madde": ["8.4.5", "9.1"]
+    },
+    {
+     "ad": "Gözden geçirmesi güncel plan",
+     "tur": "Kontrol",
+     "formul": "Son 12 ayda gözden geçirilen / toplam plan × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["8.6", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Tatbikat ve Test",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Planların çalıştığını senaryoyla kanıtlamak.",
+   "maddeler": ["8.5", "8.6", "10.1"],
+   "riskler": [
+    {
+     "tur": "Fırsat",
+     "ne": "Tatbikat dersinden süreyi kısaltma",
+     "kontrol": "Tatbikat sonrası 10 iş gününde ders toplantısı",
+     "olcut": "Tatbikat başına en az 1 iyileştirme"
+    }
+   ],
+   "kanitlar": ["Tatbikat planı", "Tatbikat raporu", "Faaliyet takip kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan tatbikat",
+     "tur": "İş sonucu",
+     "formul": "Hedeflerini karşılayan / yapılan tatbikat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 85,
+     "uyari": 70,
+     "siklik": "Yıllık",
+     "madde": ["8.5", "9.1"]
+    },
+    {
+     "ad": "Tatbikat programına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan tatbikat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 80,
+     "siklik": "Yıllık",
+     "madde": ["8.5", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "BT Hizmet Kurtarma",
+   "tur": "Destek süreci",
+   "ne_zaman": "Öncelikli faaliyet bilgi sistemine dayanıyorsa",
+   "amac": "Kritik sistemi hedef sürede ve kabul edilen veri kaybıyla geri getirmek.",
+   "maddeler": ["8.3.5", "8.4.4", "8.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yedeğin geri yüklenememesi",
+     "kontrol": "Üç ayda bir geri yükleme testi",
+     "olcut": "Başarısız test 5 iş gününde tekrarlanır"
+    }
+   ],
+   "kanitlar": ["Kurtarma testi raporu", "Yedekleme günlüğü"],
+   "kpi": [
+    {
+     "ad": "Kritik sistem kurtarma süresi",
+     "tur": "İş sonucu",
+     "formul": "Testte kesintiden hizmete dönüşe geçen süre",
+     "birim": "saat",
+     "yon": "Düşük iyi",
+     "hedef": 4,
+     "uyari": 6,
+     "siklik": "6 aylık",
+     "madde": ["8.5", "9.1"]
+    },
+    {
+     "ad": "Kurtarma testine uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan kurtarma testi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["8.5", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 name: iso-27701-dokuman-seti
 description: "Kullanıcı \"ISO 27701 dokümanları hazırla\", \"KVYS kur\", \"PIMS\", \"kişisel veri yönetim sistemi\", \"27701 belgelendirmeye hazırlan\", \"27701:2025 geçiş\", \"veri işleme envanteri\", \"DPIA yap\", \"aydınlatma metni yaz\", \"VERBİS\", \"ilgili kişi başvuru prosedürü\", \"saklama imha politikası\", \"veri ihlali prosedürü\" dediğinde; ISO/IEC 27701:2019 (27001 eklentisi), ISO/IEC 27701:2025 (bağımsız) veya 2019→2025 geçiş/boşluk analizi istendiğinde ya da standart açıkça anılmasa bile kişisel veri koruma yönetim sistemi, KVKK/GDPR uyum dokümantasyonu veya gizlilik sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "3.2.0"
+  surum: "4.0.0"
 ---
 
 # ISO/IEC 27701 Kişisel Veri Yönetim Sistemi Doküman Seti Üretimi
@@ -12,6 +12,16 @@ Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendi
 **Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Tek doküman istisnası için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
+
+### Süreç temelli yapı (bütün adımlarda geçerli)
+
+Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, süreçlerin ve bütün madde/kontrollerin karşılanmasıdır. Adım 1'den önce `references/surec-temelli-yapi.md` dosyasını oku.
+
+- **Adım 1:** Süreçleri `assets/surec_kutuphanesi.json` adaylarından ve firmanın gerçek işinden çıkar; `00_HAFIZA/surecler/SR-NN.json` dosyalarına yaz (örnek `scripts/surec.ornek.json`) ve profildeki `surecler[]` dizinine ekle. Logodan paleti `scripts/ys_kimlik.py` ile çıkar, önizlemeyi kullanıcıya onaylat. Doküman dilini sor (`dil`: `tr` veya `en`).
+- **Adım 2:** Karşılığı planla belli olmayan maddeleri ve hariç tutma gerekçelerini profildeki `madde_kaydi[]` listesine yaz. Sahipsiz veya KPI'sız süreç ya da karşılıksız madde/kontrol varsa K2 geçmez.
+- **Riskler:** `references/risk-cercevesi.md` §3 sırasını izle. Aday riskleri firma verisinden, `references/risk-sorulari.md` sorularından ve bağlantılı, tarihli sektör araştırmasından çıkar; `00_HAFIZA/risk_adaylari.json` dosyasına yaz (örnek `scripts/risk_adaylari.ornek.json`). `python scripts/risk_aday.py liste --proje <proje_klasoru> --rol "<süreç sahibi unvanı>"` ile en çok 15 satırlık teyit listesini bas ve sahibine sor. Teyitsiz aday risk formuna geçmez; geçerse K3 uyarır.
+- **Adım 3:** Süreç kartlarını (`YS-SK-NN`) `scripts/render.py --surec` ile, `YS-FR-06 Hedef ve KPI Takibi` dosyasını `scripts/kpi_takip.py` ile bas.
+- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Matrisi`ni `scripts/madde_matrisi.py` ile, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. Aynı komut, kapsamda Ek A kontrolü olan standart (27001, 27701, 42001) varsa `YS-SN-01 Kontroller Eki`ni de açar. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır.
 
 ### 1 — Proje profili, sürüm, rol ve kuruluşu tanıma (`K1`)
 
@@ -42,8 +52,8 @@ python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-2. Seçilen sürüme göre `references/surum-2019.md` veya `references/surum-2025.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
-3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 27701'e özgü dokümanlar **`KVYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne (`YS-FR-05`) girmez.
+2. Seçilen sürüme göre `references/surum-2019.md` veya `references/surum-2025.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini başlangıç önerisi olarak al, firmanın süreçlerine göre `references/surec-temelli-yapi.md` §5 kuralıyla kesinleştir ve **kesin** listeyi çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 27701'e özgü dokümanlar **`YS-KV-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne (`YS-FR-05`) girmez.
 4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + lokasyon + veri sorumlusu/işleyen rolü + kişisel veri işleme faaliyetleri + Uygulanabilirlik Bildirgesi revizyonu. **2019 kapsamı BGYS kapsamı içinde veya ona eşit olmalı** ve BGYS kapsam referansını taşımalıdır. Yönetim sistemi maddeleri (2019'da Madde 5–8, 2025'te Madde 4–10) **hariç tutulamaz**; rol gereği veya operasyonel gerekçeyle uygulanmayan Ek A/B kontrolleri silinmez, kullanıcı teyidiyle Bildirge'de `"H"` + gerekçe olarak işaretlenir.
 5. Tek ekranlık planı (sürüm, rol, birebir kapsam beyanı, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, varsa hariç tutmalar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
@@ -75,11 +85,11 @@ python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `envanter, soa, risk, dpia, basvuru, saklama, aktarim, ihlal, riza, ifsa, altyuklenici, hedef, dof, yetkinlik, dokuman, zincir, kvkk, gecis`.
    - `--surum <2019|2025>` (profilden otomatik okunur) ve `--rol <sorumlu|isleyen|her-ikisi>` Bildirge kontrollerini `assets/kontroller_27701.json` üzerinden seçer (2019: 49; 2025: 78); `zincir` ve geçişte `gecis` kodsuz yol gösterici olarak `07_Denetim_Hazirlik/` hedefine basılır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`KVYS-FR-00/01/02/08/13/14`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-FR-02`, `KVYS-PN-03`, `KVYS-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-KV-FR-00/01/02/08/13/14`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-FR-02`, `YS-KV-PN-03`, `YS-KV-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma.
 
 4. **27701/KVKK zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
-   - **Sürüm ve kapsam tekliği:** 2019 (`A.7.2.1`) ile 2025 (`A.1.2.2`) kontrol numaraları karıştırılmaz (`references/kontroller.md`). `kapsam.metin` `KVYS-PL-00`, `YS-EK-01`, `KVYS-PL-01` ve Bildirge'de kelimesi kelimesine aynıdır. 2019'da her Madde 5/6 eklemesi BGYS'ye bağlanır ve 27001:2022 varsa `27002:2013→2022` eşlemesi eklenir; 2025'te 27001 varsa A.3 kontrolleri BGYS'ye atıfla karşılanır.
-   - **Envanter–Hukuk–Risk–Etki–Bildirge zinciri:** VERBİS alan yapısına hizalı `KVYS-LS-01` zincirin başıdır (`references/kvkk-eslesme.md`): faaliyet bazlı tekil rol, KVKK m.5/m.6 hukuki sebep, dayanaklı saklama süresi (kesinleşmemiş sürelerde `[Hukuk Müşavirliğince teyit edilecek]`), ayrı aydınlatma (m.10) vs açık rıza (m.5/1), somut Gizlilik Etki Değerlendirmesi eşiği ve KVKK m.12/5 saat bazlı 72 saat ihlal akışı (karar verici + yedek). Risk değerlendirmesi **hem kuruluşa hem ilgili kişiye** yönelik riski ayrı değerlendirir; ilgili kişiler ve Kurum ilgili taraf listesinde yer alır.
+   - **Sürüm ve kapsam tekliği:** 2019 (`A.7.2.1`) ile 2025 (`A.1.2.2`) kontrol numaraları karıştırılmaz (`references/kontroller.md`). `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Bildirge'de kelimesi kelimesine aynıdır. 2019'da her Madde 5/6 eklemesi BGYS'ye bağlanır ve 27001:2022 varsa `27002:2013→2022` eşlemesi eklenir; 2025'te 27001 varsa A.3 kontrolleri BGYS'ye atıfla karşılanır.
+   - **Envanter–Hukuk–Risk–Etki–Bildirge zinciri:** VERBİS alan yapısına hizalı `YS-KV-LS-01` zincirin başıdır (`references/kvkk-eslesme.md`): faaliyet bazlı tekil rol, KVKK m.5/m.6 hukuki sebep, dayanaklı saklama süresi (kesinleşmemiş sürelerde `[Hukuk Müşavirliğince teyit edilecek]`), ayrı aydınlatma (m.10) vs açık rıza (m.5/1), somut Gizlilik Etki Değerlendirmesi eşiği ve KVKK m.12/5 saat bazlı 72 saat ihlal akışı (karar verici + yedek). Risk değerlendirmesi **hem kuruluşa hem ilgili kişiye** yönelik riski ayrı değerlendirir; ilgili kişiler ve Kurum ilgili taraf listesinde yer alır.
    - **Derinlik = firmaya özgüllük ve Türkçe terimler:** Her `##` bölümünde profildeki onaylı unvan, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade (`references/kaynak-yazimi.md` §4) yasaktır; kişi adı yazılmaz; Türkçe büyük harf (K1) ve Türkçe terimler (K3: Gizlilik Etki Değerlendirmesi, Uygulanabilirlik Bildirgesi, kişisel veri, ilgili kişi — İngilizce karşılık yalnız `Tanımlar` tablosunda) korunur.
    - **Kayıt dürüstlüğü:** Gerçekleşmemiş ilgili kişi başvurusu, veri ihlali, imzalı açık rıza, DÖF, iç tetkik veya YGG kaydı asla dolu, imzalı veya geçmiş tarihli üretilmez. Gösterim satırı en fazla 1–2 adet ve `[ÖRNEK]` etiketlidir; teyitsiz bilgi `[TEYİT GEREKLİ]` (teslimde 0 kalır); müşteriden beklenen bilinmeyen bilgi `.md` gövdede ayrı paragrafta `[DOLDURULACAK] <ne istendiği>`, tablo/Excel'de `[DOLDURULACAK: <ne istendiği>]` biçiminde açık bırakılır.
 
@@ -140,7 +150,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 - `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
 - Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
-- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; yalnız denetim sunumu `python-pptx==1.0.2`, logodan renk `Pillow` ister.
 - LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
@@ -148,13 +158,14 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, sürüm/rol netleştirme, belge talebi ve baskı yönetimi |
+| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, denetim sunumu, renk ve dil |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
 | `references/surum-2019.md` | Adım 2–3 — 2019 sürümü seçildiyse madde yapısı ve kademe bazlı kesin doküman listesi |
 | `references/surum-2025.md` | Adım 2–3 — 2025 sürümü seçildiyse madde yapısı ve kademe bazlı kesin doküman listesi |
 | `references/kontroller.md` | Adım 3 — 2019 (49) ve 2025 (78) kontrol tabloları ve karşılıklı eşleme |
 | `references/gecis-2019-2025.md` | 2019→2025 geçiş veya boşluk analizi istendiğinde |
 | `references/kvkk-eslesme.md` | Adım 3 — Türkiye kurulumlarında VERBİS, m.5/m.6/m.9/m.10/m.12 ve İKBS eşlemesi |
-| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`KVYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-KV-` kodlama, tür profilleri, `karma`/`birebir` şablon |
 | `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
 | `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, envanter, etki ve bildirim örnekleri |
 | `references/denetim-oz-kontrol.md` | Adım 4 — teslim öncesi öz kontrol (27701/KVKK zinciri dahil) ve `OKUBENI.md` kalıbı |

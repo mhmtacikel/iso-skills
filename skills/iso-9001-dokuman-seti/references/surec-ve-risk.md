@@ -9,7 +9,7 @@
 - 5. Değişikliklerin planlanması (6.3) ve kesinti senaryoları
 - 6. Sık yapılan hatalar
 
-Bu dosya `KYS-LS-01`, `KYS-LS-02`, `KYS-PN-01`, `KYS-PN-03`, `KYS-LS-14`, `YS-PR-01`,
+Bu dosya `YS-KY-LS-01`, `YS-KY-LS-02`, `YS-FR-06`, `YS-KY-LS-14`, `YS-PR-01`,
 `YS-PR-02` ve `YS-EK-01` süreç haritasının **içerik mantığıdır**. Madde özetleri için
 `references/madde-4-10.md`.
 
@@ -21,10 +21,10 @@ Bu dosya `KYS-LS-01`, `KYS-LS-02`, `KYS-PN-01`, `KYS-PN-03`, `KYS-LS-14`, `YS-PR
    talebinden teslim sonrasına kadar değer zinciri (ana süreçler), yön veren süreçler
    (yönetim) ve bunları besleyen süreçler (destek). Ek A.2: madde yapısı doküman yapısı
    için model değildir.
-2. Ölçeğe göre süreç sayısı: Mikro 5–8, KOBİ 8–14, Kurumsal 12–20. Daha fazlası çoğu
-   zaman faaliyet listesidir; birleştir.
+2. Süreç sayısını çalışan sayısı değil, işin çeşitliliği belirler. Sahibi, akışı ve
+   göstergesi aynı olan işler tek süreçtir; biri farklıysa ayrı süreçtir.
 3. Her süreç için sahibi (unvan), girdi kaynağı ve çıktı alıcısı, en az bir gösterge,
-   ilgili risk numarası ve dokümante bilgi yazılır (`KYS-LS-01` Süreçler sayfası).
+   ilgili risk numarası ve dokümante bilgi yazılır (`YS-KY-LS-01` Süreçler sayfası).
 4. Dış kaynaklı süreçler envanterde kalır ("Dış Kaynaklı mı? = Evet") ve 8.4 kontrolüne
    bağlanır; kapsamdan çıkarılmaz.
 
@@ -53,10 +53,10 @@ eğitim verme) ve "kalite kontrol" yerine hizmet kabul/geri bildirim yazılır.
 - **Kart:** amaç, başlangıç-bitiş, girdiler-kaynakları, çıktılar-alıcıları, kaynaklar,
   kriter ve yöntemler, gösterge ve hedef, riskler, dokümante bilgi. `YS-EK-01`'de süreç
   kartları tablo olarak verilir, ayrı doküman açılmaz (İ).
-- **Etkileşim:** `KYS-LS-01` Etkileşim Matrisi sayfasında her arayüz için aktarılan
+- **Etkileşim:** `YS-KY-LS-01` Etkileşim Matrisi sayfasında her arayüz için aktarılan
   çıktı, kabul kriteri ve arayüz sorumlusu. Süreç haritası bu matristen çizilir
   (`YS-EK-01`); haritadaki her ok matriste bir satırdır.
-- **Değerlendirme (4.4.1 h):** süreç sahibi göstergeleri `KYS-PN-03`'te izler; hedef
+- **Değerlendirme (4.4.1 h):** süreç sahibi göstergeleri `YS-FR-06`'te izler; hedef
   altı sonuç DÖF veya risk aksiyonu doğurur.
 
 ## 3. Risk temelli ve fırsat temelli düşünme (6.1)
@@ -65,7 +65,7 @@ eğitim verme) ve "kalite kontrol" yerine hizmet kabul/geri bildirim yazılır.
 değerlendir, ele al) → 6.1.3 **fırsatlar** (belirle, analiz et, değerlendir, ele al).
 2015'te 6.1.2 her ikisini birlikte ister; set iki ayrı sayfayla iki sürümü de karşılar.
 
-| Adım | Risk (`KYS-LS-02` Riskler) | Fırsat (`KYS-LS-02` Fırsatlar) |
+| Adım | Risk (`YS-KY-LS-02` Riskler) | Fırsat (`YS-KY-LS-02` Fırsatlar) |
 |---|---|---|
 | Kaynak | 4.1 hususu, 4.2 şartı, süreç performansı, değişiklik, kesinti senaryosu, geri bildirim, tetkik | Bağlam, ilgili taraf ihtiyacı, kurumsal kabiliyet ve yetkinlik, izleme sonuçları, pazar, teknoloji, mevzuat (Ek A.6.1.3) |
 | Analiz | Olasılık (1–5) × Etki (1–5) | Fayda (1–5) × Uygulanabilirlik (1–5) |
@@ -75,20 +75,20 @@ değerlendir, ele al) → 6.1.3 **fırsatlar** (belirle, analiz et, değerlendir
 | Entegrasyon | "Entegre Edildiği Süreç" sütunu boş kalmaz | Aynı |
 | Etkinlik | Yöntem + sonuç; 9.1.3 e ve 9.3.2 g'ye girer | Yöntem + sonuç; 9.1.3 f ve 9.3.2 h'ye girer |
 
-Ölçek eşikleri kuruluşa uyarlanabilir; değiştirilirse `YS-PR-01` ve `KYS-LS-02` Yöntem
+Ölçek eşikleri kuruluşa uyarlanabilir; değiştirilirse `YS-PR-01` ve `YS-KY-LS-02` Yöntem
 sayfası birlikte güncellenir (tutarlılık taraması ve bağımsız denetim bunu arar).
 
 **Risk temelli düşünmenin sette görünür olduğu yerler** (yalnız risk listesi değil):
-kontrol planında numune sıklığı (`KYS-PN-02`), tedarikçi kritikliği ve kontrol düzeyi
-(`KYS-LS-06`), iç tetkik sıklığı (`KYS-PN-05`), kalibrasyon aralığı (`KYS-LS-07`),
-sözleşme gözden geçirme derinliği (`KYS-LS-04`). Prosedürlerde bu bağlantı birer
+kontrol planında numune sıklığı (`YS-KY-PN-02`), tedarikçi kritikliği ve kontrol düzeyi
+(`YS-KY-LS-06`), iç tetkik sıklığı (`YS-KY-PN-05`), kalibrasyon aralığı (`YS-KY-LS-07`),
+sözleşme gözden geçirme derinliği (`YS-KY-LS-04`). Prosedürlerde bu bağlantı birer
 cümleyle yazılır ("yüksek riskli süreç 6 ayda bir tetkik edilir").
 
 ## 4. Kalite hedefi ↔ gösterge ↔ analiz zinciri (6.2, 9.1)
 
 ```
-Kalite politikası taahhüdü → Kalite hedefi (KYS-PN-01) → Gösterge (KYS-PN-03 Gösterge Planı)
-  → Aylık sonuç (KYS-PN-03 Aylık Sonuçlar) → Analiz (9.1.3 a–h) → YGG girdisi (YS-FR-03)
+Kalite politikası taahhüdü → Kalite hedefi (YS-FR-06) → Gösterge (YS-FR-06 Tanımlar sayfası)
+  → Aylık sonuç (YS-FR-06 Ölçüm sayfası) → Analiz (9.1.3 a–h) → YGG girdisi (YS-FR-03)
   → Karar: iyileştirme (10.1), DÖF (10.2), risk/fırsat güncellemesi (6.1)
 ```
 
@@ -97,20 +97,20 @@ Kalite politikası taahhüdü → Kalite hedefi (KYS-PN-01) → Gösterge (KYS-P
   `[DOLDURULACAK: son 12 ay ortalaması]` yazılır; uydurulmaz.
 - Göstergeler "termininde teslim", "ilk seferde doğru", "müşteri şikâyeti / 1.000
   teslimat", "tedarikçi ppm", "memnuniyet puanı" gibi formülü yazılabilir ifadelerdir.
-- 9.1.3 analiz konuları `KYS-PN-03` Analiz ve Değerlendirme sayfasında satır satır
-  bulunur; YGG tutanağında her biri için sonuç ve karar yazılır.
+- 9.1.3 analiz konuları (a–h) YGG tutanağında (`YS-FR-03`) satır satır bulunur; sayısal
+  veri `YS-FR-06`'dan gelir, her konu için sonuç ve karar yazılır.
 
 ## 5. Değişikliklerin planlanması (6.3) ve kesinti senaryoları
 
 - **Üç düzey değişiklik tek kayıtta:** KYS değişikliği (6.3: organizasyon, süreç,
   yazılım, kapsam), operasyonel değişiklik (8.1, 8.5.6: makine, malzeme, yöntem,
-  tedarikçi) ve tasarım değişikliği (8.3.6). `KYS-LS-14` "Değişiklik Düzeyi" sütunuyla ayrılır.
+  tedarikçi) ve tasarım değişikliği (8.3.6). `YS-KY-LS-14` "Değişiklik Düzeyi" sütunuyla ayrılır.
 - **2026 6.3 e–g:** her değişiklik için iletişim planı, etkinliğin hangi göstergeyle
   izleneceği ve sonuçların kim tarafından ne zaman gözden geçirileceği yazılır; değişiklik
   "uygulandı" diye kapatılmaz, gözden geçirme sonucu girilince kapanır.
 - **Kesinti (6.1.2 Not 1, 8.2.1 e):** tek kaynaklı tedarik, kritik ekipman arızası, BT
-  kesintisi, enerji kesintisi, salgın/afet senaryoları `KYS-LS-02`'de "Kesinti senaryosu"
-  kaynağıyla değerlendirilir; Kurumsal'da `KYS-PN-07` her senaryo için alternatif kaynak,
+  kesintisi, enerji kesintisi, salgın/afet senaryoları `YS-KY-LS-02`'de "Kesinti senaryosu"
+  kaynağıyla değerlendirilir; Kurumsal'da `YS-KY-PN-07` her senaryo için alternatif kaynak,
   müşteriyi bilgilendirme kanalı, süresi ve yetkili rolü taşır. 22301 kapsamdaysa İSYS
   planlarına çapraz referans verilir, ikinci plan yazılmaz.
 

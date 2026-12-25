@@ -17,7 +17,7 @@ olması gerekenler** var.
 
 ---
 
-## 1. Kapsam (MMYS-PL-00), El Kitabı (YS-EK-01) ve Sektörel Ek (MMYS-EK-02)
+## 1. Kapsam (YS-MM-PL-00), El Kitabı (YS-EK-01) ve Sektörel Ek (YS-MM-EK-02)
 
 Kapsam beyanı kalıbı:
 
@@ -38,7 +38,7 @@ temsilcisi, birim yöneticileri, müşteriyle temas eden personel, tüm personel
 Sektörel Ek: sektör satırı başına düzenleyici kurum, mevzuat, başvuru yolu, yanıt
 süresi (teyitli veya `[TEYİT]`), raporlama, saklama süresi, son teyit tarihi.
 
-## 2. Politika (MMYS-PL-01) ve Davranış Kodu (MMYS-PL-02)
+## 2. Politika (YS-MM-PL-01) ve Davranış Kodu (YS-MM-PL-02)
 
 **Politika** — bir sayfa, müşteriye yayımlanabilir dilde (`tek_sayfa`). 5.3 ve 4'e göre:
 
@@ -59,39 +59,39 @@ yolu, taahhüt tutulmazsa telafi.
 Her prosedürde akış tablosu (Adım | Faaliyet | Sorumlu | Girdi | Çıktı/Kayıt | Süre)
 ve "Ölçüm ve izleme" bölümü bulunur.
 
-**MMYS-PR-03 Şikâyet Yönetimi:** `sikayet-sureci.md` §1–§2 akışı; her kanal için kayda
+**YS-MM-PR-03 Şikâyet Yönetimi:** `sikayet-sureci.md` §1–§2 akışı; her kanal için kayda
 aktarım; 7.2 kayıt alanları; alındı bildirimi; durum bilgisi verme (7.3 — ara süre
 dolduğunda proaktif bilgi); karar bildirimi; kapanış ve ret kuralı (7.9); dış kaynaklı
 çağrı merkezi için sözleşme şartları. Mikro'da: öncelik, yanıt/yetki, dış yol,
 bağlam ve iletişim bölümleri burada (`B→`).
 
-**MMYS-PR-04 Değerlendirme, Önceliklendirme ve Eskalasyon:** öncelik formülü ve
-tablo (`MMYS-LS-01` Öncelik Kuralları ile birebir), "önemli şikâyet" tanımı ve üst
+**YS-MM-PR-04 Değerlendirme, Önceliklendirme ve Eskalasyon:** öncelik formülü ve
+tablo (`YS-MM-LS-01` Öncelik Kuralları ile birebir), "önemli şikâyet" tanımı ve üst
 yönetime bildirim (5.4.1 g), eskalasyon seviyeleri (Ek H), inceleme derinliği (7.6).
 
-**MMYS-PR-05 Yanıt, Çözüm ve Tazmin:** Ek G yanıt türleri, yetki matrisi
-(`MMYS-LS-03`), yasal hakların yetki sınırına bağlanmaması, benzer müşterilere telafi
+**YS-MM-PR-05 Yanıt, Çözüm ve Tazmin:** Ek G yanıt türleri, yetki matrisi
+(`YS-MM-LS-03`), yasal hakların yetki sınırına bağlanmaması, benzer müşterilere telafi
 kararı, yanıt yazısı içeriği.
 
-**MMYS-PR-06 Memnuniyet Ölçümü:** şikâyetçi memnuniyeti (8.3) ve genel müşteri
+**YS-MM-PR-06 Memnuniyet Ölçümü:** şikâyetçi memnuniyeti (8.3) ve genel müşteri
 memnuniyeti ayrımı; örneklem (ör. kapanan şikâyetlerin %20'si veya ayda en az 30
-yanıt), yöntem, soru seti (`MMYS-LS-07`), yanıt oranı hedefi, aydınlatma ve İYS
-kontrolü, sonuçların YGG'ye aktarımı; kurumsal kademede gizli müşteri (`MMYS-FR-07`).
-9001 ile entegre sette ayrı yazılmaz: `KYS-PR-11`'e birleştirilir ve orada 10002 8.3
-şikâyetçi memnuniyeti bölümü olur; `MMYS-LS-07` ayrı kayıt olarak kalır.
+yanıt), yöntem, soru seti (`YS-MM-LS-07`), yanıt oranı hedefi, aydınlatma ve İYS
+kontrolü, sonuçların YGG'ye aktarımı; kurumsal kademede gizli müşteri (`YS-MM-FR-07`).
+9001 ile entegre sette ayrı yazılmaz: `YS-KY-PR-11`'e birleştirilir ve orada 10002 8.3
+şikâyetçi memnuniyeti bölümü olur; `YS-MM-LS-07` ayrı kayıt olarak kalır.
 
-**MMYS-PR-07 Gizlilik ve Kişisel Veriler:** veri kategorileri, hukuki sebep,
+**YS-MM-PR-07 Gizlilik ve Kişisel Veriler:** veri kategorileri, hukuki sebep,
 aydınlatma, erişim yetkileri (rol bazlı), saklama/imha süresi, yurt dışı aktarım
 (bulut CRM), ilgili kişi başvurusu, ihlal halinde akış; Ek D tarafsızlık ve disiplin
 ayrımı.
 
-**MMYS-PR-08 Başvuru Yolları:** iç itiraz (bir üst seviye), dış yollar (tüketici
+**YS-MM-PR-08 Başvuru Yolları:** iç itiraz (bir üst seviye), dış yollar (tüketici
 hakem heyeti / mahkeme / arabuluculuk, sektör düzenleyicisi, CİMER, KVKK Kurulu),
 bildirim cümlesi kalıbı, hakem heyeti kararına uyum ve kaydı.
 
-**MMYS-PR-09 Davranış Kodu Yönetimi:** `davranis-kodu-10001.md` §3–§4.
+**YS-MM-PR-09 Davranış Kodu Yönetimi:** `davranis-kodu-10001.md` §3–§4.
 
-**MMYS-PR-10 Raporlama ve Kamuya Açıklama:** iç raporlama takvimi (aylık birim, üç
+**YS-MM-PR-10 Raporlama ve Kamuya Açıklama:** iç raporlama takvimi (aylık birim, üç
 aylık üst yönetim), şikâyetçinin kayıt talebine yanıt kriterleri (8.1 d), kişisel
 veri içermeyen istatistiğin yayımlanması (8.1 e) ve onayı.
 
@@ -100,7 +100,7 @@ sistemi, yetki sınırları, KVKK), işe girişte ve yıllık; etkinlik değerle
 (çağrı dinleme, gizli müşteri); Ek I.3.2 göstergesi: eğitimli personel oranı.
 
 **YS-PR-04 İletişim:** 7.1 bilgilendirme listesi ve yayımlandığı yerler
-(`MMYS-LS-02`), personel farkındalığı (5.4.5), politika duyurusu.
+(`YS-MM-LS-02`), personel farkındalığı (5.4.5), politika duyurusu.
 
 **YS-PR-06 İzleme ve Analiz:** Ek I.3.2–I.3.3 göstergeleri, hedef değerler, aylık
 trend ve kök neden; veri yorumu uyarısı (Ek I.3.3).
@@ -111,39 +111,42 @@ uygulama ve örnek davranışın takdiri.
 
 ## 4. Talimatlar
 
-Tek sayfa, numaralı adımlar, saha dili. `MMYS-TL-01`: karşılama cümleleri, dinleme,
+Tek sayfa, numaralı adımlar, saha dili. `YS-MM-TL-01`: karşılama cümleleri, dinleme,
 kayıt alanları, yerinde çözüm sınırı, yönlendirme, **yapılmayacaklar** (tartışma,
 suçlama, kişisel veri isteme fazlalığı, sosyal medyada kişisel veri paylaşma), acil
-şikâyette ne yapılır. `MMYS-TL-03`: herkese açık ilk yanıt kalıbı, özel mesaja taşıma,
+şikâyette ne yapılır. `YS-MM-TL-03`: herkese açık ilk yanıt kalıbı, özel mesaja taşıma,
 yanıt süresi, kişisel verinin açık alanda istenmemesi.
 
 ## 5. Formlar
 
-`MMYS-FR-01` (Ek C): şikâyetçi iletişim bilgisi (yalnız gerekli), ürün/hizmet,
+`YS-MM-FR-01` (Ek C): şikâyetçi iletişim bilgisi (yalnız gerekli), ürün/hizmet,
 tarih, açıklama, talep edilen çözüm, ekler, aydınlatma metni ve imza/onay.
-`MMYS-FR-02` (Ek F): değerlendirme, inceleme, çözüm, takip alanları. `MMYS-FR-03`:
-karar, gerekçe, uygulama tarihi, iç itiraz ve dış yol bilgisi. `MMYS-FR-05`: soru
-seti (`MMYS-LS-07` "Soru Seti" ile aynı).
+`YS-MM-FR-02` (Ek F): değerlendirme, inceleme, çözüm, takip alanları. `YS-MM-FR-03`:
+karar, gerekçe, uygulama tarihi, iç itiraz ve dış yol bilgisi. `YS-MM-FR-05`: soru
+seti (`YS-MM-LS-07` "Soru Seti" ile aynı).
 
 ## 6. Excel kayıtlarının içerik çıtası
 
-- `MMYS-LS-01`: öncelik, hedef tarihler ve süre durumu formülle; kişisel veri yok;
+- `YS-MM-LS-05`: her satırda `Süreç No`; ölçek ve eşikler `Yöntem` sayfasındadır.
+- `YS-MM-LS-01`: `Etkilediği Risk No` — şikâyet kayıtlı bir riskin gerçekleştiğini gösteriyorsa o
+  riskin numarası yazılır, risk sahibi olasılık puanına yeniden bakar;
+- `YS-MM-LS-01`: öncelik, hedef tarihler ve süre durumu formülle; kişisel veri yok;
   "Yasal / Sektörel Süre Sonu" teyitli süreden girilir.
-- `MMYS-LS-03`: tutar sınırları `[DOLDURULACAK]` veya üst yönetim onaylı değer.
-- `MMYS-LS-04`: RG künyesi teyitli değilse `[TEYİT]`; uygulanmayan sektör satırı
+- `YS-MM-LS-03`: tutar sınırları `[DOLDURULACAK]` veya üst yönetim onaylı değer.
+- `YS-MM-LS-04`: RG künyesi teyitli değilse `[TEYİT]`; uygulanmayan sektör satırı
   gerekçeli "Hayır".
-- `MMYS-LS-06`: aylık sayılar `MMYS-LS-01` özetinden; oranlar formül.
-- `MMYS-PN-02`: SMART hedef; göstergeler süre, ilk temasta çözüm, tekrar, memnuniyet
+- `YS-MM-LS-06`: aylık sayılar `YS-MM-LS-01` özetinden; oranlar formül.
+- `YS-FR-06`: SMART hedef; göstergeler süre, ilk temasta çözüm, tekrar, memnuniyet
   (sayı azaltma hedefi değil).
 
 ## 7. Yazım: ölçülebilir müşteri dili
 
 | Yasak / zayıf | Doğru |
 |---|---|
-| "Şikâyetler en kısa sürede çözülür." | "Yüksek öncelikli şikâyet 5 iş günü içinde yanıtlanır; süre `MMYS-LS-01`'de izlenir." |
+| "Şikâyetler en kısa sürede çözülür." | "Yüksek öncelikli şikâyet 5 iş günü içinde yanıtlanır; süre `YS-MM-LS-01`'de izlenir." |
 | "Müşteri memnuniyeti esastır." | "Kapanan şikâyetlerin her ay en az %20'sine memnuniyet anketi uygulanır." |
-| "Gerekli yetkililer karar verir." | "500 TL'ye kadar iyi niyet iadesine Mağaza Müdürü karar verir; üstü Bölge Müdürü onayıyla (`MMYS-LS-03`)." |
-| "Yasal süreler içinde yanıt verilir." | "BTK'ya iletilen başvurular [TEYİT: süre] içinde yanıtlanır (`MMYS-EK-02` satır 2)." |
+| "Gerekli yetkililer karar verir." | "500 TL'ye kadar iyi niyet iadesine Mağaza Müdürü karar verir; üstü Bölge Müdürü onayıyla (`YS-MM-LS-03`)." |
+| "Yasal süreler içinde yanıt verilir." | "BTK'ya iletilen başvurular [TEYİT: süre] içinde yanıtlanır (`YS-MM-EK-02` satır 2)." |
 
 Müşteriye giden metinlerde (politika, kod, yanıt yazısı, form) sade dil; teknik
 kısaltma ve kod numarası kullanılmaz.

@@ -1,0 +1,240 @@
+{
+  "no": "SR-06",
+  "kart": "YS-SK-06",
+  "ad": "Müşteri Destek",
+  "tur": "Ana süreç",
+  "belge": {
+    "revizyon": "00",
+    "tarih": "2026-12-24",
+    "kontrol_eden": "Bilgi Güvenliği Yöneticisi",
+    "onaylayan": "Genel Müdür"
+  },
+  "sahip_rol": "Müşteri Destek Sorumlusu",
+  "birim": "Müşteri Destek",
+  "lokasyon": "İstanbul Ataşehir Merkez Ofis, uzaktan çalışma",
+  "amac": "Müşterinin bildirdiği talep ve arızayı kararlaştırılan sürede çözmek; bu sırada müşteri verisini korumak.",
+  "baslangic": "Müşterinin destek kanalından talep açması",
+  "bitis": "Çözümün müşteri tarafından doğrulanması ve kaydın kapanması",
+  "onceki": [],
+  "sonraki": [],
+  "girdiler": "Destek talebi, hizmet sözleşmesi, izleme alarmı",
+  "ciktilar": "Çözülmüş talep, müşteri bilgilendirmesi, hata kaydı",
+  "musteri": "Platformu kullanan kurumsal müşteriler",
+  "kaynak": "Jira ve Confluence, Google Workspace, AWS Frankfurt Bulut Altyapısı",
+  "yetkinlik": "Ürün eğitimi ve müşteri verisi gizlilik eğitimi",
+  "dis_kaynak": "Yok",
+  "adimlar": [
+    {
+      "ad": "Kaydet",
+      "kim": "Müşteri Destek Sorumlusu",
+      "is": "Talebi Jira'da açar, 15 dakika içinde alındı bilgisi verir."
+    },
+    {
+      "ad": "Sınıflandır",
+      "kim": "Müşteri Destek Sorumlusu",
+      "is": "Önceliği belirler; bilgi güvenliği şüphesini olay sürecine aktarır."
+    },
+    {
+      "ad": "Çöz",
+      "kim": "Sistem Yöneticisi",
+      "is": "Gerekirse süreli erişim açtırır, çözümü uygular."
+    },
+    {
+      "ad": "Doğrula",
+      "kim": "Müşteri Destek Sorumlusu",
+      "is": "Müşteri onayını alır, geçici erişimi kapattırır."
+    },
+    {
+      "ad": "İyileştir",
+      "kim": "Teknoloji Direktörü",
+      "is": "Tekrar eden talepleri her ay inceler, faaliyet açar."
+    }
+  ],
+  "standart": [
+    {
+      "std": "iso-9001",
+      "maddeler": [
+        "8.2.1"
+      ],
+      "nasil": "Tek destek kanalı; alındı ve sonuç bildirimi"
+    },
+    {
+      "std": "iso-9001",
+      "maddeler": [
+        "8.5.1",
+        "8.6"
+      ],
+      "nasil": "Öncelik kuralları; müşteri doğrulaması olmadan kapanış yok"
+    },
+    {
+      "std": "iso-9001",
+      "maddeler": [
+        "8.7",
+        "10.2"
+      ],
+      "nasil": "Tekrar eden hata için düzeltici faaliyet"
+    },
+    {
+      "std": "iso-9001",
+      "maddeler": [
+        "9.1.2"
+      ],
+      "nasil": "Kapanışta memnuniyet puanı"
+    },
+    {
+      "std": "iso-27001",
+      "maddeler": [
+        "8.1"
+      ],
+      "nasil": "Süreç ölçütleri ve kayıtları bu kartta tanımlı"
+    },
+    {
+      "std": "iso-27001",
+      "maddeler": [
+        "A.5.18",
+        "A.8.3"
+      ],
+      "nasil": "Müşteri verisine yalnız onaylı ve süreli erişim"
+    },
+    {
+      "std": "iso-27001",
+      "maddeler": [
+        "A.5.25",
+        "A.6.8"
+      ],
+      "nasil": "Şüpheli talebin olay olarak sınıflandırılması"
+    }
+  ],
+  "riskler": [
+    {
+      "tur": "Risk",
+      "ne": "Geçici erişimin açık kalması",
+      "kontrol": "Jira'da kapanıştan önce erişim kontrolü",
+      "olcut": "24 saatten uzun açık erişim: 0"
+    },
+    {
+      "tur": "Risk",
+      "ne": "Güvenlik olayının sıradan talep sanılması",
+      "kontrol": "Sınıflandırma adımında zorunlu soru",
+      "olcut": "30 dakika içinde sınıflandırma"
+    },
+    {
+      "tur": "Fırsat",
+      "ne": "Tekrar eden taleplerden ürün iyileştirme",
+      "kontrol": "Aylık analiz",
+      "olcut": "Ayda en az 1 iyileştirme önerisi"
+    }
+  ],
+  "kpi": [
+    {
+      "no": "KPI-06-1",
+      "ad": "Süresinde çözülen talep",
+      "tur": "İş sonucu",
+      "formul": "Süresinde çözülen / süresi dolan talep × 100",
+      "birim": "%",
+      "yon": "Yüksek iyi",
+      "hedef": 95,
+      "uyari": 90,
+      "siklik": "Aylık",
+      "kaynak": "Jira",
+      "sorumlu": "Müşteri Destek Sorumlusu",
+      "madde": [
+        "iso-9001:8.5.1",
+        "iso-9001:9.1.1"
+      ],
+      "baslangic": null,
+      "hedef_onay": false
+    },
+    {
+      "no": "KPI-06-2",
+      "ad": "Müşteri memnuniyeti",
+      "tur": "İş sonucu",
+      "formul": "Kapanış puanlarının ortalaması (1–5)",
+      "birim": "puan",
+      "yon": "Yüksek iyi",
+      "hedef": 4.3,
+      "uyari": 4,
+      "siklik": "Aylık",
+      "kaynak": "Jira kapanış anketi",
+      "sorumlu": "Müşteri Destek Sorumlusu",
+      "madde": [
+        "iso-9001:9.1.2"
+      ],
+      "baslangic": null,
+      "hedef_onay": false
+    },
+    {
+      "no": "KPI-06-3",
+      "ad": "24 saatte kapatılan geçici erişim",
+      "tur": "Kontrol",
+      "formul": "24 saatte kapatılan / açılan geçici erişim × 100",
+      "birim": "%",
+      "yon": "Yüksek iyi",
+      "hedef": 100,
+      "uyari": 98,
+      "siklik": "Aylık",
+      "kaynak": "AWS erişim kaydı",
+      "sorumlu": "Sistem Yöneticisi",
+      "madde": [
+        "iso-27001:A.5.18",
+        "iso-27001:9.1"
+      ],
+      "baslangic": null,
+      "hedef_onay": false
+    },
+    {
+      "no": "KPI-06-4",
+      "ad": "Olay sınıflandırma süresi",
+      "tur": "Kontrol",
+      "formul": "Bildirimden sınıflandırmaya geçen ortalama süre",
+      "birim": "dakika",
+      "yon": "Düşük iyi",
+      "hedef": 30,
+      "uyari": 45,
+      "siklik": "Aylık",
+      "kaynak": "Jira",
+      "sorumlu": "Bilgi Güvenliği Yöneticisi",
+      "madde": [
+        "iso-27001:A.5.25",
+        "iso-27001:9.1"
+      ],
+      "baslangic": null,
+      "hedef_onay": false
+    }
+  ],
+  "kanitlar": [
+    {
+      "kayit": "Destek talebi kaydı",
+      "yer": "Jira › Destek",
+      "saklama": "3 yıl"
+    },
+    {
+      "kayit": "Geçici erişim onayı ve kapanışı",
+      "yer": "Jira › Erişim",
+      "saklama": "3 yıl"
+    },
+    {
+      "kayit": "Aylık KPI ölçümü",
+      "yer": "YS-FR-06",
+      "saklama": "3 yıl"
+    }
+  ],
+  "ilgili": [
+    {
+      "kod": "YS-FR-06",
+      "ad": "Hedef ve KPI Takibi"
+    },
+    {
+      "kod": "YS-SN-01",
+      "ad": "Kontroller Eki"
+    },
+    {
+      "kod": "YS-BG-PR-09",
+      "ad": "Bilgi Güvenliği Olay Yönetimi"
+    },
+    {
+      "kod": "YS-KY-PR-07",
+      "ad": "Serbest Bırakma ve Uygun Olmayan Çıktı"
+    }
+  ]
+}

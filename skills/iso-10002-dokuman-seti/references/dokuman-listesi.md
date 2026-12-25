@@ -11,7 +11,7 @@
   - Formlar (Word)
 - 05 — Planlar
 - 07 — Denetim Hazırlık (kodsuz, Yol Gösterici — K2)
-- Sayısal beklenti
+- Süreç temelli ortak dokümanlar
 
 Doküman mimarisi üç ölçek kademesine oturur (**Mikro**, **KOBİ**, **Kurumsal**);
 hesaplama kuralı, bayrak tanımları ve mikro sadeleştirme ilkeleri için
@@ -44,7 +44,7 @@ belirtilen dokümanın alt bölümü/sekmesi olarak birleştirilir · `–` bu k
 
 **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek
 standartlı kurulumda bile **`YS-`**; ISO 10002 / 10001'e ve tüketici mevzuatına özgü
-dokümanlar **`MMYS-`** ön ekini alır. Kayıtlar `scripts/kayitlar_10002.py` ile
+dokümanlar **`YS-MM-`** ön ekini alır. Kayıtlar `scripts/kayitlar_10002.py` ile
 üretilir; kod değişikliklerinde script ve liste birlikte güncel tutulur.
 
 ---
@@ -53,10 +53,10 @@ dokümanlar **`MMYS-`** ön ekini alır. Kayıtlar `scripts/kayitlar_10002.py` i
 
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-PL-00 | Şikâyet Yönetim Süreci Kapsam Dokümanı | Word | **5.1 Z** | Z | B→YS-EK-01 | ✓ | ✓ |
-| YS-EK-01 | MMYS El Kitabı *(süreç akışı, madde-doküman eşlemesi, rol ve yetki tablosu, organizasyon şeması)* | Word | 5.4, 6.3 | İ | ✓ *(Birleşik El Kitabı: kapsam + bağlam)* | ✓ | ✓ |
+| YS-MM-PL-00 | Şikâyet Yönetim Süreci Kapsam Dokümanı | Word | **5.1 Z** | Z | B→YS-EK-01 | ✓ | ✓ |
+| YS-EK-01 | MMYS El Kitabı *(süreç akışı, madde-doküman eşlemesi, rol ve yetki tablosu, organizasyon şeması)* | PowerPoint | 5.4, 6.3 | İ | ✓ *(Birleşik El Kitabı: kapsam + bağlam)* | ✓ | ✓ |
 | YS-LS-01 | İç-Dış Hususlar ve İlgili Taraflar Listesi (`baglam`) | Excel | 5.1 | İ | B→YS-EK-01 | ✓ | ✓ |
-| MMYS-EK-02 | Sektörel Düzenleyici Şartlar Eki *(kurum, başvuru yolu, yanıt süresi, raporlama)* | Word | 5.3, 7.9 | M | ✓ *(düzenlenmiş sektörde varsa)* | ✓ *(düzenlenmiş sektörde varsa)* | ✓ *(düzenlenmiş sektörde varsa)* |
+| YS-MM-EK-02 | Sektörel Düzenleyici Şartlar Eki *(kurum, başvuru yolu, yanıt süresi, raporlama)* | Word | 5.3, 7.9 | M | ✓ *(düzenlenmiş sektörde varsa)* | ✓ *(düzenlenmiş sektörde varsa)* | ✓ *(düzenlenmiş sektörde varsa)* |
 
 Kapsam dokümanında: tüzel kişilik, adres(ler), şikâyet alınan ürün ve hizmetler,
 kanallar (fiziksel, telefon, dijital, sosyal medya), şikâyetçi grupları (tüketici,
@@ -72,8 +72,8 @@ ve sözleşme şartlarıyla kontrol edilir.
 
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-PL-01 | **Müşteri Odaklı Şikâyet Yönetimi Politikası** | Word | **5.3 Z** | Z | ✓ | ✓ | ✓ |
-| MMYS-PL-02 | **Müşteri Memnuniyeti Davranış Kodu** *(ISO 10001; taahhütler, sınırlamalar, telafi, başvuru yolu)* | Word | 10001 6.4 | Z *(modülde)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
+| YS-MM-PL-01 | **Müşteri Odaklı Şikâyet Yönetimi Politikası** | Word | **5.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-PL-02 | **Müşteri Memnuniyeti Davranış Kodu** *(ISO 10001; taahhütler, sınırlamalar, telafi, başvuru yolu)* | Word | 10001 6.4 | Z *(modülde)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
 
 Politika müşterilere ve ilgili taraflara erişilebilir olmalıdır (web, mağaza
 panosu); kalite politikasıyla uyumlu tutulur (5.3). Davranış kodu yanıltıcı olmayan,
@@ -86,25 +86,25 @@ yerine getirilebilir taahhütler içerir (`references/davranis-kodu-10001.md`).
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | YS-PR-05 | Doküman ve Kayıtların Kontrolü *(Mikro'da Birleşik Yönetim Sistemi Prosedürü çapa dokümanı)* | Word | 6.4, **8.1 Z** | Z | ✓ | ✓ | ✓ |
-| YS-PR-01 | Bağlam, İlgili Taraflar, Risk ve Fırsatların Yönetimi | Word | 5.1, 6.1 | İ | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-PR-03 | **Şikâyet Yönetimi Prosedürü** *(alma, kayıt, takip, alındı bildirimi, ilk değerlendirme, inceleme, yanıt, karar bildirimi, kapanış)* | Word | **7.1–7.9 Z** | Z | ✓ | ✓ | ✓ |
-| MMYS-PR-04 | Şikâyet Değerlendirme, Önceliklendirme ve Eskalasyon | Word | 7.5, 7.7, Ek H | İ | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-PR-05 | Yanıt, Çözüm ve Tazmin Yönetimi *(yetki sınırları, Ek G yanıt türleri, benzer müşterilere telafi)* | Word | 7.7, Ek G | İ | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-PR-06 | Müşteri Memnuniyetinin Ölçülmesi ve Değerlendirilmesi | Word | **8.3 Z** | Z | ✓ | ✓ | ✓ |
-| MMYS-PR-07 | Şikâyetçi Gizliliği ve Kişisel Verilerin Korunması *(tarafsızlık ve disiplin ayrımı dahil)* | Word | 4.7, 4.10, 8.1, Ek D | M (6698) | B→YS-PR-05 | ✓ | ✓ |
-| MMYS-PR-08 | İç ve Dış Başvuru Yolları ve Uyuşmazlık Çözümü *(hakem heyeti, arabuluculuk, düzenleyici kurum, CİMER)* | Word | 7.9 | M (6502, sektör) | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-PR-09 | Davranış Kodu Yönetim Prosedürü *(kod uygulama, uymama, telafi, kod performansı)* | Word | 10001 6.6–8.5 | Z *(modülde)* | B→MMYS-PL-02 | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
-| MMYS-PR-10 | Şikâyet Verilerinin Raporlanması ve Kamuya Açıklanması | Word | 8.1 d–e | İ | – | B→YS-PR-06 | ✓ |
+| YS-PR-01 | Bağlam, İlgili Taraflar, Risk ve Fırsatların Yönetimi | Word | 5.1, 6.1 | İ | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-PR-03 | **Şikâyet Yönetimi Prosedürü** *(alma, kayıt, takip, alındı bildirimi, ilk değerlendirme, inceleme, yanıt, karar bildirimi, kapanış)* | Word | **7.1–7.9 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-PR-04 | Şikâyet Değerlendirme, Önceliklendirme ve Eskalasyon | Word | 7.5, 7.7, Ek H | İ | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-PR-05 | Yanıt, Çözüm ve Tazmin Yönetimi *(yetki sınırları, Ek G yanıt türleri, benzer müşterilere telafi)* | Word | 7.7, Ek G | İ | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-PR-06 | Müşteri Memnuniyetinin Ölçülmesi ve Değerlendirilmesi | Word | **8.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-PR-07 | Şikâyetçi Gizliliği ve Kişisel Verilerin Korunması *(tarafsızlık ve disiplin ayrımı dahil)* | Word | 4.7, 4.10, 8.1, Ek D | M (6698) | B→YS-PR-05 | ✓ | ✓ |
+| YS-MM-PR-08 | İç ve Dış Başvuru Yolları ve Uyuşmazlık Çözümü *(hakem heyeti, arabuluculuk, düzenleyici kurum, CİMER)* | Word | 7.9 | M (6502, sektör) | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-PR-09 | Davranış Kodu Yönetim Prosedürü *(kod uygulama, uymama, telafi, kod performansı)* | Word | 10001 6.6–8.5 | Z *(modülde)* | B→YS-MM-PL-02 | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
+| YS-MM-PR-10 | Şikâyet Verilerinin Raporlanması ve Kamuya Açıklanması | Word | 8.1 d–e | İ | – | B→YS-PR-06 | ✓ |
 | YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık | Word | 4.14, 5.4.4, 6.4 | Z *(8.1 c kayıt)* | B→YS-PR-05 | ✓ | ✓ |
-| YS-PR-04 | İç ve Dış İletişim *(müşteri bilgilendirmesi, personel farkındalığı)* | Word | 4.4, 7.1 | Z | B→MMYS-PR-03 | ✓ | ✓ |
+| YS-PR-04 | İç ve Dış İletişim *(müşteri bilgilendirmesi, personel farkındalığı)* | Word | 4.4, 7.1 | Z | B→YS-MM-PR-03 | ✓ | ✓ |
 | YS-PR-06 | İzleme, Ölçme, Analiz ve Değerlendirme | Word | **8.2 Z, 8.4 Z**, Ek I | Z | B→YS-PR-05 | ✓ | ✓ |
 | YS-PR-07 | İç Tetkik | Word | **8.5 Z**, Ek J | Z | B→YS-PR-05 | ✓ | ✓ |
 | YS-PR-08 | Yönetimin Gözden Geçirmesi | Word | **8.6 Z** | Z | B→YS-PR-05 | ✓ | ✓ |
 | YS-PR-09 | Uygunsuzluk, Düzeltici Faaliyet ve Sürekli İyileştirme | Word | **8.7 Z** | Z | B→YS-PR-05 | ✓ | ✓ |
 
-Mikro kademede `YS-PR-05` + `YS-PR-03` + `MMYS-PR-07` + `YS-PR-06..09` →
+Mikro kademede `YS-PR-05` + `YS-PR-03` + `YS-MM-PR-07` + `YS-PR-06..09` →
 **`YS-PR-05` Birleşik Yönetim Sistemi Prosedürü**; `YS-PR-01` + `YS-PR-04` +
-`MMYS-PR-04` + `MMYS-PR-05` + `MMYS-PR-08` → **`MMYS-PR-03`** altında toplanır
+`YS-MM-PR-04` + `YS-MM-PR-05` + `YS-MM-PR-08` → **`YS-MM-PR-03`** altında toplanır
 (Ek B küçük işletme rehberi). Mikro'da prosedür sayısı 3'e iner.
 
 ---
@@ -113,10 +113,10 @@ Mikro kademede `YS-PR-05` + `YS-PR-03` + `MMYS-PR-07` + `YS-PR-06..09` →
 
 | Kod | Talimat | Format | Madde / Koşul | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-TL-01 | Müşteriyle Temas Eden Personel İçin Şikâyet Karşılama Talimatı *(her zaman)* | Word | 5.4.4, 7.2, 7.4 | Z | ✓ | ✓ | ✓ |
-| MMYS-TL-02 | Çağrı Merkezi / Telefon Şikâyet Kayıt Talimatı | Word | 7.2 (çağrı merkezi varsa) | İ | ✓ *(çağrı merkezi varsa)* | ✓ *(çağrı merkezi varsa)* | ✓ *(çağrı merkezi varsa)* |
-| MMYS-TL-03 | Sosyal Medya ve Online Platform Şikâyet Yanıt Talimatı | Word | 7.1–7.4 (online kanal varsa) | İ | ✓ *(online kanal varsa)* | ✓ *(online kanal varsa)* | ✓ *(online kanal varsa)* |
-| MMYS-TL-04 | Sağlık, Güvenlik veya Kişisel Veri Etkili Acil Şikâyet Talimatı | Word | 7.5, 5.4.1 g | İ | B→MMYS-TL-01 | ✓ | ✓ |
+| YS-MM-TL-01 | Müşteriyle Temas Eden Personel İçin Şikâyet Karşılama Talimatı *(her zaman)* | Word | 5.4.4, 7.2, 7.4 | Z | ✓ | ✓ | ✓ |
+| YS-MM-TL-02 | Çağrı Merkezi / Telefon Şikâyet Kayıt Talimatı | Word | 7.2 (çağrı merkezi varsa) | İ | ✓ *(çağrı merkezi varsa)* | ✓ *(çağrı merkezi varsa)* | ✓ *(çağrı merkezi varsa)* |
+| YS-MM-TL-03 | Sosyal Medya ve Online Platform Şikâyet Yanıt Talimatı | Word | 7.1–7.4 (online kanal varsa) | İ | ✓ *(online kanal varsa)* | ✓ *(online kanal varsa)* | ✓ *(online kanal varsa)* |
+| YS-MM-TL-04 | Sağlık, Güvenlik veya Kişisel Veri Etkili Acil Şikâyet Talimatı | Word | 7.5, 5.4.1 g | İ | B→YS-MM-TL-01 | ✓ | ✓ |
 
 ---
 
@@ -126,31 +126,31 @@ Mikro kademede `YS-PR-05` + `YS-PR-03` + `MMYS-PR-07` + `YS-PR-06..09` →
 
 | Kod | Doküman (anahtar) | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-LS-01 | Şikâyet Kayıt ve Takip Listesi (`sikayet`) *(öncelik, hedef tarih, süre durumu formüllü)* | Excel | **7.2–7.9 Z, 8.1 Z** | Z | ✓ | ✓ | ✓ |
-| MMYS-LS-02 | Şikâyet Kanalları ve Erişilebilirlik Listesi (`kanal`) | Excel | 4.5, 7.1 | İ | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-LS-03 | Çözüm, Tazmin ve Eskalasyon Yetki Matrisi (`yetki`) | Excel | 5.4, Ek G, Ek H | İ | B→MMYS-PR-03 | ✓ | ✓ |
-| MMYS-LS-04 | Yasal ve Düzenleyici Şartlar Listesi (`yasal`) | Excel | 5.3, 8.6.2 | M | ✓ | ✓ | ✓ |
-| MMYS-LS-05 | Şikâyet Yönetimi Risk ve Fırsat Listesi (`riskfirsat`) | Excel | 6.1 | Z | ✓ | ✓ | ✓ |
-| MMYS-LS-06 | Performans Göstergeleri ve Trend Analizi (`kpi`) | Excel | **8.2 Z, 8.4 Z**, Ek I | Z | ✓ | ✓ | ✓ |
-| MMYS-LS-07 | Müşteri Memnuniyeti Ölçüm Sonuçları (`memnuniyet`) | Excel | **8.3 Z** | Z | ✓ | ✓ | ✓ |
-| MMYS-LS-08 | Davranış Kodu Taahhüt ve Performans Takip Listesi (`kod`) | Excel | 10001 6.5, 7, 8.2 | Z *(modülde)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
+| YS-MM-LS-01 | Şikâyet Kayıt ve Takip Listesi (`sikayet`) *(öncelik, hedef tarih, süre durumu formüllü)* | Excel | **7.2–7.9 Z, 8.1 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-LS-02 | Şikâyet Kanalları ve Erişilebilirlik Listesi (`kanal`) | Excel | 4.5, 7.1 | İ | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-LS-03 | Çözüm, Tazmin ve Eskalasyon Yetki Matrisi (`yetki`) | Excel | 5.4, Ek G, Ek H | İ | B→YS-MM-PR-03 | ✓ | ✓ |
+| YS-MM-LS-04 | Yasal ve Düzenleyici Şartlar Listesi (`yasal`) | Excel | 5.3, 8.6.2 | M | ✓ | ✓ | ✓ |
+| YS-MM-LS-05 | Şikâyet Yönetimi Risk ve Fırsat Listesi (`riskfirsat`) | Excel | 6.1 | Z | ✓ | ✓ | ✓ |
+| YS-MM-LS-06 | Performans Göstergeleri ve Trend Analizi (`kpi`) | Excel | **8.2 Z, 8.4 Z**, Ek I | Z | ✓ | ✓ | ✓ |
+| YS-MM-LS-07 | Müşteri Memnuniyeti Ölçüm Sonuçları (`memnuniyet`) | Excel | **8.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-LS-08 | Davranış Kodu Taahhüt ve Performans Takip Listesi (`kod`) | Excel | 10001 6.5, 7, 8.2 | Z *(modülde)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* | ✓ *(modül varsa)* |
 | YS-FR-04 | Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi (`dof`) | Excel | **8.7 Z** | Z | ✓ | ✓ | ✓ |
 | YS-FR-05 | Doküman Ana Listesi (`dokuman`) | Excel | 8.1 | Z | ✓ | ✓ | ✓ |
 
 Mikro kademede `kanal` ve `yetki` `--profil` ile otomatik düşer (`SADE_DISI`); kanal
-listesi ve yetki tablosu `MMYS-PR-03` içinde tablo olarak yazılır.
+listesi ve yetki tablosu `YS-MM-PR-03` içinde tablo olarak yazılır.
 
 ### Formlar (Word)
 
 | Kod | Form | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-FR-01 | Şikâyet Başvuru Formu *(Ek C; aydınlatma metni dahil)* | Word | 7.1, 7.2, Ek C | Z | ✓ | ✓ | ✓ |
-| MMYS-FR-02 | Şikâyet İnceleme ve Takip Formu *(Ek F)* | Word | 7.5–7.9, Ek F | İ | B→MMYS-LS-01 | ✓ | ✓ |
-| MMYS-FR-03 | Şikâyet Yanıt ve Karar Bildirim Yazısı Şablonu *(dış başvuru yolları bilgisi dahil)* | Word | 7.7–7.9 | Z | ✓ | ✓ | ✓ |
-| MMYS-FR-04 | Şikâyet Kapanış ve Memnuniyet Teyit Formu | Word | 7.9, 8.3 | İ | B→MMYS-FR-03 | ✓ | ✓ |
-| MMYS-FR-05 | Müşteri Memnuniyeti Anket Formu | Word | 8.3 | Z | ✓ | ✓ | ✓ |
-| MMYS-FR-06 | Eğitim Katılım Formu | Word | 8.1 c | Z | ✓ | ✓ | ✓ |
-| MMYS-FR-07 | Gizli Müşteri / Simülasyon Değerlendirme Formu | Word | 8.3 Not 1 | İ | – | – | ✓ |
+| YS-MM-FR-01 | Şikâyet Başvuru Formu *(Ek C; aydınlatma metni dahil)* | Word | 7.1, 7.2, Ek C | Z | ✓ | ✓ | ✓ |
+| YS-MM-FR-02 | Şikâyet İnceleme ve Takip Formu *(Ek F)* | Word | 7.5–7.9, Ek F | İ | B→YS-MM-LS-01 | ✓ | ✓ |
+| YS-MM-FR-03 | Şikâyet Yanıt ve Karar Bildirim Yazısı Şablonu *(dış başvuru yolları bilgisi dahil)* | Word | 7.7–7.9 | Z | ✓ | ✓ | ✓ |
+| YS-MM-FR-04 | Şikâyet Kapanış ve Memnuniyet Teyit Formu | Word | 7.9, 8.3 | İ | B→YS-MM-FR-03 | ✓ | ✓ |
+| YS-MM-FR-05 | Müşteri Memnuniyeti Anket Formu | Word | 8.3 | Z | ✓ | ✓ | ✓ |
+| YS-MM-FR-06 | Eğitim Katılım Formu | Word | 8.1 c | Z | ✓ | ✓ | ✓ |
+| YS-MM-FR-07 | Gizli Müşteri / Simülasyon Değerlendirme Formu | Word | 8.3 Not 1 | İ | – | – | ✓ |
 | YS-FR-03 | Yönetimin Gözden Geçirme Toplantı Tutanağı | Word | **8.6 Z** | Z | ✓ | ✓ | ✓ |
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | **8.5 Z** | Z | ✓ | ✓ | ✓ |
 
@@ -160,9 +160,8 @@ listesi ve yetki tablosu `MMYS-PR-03` içinde tablo olarak yazılır.
 
 | Kod | Plan | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
-| MMYS-PN-02 | Şikâyet Yönetimi ve Müşteri Memnuniyeti Hedefleri (`hedef`) | Excel | **6.2 Z** | Z | ✓ | ✓ | ✓ |
 | YS-FR-01 | Yıllık Eğitim Planı ve Eğitim Matrisi (`egitim`) | Excel | 6.4, 8.1 c | Z | ✓ | ✓ | ✓ |
-| MMYS-PN-05 | İç Tetkik Programı (`tetkik`) | Excel | **8.5 Z** | Z | ✓ | ✓ | ✓ |
+| YS-MM-PN-05 | İç Tetkik Programı (`tetkik`) | Excel | **8.5 Z** | Z | ✓ | ✓ | ✓ |
 
 ---
 
@@ -170,7 +169,6 @@ listesi ve yetki tablosu `MMYS-PR-03` içinde tablo olarak yazılır.
 
 | Dosya | İçerik |
 |---|---|
-| Madde-Kanıt Matrisi.xlsx | Madde (4.1–4.15, 5–8, Ekler) → beklenen kanıt → doküman → sorumlu → durum |
 | Öz Değerlendirme.xlsx | Belgelendirme öncesi kontrol listesi (`references/denetim-oz-kontrol.md` Bölüm G dahil) |
 | Mevcut Dokümanlar için Revizyon Rehberi.docx | Mevcut set varsa: korunacak / revize / birleştirilecek / iptal + gerekçe |
 | Kod Geçiş Tablosu.xlsx | Mevcut set yeniden kodlanıyorsa eski kod → yeni kod |
@@ -180,20 +178,17 @@ Listesi'ne (`YS-FR-05`) girmez.
 
 ---
 
-## Sayısal beklenti
+## Süreç temelli ortak dokümanlar
 
-Sayılar yukarıdaki 48 tekil kodlu katalog satırındaki `✓` işaretlerinin tam
-toplamıdır; `07 — Denetim Hazırlık` kodsuz yol göstericileri hariçtir. **Taban**
-koşulsuz satırları, **en çok** koşullu `✓ *(… varsa)*` satırların hepsinin
-gerçekleştiği durumu verir. Koşulu gerçekleşmeyen her satır plandan düşülür ve
-**planda kesin sayı** verilir.
+Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profildir (`references/surec-temelli-yapi.md`).
 
-| Ölçek | Taban (Word + Excel) | En çok (Word + Excel) | Koşullu satırlar |
-|---|---|---|---|
-| Mikro (`< 20`, regüle değil) | 11 + 11 = 22 | 15 + 12 = 27 | MMYS-EK-02, MMYS-PL-02, MMYS-TL-02, MMYS-TL-03, MMYS-LS-08 |
-| KOBİ (`20–99`) | 26 + 14 = 40 | 31 + 15 = 46 | + MMYS-PR-09 |
-| Kurumsal (`≥ 100` veya regüle) | 28 + 14 = 42 | 33 + 15 = 48 | KOBİ ile aynı; ek olarak `MMYS-PR-10` ve `MMYS-FR-07` |
+| Kod | Doküman | Format | Madde | Üretim |
+|---|---|---|---|---|
+| YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 6.4, 7 | `render.py --surec` |
+| YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 8.2 Z** | `kpi_takip.py` |
+| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–8 | `madde_matrisi.py` |
 
-Sayımı elle yapma; planı kesinleştirirken bu tablodaki satırları seçili kademe
-sütununa göre tek tek işaretle ve `00_HAFIZA/proje_profili.json` `dokumanlar`
-listesini birebir bu seçimden kur.
+Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
+madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.
+Yukarıdaki tablolardan seçilen satırları ve bu dört kalemi `00_HAFIZA/proje_profili.json`
+`dokumanlar` listesine birebir yaz; eksik karşılığı K2 kapısı gösterir.

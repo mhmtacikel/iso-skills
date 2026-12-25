@@ -5,6 +5,7 @@ kod_gecir.py — Bir skill altindaki dokuman kodlarini esleme tablosuna gore gun
 
 Kullanim:
     py araclar/kod_gecir.py <skill> [--kuru] [--skill-dahil]
+    py araclar/kod_gecir.py --onek <dosya|klasor> [<dosya|klasor> ...] [--kuru]
 
 Ne yapar:
   - araclar/kod_esleme/<skill>.json dosyasini okur ({eski_kod: yeni_kod}).
@@ -17,6 +18,10 @@ Ne yapar:
     _ortak/scripts/* ortak betikleri) DOKUNMAZ.
   - UTF-8 okur/yazar, satir sonlarini (LF / CRLF) birebir korur.
   - --kuru verilirse hicbir dosyayi degistirmez, yalniz sayilari basar.
+
+  - --onek: esleme dosyasi kullanmadan eski sistem on eklerini 4.0 bicimine
+    cevirir; numara degismez (BGYS'nin PR-09 kodu YS-BG-PR-09 olur). Verilen
+    yollardaki .md, .json, .py, .txt ve .yml dosyalarinin iceriginde calisir.
 
 Cikis kodlari:
   0 — basarili
@@ -58,6 +63,61 @@ VARSAYILAN_ORTAK_BETIKLER = frozenset({
 })
 
 ATLANAN_KLASORLER = frozenset({"__pycache__", "_to_delete", ".git"})
+
+
+# 4.0 kod bicimi: eski sistem on eki -> YS-[KISALTMA]
+ONEK_ESLEME = {
+    "BGYS": "YS-BG",
+    "KVYS": "YS-KV",
+    "KYS": "YS-KY",
+    "ÇYS": "YS-ÇY",
+    "İSGYS": "YS-İG",
+    "İSYS": "YS-İS",
+    "HYYS": "YS-HY",
+    "YZYS": "YS-YZ",
+    "MMYS": "YS-MM",
+}
+_ONEK_RE = re.compile(
+    rf"(?<![\w.-])({'|'.join(ONEK_ESLEME)})-"
+    r"(?=(?:PL|EK|PR|PN|TL|FR|LS|XX)-|[`\"'])"
+)
+METIN_UZANTILARI = (".md", ".json", ".py", ".txt", ".yml")
+
+
+def onek_gecir(metin: str) -> tuple[str, int]:
+    """Eski sistem on eklerini YS-[KISALTMA] bicimine cevirir; (metin, degisiklik) doner."""
+    return _ONEK_RE.subn(lambda m: ONEK_ESLEME[m.group(1)] + "-", metin)
+
+
+def metin_dosyalari(yol: str) -> list[str]:
+    """Verilen dosya veya klasordeki metin dosyalarini sirali dondurur."""
+    if os.path.isfile(yol):
+        return [yol]
+    if not os.path.isdir(yol):
+        raise ValueError(f"yol bulunamadi: {yol}")
+    bulunan: list[str] = []
+    for root, dirs, files in os.walk(yol):
+        dirs[:] = sorted(d for d in dirs if d not in ATLANAN_KLASORLER)
+        bulunan += [os.path.join(root, f) for f in sorted(files)
+                    if f.lower().endswith(METIN_UZANTILARI)]
+    return bulunan
+
+
+def onek_uygula(yollar: list[str], kuru: bool = False) -> list[tuple[str, int]]:
+    """onek_gecir'i dosyalara uygular; satir sonlarini korur."""
+    sonuc: list[tuple[str, int]] = []
+    for yol in [d for y in yollar for d in metin_dosyalari(y)]:
+        try:
+            with open(yol, "r", encoding="utf-8", newline="") as fh:
+                yeni, sayi = onek_gecir(fh.read())
+            if sayi and not kuru:
+                with open(yol, "w", encoding="utf-8", newline="") as fh:
+                    fh.write(yeni)
+        except (OSError, UnicodeDecodeError) as exc:
+            raise ValueError(f"dosya islenemedi ({yol}): {exc}") from exc
+        if sayi:
+            sonuc.append((yol, sayi))
+    return sonuc
 
 
 def _utf8_konsol() -> None:
@@ -235,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="kod_gecir.py",
         description="Skill dokuman kodlarini esleme tablosuna gore YS- kodlarina gecirir.",
     )
-    ap.add_argument("skill", help="Skill klasor adi (orn. iso-27001-dokuman-seti)")
+    ap.add_argument("skill", nargs="?", help="Skill klasor adi (orn. iso-27001-dokuman-seti)")
     ap.add_argument(
         "--kuru",
         action="store_true",
@@ -251,7 +311,21 @@ def main(argv: list[str] | None = None) -> int:
         default=KOK,
         help="Depo kok dizini (varsayilan: betigin ust dizini)",
     )
+    ap.add_argument("--onek", nargs="+", metavar="YOL",
+                    help="Eski sistem on eklerini verilen dosya/klasorlerde YS-[KIS] bicimine cevir")
     args = ap.parse_args(argv)
+    if bool(args.skill) == bool(args.onek):
+        ap.error("ya <skill> ya da --onek <yol> verilmelidir")
+    if args.onek:
+        try:
+            sonuc = onek_uygula(args.onek, kuru=args.kuru)
+        except ValueError as exc:
+            print(f"HATA: {exc}", file=sys.stderr)
+            return 1
+        for yol, sayi in sonuc:
+            print(f"  {yol}: {sayi}")
+        print(f"{'[KURU] ' if args.kuru else ''}{len(sonuc)} dosya, {sum(n for _, n in sonuc)} degisiklik")
+        return 0
 
     try:
         dosya_sonuclari, kod_sayaci = kod_gecir(

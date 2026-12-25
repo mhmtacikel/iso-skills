@@ -13,9 +13,9 @@ Kullanım:
     python3 kayitlar_45001.py --kurulus "ÖRNEK GIDA A.Ş." --cikti "<klasör>" \\
         --tarih 2026-10-02 --hazirlayan "İş Güvenliği Uzmanı" --onaylayan "Genel Müdür" \\
         [--yontem l-matris|fine-kinney] [--tehlike-sinifi "çok tehlikeli"] \\
-        [--onek İSGYS] [--hangi risk,yasal,...] [--sade]
+        [--onek YS-İG] [--hangi risk,yasal,...] [--sade]
 
-Varsayılan kod öneki "İSGYS" (iso-*-dokuman-seti ailesi: [SİSTEM]-[TİP]-[SIRA]; PN=plan, LS=liste).
+Varsayılan kod öneki "YS-İG" (iso-*-dokuman-seti ailesi: YS-[KISALTMA]-[TÜR]-[NO]; PN=plan, LS=liste).
 Ortak Annex SL kayıtları (baglam -> YS-LS-01, egitim -> YS-FR-01, dof -> YS-FR-04, dokuman -> YS-FR-05)
 varsayılan önekte "YS-" koduyla üretilir. Kuruluşun kendi kodlama kuralı varsa --onek veya
 --kodlar ile JSON verip kodları ezebilirsin: --kodlar '{"risk":"1000-11-FR-022"}'
@@ -32,7 +32,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDART = "TS EN ISO 45001:2018 (+ Amd 1:2024)"
 
@@ -42,7 +44,7 @@ KAYITLAR = {
     "riskfirsat": ("LS", "02", "İSG Yönetim Sistemi Risk ve Fırsat Listesi"),
     "baglam":     ("LS", "03", "İç-Dış Hususlar ve İlgili Taraflar Listesi"),
     "yasal":      ("LS", "04", "Yasal ve Diğer Şartlar Listesi ve Uygunluk Değerlendirmesi"),
-    "hedef":      ("PN", "05", "İSG Hedefleri ve Programı"),
+    "hedef":      ("FR", "06", kpi_takip.AD),
     "periyodik":  ("PN", "04", "İzleme, Ölçme ve Periyodik Kontrol Planı"),
     "egitim":     ("PN", "03", "Yıllık Eğitim Planı ve Eğitim Matrisi"),
     "kkd":        ("LS", "05", "KKD Standart Listesi (Bölüm-KKD Matrisi)"),
@@ -58,7 +60,7 @@ KAYITLAR = {
     "ekipman":    ("LS", "14", "Periyodik Kontrole Tabi İş Ekipmanları Envanteri"),
 }
 
-# Ortak Annex SL kayıtları varsayılan önekte ("İSGYS") ideal-sablon.md §4 gereği
+# Ortak Annex SL kayıtları varsayılan önekte ("YS-İG") ideal-sablon.md §4 gereği
 # YS- koduyla üretilir; kuruluş özel --onek veya --kodlar verirse onlar uygulanır.
 ORTAK_KODLAR = {
     "baglam":  "YS-LS-01",
@@ -72,11 +74,13 @@ SADE_DISI = {"katilim", "degisiklik", "kimyasal", "ekipman"}
 
 
 def _kod(bilgi, anahtar):
+    if anahtar == "hedef":     # bütün standartların hedefleri tek dosyadadır
+        return kpi_takip.KOD
     ozel = bilgi.get("kodlar", {})
     if anahtar in ozel:
         return ozel[anahtar]
-    onek = bilgi.get("onek", "İSGYS")
-    if onek == "İSGYS" and anahtar in ORTAK_KODLAR:
+    onek = bilgi.get("onek", "YS-İG")
+    if onek == "YS-İG" and anahtar in ORTAK_KODLAR:
         return ORTAK_KODLAR[anahtar]
     tur, sira, _ = KAYITLAR[anahtar]
     return f"{onek}-{tur}-{sira}"
@@ -91,11 +95,12 @@ def _kayit(bilgi, anahtar):
                    hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""),
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
-                   durum=bilgi.get("durum", "Taslak"))
+                   durum=bilgi.get("durum", "Taslak"),
+                   **kayit_ek(bilgi))
 
 
 def _dosya(bilgi, anahtar, cikti):
-    return os.path.join(cikti, f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx")
+    return os.path.join(cikti, dosya_adi(f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx", bilgi.get("dil", "tr")))
 
 
 EVET_HAYIR = ["Evet", "Hayır"]
@@ -105,61 +110,85 @@ HIYERARSI = ["1-Ortadan kaldırma", "2-İkame", "3-Mühendislik kontrolü",
 MARUZ = ["Çalışan", "Yüklenici", "Ziyaretçi", "Özel politika grubu", "Çevre/Komşu"]
 
 # ---------------------------------------------------------------- risk
-L_SEVIYE = ('=IF([{s}]{{r}}="","",IF([{s}]{{r}}>=25,"Tolere Edilemez",IF([{s}]{{r}}>=15,"Önemli",'
-            'IF([{s}]{{r}}>=8,"Orta",IF([{s}]{{r}}>=2,"Kabul Edilebilir","Önemsiz")))))')
-FK_SEVIYE = ('=IF([{s}]{{r}}="","",IF([{s}]{{r}}>400,"Tolere Edilemez",IF([{s}]{{r}}>200,"Esaslı",'
-             'IF([{s}]{{r}}>70,"Önemli",IF([{s}]{{r}}>20,"Olası","Katlanılabilir")))))')
+# Olum veya kalici is goremezlik ihtimali olan tehlike en dusuk olasilikta da kabul edilebilir sayilmaz:
+# L matrisinde siddet 5 en az "Orta", Fine-Kinney'de siddet 15 ve ustu en az "Önemli".
+L_SEVIYE = ('=IF([{s}]{{r}}="",IF(COUNT([{k}Olasılık]{{r}},[{k}Şiddet]{{r}})=0,"","EKSİK"),'
+            'IF([{s}]{{r}}>=25,"Tolere Edilemez",IF([{s}]{{r}}>=15,"Önemli",'
+            'IF(OR([{s}]{{r}}>=8,[{k}Şiddet]{{r}}=5),"Orta",IF([{s}]{{r}}>=2,"Kabul Edilebilir","Önemsiz")))))')
+FK_SEVIYE = ('=IF([{s}]{{r}}="",IF(COUNT([{k}Olasılık]{{r}},[{k}Frekans]{{r}},[{k}Şiddet]{{r}})=0,"","EKSİK"),'
+             'IF([{s}]{{r}}>400,"Tolere Edilemez",IF([{s}]{{r}}>200,"Esaslı",'
+             'IF(OR([{s}]{{r}}>70,[{k}Şiddet]{{r}}>=15),"Önemli",IF([{s}]{{r}}>20,"Olası","Katlanılabilir")))))')
+
+
+def _kabul_satirlari(olagan: str, yuksek: str) -> list[list[str]]:
+    return [["Kabul", olagan, "Risk sahibi kabul eder"], ["Kabul", yuksek, "Risk sahibi ile üst yönetim birlikte kabul eder"],
+            ["Kabul", "Tolere Edilemez", "Kabul edilmez; önlem alınana kadar iş durdurulur"]]
+
+
+def _kabul(yuksek: str, olum: float) -> str:
+    """Kabul makami kalan seviyeye, kalan puan yoksa bugunku seviyeye bakar. olum: olum ihtimalini gosteren siddet."""
+    sv, kal, s, ks = "[Risk Seviyesi]{r}", "[Kalan Seviye]{r}", "[Şiddet]{r}", "[Kalan Şiddet]{r}"
+    kalansiz = f'OR({kal}="",{kal}="EKSİK")'
+    g = f"IF({kalansiz},{sv},{kal})"
+    return (f'=IF(OR({sv}="",{sv}="EKSİK"),"",IF({g}="Tolere Edilemez","Kabul edilmez, iş durdurulur",'
+            f'IF(OR({g}="{yuksek}",IF({kalansiz},{s},{ks})>={olum}),"{ys_risk.MAKAM[1]}","{ys_risk.MAKAM[0]}")))')
 
 
 def risk(bilgi, yol):
     k = _kayit(bilgi, "risk")
     fk = bilgi.get("yontem") == "fine-kinney"
     sinif = bilgi.get("tehlike_sinifi", "[DOLDURULACAK]")
-    yenileme = {"çok tehlikeli": "2 yıl", "tehlikeli": "4 yıl", "az tehlikeli": "6 yıl"}.get(
-        sinif.lower(), "tehlike sınıfına göre (2/4/6 yıl)")
+    sinif, yenileme = {"çok tehlikeli": ("Çok Tehlikeli", "2 yıl"), "tehlikeli": ("Tehlikeli", "4 yıl"),
+                       "az tehlikeli": ("Az Tehlikeli", "6 yıl")}.get(
+        sinif.strip().lower(), (sinif, "tehlike sınıfına göre (2/4/6 yıl)"))
     k.bilgi_sayfasi(
         aciklama=("ISO 45001 Madde 6.1.2, 8.1.2 ve 6331 sayılı Kanun m.10 ile İSG Risk "
                   "Değerlendirmesi Yönetmeliği kapsamındaki tehlike belirleme ve risk "
                   f"değerlendirme kaydı. Yöntem: {'Fine-Kinney (O×F×Ş)' if fk else '5×5 L tipi matris (O×Ş)'}."),
         kullanim_notu=(f"İşyeri tehlike sınıfı: {sinif}. Yasal yenileme periyodu: en geç {yenileme}; "
                        "ayrıca iş kazası, meslek hastalığı, ramak kala, yeni makine/kimyasal/proses, "
-                       "yerleşim değişikliği ve mevzuat değişikliğinde güncellenir. Risk seviyesi "
-                       "sütunu formüldür — elle yazma; yöntem değişirse yalnız eşikler değişir."))
+                       "yerleşim değişikliği ve mevzuat değişikliğinde güncellenir. Risk seviyesi ve "
+                       "kabul makamı formüldür, elle yazılmaz."))
     if fk:
-        bas = ["Sıra No", "Bölüm / Süreç", "Faaliyet", "Rutin / Rutin Dışı", "Tehlike",
+        bas = ["Sıra No", "Süreç No", "Bölüm / Süreç", "Faaliyet", "Rutin / Rutin Dışı", "Tehlike",
                "Risk (olası zarar)", "Maruz Kalanlar", "Mevcut Önlemler",
                "Olasılık", "Frekans", "Şiddet", "Risk Skoru", "Risk Seviyesi",
                "İlgili Yasal Şart", "Kontrol Hiyerarşisi", "Alınacak Ek Önlemler", "Sorumlu",
                "Termin", "Kalan Olasılık", "Kalan Frekans", "Kalan Şiddet", "Kalan Skor",
-               "Kalan Seviye", "Durum"]
+               "Kalan Seviye", "Kabul Makamı", "Durum"]
         formul = {"Risk Skoru": '=IF(AND([Olasılık]{r}<>"",[Frekans]{r}<>"",[Şiddet]{r}<>""),[Olasılık]{r}*[Frekans]{r}*[Şiddet]{r},"")',
-                  "Risk Seviyesi": FK_SEVIYE.format(s="Risk Skoru"),
+                  "Risk Seviyesi": FK_SEVIYE.format(s="Risk Skoru", k=""),
                   "Kalan Skor": '=IF(AND([Kalan Olasılık]{r}<>"",[Kalan Frekans]{r}<>"",[Kalan Şiddet]{r}<>""),[Kalan Olasılık]{r}*[Kalan Frekans]{r}*[Kalan Şiddet]{r},"")',
-                  "Kalan Seviye": FK_SEVIYE.format(s="Kalan Skor")}
+                  "Kalan Seviye": FK_SEVIYE.format(s="Kalan Skor", k="Kalan "),
+                  "Kabul Makamı": _kabul("Esaslı", 40)}
         liste = {"Olasılık": [0.2, 0.5, 1, 3, 6, 10], "Frekans": [0.5, 1, 2, 3, 6, 10],
                  "Şiddet": [1, 3, 7, 15, 40, 100], "Kalan Olasılık": [0.2, 0.5, 1, 3, 6, 10],
                  "Kalan Frekans": [0.5, 1, 2, 3, 6, 10], "Kalan Şiddet": [1, 3, 7, 15, 40, 100]}
     else:
-        bas = ["Sıra No", "Bölüm / Süreç", "Faaliyet", "Rutin / Rutin Dışı", "Tehlike",
+        bas = ["Sıra No", "Süreç No", "Bölüm / Süreç", "Faaliyet", "Rutin / Rutin Dışı", "Tehlike",
                "Risk (olası zarar)", "Maruz Kalanlar", "Mevcut Önlemler",
                "Olasılık", "Şiddet", "Risk Skoru", "Risk Seviyesi",
                "İlgili Yasal Şart", "Kontrol Hiyerarşisi", "Alınacak Ek Önlemler", "Sorumlu",
-               "Termin", "Kalan Olasılık", "Kalan Şiddet", "Kalan Skor", "Kalan Seviye", "Durum"]
+               "Termin", "Kalan Olasılık", "Kalan Şiddet", "Kalan Skor", "Kalan Seviye", "Kabul Makamı", "Durum"]
         formul = {"Risk Skoru": '=IF(AND([Olasılık]{r}<>"",[Şiddet]{r}<>""),[Olasılık]{r}*[Şiddet]{r},"")',
-                  "Risk Seviyesi": L_SEVIYE.format(s="Risk Skoru"),
+                  "Risk Seviyesi": L_SEVIYE.format(s="Risk Skoru", k=""),
                   "Kalan Skor": '=IF(AND([Kalan Olasılık]{r}<>"",[Kalan Şiddet]{r}<>""),[Kalan Olasılık]{r}*[Kalan Şiddet]{r},"")',
-                  "Kalan Seviye": L_SEVIYE.format(s="Kalan Skor")}
+                  "Kalan Seviye": L_SEVIYE.format(s="Kalan Skor", k="Kalan "),
+                  "Kabul Makamı": _kabul("Önemli", 5)}
         liste = {"Olasılık": [1, 2, 3, 4, 5], "Şiddet": [1, 2, 3, 4, 5],
                  "Kalan Olasılık": [1, 2, 3, 4, 5], "Kalan Şiddet": [1, 2, 3, 4, 5]}
     liste.update({"Rutin / Rutin Dışı": ["Rutin", "Rutin dışı", "Acil durum"],
                   "Kontrol Hiyerarşisi": HIYERARSI, "Durum": DURUM})
-    ornek = [["1", "ÖRNEK — Üretim / Dolum hattı", "Bant temizliği", "Rutin",
+    ornek = [["1", "", "ÖRNEK — Üretim / Dolum hattı", "Bant temizliği", "Rutin",
               "Hareketli makine aksamı", "El/parmak sıkışması, uzuv kaybı", "Çalışan",
-              "Sabit koruyucu, acil stop"] + ([""] * (len(bas) - 8))]
+              "Sabit koruyucu, acil stop"] + ([""] * (len(bas) - 9))]
     k.sayfa("Risk Değerlendirme", bas, ornek, listeler=liste, formuller=formul,
             isi_haritasi=["Risk Skoru", "Kalan Skor"], durum_sutunu="Durum", bos_satir=80,
-            notlar={"Kontrol Hiyerarşisi": "ISO 45001 8.1.2: önce ortadan kaldırma, en son KKD. "
-                    "KKD tek önlemse gerekçesini Ek Önlemler sütununa yaz.",
+            notlar={"Süreç No": "Süreç kartının numarası: SR-01.",
+                    "Kabul Makamı": "Kalan riski kimin kabul edeceğini gösterir. Kalan puan yoksa bugünkü seviyeye bakar. "
+                    "Ölüm ihtimali varsa üst yönetim de onaylar.",
+                    "Kontrol Hiyerarşisi": "ISO 45001 8.1.2: önce ortadan kaldırma, en son KKD. "
+                    "KKD tek önlemse gerekçesi Ek Önlemler sütununa yazılır.",
                     "Maruz Kalanlar": "Gebe/emziren, genç, engelli, yaşlı, yabancı uyruklu, "
                     "kronik hastalığı olan çalışanlar 'Özel politika grubu'dur (RD Yön. m.6)."})
     if fk:
@@ -177,7 +206,9 @@ def risk(bilgi, yol):
             ["Seviye", "21-70", "Olası — 1 yıl içinde önlem"],
             ["Seviye", "71-200", "Önemli — kısa dönemde (≤3 ay) önlem"],
             ["Seviye", "201-400", "Esaslı — kısa sürede (≤1 ay) önlem"],
-            ["Seviye", ">400", "Tolere edilemez — iş durdurulur"]], genislikler=[14, 10, 60])
+            ["Seviye", ">400", "Tolere edilemez — iş durdurulur"],
+            ["Taban", "Şiddet >= 15", "Skor düşük olsa da en az Önemli sayılır (uzuv kaybı veya ölüm ihtimali)"],
+            *_kabul_satirlari("Katlanılabilir, Olası, Önemli", "Esaslı veya şiddet 40 ve üstü")], genislikler=[14, 10, 60])
     else:
         k.sayfa("Yöntem", ["Parametre", "Değer", "Tanım"], [
             ["Olasılık", 1, "Çok küçük — hemen hemen hiç (yılda bir veya daha seyrek)"],
@@ -193,10 +224,12 @@ def risk(bilgi, yol):
             ["Seviye", "2-6", "Kabul edilebilir — mevcut önlemler izlenir, uzun vadede iyileştirilir"],
             ["Seviye", "8-12", "Orta — önlem planlanır (≤3 ay)"],
             ["Seviye", "15-20", "Önemli — önlem alınmadan işe başlanmaz / kısa sürede (≤1 ay)"],
-            ["Seviye", "25", "Tolere edilemez — iş derhal durdurulur"]], genislikler=[14, 10, 70])
+            ["Seviye", "25", "Tolere edilemez — iş derhal durdurulur"],
+            ["Taban", "Şiddet 5", "Skor düşük olsa da en az Orta sayılır (ölüm veya sürekli iş göremezlik ihtimali)"],
+            *_kabul_satirlari("Önemsiz, Kabul Edilebilir, Orta", "Önemli veya şiddet 5")], genislikler=[14, 10, 70])
     k.ozet_sayfasi("Özet", "Risk Değerlendirme", "Risk Seviyesi",
                    ["Tolere Edilemez", "Esaslı", "Önemli", "Orta", "Olası",
-                    "Kabul Edilebilir", "Katlanılabilir", "Önemsiz"])
+                    "Kabul Edilebilir", "Katlanılabilir", "Önemsiz", "EKSİK"])
     return k.kaydet(yol)
 
 
@@ -208,21 +241,30 @@ def riskfirsat(bilgi, yol):
                   "İSG fırsatları (ör. otomasyonla elle taşımanın kaldırılması). Tehlike kaynaklı "
                   "İSG riskleri bu listede değil, Risk Değerlendirme Tablosu'ndadır."),
         kullanim_notu="Girdi: İç-Dış Hususlar ve İlgili Taraflar Listesi. YGG öncesi gözden geçirilir.")
-    bas = ["No", "Tarih", "Kaynak (İç/Dış husus veya İlgili taraf)", "Tür", "Kategori", "Tanım",
+    bas = ["No", "Tarih", "Süreç No", "Kaynak (İç/Dış husus veya İlgili taraf)", "Tür", "Kategori", "Tanım",
            "Olasılık (1-5)", "Yasal Etki (1-3)", "Operasyonel Etki (1-3)", "Finansal Etki (1-3)",
            "İtibar Etkisi (1-3)", "Toplam Etki", "Skor", "Öncelik", "Aksiyon", "Sorumlu",
            "Termin", "Etkinlik Değerlendirmesi", "Durum"]
-    k.sayfa("Risk ve Fırsatlar", bas, [["RF-01", "", "ÖRNEK — Dış: İklim / aşırı sıcak (Amd 1:2024)",
+    k.sayfa("Risk ve Fırsatlar", bas, [["RF-01", "", "", "ÖRNEK — Dış: İklim / aşırı sıcak (Amd 1:2024)",
             "Risk", "Operasyonel", "Yaz aylarında üretim alanında ısı stresi", "", "", "", "", ""]],
             listeler={"Tür": ["Risk", "Fırsat"], "Olasılık (1-5)": [1, 2, 3, 4, 5],
                       "Yasal Etki (1-3)": [1, 2, 3], "Operasyonel Etki (1-3)": [1, 2, 3],
                       "Finansal Etki (1-3)": [1, 2, 3], "İtibar Etkisi (1-3)": [1, 2, 3],
                       "Kategori": ["Stratejik", "Operasyonel", "Yasal", "Finansal", "İnsan kaynağı",
                                    "Yüklenici/Tedarik", "İklim", "Teknoloji"], "Durum": DURUM},
-            formuller={"Toplam Etki": '=IF([Yasal Etki (1-3)]{r}="","",[Yasal Etki (1-3)]{r}+[Operasyonel Etki (1-3)]{r}+[Finansal Etki (1-3)]{r}+[İtibar Etkisi (1-3)]{r})',
+            formuller={"Toplam Etki": '=IF(COUNT([Yasal Etki (1-3)]{r},[Operasyonel Etki (1-3)]{r},[Finansal Etki (1-3)]{r},[İtibar Etkisi (1-3)]{r})<4,"",[Yasal Etki (1-3)]{r}+[Operasyonel Etki (1-3)]{r}+[Finansal Etki (1-3)]{r}+[İtibar Etkisi (1-3)]{r})',
                        "Skor": '=IF(OR([Olasılık (1-5)]{r}="",[Toplam Etki]{r}=""),"",[Olasılık (1-5)]{r}*[Toplam Etki]{r})',
-                       "Öncelik": '=IF([Skor]{r}="","",IF([Skor]{r}>=36,"Yüksek",IF([Skor]{r}>=16,"Orta","Düşük")))'},
-            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40)
+                       "Öncelik": '=IF([Skor]{r}="",IF(COUNT([Olasılık (1-5)]{r},[Yasal Etki (1-3)]{r},[Operasyonel Etki (1-3)]{r},'
+                                  '[Finansal Etki (1-3)]{r},[İtibar Etkisi (1-3)]{r})=0,"","EKSİK"),IF([Skor]{r}>=36,"Yüksek",IF([Skor]{r}>=16,"Orta","Düşük")))'},
+            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40, notlar={"Süreç No": "Süreç kartının numarası: SR-01."})
+    ys_risk.yontem_sayfasi(k, [
+        ["Etki", 1, "Az: günlük işle giderilir"], ["Etki", 2, "Orta: ek kaynak veya yönetim kararı gerekir"],
+        ["Etki", 3, "Çok: yasal yaptırım, işin durması veya ciddi yaralanma ihtimali doğar"],
+        ["Fırsat", "1-3", "Aynı ölçekle beklenen faydanın büyüklüğü puanlanır"],
+        ["Skor", "Olasılık × Toplam Etki", "Dört etki puanı toplanır, olasılıkla çarpılır"],
+        ["Öncelik", "36 ve üstü", "Yüksek: aksiyon, sorumlu ve termin yazılır"],
+        ["Öncelik", "16 ile 35 arası", "Orta: aksiyon planlanır veya neden beklendiği yazılır"],
+        ["Öncelik", "15 ve altı", "Düşük: izlenir"]])
     return k.kaydet(yol)
 
 
@@ -260,7 +302,7 @@ MEVZUAT = [
     ("Yönetmelik", "İş Sağlığı ve Güvenliği Hizmetleri Yönetmeliği", ""),
     ("Yönetmelik", "İş Sağlığı ve Güvenliği Kurulları Hakkında Yönetmelik", ""),
     ("Yönetmelik", "İşyerlerinde Acil Durumlar Hakkında Yönetmelik", ""),
-    ("Yönetmelik", "Çalışanların İş Sağlığı ve Güvenliği Eğitimlerinin Usul ve Esasları Hakkında Yönetmelik", "2 Nisan 2026 değişikliği"),
+    ("Yönetmelik", "Çalışanların İş Sağlığı ve Güvenliği Eğitimlerinin Usul ve Esasları Hakkında Yönetmelik", "RG 02.04.2026, 33212 (2013 tarihli yönetmeliğin yerini aldı)"),
     ("Yönetmelik", "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği", "Ek-III periyodik kontroller"),
     ("Yönetmelik", "Kişisel Koruyucu Donanımların İşyerlerinde Kullanılması Hakkında Yönetmelik", ""),
     ("Yönetmelik", "Güvenlik ve Sağlık İşaretleri Yönetmeliği", ""),
@@ -305,21 +347,6 @@ def yasal(bilgi, yol):
     return k.kaydet(yol)
 
 
-def hedef(bilgi, yol):
-    k = _kayit(bilgi, "hedef")
-    k.bilgi_sayfasi(aciklama="Madde 6.2.1–6.2.2: ölçülebilir İSG hedefleri ve bunlara ulaşma planı.",
-                    kullanim_notu="Hedef; politika taahhüdüne, risk değerlendirmesine ve yasal şarta bağlanır.")
-    k.sayfa("Hedefler", ["No", "İlgili Politika Taahhüdü", "Hedef", "Gösterge (KPI)", "Başlangıç Değeri",
-            "Hedef Değer", "Faaliyetler", "Kaynak", "Sorumlu", "Termin", "İzleme Sıklığı",
-            "Gerçekleşen", "Durum"],
-            [["H-01", "İş kazalarının önlenmesi", "ÖRNEK — Kaza sıklık oranını düşürmek",
-              "KSO = kayıp günlü kaza × 1.000.000 / toplam çalışma saati", "", "", "", "", "",
-              "", "Aylık", "", "Açık"]],
-            listeler={"Durum": DURUM, "İzleme Sıklığı": ["Aylık", "3 aylık", "6 aylık", "Yıllık"]},
-            durum_sutunu="Durum", bos_satir=15)
-    return k.kaydet(yol)
-
-
 def periyodik(bilgi, yol):
     k = _kayit(bilgi, "periyodik")
     k.bilgi_sayfasi(aciklama="Madde 9.1.1: izleme-ölçme planı; iş ekipmanı periyodik kontrolleri, "
@@ -354,21 +381,26 @@ def egitim(bilgi, yol):
     k = _kayit(bilgi, "egitim")
     k.bilgi_sayfasi(
         aciklama=("Madde 7.2/7.3 ve Çalışanların İSG Eğitimlerinin Usul ve Esasları Yön. "
-                  "(2 Nisan 2026 değişikliği): temel eğitim işe girişten itibaren en geç 3 ay içinde; "
-                  "1 ders saati = 45 dk eğitim + 15 dk ara; tehlikeli/çok tehlikeli sınıfta "
-                  "'işe ve işyerine özgü riskler' başlığı yalnız yüz yüze; 4. başlık asgari "
-                  "süre az/tehlikeli/çok tehlikeli için 2/3/4 ders saati. Tekrar periyotları ve "
-                  "toplam süreleri güncel metinden teyit edin."),
-        kullanim_notu="Uzaktan eğitimde giriş-çıkış, tamamlama oranı ve sınav sonucu kaydı saklanır.")
+                  "(RG 02.04.2026, 33212). İşe başlama eğitimi çalışan işe başlamadan önce, yüz yüze ve en az 2 saattir. "
+                  "Temel eğitim en geç 3 ay içinde tamamlanır; az tehlikeli sınıfta 8, tehlikelide 12, çok tehlikelide "
+                  "16 ders saatidir ve sırasıyla 3 yılda, 2 yılda ve yılda bir en az 8 ders saati olarak yinelenir. "
+                  "1 ders saati = 45 dk eğitim + 15 dk ara."),
+        kullanim_notu=("Sağlık konularını işyeri hekimi verir, işyeri hemşiresi (diğer sağlık personeli) eğitimde görev alır. "
+                       "Genel, teknik ve işe özgü konuları iş güvenliği uzmanı verir. Tehlikeli ve çok tehlikeli sınıfta "
+                       "işe özgü riskler yalnız yüz yüze anlatılır. Uzaktan eğitimde giriş-çıkış, tamamlama ve sınav kaydı saklanır."))
     k.sayfa("Eğitim Planı", ["No", "Eğitim Konusu", "Hedef Grup", "Tür", "Yöntem", "Süre (ders saati)",
             "Eğitici", "Planlanan Ay", "Gerçekleşen Tarih", "Katılım (%)", "Etkinlik Değerlendirmesi", "Durum"],
-            [["E-01", "Temel İSG eğitimi — genel, sağlık, teknik konular", "Tüm çalışanlar", "Temel",
-              "Yüz yüze / uzaktan", "", "İGU + İH", "", "", "", "", "Açık"],
-             ["E-02", "Temel İSG eğitimi — işe ve işyerine özgü riskler", "Tüm çalışanlar", "Temel",
-              "Yüz yüze", "", "İGU", "", "", "", "", "Açık"],
-             ["E-03", "Acil durum ekipleri eğitimi", "Ekip üyeleri", "Mevzuat", "Yüz yüze", "", "", "", "", "", "", "Açık"],
-             ["E-04", "Çalışan temsilcisi eğitimi", "Çalışan temsilcileri", "Mevzuat", "Yüz yüze", "", "", "", "", "", "", "Açık"],
-             ["E-05", "ISO 45001 farkındalık ve iç tetkikçi", "Yönetim / tetkikçiler", "Sistem", "", "", "", "", "", "", "", "Açık"]],
+            [["E-01", "İşe başlama eğitimi: işyerindeki tehlikeler ve korunma yolları", "İşe yeni başlayan çalışanlar",
+              "İşe başlama", "Yüz yüze", 2, "İş güvenliği uzmanı ve işyeri hekimi", "", "", "", "", "Açık"],
+             ["E-02", "Temel İSG eğitimi: genel ve teknik konular", "Tüm çalışanlar", "Temel",
+              "Yüz yüze / uzaktan", "", "İş güvenliği uzmanı", "", "", "", "", "Açık"],
+             ["E-03", "Temel İSG eğitimi: sağlık konuları", "Tüm çalışanlar", "Temel", "Yüz yüze / uzaktan", "",
+              "İşyeri hekimi (işyeri hemşiresi görev alır)", "", "", "", "", "Açık"],
+             ["E-04", "Temel İSG eğitimi: işe ve işyerine özgü riskler", "Tüm çalışanlar", "Temel",
+              "Yüz yüze", "", "İş güvenliği uzmanı", "", "", "", "", "Açık"],
+             ["E-05", "Acil durum ekipleri eğitimi", "Ekip üyeleri", "Mevzuat", "Yüz yüze", "", "", "", "", "", "", "Açık"],
+             ["E-06", "Çalışan temsilcisi eğitimi", "Çalışan temsilcileri", "Mevzuat", "Yüz yüze", "", "", "", "", "", "", "Açık"],
+             ["E-07", "ISO 45001 farkındalık ve iç tetkikçi", "Yönetim / tetkikçiler", "Sistem", "", "", "", "", "", "", "", "Açık"]],
             listeler={"Tür": ["Temel", "Tekrar", "İşe başlama", "İş değişikliği", "Mevzuat", "Sistem", "Mesleki"],
                       "Yöntem": ["Yüz yüze", "Uzaktan", "Karma", "Yüz yüze / uzaktan"], "Durum": DURUM},
             durum_sutunu="Durum", bos_satir=30)
@@ -454,7 +486,7 @@ def tetkik(bilgi, yol):
 def dokuman(bilgi, yol):
     k = _kayit(bilgi, "dokuman")
     k.bilgi_sayfasi(aciklama="Madde 7.5: iç ve dış kaynaklı dokümanların ana listesi.",
-                    kullanim_notu="Yol gösterici (kodsuz) dosyalar bu listeye girmez — bilinçli tercihtir.")
+                    kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
             [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
@@ -488,13 +520,13 @@ def yuklenici(bilgi, yol):
               ["İSG eğitimleri ve mesleki yeterlilik belgeleri", 15], ["Risk değerlendirmesi / iş güvenliği planı", 15],
               ["KKD ve ekipman uygunluğu (periyodik kontroller)", 15], ["Geçmiş kaza ve ihlal performansı", 15],
               ["Çevre kurallarına uyum (atık, kimyasal)", 10]]
-    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", "=SUM(B2:B8)"]],
+    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", f"=SUM(B{ILK_VERI}:B{ILK_VERI + 6})"]],
             genislikler=[60, 14])
     k.sayfa("Değerlendirme", ["Firma", "Hizmet / İş", "Değerlendirme Tarihi"] + [c[0] for c in kriter] +
             ["Ağırlıklı Puan", "Sonuç", "Değerlendiren"], [],
             listeler={c[0]: [0, 1, 2, 3, 4, 5] for c in kriter},
             formuller={"Ağırlıklı Puan": "=IF(COUNT(D{r}:J{r})<7,\"\",(" + "+".join(
-                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=2)) + ")/5)",
+                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=ILK_VERI)) + ")/5)",
                        "Sonuç": '=IF([Ağırlıklı Puan]{r}="","",IF([Ağırlıklı Puan]{r}>=70,"Onaylı",IF([Ağırlıklı Puan]{r}>=50,"Şartlı","Red")))'},
             bos_satir=30,
             notlar={"Ağırlıklı Puan": "Her kriter 0-5 puan; ağırlıklarla 0-100 ölçeğine çevrilir."})
@@ -555,7 +587,7 @@ def ekipman(bilgi, yol):
     return k.kaydet(yol)
 
 
-URETICI = {"risk": risk, "riskfirsat": riskfirsat, "baglam": baglam, "yasal": yasal, "hedef": hedef,
+URETICI = {"risk": risk, "riskfirsat": riskfirsat, "baglam": baglam, "yasal": yasal, "hedef": kpi_takip.uretec,
            "periyodik": periyodik, "egitim": egitim, "kkd": kkd, "olay": olay, "dof": dof,
            "tetkik": tetkik, "dokuman": dokuman, "degisiklik": degisiklik, "yuklenici": yuklenici,
            "katilim": katilim, "acil": acil, "kimyasal": kimyasal, "ekipman": ekipman}
@@ -587,7 +619,7 @@ def main():
     ap.add_argument("--onaylayan", default="")
     ap.add_argument("--yontem", default="l-matris", choices=["l-matris", "fine-kinney"])
     ap.add_argument("--tehlike-sinifi", default=None)
-    ap.add_argument("--onek", default="İSGYS")
+    ap.add_argument("--onek", default="YS-İG")
     ap.add_argument("--kodlar", default="{}", help='JSON: {"risk": "1000-11-FR-022", ...}')
     ap.add_argument("--hangi", default="", help="virgüllü anahtar listesi; boşsa hepsi")
     ap.add_argument("--sade", action="store_true", help="küçük kuruluş: yardımcı kayıtları atla")
@@ -619,13 +651,18 @@ def main():
                  kodlar=kodlar)
     secim = [x.strip() for x in a.hangi.split(",") if x.strip()] or list(URETICI)
     if sade:
-        secim = [x for x in secim if x not in SADE_DISI]
+        secim = [x for x in secim if x not in SADE_DISI or hafiza.planli_mi(profil, _kod(bilgi, x))]
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:
             print(f"  ! bilinmeyen: {anahtar}")
             continue
-        print(URETICI[anahtar](bilgi, _dosya(bilgi, anahtar, a.cikti)))
+        guvenli_uret(URETICI[anahtar], bilgi, _dosya(bilgi, anahtar, a.cikti))
 
 
 if __name__ == "__main__":

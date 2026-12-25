@@ -21,8 +21,8 @@
   `OKUBENI.md`'de sayılır.
 - Tüketici hakem heyeti parasal sınırları **her yıl** güncellenir; dokümana sabit
   tutar yazılmaz, "Ticaret Bakanlığı'nın ilgili yıl için ilan ettiği sınır" ifadesi
-  ve güncel değerin `MMYS-LS-04`'teki satırına atıf kullanılır.
-- Sektör mevzuatındaki şikâyet yanıt süreleri sık değişir; `MMYS-EK-02` sektörel
+  ve güncel değerin `YS-MM-LS-04`'teki satırına atıf kullanılır.
+- Sektör mevzuatındaki şikâyet yanıt süreleri sık değişir; `YS-MM-EK-02` sektörel
   eki her satırda kaynak ve son teyit tarihini taşır.
 - Mülga yönetmelik ve eski standart sürümü (`10002:2004`, `10002:2014`,
   `10001:2007`) atfı yazılmaz — tutarlılık taraması bloker verir.
@@ -31,14 +31,14 @@
 
 | Profil bilgisi | Uygulanan katman | Dokümana etkisi |
 |---|---|---|
-| Tüketiciye (B2C) satış | §3 tamamı | `MMYS-PR-08` hakem heyeti / mahkeme bilgisi, `MMYS-FR-03` dış yol cümlesi |
-| Uzaktan / e-ticaret satışı | Mesafeli Sözleşmeler, 6563, e-ticaret yönetmeliği | Cayma ve iade şikâyet kategorisi, online kanal talimatı (`MMYS-TL-03`) |
+| Tüketiciye (B2C) satış | §3 tamamı | `YS-MM-PR-08` hakem heyeti / mahkeme bilgisi, `YS-MM-FR-03` dış yol cümlesi |
+| Uzaktan / e-ticaret satışı | Mesafeli Sözleşmeler, 6563, e-ticaret yönetmeliği | Cayma ve iade şikâyet kategorisi, online kanal talimatı (`YS-MM-TL-03`) |
 | Garanti belgeli ürün / servis | Garanti Belgesi, Satış Sonrası Hizmetler | Onarım süresi takibi, yetki matrisinde değişim/iade |
 | Abonelik hizmeti | Abonelik Sözleşmeleri | Fesih ve fatura şikâyetleri |
-| Kişisel veri işleme (her kuruluş) | §4 | `MMYS-PR-07`, aydınlatma metni, saklama süresi |
-| Anket / bilgilendirme SMS-e-posta | 6563, İYS | `MMYS-PR-06` onay kontrolü |
-| Kamu kurumu | §5 | CİMER ve dilekçe süreleri, `MMYS-EK-02` |
-| Banka, ödeme, e-para, elektronik haberleşme, enerji, sigorta, sağlık | §6 | `firma.regule: true` → `kurumsal`; `MMYS-EK-02` zorunlu |
+| Kişisel veri işleme (her kuruluş) | §4 | `YS-MM-PR-07`, aydınlatma metni, saklama süresi |
+| Anket / bilgilendirme SMS-e-posta | 6563, İYS | `YS-MM-PR-06` onay kontrolü |
+| Kamu kurumu | §5 | CİMER ve dilekçe süreleri, `YS-MM-EK-02` |
+| Banka, ödeme, e-para, elektronik haberleşme, enerji, sigorta, sağlık | §6 | `firma.regule: true` → `kurumsal`; `YS-MM-EK-02` zorunlu |
 | B2B (yalnız kurumsal müşteri) | Sözleşme ve SLA; 6502 genellikle uygulanmaz | Dış yol: sözleşmedeki uyuşmazlık çözümü, ticari arabuluculuk `[TEYİT]` |
 
 ## 3. Çekirdek: tüketici mevzuatı
@@ -55,7 +55,7 @@
 | Elektronik ticarette aracı hizmet sağlayıcı yönetmeliği | Pazar yerinde satıcı şikâyetlerinin yönetimi |
 
 Şikâyet platformları (özel şikâyet siteleri) resmi başvuru yolu değildir; yine de
-kanal listesine (`MMYS-LS-02`) girer ve yanıtlanır.
+kanal listesine (`YS-MM-LS-02`) girer ve yanıtlanır.
 
 ## 4. Çekirdek: kişisel verilerin korunması ve ticari ileti
 
@@ -63,26 +63,26 @@ kanal listesine (`MMYS-LS-02`) girer ve yanıtlanır.
 |---|---|
 | 6698 sayılı KVKK | Şikâyet verisinin hukuki sebebi, aydınlatma, veri güvenliği, yurt dışı aktarım (bulut CRM), ilgili kişi başvurusu ve yanıt süresi `[TEYİT]` |
 | Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ | Şikâyetçinin kendi kaydını istemesi (8.1 d) |
-| Aydınlatma Yükümlülüğü Tebliği | `MMYS-FR-01` ve anket formu aydınlatma metni |
+| Aydınlatma Yükümlülüğü Tebliği | `YS-MM-FR-01` ve anket formu aydınlatma metni |
 | Silme, Yok Etme, Anonimleştirme Yönetmeliği | Şikâyet kayıtlarının saklama/imha süresi |
 | VERBİS yönetmeliği | Kayıt yükümlülüğü (eşik/istisna `[TEYİT]`) |
 | 6563 sayılı Kanun + Ticari İletişim Yönetmeliği | Memnuniyet anketi ticari ileti değildir; ancak içine kampanya/tanıtım eklenirse İYS onayı aranır `[TEYİT]` |
 
 Kişisel veri ihlali içeren şikâyet **Acil** önceliktir; KVKK ihlal bildirimi süreci
-(Kurul'a bildirim süresi `[TEYİT]`) `MMYS-TL-04`'te tetiklenir.
+(Kurul'a bildirim süresi `[TEYİT]`) `YS-MM-TL-04`'te tetiklenir.
 
 ## 5. Kamu kurumları
 
 - 3071 sayılı Dilekçe Hakkının Kullanılmasına Dair Kanun: dilekçeye yanıt süresi `[TEYİT]`.
 - 4982 sayılı Bilgi Edinme Hakkı Kanunu: bilgi edinme başvurusu şikâyetten ayrılır.
 - CİMER başvuruları: güncel genelge/usul `[TEYİT]`; CİMER'den gelen şikâyet
-  `MMYS-LS-01`'e kanal "CİMER" ile girer.
+  `YS-MM-LS-01`'e kanal "CİMER" ile girer.
 - Kamu kuruluşunda "müşteri" yerine "vatandaş / hizmet alan" terimi kullanılabilir;
   profilde `firma.regule: true`, `regule_aciklama: "Kamu"`.
 
 ## 6. Düzenlenmiş sektörler
 
-Her sektör için `MMYS-EK-02` sektörel ek satırı: düzenleyici kurum, ilgili mevzuat,
+Her sektör için `YS-MM-EK-02` sektörel ek satırı: düzenleyici kurum, ilgili mevzuat,
 başvuru yolu, **yanıt süresi `[TEYİT]`**, raporlama yükümlülüğü, kayıt saklama süresi.
 
 | Sektör | Düzenleyici | Mevzuat (ad; künye teyit edilir) | Şikâyet sürecine etkisi |
@@ -115,10 +115,10 @@ Aşağıdakiler dokümana yazılmadan önce teyit edilir; teyit edilemezse `[TEY
 
 | Doküman | Ne yazılır |
 |---|---|
-| `MMYS-PL-01` | Yasal şartlara uyum taahhüdü (5.3) |
-| `MMYS-LS-04` | Tüm satırlar; süre sütunu teyitli |
-| `MMYS-EK-02` | Sektörel ek (düzenlenmiş sektörde) |
-| `MMYS-PR-03` / `MMYS-PR-08` | Dış başvuru yolları ve bildirim cümlesi |
-| `MMYS-PR-07` | KVKK hukuki sebep, aydınlatma, saklama, aktarım, ilgili kişi başvurusu |
-| `MMYS-FR-01` / `MMYS-FR-05` | Aydınlatma metni; anket için İYS kontrolü |
-| `MMYS-FR-03` | Dış yol bilgisi: "Kararımızı kabul etmemeniz halinde ... başvurabilirsiniz." |
+| `YS-MM-PL-01` | Yasal şartlara uyum taahhüdü (5.3) |
+| `YS-MM-LS-04` | Tüm satırlar; süre sütunu teyitli |
+| `YS-MM-EK-02` | Sektörel ek (düzenlenmiş sektörde) |
+| `YS-MM-PR-03` / `YS-MM-PR-08` | Dış başvuru yolları ve bildirim cümlesi |
+| `YS-MM-PR-07` | KVKK hukuki sebep, aydınlatma, saklama, aktarım, ilgili kişi başvurusu |
+| `YS-MM-FR-01` / `YS-MM-FR-05` | Aydınlatma metni; anket için İYS kontrolü |
+| `YS-MM-FR-03` | Dış yol bilgisi: "Kararımızı kabul etmemeniz halinde ... başvurabilirsiniz." |

@@ -17,6 +17,7 @@
   - Sektörel zorunluluk
 - 4. Soru sorma — ne zaman sorMA
 - 5. Üretim öncesi teyit (K2 kapısı)
+- 6. Risk teyidi — süreç sahibine ne sorulur?
 
 Bu skill'in en kolay hata yapacağı yer burasıdır. İki uçtan da kaçınmak gerekir:
 
@@ -35,7 +36,7 @@ Bu soruları **tek turda** sor. Bulunduğun ortamda etkileşimli soru sorma arac
 |---|---|---|---|
 | 1 | Kuruluşun tam ticari unvanı, faaliyet alanı ve temel ürün/hizmeti? | Kapak, antet, profil (`firma.unvan`) ve kapsam cümlesi buna bağlı | **Zorunlu** — sorulmadan K1 geçilmez |
 | 2 | Kapsam: hangi lokasyonlar (uzaktan çalışma dahil), hangi birimler ve kapsamdaki YZ sistemleri? | Sertifika kapsam beyanı denetimin çıpasıdır; yanlışsa tüm set yanlış | **Zorunlu** — sorulmadan K2 geçilmez |
-| 3 | Toplam ve kapsam içi çalışan sayısı ile regüle sektör/lisans durumu (BDDK, BTK, EPDK, sağlık, AB bağlantısı vb.)? | `scripts/hafiza.py olcek` kademesini (`mikro` / `kobi` / `kurumsal`) ve `YZYS-LS-10` ihtiyacını belirler (`references/olcek-ve-bayraklar.md`) | **Zorunlu** — ölçek kademesi buna bağlı |
+| 3 | Toplam ve kapsam içi çalışan sayısı ile regüle sektör/lisans durumu (BDDK, BTK, EPDK, sağlık, AB bağlantısı vb.)? | `scripts/hafiza.py olcek` kademesini (`mikro` / `kobi` / `kurumsal`) ve `YS-YZ-LS-10` ihtiyacını belirler (`references/olcek-ve-bayraklar.md`) | **Zorunlu** — ölçek kademesi buna bağlı |
 | 4 | Dış kaynak süreçler, üçüncü taraf YZ sağlayıcıları ve temel bilişim sistemleri? (bulut, büyük dil modeli API, gömülü YZ yazılımı) | Ek A.10 tedarikçi kontrolleri ve özgüllük sözlüğü (`sistemler[]`) buna bağlı | Teyit et; bilinmeyen adlar `[DOLDURULACAK]` bırakılır |
 | 5 | Logo dosyası (PNG/JPEG) ve kurumsal Word şablonu (`.docx`/`.dotx`) var mı? | K1 kapısı logo dosyasını veya açık `logo_yok_onayi` teyidini zorunlu kılar | **Logo mutlaka sorulur**; yoksa açık "logo yok" onayı alınır |
 | 6 | Halihazırda hangi YS dokümanları (`ai-systems.yaml`, BGYS, YZ politikası) var ve hedef nedir (ilk belgelendirme, sürdürme, gözetim, boşluk kapatma)? | Mevcut dosyaları ezmemek ve kurulum/sürdürme modunu belirlemek için | Mevcut doküman yoksa sıfırdan ilk belgelendirme |
@@ -62,7 +63,7 @@ Açılış anketi kuruluşu tanır; bu anket **her YZ sistemini** tanır. Envant
 | Nasıl saklanıyor ve korunuyor? | Bulut / yerinde · şifreleme, anonimleştirme, takma adlaştırma · erişim kontrolü · saklama süresi |
 | YZ sisteminde nasıl kullanılıyor? | Eğitim verisi / işletim (gerçek zamanlı) verisi · durağan veri seti / sürekli akış · tek sisteme özel / çok sistemde paylaşılan |
 
-Bu yedi soru A.4.3, A.7.2–A.7.6 kontrollerinin tamamının girdisidir ve `YZYS-LS-03` Veri Kaynakları ve Köken Envanteri'ni doğrudan doldurur.
+Bu yedi soru A.4.3, A.7.2–A.7.6 kontrollerinin tamamının girdisidir ve `YS-YZ-LS-03` Veri Kaynakları ve Köken Envanteri'ni doğrudan doldurur.
 
 ### Kullanım tarafı
 
@@ -75,7 +76,7 @@ Bu yedi soru A.4.3, A.7.2–A.7.6 kontrollerinin tamamının girdisidir ve `YZYS
 | Kişiler hakkında karar veriyor mu? | Evet, doğrudan · evet, dolaylı olarak etkiliyor · hayır |
 | AB bağlantısı var mı? | AB'de sunuluyor · AB'deki kişileri etkileyen çıktı üretiyor · hayır |
 
-Son iki soru iki ayrı zinciri açar: kişi etkisi etki değerlendirmesinin ağırlığını, AB bağlantısı yasal uyum matrisini (`YZYS-LS-10`) tetikler.
+Son iki soru iki ayrı zinciri açar: kişi etkisi etki değerlendirmesinin ağırlığını, AB bağlantısı yasal uyum matrisini (`YS-YZ-LS-10`) tetikler.
 
 **Cevaplanamayan soru = boşluk, varsayım değil.** "Veri nereden geliyor?" sorusuna cevap alınamıyorsa `[DOLDURULACAK]` bırak ve bunu `OKUBENI.md`'de yüksek öncelikli olarak listele — çünkü A.7.5 veri kökeni bu cevap olmadan karşılanamaz.
 
@@ -128,7 +129,7 @@ Kullanıcı risk/etki kayıtlarını, model doğruluk/yanlılık test sonuçlar�
 
 ### Sektörel zorunluluk
 Finans, sağlık, kamu, telekom, kritik altyapı veya AB pazarı → ek mevzuat katmanı ve `firma.regule: true` (Kurumsal kademe) demektir.
-→ Tabi olunan düzenleyici kurumları teyit et; bunlar `YZYS-LS-10` matrisine ve ölçek hesabına işlenir (hukuki sınıflandırma hukuk birimine veya eklentiye devredilir).
+→ Tabi olunan düzenleyici kurumları teyit et; bunlar `YS-YZ-LS-10` matrisine ve ölçek hesabına işlenir (hukuki sınıflandırma hukuk birimine veya eklentiye devredilir).
 
 **Soru sorma biçimi:** Tek seferde en fazla 2–3 net karar sorusu, her birinde önerilen seçenekle.
 
@@ -138,7 +139,7 @@ Finans, sağlık, kamu, telekom, kritik altyapı veya AB pazarı → ek mevzuat 
 
 Bunları sorma; standart kuralı uygula veya açıklamasını yazarak `[DOLDURULACAK]` bırak:
 
-- Standart `YS-` / `YZYS-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
+- Standart `YS-` / `YS-YZ-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
 - İlk yayın revizyon numarası (`00`) ve taslak durumu (`Taslak`)
 - İdeal şablon sayfa kenar boşlukları, yazı tipi ve bölüm sırası (`scripts/iskeletler.json`)
 - Standart madde başlıkları ve prosedürlerin genel akış iskeleti
@@ -157,7 +158,7 @@ YZ sistemleri  : [Kapsamdaki somut YZ sistem listesi]
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
 Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ M kodsuz yol gösterici + OKUBENI.md)
-Kodlama        : Ortak Annex SL -> YS-XX-NN | 42001'e özgü -> YZYS-XX-NN
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 42001'e özgü -> YS-YZ-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]
 Hariç tutmalar : [yok / onay bekleyen Ek A kodları ve gerekçeleri]
 Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
@@ -165,3 +166,15 @@ Teslim klasörü : [hedef klasör yolu]
 ```
 
 Kullanıcı onayladıktan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` ve planlanan tüm `dokumanlar` kalemleri `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json` ile kapı geçirilir.
+
+---
+
+## 6. Risk teyidi — süreç sahibine ne sorulur?
+
+Süreç sahibine boş risk formu gönderilmez. Önce adaylar çıkarılır, sonra sahibine kısa bir liste sorulur.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır. Bir turda en çok 15 aday sorulur; fazlası süreçlere bölünür ve sonraki tura kalır.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur. Sahibinden puan istenmez.
+3. `Yok` yanıtının nedeni, `Farklı` yanıtının doğrusu yazılır. "Bizde olmaz" tek başına neden değildir; olmasını engelleyen önlem sorulur.
+4. Yanıtlar tarihiyle `00_HAFIZA/risk_adaylari.json` dosyasına işlenir. Kişi adı yazılmaz, unvan yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar risk formuna geçer. Puanı risk sahibiyle birlikte danışman verir.

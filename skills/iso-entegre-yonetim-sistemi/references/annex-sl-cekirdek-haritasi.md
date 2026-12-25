@@ -60,7 +60,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-FR-03 | YGG Tutanağı Formu | 9.3 | Z | ✓ | ✓ | ✓ | Tüm standartların YGG girdi ve kararları tek tutanakta kaydedilir |
 | YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | 10.1–10.2 | Z | ✓ | ✓ | ✓ | "İlgili Standart" sütunu ile tüm DÖF kayıtları tek defterde izlenir |
 | YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ | Tüm setin tek listesi; "İlgili Standart(lar)" sütunuyla filtrelenir |
-| YS-FR-06 | Hedef ve Performans Göstergeleri Tablosu | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu) ayrı satırlar |
+| YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu) ayrı satırlar |
 | YS-PN-01 | Farkındalık ve Eğitim Planı | 7.3 | İ | B→YS-FR-01 | ✓ | ✓ | Standarda özgü farkındalık içerikleri (KVKK, BGYS, İSYS, sorumlu YZ) aynı planın modülleri olarak |
 | YS-PN-02 | İletişim Planı | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ | İç/dış paydaş iletişim matrisi tek planda toplanır |
 | YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
@@ -78,13 +78,31 @@ Madde numarası ve üst düzey gereklilik (kriter belirle, değerlendir, işle, 
 ortaktır ama **neyin** değerlendirildiği standarttan standarda kökten değişir. Tek
 tabloya sıkıştırmayı zorlama; ortak bir "Genel Risk ve Fırsat Yönetimi Çerçevesi"
 (`YS-PR-01`) dokümanında kriterleri/ölçeği/rolleri bir kez tanımla, sonra her
-standardın kendi kayıt setini (risk envanteri türü) ayrı ama **aynı format ve aynı
-sesle** yaz.
+standardın kendi kayıt setini (risk envanteri türü) ayrı ama **aynı düzende ve aynı
+dille** yaz.
+
+**Her standart için ayrı form, ayrı yöntem:**
+
+| Standart | Risk formu | Yöntem |
+|---|---|---|
+| 27001 | `YS-BG-FR-03` | `YS-BG-PR-23` |
+| 27701 | `YS-KV-FR-05` | `YS-KV-PR-22` |
+| 42001 | `YS-YZ-FR-03` | `YS-YZ-PR-17` |
+| 22301 | `YS-İS-FR-03` (önce iş etki analizi `YS-İS-FR-02`) | `YS-İS-PR-03` |
+| 20000-1 | `YS-HY-FR-16` | `YS-HY-PR-18` |
+| 14001 | `YS-ÇY-LS-01` çevre boyutları, `YS-ÇY-LS-02` risk ve fırsat | `YS-ÇY-PR-03` |
+| 45001 | `YS-İG-LS-01` İSG riskleri, `YS-İG-LS-02` risk ve fırsat | `YS-İG-PR-03` |
+| 9001 | `YS-KY-LS-02` (risk ve fırsat ayrı sayfa) | Formdaki `Yöntem` sayfası |
+| 10002 | `YS-MM-LS-05` | Formdaki `Yöntem` sayfası |
+
+`YS-PR-01` yalnız ortak kuralları taşır: olasılık tanımı, seviye adları, kabul yetkisi, numara düzeni ve
+gözden geçirme takvimi. Etki ölçütleri her standardın kendi yöntemindedir. Aynı olay iki standardı
+etkiliyorsa her formda ayrı satır açılır; ortak önlem ve termin tek satırda yazılır, diğeri ona bağlanır.
 
 | Madde | Ortak olan | 9001 | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 10002 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
-| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `KYS-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
+| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `YS-KY-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
 | 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Kalite hedefleri (ürün/hizmet uygunluğu ve müşteri memnuniyeti; 2026 6.2.1 a–h) | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
 
 **42001'e özgü not:** ISO/IEC 42001 madde 6'ya ek olarak kendi Annex A'sı yanında
@@ -105,7 +123,7 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
 
 | Standart | Madde 8 alt kapsamı | Tipik çıktı |
 |---|---|---|
-| 9001 | 8.2 Ürün ve hizmet şartları, 8.3 Tasarım ve geliştirme, 8.4 Dış kaynaklı süreç/ürün/hizmet kontrolü, 8.5 Üretim ve hizmet sunumu, 8.6 Serbest bırakma, 8.7 Uygun olmayan çıktı | Sözleşme gözden geçirme kaydı, tasarım proje dosyası, tedarikçi değerlendirme listesi, kontrol planı, kalibrasyon takip listesi, serbest bırakma ve uygun olmayan çıktı kayıtları (`KYS-`) |
+| 9001 | 8.2 Ürün ve hizmet şartları, 8.3 Tasarım ve geliştirme, 8.4 Dış kaynaklı süreç/ürün/hizmet kontrolü, 8.5 Üretim ve hizmet sunumu, 8.6 Serbest bırakma, 8.7 Uygun olmayan çıktı | Sözleşme gözden geçirme kaydı, tasarım proje dosyası, tedarikçi değerlendirme listesi, kontrol planı, kalibrasyon takip listesi, serbest bırakma ve uygun olmayan çıktı kayıtları (`YS-KY-`) |
 | 27001 | 8.2 Risk değerlendirmesinin çalıştırılması, 8.3 Risk işleme planının uygulanması | Risk envanteri (tarihli), Risk İşleme Planı, SoA |
 | 22301 | 8.2 İş Etki Analizi ve risk değerlendirmesi, 8.3 Süreklilik stratejisi, 8.4 Süreklilik planları, 8.5 Tatbikat programı, 8.6 Dokümantasyonun değerlendirilmesi | BIA raporu, strateji dokümanı, olay müdahale/iş sürekliliği planları, tatbikat programı ve raporları |
 | 27701 | Veri işleme envanteri, DPIA, aydınlatma/rıza süreçleri, saklama-imha, yurt dışı aktarım, veri ihlali yönetimi | Envanter, DPIA formu, aydınlatma metinleri, ihlal prosedürü |

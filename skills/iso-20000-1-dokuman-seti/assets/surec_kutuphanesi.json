@@ -1,0 +1,406 @@
+{
+ "std": "iso-20000-1",
+ "surum": "2018",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1", "6.2", "6.3", "7.1", "7.5", "8.1", "9.1", "9.2", "9.3", "10.1", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Hizmet Portföyü ve Katalog",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Hizmetleri planlamak ve müşterinin göreceği katalogda tanımlamak.",
+   "maddeler": ["6.3", "8.2.1", "8.2.2", "8.2.3", "8.2.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Katalogda olmayan hizmetin verilmesi",
+     "kontrol": "Üç ayda bir katalog karşılaştırması",
+     "olcut": "Tanımsız hizmet: 0"
+    }
+   ],
+   "kanitlar": ["Hizmet kataloğu", "Hizmet planı"],
+   "kpi": [
+    {
+     "ad": "Hizmet hedeflerine ulaşma",
+     "tur": "İş sonucu",
+     "formul": "Hedefine ulaşan / toplam hizmet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.2.2", "9.1"]
+    },
+    {
+     "ad": "Güncel katalog kaydı",
+     "tur": "Kontrol",
+     "formul": "Son 6 ayda doğrulanan / toplam katalog kaydı × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["8.2.4", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Hizmet Seviyesi ve İş İlişkileri",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Müşteriyle hizmet seviyesini kararlaştırmak, ölçmek ve raporlamak.",
+   "maddeler": ["8.3.1", "8.3.2", "8.3.3", "9.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ölçülemeyen hizmet seviyesinin taahhüt edilmesi",
+     "kontrol": "Anlaşma öncesi ölçüm kaynağı kontrolü",
+     "olcut": "Ölçümü olmayan taahhüt: 0"
+    }
+   ],
+   "kanitlar": ["Hizmet seviyesi anlaşması", "Hizmet raporu", "Müşteri toplantı kaydı"],
+   "kpi": [
+    {
+     "ad": "Karşılanan hizmet seviyesi",
+     "tur": "İş sonucu",
+     "formul": "Karşılanan / ölçülen hizmet seviyesi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 97,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["8.3.3", "9.1"]
+    },
+    {
+     "ad": "Yapılan hizmet gözden geçirmesi",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan gözden geçirme × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.3.2", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Olay ve Hizmet Talebi",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Hizmeti hızla geri getirmek ve talebi kararlaştırılan sürede karşılamak.",
+   "maddeler": ["8.6.1", "8.6.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Büyük olayın sıradan olay gibi işlenmesi",
+     "kontrol": "Etki ve aciliyete göre öncelik tablosu",
+     "olcut": "15 dakikada önceliklendirme"
+    }
+   ],
+   "kanitlar": ["Olay kaydı", "Hizmet talebi kaydı", "Büyük olay raporu"],
+   "kpi": [
+    {
+     "ad": "Süresinde çözülen olay",
+     "tur": "İş sonucu",
+     "formul": "Süresinde çözülen / kapanan olay × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.6.1", "9.1"]
+    },
+    {
+     "ad": "Süresinde önceliklendirilen kayıt",
+     "tur": "Kontrol",
+     "formul": "15 dakikada önceliklendirilen / açılan kayıt × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.6.1", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Problem Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Tekrarlayan olayın kök nedenini kaldırmak.",
+   "maddeler": ["8.6.3", "10.2"],
+   "riskler": [
+    {
+     "tur": "Fırsat",
+     "ne": "Bilinen hata kaydıyla çözüm süresini kısaltma",
+     "kontrol": "Kök nedeni bulunan her problem için geçici çözüm kaydı",
+     "olcut": "Kaydı olmayan bilinen hata: 0"
+    }
+   ],
+   "kanitlar": ["Problem kaydı", "Bilinen hata kaydı"],
+   "kpi": [
+    {
+     "ad": "Tekrarlayan olay",
+     "tur": "İş sonucu",
+     "formul": "Aynı nedenle yinelenen / toplam olay × 100",
+     "birim": "%",
+     "yon": "Düşük iyi",
+     "hedef": 5,
+     "uyari": 8,
+     "siklik": "Aylık",
+     "madde": ["8.6.3", "9.1"]
+    },
+    {
+     "ad": "Kök nedeni belirlenen problem",
+     "tur": "Kontrol",
+     "formul": "30 günde kök nedeni bulunan / açılan problem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 85,
+     "uyari": 75,
+     "siklik": "3 aylık",
+     "madde": ["8.6.3", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Değişiklik, Sürüm ve Geçiş",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Değişikliği hizmeti bozmadan canlıya almak.",
+   "maddeler": ["8.5.1", "8.5.2", "8.5.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Geri dönüş planı olmayan değişiklik",
+     "kontrol": "Onay adımında zorunlu geri dönüş planı",
+     "olcut": "Plansız değişiklik: 0"
+    }
+   ],
+   "kanitlar": ["Değişiklik kaydı", "Sürüm onayı", "Geçiş kabul kaydı"],
+   "kpi": [
+    {
+     "ad": "Başarılı değişiklik",
+     "tur": "İş sonucu",
+     "formul": "Geri alınmadan ve olaysız biten / yapılan değişiklik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.5.1", "9.1"]
+    },
+    {
+     "ad": "Onayı tam değişiklik",
+     "tur": "Kontrol",
+     "formul": "Uygulamadan önce onaylanan / yapılan değişiklik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["8.5.1", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Varlık ve Konfigürasyon",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Hizmeti oluşturan öğeleri ve ilişkilerini doğru tutmak.",
+   "maddeler": ["8.2.5", "8.2.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kaydı güncellenmeyen değişiklik",
+     "kontrol": "Değişiklik kapanışında kayıt kontrolü",
+     "olcut": "Kaydı eksik kapanış: 0"
+    }
+   ],
+   "kanitlar": ["Konfigürasyon kaydı", "Doğrulama raporu", "Varlık listesi"],
+   "kpi": [
+    {
+     "ad": "Konfigürasyon doğruluğu",
+     "tur": "İş sonucu",
+     "formul": "Doğru bulunan / örneklenen öğe × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 97,
+     "uyari": 93,
+     "siklik": "3 aylık",
+     "madde": ["8.2.6", "9.1"]
+    },
+    {
+     "ad": "Yapılan doğrulama",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan doğrulama × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.2.6", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Talep, Kapasite ve Erişilebilirlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Kapasiteyi talebin önünde tutmak ve hizmet kesintisini azaltmak.",
+   "maddeler": ["8.4.2", "8.4.3", "8.7.1", "8.7.2", "8.7.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kapasitenin talep artışına yetmemesi",
+     "kontrol": "%80 kullanımda uyarı",
+     "olcut": "Uyarıya 5 iş gününde plan"
+    }
+   ],
+   "kanitlar": ["Kapasite planı", "Erişilebilirlik ölçümü", "Süreklilik testi raporu"],
+   "kpi": [
+    {
+     "ad": "Hizmet erişilebilirliği",
+     "tur": "İş sonucu",
+     "formul": "Çalışan / kararlaştırılan hizmet süresi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 99.5,
+     "uyari": 99,
+     "siklik": "Aylık",
+     "madde": ["8.7.1", "9.1"]
+    },
+    {
+     "ad": "Eşik altında çalışan kaynak",
+     "tur": "Kontrol",
+     "formul": "%80 altında kalan / izlenen kaynak × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.4.3", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Tedarikçi ve Hizmet Maliyeti",
+   "tur": "Destek süreci",
+   "ne_zaman": "Hizmetin bir bölümü dışarıdan alınıyorsa",
+   "amac": "Tedarikçi performansını ve hizmet maliyetini kontrol etmek.",
+   "maddeler": ["8.2.3", "8.3.4", "8.4.1"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tedarikçi taahhüdünün müşteri taahhüdünü karşılamaması",
+     "kontrol": "Sözleşmede seviye karşılaştırması",
+     "olcut": "Karşılıksız taahhüt: 0"
+    }
+   ],
+   "kanitlar": ["Tedarikçi sözleşmesi", "Performans değerlendirme kaydı", "Hizmet bütçesi"],
+   "kpi": [
+    {
+     "ad": "Taahhüdünü karşılayan tedarikçi",
+     "tur": "İş sonucu",
+     "formul": "Taahhüdünü karşılayan / izlenen tedarikçi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.3.4", "9.1"]
+    },
+    {
+     "ad": "Yapılan bütçe karşılaştırması",
+     "tur": "Kontrol",
+     "formul": "Bütçesi gerçekleşenle karşılaştırılan / toplam hizmet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["8.4.1", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4", "7.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

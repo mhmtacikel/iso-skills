@@ -6,7 +6,7 @@
 - 2. İşleme envanteri satırı
 - 3. Hukuki sebep ifadesi
 - 4. Aydınlatma metni
-- 5. DPIA eşiği
+- 5. DPIA eşiği ve kaydı
 - 6. Saklama süresi
 - 7. Veri ihlali kaydı
 - 8. İlgili kişi başvurusu
@@ -32,16 +32,16 @@ denetimlerde bulgu almış kalıplardır.
 >   özlük yönetimi hizmeti kapsamında müşteri çalışanlarına ait kişisel
 >   verilerin işlenmesi
 >
-> faaliyetlerini kapsar. Kapsanan işleme faaliyetleri KVYS-LS-01 Kişisel Veri
+> faaliyetlerini kapsar. Kapsanan işleme faaliyetleri YS-KV-LS-01 Kişisel Veri
 > İşleme Envanteri Rev. 02'de listelenmiştir.
 >
 > **Kapsam dışı:** Grup şirketi ACME Bilişim A.Ş. adına yürütülen faaliyetler,
 > ayrı tüzel kişilik ve ayrı veri sorumlusu olması nedeniyle kapsam dışıdır.
 >
-> Uygulanabilirlik Bildirgesi KVYS-LS-11 Rev. 01 geçerlidir.
+> Uygulanabilirlik Bildirgesi YS-KV-LS-11 Rev. 01 geçerlidir.
 
 **Güçlü (2019 ek cümlesi):**
-> Bu KVYS, BGYS-PL-00 Rev. 03 ile tanımlanan bilgi güvenliği yönetim sisteminin
+> Bu KVYS, YS-BG-PL-00 Rev. 03 ile tanımlanan bilgi güvenliği yönetim sisteminin
 > bir uzantısı olup, kapsamı BGYS kapsamı içinde kalmaktadır.
 
 Rolü **faaliyet grubuyla birlikte** yazmak 27701'e özgüdür ve denetçinin ilk
@@ -60,15 +60,17 @@ ile çelişir.
 
 | Alan | Değer |
 |---|---|
-| Faaliyet No | İF-012 |
+| İF No | İF-12 |
+| Süreç No | SR-07 |
 | Faaliyet Adı | Çalışan özlük dosyasının oluşturulması ve yönetimi |
 | Kuruluşun Rolü | Veri sorumlusu |
 | İlgili Kişi Grubu | Kadrolu çalışanlar (istihdam süresi boyunca ve sonrasında) |
 | Veri Kategorileri | Kimlik, iletişim, özlük, finans (banka/IBAN), eğitim, aile durumu (AGİ için) |
 | Özel Nitelikli | Var — sağlık (işe giriş muayene raporu, rapor kayıtları) |
 | İşleme Amacı | İş sözleşmesinin kurulması ve ifası, ücret ve yan hak yönetimi, yasal bildirimlerin yapılması (SGK, İŞKUR), iş sağlığı ve güvenliği yükümlülükleri |
-| Hukuki Sebep | Genel veri: KVKK m.5/2-c (sözleşmenin ifası) ve m.5/2-a (kanunlarda öngörülme). Özel nitelikli sağlık verisi: m.6/3 çerçevesinde iş sağlığı ve güvenliği yükümlülüğü kapsamında; işyeri hekimi tarafından işlenir. **Açık rıza alınmaz** — hukuki sebep mevcuttur. |
+| Hukuki Sebep | Genel veri: KVKK m.5/2-c (sözleşmenin ifası) ve m.5/2-a (kanunlarda öngörülme). Özel nitelikli sağlık verisi: m.6/3-f (istihdam, iş sağlığı ve güvenliği) çerçevesinde iş sağlığı ve güvenliği yükümlülüğü kapsamında; işyeri hekimi tarafından işlenir. **Açık rıza alınmaz** — hukuki sebep mevcuttur. |
 | Toplama Yöntemi | İşe giriş formu (fiziksel), İK portalı (elektronik), işyeri hekimliği |
+| Alıcı Grubu | Yetkili kamu kurumları, bankalar, hizmet alınan danışmanlar |
 | Aktarılan Taraflar | SGK, İŞKUR, bankası (maaş ödemesi), mali müşavir (TED-003), işyeri hekimi |
 | Yurt Dışına Aktarım | Yok |
 | Saklama Süresi | İş sözleşmesinin sona ermesinden itibaren 10 yıl |
@@ -76,10 +78,11 @@ ile çelişir.
 | İmha Yöntemi | Fiziksel: kâğıt imha makinesi. Elektronik: güvenli silme + yedeklerden çıkarma |
 | Teknik Tedbirler | Erişim kontrolü (yalnız İK ve yönetici), disk şifreleme, erişim log'u |
 | İdari Tedbirler | Gizlilik taahhütnamesi, yıllık KVKK eğitimi, temiz masa |
-| Aydınlatma Metni | KVYS-FR-01/Çalışan Rev. 02 |
+| Aydınlatma Metni | YS-KV-FR-01/Çalışan Rev. 02 |
 | Rıza Gerekiyor mu | Hayır — hukuki sebep m.5/2-c ve m.5/2-a |
-| DPIA Gerekli mi | Evet — özel nitelikli veri işlendiği için. DPIA No: ED-004 |
-| Sistem / Ortam | İK portalı (Sistem-07), fiziksel özlük arşivi (Arşiv Odası B-2) |
+| DPIA Gerekli mi | Evet — özel nitelikli veri işlendiği için. ED No: ED-KV-04 |
+| VG No | VG-07 (İK portalı), VG-12 (özlük arşivi). 27001 kapsamda değilse sistem veya oda adı yazılır |
+| Adına İşlenen Veri Sorumlusu | Boş — rol veri sorumlusu. Rol veri işleyen ise müşteri veya müşteri grubu yazılır |
 | Son Güncelleme | 2026-08-11 |
 
 Bu tek satır, denetçinin bir işleme faaliyeti hakkında soracağı soruların
@@ -163,12 +166,12 @@ rızanın özgür iradeye dayandığının kanıtıdır.
 
 ---
 
-## 5. DPIA eşiği
+## 5. DPIA eşiği ve kaydı
 
 **Zayıf:** "Gerekli görülen hâllerde gizlilik etki değerlendirmesi yapılır."
 
 **Güçlü:**
-> **DPIA zorunluluk kriterleri (KVYS-PR-03 §4)** — aşağıdakilerden **en az
+> **DPIA zorunluluk kriterleri (YS-KV-PR-03 §4)** — aşağıdakilerden **en az
 > biri** varsa DPIA yapılır ve işleme başlamadan önce tamamlanır:
 >
 > 1. Özel nitelikli kişisel veri işleniyorsa (KVKK m.6)
@@ -181,14 +184,63 @@ rızanın özgür iradeye dayandığının kanıtıdır.
 > 7. Yurt dışına aktarım, yeterlilik kararı bulunmayan bir ülkeye yapılıyorsa
 > 8. İki veya daha fazla veri setinin eşleştirilmesi/birleştirilmesi varsa
 >
-> Kriter karşılanmıyorsa gerekçesi işleme envanterinin "DPIA Gerekli mi"
-> sütununa yazılır — boş bırakılmaz.
+> Yeni veya değişen her faaliyet `YS-KV-FR-03` dosyasının "Ön Değerlendirme"
+> sayfasına yazılır. Kriter karşılanmıyorsa sonuç "Gerekli değil" olur ve nedeni
+> aynı satırda bir cümleyle açıklanır.
 >
 > **Yeniden değerlendirme:** İşleme amacı, veri kategorisi, aktarım yapısı veya
 > kullanılan teknoloji değiştiğinde ve en geç iki yılda bir tekrarlanır.
 
 5. maddedeki sayıyı kuruluşun ölçeğine göre belirle ve gerekçelendir. Sayı
 vermeden "büyük ölçekli" demek ölçülemez.
+
+### Değerlendirme nasıl yazılır (`YS-KV-FR-03`)
+
+| Sayfa | Ne yazılır |
+|---|---|
+| Ön Değerlendirme | Faaliyet, karşılanan kriterin numarası, gerekli mi, neden |
+| Değerlendirme | Her `ED-KV` için bir satır: amaç, gereklilik, ölçülülük, daha az veri seçeneği, görüşler, sonuç, onay |
+| Kişiye Etkiler | Her zarar için bir satır: kime, nasıl, şiddet, olasılık, önlem, kalan seviye, risk formundaki satır |
+
+**Zayıf:** `Gereklilik: Evet | Ölçülülük: Uygun | Risk: Veri sızıntısı`
+
+**Güçlü** (İF-12, işyeri hekimi raporları, ED-KV-04):
+
+> **Gereklilik:** Çalışanın işe uygunluğunu hekim belirler; rapor olmadan ağır işte çalıştırılamaz.
+> **Ölçülülük:** Şirket teşhisi değil yalnız "uygun / uygun değil / şartlı uygun" sonucunu görür.
+> **Daha az veri seçeneği:** Raporun tamamı yerine sonuç yazısı alınması denendi ve seçildi. Rapor hekimde kalır.
+> **Görüş:** Çalışan temsilcisi 14.09.2026'da dinlendi; raporun e-postayla gönderilmemesini istedi, kabul edildi.
+> **Zarar 1:** Bölüm müdürü çalışanın hastalığını öğrenir ve terfi kararında kullanır. Şiddet 4, olasılık 2. Risk formundaki satır: R-KV-006.
+
+Faaliyette yapay zekâ da kullanılıyorsa `YS-YZ-FR-04` ayrıca doldurulur. İlk form verinin gerekli olup olmadığını ve gizliliği, ikincisi sistemin sonucunun kişiye ve topluma etkisini sorar. İki satır "İlgili ED No" ile birbirini gösterir.
+
+---
+
+### Kişisel veri risk satırı
+
+| Alan | Değer |
+|---|---|
+| Risk No / Kaynak No | R-KV-006 / İF-12 |
+| Risk senaryosu | ACME İK portalında ayrılan yöneticilerin yetkisi elle kapatıldığı için eski bir bölüm müdürü 140 çalışanın sağlık raporunu görmeyi sürdürür; çalışan işyerinde ayrımcılığa uğrar |
+| Kırılgan grup | Evet — bilgiyi gören yönetici çalışanın işi hakkında karar verebiliyor; çalışan itiraz etmekten çekinir |
+| Özel korunma gerektiren kişi | Çalışan — bölüm müdürü sağlık raporunu değil yalnız izin süresini görür |
+| Olasılık / Kuruluşa etki / Kişiye etki | 2 / 3 / 4 → tablo Orta, kırılgan grup nedeniyle **Yüksek** |
+| Artık (olasılık / kuruluş / kişi) | 1 / 3 / 4 → tablo Düşük, kırılgan grup nedeniyle Orta |
+| İlgili Risk No | R-BG-009 (aynı yetki açığının bilgi güvenliği satırı; önlem ve termin orada) |
+
+İki etki toplanmaz ve ortalaması alınmaz. Biri boşsa seviye `EKSİK` görünür.
+
+### YS-KV-PR-22 Kişisel Veri Risk Değerlendirme Yöntemi
+
+En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümüdür.
+
+1. **Değerlendirme birimi:** işleme faaliyeti (`İF`); hangi veri sorumlusu veya işleyen rolüyle.
+2. **Kişiye etki tanımları:** 1–5 her basamak için bu firmanın ilgili kişi gruplarından somut örnek; etki 5'in karşılığı.
+3. **Kuruluşa etki tanımları:** idari yaptırım, sözleşme, itibar.
+4. **Kırılgan grup:** firmada zararın güç farkından doğduğu durumlar, her biri için bir örnek; seviyenin bir basamak yükselmesi. Çocuk, yaşlı, engelli ve çalışanların özel ihtiyacının nasıl karşılandığı ayrıca yazılır.
+5. **DPIA bağı:** hangi eşikte `YS-KV-PR-03` devreye girer; değerlendirmede bulunan zarar risk formunda hangi satıra yazılır; faaliyette yapay zekâ varsa `YS-YZ-FR-04` ile bağ.
+6. **27001 bağı:** aynı olayın iki formda nasıl ayrı satır açtığı ve önlemin nerede yazıldığı.
+7. **Onay ve kayıtlar:** kabul makamı; `YS-KV-LS-01`, `YS-KV-FR-05`, `YS-KV-FR-03`, `YS-KV-LS-11`.
 
 ---
 
@@ -257,7 +309,7 @@ Kayıtta **saat** olmalı — 72 saat gün üzerinden hesaplanmaz.
 **Zayıf:** "Başvurular değerlendirilir ve yanıtlanır."
 
 **Güçlü (prosedür maddesi):**
-> **5.3 Süre yönetimi.** Başvurunun kuruluşa ulaştığı tarih, KVYS-LS-06 Başvuru
+> **5.3 Süre yönetimi.** Başvurunun kuruluşa ulaştığı tarih, YS-KV-LS-06 Başvuru
 > Kayıt Defteri'ne aynı iş günü içinde işlenir ve 30 günlük süre bu tarihten
 > başlar. Kayıt defterindeki "Kalan Gün" sütunu otomatik hesaplanır; 20. günde
 > sorumluya, 25. günde Uyum Müdürü'ne otomatik uyarı gider.

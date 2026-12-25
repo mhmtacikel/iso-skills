@@ -1,0 +1,406 @@
+{
+ "std": "iso-45001",
+ "surum": "2018",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "5.4", "6.1.1", "6.2", "7.1", "7.5", "9.2", "9.3", "10.1", "10.2", "10.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Tehlike ve Risk Yönetimi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Tehlikeleri çalışanlarla birlikte belirlemek ve riski kontrol hiyerarşisine göre azaltmak.",
+   "maddeler": ["6.1.1", "6.1.2.1", "6.1.2.2", "6.1.2.3", "6.1.4", "8.1.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yeni işin risk değerlendirmesi yapılmadan başlaması",
+     "kontrol": "İş başlatma öncesi onay",
+     "olcut": "Değerlendirmesi olmayan iş: 0"
+    }
+   ],
+   "kanitlar": ["Risk değerlendirmesi", "Ek önlem takip kaydı"],
+   "kpi": [
+    {
+     "ad": "Kapatılan yüksek risk",
+     "tur": "İş sonucu",
+     "formul": "Kabul edilir düzeye inen / yüksek risk × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["8.1.2", "9.1.1"]
+    },
+    {
+     "ad": "Termininde tamamlanan önlem",
+     "tur": "Kontrol",
+     "formul": "Termininde biten / termini gelen önlem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "Aylık",
+     "madde": ["6.1.4", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Çalışan Katılımı ve Danışma",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Çalışanların İSG kararlarına katılmasını sağlamak.",
+   "maddeler": ["5.4", "7.4"],
+   "riskler": [
+    {
+     "tur": "Fırsat",
+     "ne": "Çalışan önerisiyle tehlikenin kaynağında giderilmesi",
+     "kontrol": "Aylık öneri değerlendirmesi",
+     "olcut": "30 günde yanıtlanan öneri %100"
+    }
+   ],
+   "kanitlar": ["Kurul veya toplantı tutanağı", "Öneri kaydı"],
+   "kpi": [
+    {
+     "ad": "Uygulanan çalışan önerisi",
+     "tur": "İş sonucu",
+     "formul": "Uygulanan / alınan öneri × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 40,
+     "uyari": 25,
+     "siklik": "6 aylık",
+     "madde": ["5.4", "9.1.1"]
+    },
+    {
+     "ad": "Süresinde yanıtlanan öneri",
+     "tur": "Kontrol",
+     "formul": "30 günde yanıtlanan / alınan öneri × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["5.4", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Olay ve Ramak Kala Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Olayları bildirmek, kök nedenini bulmak ve tekrarını önlemek.",
+   "maddeler": ["7.4", "9.1.1", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ramak kala olayların bildirilmemesi",
+     "kontrol": "Yaptırımsız bildirim kanalı ve geri bildirim",
+     "olcut": "Kişi başına yılda en az 1 bildirim"
+    }
+   ],
+   "kanitlar": ["Olay ve ramak kala kaydı", "Kök neden analizi", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Kayıp günlü kaza",
+     "tur": "İş sonucu",
+     "formul": "Kayıp günlü iş kazası sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Süresinde tamamlanan inceleme",
+     "tur": "Kontrol",
+     "formul": "7 günde incelenen / kayda alınan olay × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["10.2", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Yüklenici ve Satın Alma Güvenliği",
+   "tur": "Destek süreci",
+   "ne_zaman": "Sahada yüklenici çalışıyor veya İSG'yi etkileyen ürün alınıyorsa",
+   "amac": "Yüklenicinin ve satın alınan ürünün riskini sahaya girmeden kontrol etmek.",
+   "maddeler": ["8.1.1", "8.1.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Belgesiz yüklenicinin sahada çalışması",
+     "kontrol": "Giriş öncesi evrak ve bilgilendirme kontrolü",
+     "olcut": "Evrakı eksik giriş: 0"
+    }
+   ],
+   "kanitlar": ["Yüklenici ön yeterlilik kaydı", "Saha giriş bilgilendirme kaydı"],
+   "kpi": [
+    {
+     "ad": "Yüklenici kazası",
+     "tur": "İş sonucu",
+     "formul": "Yüklenici çalışanının kayda alınan kazası",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "3 aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Evrakı tam yüklenici girişi",
+     "tur": "Kontrol",
+     "formul": "Evrakı tam / toplam giriş × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["8.1.4", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İş İzni ve Operasyonel Kontrol",
+   "tur": "Destek süreci",
+   "ne_zaman": "Yüksekte, sıcak, kapalı alanda veya enerjili ekipmanda çalışma varsa",
+   "amac": "Yüksek riskli işi izin ve kilitleme olmadan başlatmamak.",
+   "maddeler": ["8.1.1", "8.1.2", "8.1.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Enerjisi kesilmeden müdahale",
+     "kontrol": "Kilitleme ve etiketleme kontrolü",
+     "olcut": "Kilitsiz müdahale: 0"
+    }
+   ],
+   "kanitlar": ["İş izni formu", "Saha gözlem kaydı"],
+   "kpi": [
+    {
+     "ad": "Güvenli davranış",
+     "tur": "İş sonucu",
+     "formul": "Güvenli / gözlenen davranış × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "İzni tam yüksek riskli iş",
+     "tur": "Kontrol",
+     "formul": "İş izni tam / yüksek riskli iş × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["8.1.1", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Sağlık Gözetimi ve KKD",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Çalışanın sağlığını işin riskine göre izlemek ve uygun donanımı sağlamak.",
+   "maddeler": ["6.1.3", "8.1.2", "9.1.1"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Muayene süresinin geçmesi",
+     "kontrol": "Bitişten 30 gün önce uyarı",
+     "olcut": "Muayenesi geçmiş çalışan: 0"
+    }
+   ],
+   "kanitlar": ["Sağlık gözetimi planı", "KKD teslim kaydı"],
+   "kpi": [
+    {
+     "ad": "KKD kullanım uyumu",
+     "tur": "İş sonucu",
+     "formul": "Uygun KKD kullanan / gözlenen çalışan × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["8.1.2", "9.1.1"]
+    },
+    {
+     "ad": "Muayenesi güncel çalışan",
+     "tur": "Kontrol",
+     "formul": "Muayenesi geçerli / toplam çalışan × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["6.1.3", "9.1.2"]
+    }
+   ]
+  },
+  {
+   "ad": "İSG Yasal Uyum",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İSG mevzuatını izlemek ve uygunluğu değerlendirmek.",
+   "maddeler": ["6.1.3", "9.1.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ekipman kontrol süresinin geçmesi",
+     "kontrol": "Kontrol takvimi ve 30 gün önce uyarı",
+     "olcut": "Süresi geçmiş ekipman: 0"
+    }
+   ],
+   "kanitlar": ["Yasal şartlar listesi", "Uygunluk değerlendirme kaydı", "Ekipman kontrol raporu"],
+   "kpi": [
+    {
+     "ad": "Uygun bulunan yasal şart",
+     "tur": "İş sonucu",
+     "formul": "Uygun / değerlendirilen şart × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["9.1.2"]
+    },
+    {
+     "ad": "Kontrolü geçerli iş ekipmanı",
+     "tur": "Kontrol",
+     "formul": "Kontrolü geçerli / kontrole tabi ekipman × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["6.1.3", "9.1.2"]
+    }
+   ]
+  },
+  {
+   "ad": "İSG Acil Durum",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Acil duruma hazırlanmak, güvenli tahliye ve müdahale sağlamak.",
+   "maddeler": ["7.2", "8.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tahliye yolunun kapanması",
+     "kontrol": "Aylık kaçış yolu kontrolü",
+     "olcut": "Kapalı çıkış: 0"
+    }
+   ],
+   "kanitlar": ["Acil durum planı", "Tatbikat raporu", "Ekipman kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Tahliye süresi",
+     "tur": "İş sonucu",
+     "formul": "Alarmdan son kişinin toplanma alanına varışına geçen süre",
+     "birim": "dakika",
+     "yon": "Düşük iyi",
+     "hedef": 5,
+     "uyari": 7,
+     "siklik": "Yıllık",
+     "madde": ["8.2", "9.1.1"]
+    },
+    {
+     "ad": "Tatbikat planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan tatbikat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 80,
+     "siklik": "Yıllık",
+     "madde": ["8.2", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

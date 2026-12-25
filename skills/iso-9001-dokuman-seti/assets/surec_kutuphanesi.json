@@ -1,0 +1,412 @@
+{
+ "std": "iso-9001",
+ "surum": "2026",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1.1", "5.1.2", "5.2", "5.3", "6.1.1", "6.1.2", "6.1.3", "6.2", "6.3", "7.1.1", "7.5", "9.1.1", "9.1.3", "9.2", "9.3", "10.1", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Satış ve Sözleşme",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Müşteri şartını teslim edilebilir bir siparişe dönüştürmek.",
+   "maddeler": ["5.1.2", "8.2.1", "8.2.2", "8.2.3", "8.2.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Karşılanamayacak şartın kabul edilmesi",
+     "kontrol": "Teklif öncesi kapasite ve şart gözden geçirmesi",
+     "olcut": "Gözden geçirmesi yapılmamış sipariş: 0"
+    }
+   ],
+   "kanitlar": ["Teklif ve sipariş gözden geçirme kaydı", "Sözleşme değişiklik kaydı"],
+   "kpi": [
+    {
+     "ad": "Tekliften siparişe dönüş",
+     "tur": "İş sonucu",
+     "formul": "Kabul edilen / verilen teklif × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 30,
+     "uyari": 20,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Şartı gözden geçirilen sipariş",
+     "tur": "Kontrol",
+     "formul": "Gözden geçirme kaydı olan / alınan sipariş × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["8.2.3", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Tasarım ve Geliştirme",
+   "tur": "Ana süreç",
+   "ne_zaman": "Ürün veya hizmet özelliklerini kuruluş belirliyorsa",
+   "amac": "Müşteri ve mevzuat şartını doğrulanmış tasarıma dönüştürmek.",
+   "maddeler": ["8.3.1", "8.3.2", "8.3.3", "8.3.4", "8.3.5", "8.3.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Doğrulanmamış tasarımın üretime geçmesi",
+     "kontrol": "Aşama kapısında doğrulama ve geçerli kılma onayı",
+     "olcut": "Onaysız geçiş: 0"
+    }
+   ],
+   "kanitlar": ["Tasarım planı", "Doğrulama ve geçerli kılma kaydı", "Tasarım değişiklik kaydı"],
+   "kpi": [
+    {
+     "ad": "Takvimine uyan tasarım aşaması",
+     "tur": "İş sonucu",
+     "formul": "Planlanan tarihte biten / biten aşama × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 85,
+     "uyari": 75,
+     "siklik": "3 aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Yayın sonrası tasarım hatası",
+     "tur": "Kontrol",
+     "formul": "Yayından sonra tasarım kaynaklı değişiklik sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 2,
+     "uyari": 4,
+     "siklik": "3 aylık",
+     "madde": ["8.3.6", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Satın Alma ve Dış Kaynak",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Ürün ve hizmeti etkileyen girdiyi uygun sağlayıcıdan almak.",
+   "maddeler": ["8.4.1", "8.4.2", "8.4.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tek tedarikçiye bağımlılık",
+     "kontrol": "Kritik kalem için onaylı ikinci kaynak",
+     "olcut": "İkinci kaynağı olmayan kritik kalem en çok 2"
+    }
+   ],
+   "kanitlar": ["Onaylı tedarikçi listesi", "Tedarikçi değerlendirme kaydı", "Giriş kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Termininde gelen tedarik",
+     "tur": "İş sonucu",
+     "formul": "Termininde teslim alınan / toplam sipariş × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 92,
+     "uyari": 85,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Değerlendirmesi güncel tedarikçi",
+     "tur": "Kontrol",
+     "formul": "Son 12 ayda değerlendirilen / onaylı kritik tedarikçi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["8.4.1", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Üretim ve Hizmet Sunumu",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Ürün veya hizmeti tanımlı koşullarda ve izlenebilir biçimde sunmak.",
+   "maddeler": ["7.1.4", "8.1", "8.5.1", "8.5.2", "8.5.3", "8.5.4", "8.5.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kontrolsüz yöntem değişikliği",
+     "kontrol": "Değişiklik öncesi yetkili onayı ve ilk ürün kontrolü",
+     "olcut": "Onaysız değişiklik: 0"
+    },
+    {
+     "tur": "Fırsat",
+     "ne": "Tekrarlanan işlerde çevrim süresini kısaltma",
+     "kontrol": "Üç ayda bir darboğaz analizi",
+     "olcut": "Yılda en az 2 iyileştirme"
+    }
+   ],
+   "kanitlar": ["İş emri veya hizmet kaydı", "Proses kontrol kaydı", "İzlenebilirlik kaydı"],
+   "kpi": [
+    {
+     "ad": "İlk seferde doğru",
+     "tur": "İş sonucu",
+     "formul": "Yeniden işlem görmeden biten / biten iş × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Kontrol planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan proses kontrolü × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["8.5.1", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Kalite Kontrol ve Serbest Bırakma",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yalnız kabul ölçütünü karşılayan çıktıyı müşteriye ulaştırmak.",
+   "maddeler": ["7.1.5", "8.6", "8.7", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Uygun olmayan çıktının sevki",
+     "kontrol": "Ayırma, etiketleme ve yetkili kararı",
+     "olcut": "Kararı olmayan uygunsuz çıktı: 0"
+    }
+   ],
+   "kanitlar": ["Serbest bırakma kaydı", "Uygun olmayan çıktı kaydı", "Kalibrasyon kaydı"],
+   "kpi": [
+    {
+     "ad": "Müşteriye ulaşan hata",
+     "tur": "İş sonucu",
+     "formul": "Müşteriden dönen uygunsuzluk sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 2,
+     "uyari": 4,
+     "siklik": "Aylık",
+     "madde": ["8.7", "9.1.1"]
+    },
+    {
+     "ad": "Kalibrasyonu geçerli cihaz",
+     "tur": "Kontrol",
+     "formul": "Kalibrasyonu geçerli / kullanılan cihaz × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["7.1.5", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Teslimat ve Teslim Sonrası",
+   "tur": "Ana süreç",
+   "ne_zaman": "Ürün teslim ediliyor veya garanti ve destek veriliyorsa",
+   "amac": "Ürünü korunmuş olarak ulaştırmak ve teslim sonrası yükümlülükleri yerine getirmek.",
+   "maddeler": ["8.2.1", "8.5.4", "8.5.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Taşıma sırasında hasar",
+     "kontrol": "Ambalaj talimatı ve teslimde ortak kontrol",
+     "olcut": "Hasarlı teslimat %1'in altında"
+    }
+   ],
+   "kanitlar": ["Teslim tutanağı", "Garanti ve servis kaydı"],
+   "kpi": [
+    {
+     "ad": "Termininde teslim",
+     "tur": "İş sonucu",
+     "formul": "Termininde teslim edilen / toplam teslimat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Süresinde kapanan servis talebi",
+     "tur": "Kontrol",
+     "formul": "Taahhüt süresinde kapanan / süresi dolan talep × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.5.5", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Müşteri Geri Bildirimi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Müşterinin algısını ölçmek ve sonucu iyileştirmeye dönüştürmek.",
+   "maddeler": ["8.2.1", "9.1.2", "9.1.3", "10.1"],
+   "riskler": [
+    {
+     "tur": "Fırsat",
+     "ne": "Memnuniyet verisinden yeni hizmet fikri",
+     "kontrol": "Altı ayda bir eğilim analizi",
+     "olcut": "Dönem başına en az 1 öneri"
+    }
+   ],
+   "kanitlar": ["Memnuniyet ölçüm sonucu", "Şikâyet kaydı", "Analiz raporu"],
+   "kpi": [
+    {
+     "ad": "Müşteri memnuniyeti",
+     "tur": "İş sonucu",
+     "formul": "Anket puanlarının ortalaması (1–5)",
+     "birim": "puan",
+     "yon": "Yüksek iyi",
+     "hedef": 4.3,
+     "uyari": 4,
+     "siklik": "6 aylık",
+     "madde": ["9.1.2"]
+    },
+    {
+     "ad": "Süresinde yanıtlanan geri bildirim",
+     "tur": "Kontrol",
+     "formul": "5 iş gününde yanıtlanan / alınan geri bildirim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["9.1.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Bakım ve Altyapı",
+   "tur": "Destek süreci",
+   "ne_zaman": "Makine, tesis veya bilgi sistemi işin sonucunu etkiliyorsa",
+   "amac": "Altyapıyı işin gerektirdiği durumda tutmak.",
+   "maddeler": ["7.1.3", "7.1.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Beklenmeyen duruş",
+     "kontrol": "Yıllık önleyici bakım planı",
+     "olcut": "Planlı bakımı atlanan kritik ekipman: 0"
+    }
+   ],
+   "kanitlar": ["Bakım planı ve kaydı", "Arıza kaydı"],
+   "kpi": [
+    {
+     "ad": "Plansız duruş",
+     "tur": "İş sonucu",
+     "formul": "Arızadan kaynaklanan duruş süresi",
+     "birim": "saat",
+     "yon": "Düşük iyi",
+     "hedef": 8,
+     "uyari": 12,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Bakım planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan bakım × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["7.1.3", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.1.2", "7.1.6", "7.2", "7.3", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

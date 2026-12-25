@@ -2,7 +2,7 @@
 name: iso-45001-dokuman-seti
 description: "Kullanıcı \"45001 dokümanları hazırla\", \"İSG yönetim sistemi kur\", \"İSG prosedürü yaz\", \"risk değerlendirmesi formu\", \"acil durum planı\", \"İSG doküman setimi incele/yenile\", \"OHSAS'tan 45001'e geçiş\", \"İSG belgelendirmeye hazırlan\", \"iş güvenliği talimatı\" dediğinde; ISO 45001:2018 (+Amd 1:2024, TS EN ISO 45001) ve 6331 sayılı Kanun kapsamlı İSG dokümantasyonu, boşluk analizi, mevcut İSG klasörü yenileme veya iş sağlığı ve güvenliği yönetim sistemi (İSGYS) belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "3.2.0"
+  surum: "4.0.0"
 ---
 
 # ISO 45001:2018 (+Amd 1:2024) İSG Doküman Seti Üretimi ve Yenilenmesi
@@ -12,6 +12,16 @@ Hedef dosya sayısı değil, 6331 sayılı İSG Kanunu ve alt mevzuatını stand
 **Demir Kural:** `K1 → K2 → K3 → K4` kapılarının hiçbiri atlanmaz. **Kuralın lafzını çiğnemek ruhunu çiğnemektir.** Kapı çıkış kodu `2` ile reddederse sorunu kaynakta düzeltip kapıyı yeniden çalıştır; "gerekçesiyle `OKUBENI.md`'ye yaz ve geç" yolu yoktur. *(Tek doküman istisnası için bkz. Özel durumlar.)*
 
 ## Çalışma akışı
+
+### Süreç temelli yapı (bütün adımlarda geçerli)
+
+Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, süreçlerin ve bütün madde/kontrollerin karşılanmasıdır. Adım 1'den önce `references/surec-temelli-yapi.md` dosyasını oku.
+
+- **Adım 1:** Süreçleri `assets/surec_kutuphanesi.json` adaylarından ve firmanın gerçek işinden çıkar; `00_HAFIZA/surecler/SR-NN.json` dosyalarına yaz (örnek `scripts/surec.ornek.json`) ve profildeki `surecler[]` dizinine ekle. Logodan paleti `scripts/ys_kimlik.py` ile çıkar, önizlemeyi kullanıcıya onaylat. Doküman dilini sor (`dil`: `tr` veya `en`).
+- **Adım 2:** Karşılığı planla belli olmayan maddeleri ve hariç tutma gerekçelerini profildeki `madde_kaydi[]` listesine yaz. Sahipsiz veya KPI'sız süreç ya da karşılıksız madde/kontrol varsa K2 geçmez.
+- **Riskler:** `references/risk-cercevesi.md` §3 sırasını izle. Aday riskleri firma verisinden, `references/risk-sorulari.md` sorularından ve bağlantılı, tarihli sektör araştırmasından çıkar; `00_HAFIZA/risk_adaylari.json` dosyasına yaz (örnek `scripts/risk_adaylari.ornek.json`). `python scripts/risk_aday.py liste --proje <proje_klasoru> --rol "<süreç sahibi unvanı>"` ile en çok 15 satırlık teyit listesini bas ve sahibine sor. Teyitsiz aday risk formuna geçmez; geçerse K3 uyarır.
+- **Adım 3:** Süreç kartlarını (`YS-SK-NN`) `scripts/render.py --surec` ile, `YS-FR-06 Hedef ve KPI Takibi` dosyasını `scripts/kpi_takip.py` ile bas.
+- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Matrisi`ni `scripts/madde_matrisi.py` ile, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. Aynı komut, kapsamda Ek A kontrolü olan standart (27001, 27701, 42001) varsa `YS-SN-01 Kontroller Eki`ni de açar. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır.
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
@@ -42,8 +52,8 @@ python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **çok tehlikeli sınıfta RD, iş izni ve acil durum asla sadeleştirilmez**. Saha talimatları (`İSGYS-TL-01..15`, makine talimatları makine başına `İSGYS-TL-201`, `İSGYS-TL-202`, … (R28: iki–üç haneli sıra numarası geçerlidir)) yalnız kuruluşun fiili tehlike profiline göre seçilir.
-3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 45001 ve 6331'e özgü dokümanlar **`İSGYS-`** ön ekiyle kodlanır (mevcut setin kendi kodlama düzeni korunacaksa `--onek` / `--kodlar` ile planda teyit edilir). `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini başlangıç önerisi olarak al, firmanın süreçlerine göre `references/surec-temelli-yapi.md` §5 kuralıyla kesinleştir ve **kesin** listeyi çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **çok tehlikeli sınıfta RD, iş izni ve acil durum asla sadeleştirilmez**. Saha talimatları (`YS-İG-TL-01..15`, makine talimatları makine başına `YS-İG-TL-201`, `YS-İG-TL-202`, … (R28: iki–üç haneli sıra numarası geçerlidir)) yalnız kuruluşun fiili tehlike profiline göre seçilir.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 45001 ve 6331'e özgü dokümanlar **`YS-İG-`** ön ekiyle kodlanır (mevcut setin kendi kodlama düzeni korunacaksa `--onek` / `--kodlar` ile planda teyit edilir). `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
 4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + adres(ler) + faaliyetler + SGK işyeri sicil no (`[DOLDURULACAK]` olabilir) + NACE kodu ve tehlike sınıfı + yüklenici faaliyetlerinin kapsam ilişkisi. **Madde 4–10 hariç tutulamaz** (45001'de Ek A kontrol listesi yoktur); kuruluşun kontrolündeki tehlike veya yüklenici işi kapsam dışı bırakılamaz.
 5. Tek ekranlık planı (birebir kapsam beyanı, tehlike sınıfı, ölçek, risk yöntemi, kesin kodlu doküman ve talimat listesi, kodsuz yol göstericiler, onaylı unvanlar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
@@ -58,7 +68,7 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 Üretime başlamadan `references/madde-4-10.md`, `references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; mevcut set varsa `references/mevcut-set-analizi.md` dahil).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`İSGYS-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` otomatik `saha` profilinde kapaksız ve altbilgi onay şeritli basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_ElKitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-İG-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` otomatik `saha` profilinde kapaksız ve altbilgi onay şeritli basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
@@ -75,13 +85,13 @@ python scripts/kayitlar_45001.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `risk, riskfirsat, baglam, yasal, hedef, periyodik, egitim, kkd, olay, dof, tetkik, dokuman, degisiklik, yuklenici, katilim, acil, kimyasal, ekipman`.
    - `--yontem l-matris|fine-kinney` ve `--tehlike-sinifi` (profilden otomatik okunur; özel kod için `--onek` / `--kodlar '{"risk":"..."}'`) ile tüm risk/KSO-KAO/periyodik/eğitim/yüklenici hesapları **formülle** kurulur. **Dikkat (`mikro` / `SADE_DISI`):** `--profil` `mikro` kademede `sade=True` ile `katilim, degisiklik, kimyasal, ekipman` anahtarlarını `--hangi` içinde verilse bile düşürür (mikro işyerinde kimyasal varsa `kimyasal` `--kurulus` ile `--sade` olmadan veya `scripts/ys_xlsx.py` ile üretilir); diğer `B→` kalemleri ise `--hangi` dışında bırakılır.
-   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`İSGYS-FR-01..17`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)` — kapaksız `saha` profili), Word yol göstericiler (`Mevcut Dokümanlar için Revizyon Rehberi.docx`) `Kimlik(..., tur="yol_gosterici")` ile üretilir. Excel `YS-FR-02` (İç Tetkik Soru Listesi ve Bulgu Formu; diğer standartlarla aynı ortak format) `scripts/ys_xlsx.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir (`YSKayit` üzerinde `tur` parametresi yoktur).
+   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`YS-İG-FR-01..17`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)` — kapaksız `saha` profili), Word yol göstericiler (`Mevcut Dokümanlar için Revizyon Rehberi.docx`) `Kimlik(..., tur="yol_gosterici")` ile üretilir. Excel `YS-FR-02` (İç Tetkik Soru Listesi ve Bulgu Formu; diğer standartlarla aynı ortak format) `scripts/ys_xlsx.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **45001 + 6331 zinciri, özgüllük ve kayıt dürüstlüğü (`references/risk-degerlendirme.md`, `references/mevzuat-kesisimi.md`, `references/olcek-ve-bayraklar.md` §4–5):**
-   - **RD → saha zinciri:** `İSGYS-LS-01` risk değerlendirmesi (formüllü seviye, kontrol hiyerarşisi, rutin dışı işler, yükleniciler, özel politika grupları, psikososyal ve Amd 1:2024 iklim tehlikeleri) → talimatlar, KKD matrisi (`İSGYS-LS-05`), iş izni (`İSGYS-PR-08`/`İSGYS-FR-04`), eğitim (`YS-FR-01`, 2 Nisan 2026 değişikliği) ve acil durum (`İSGYS-PN-01`).
-   - **Çalışan danışması ve katılımı (5.4):** İSG Kurulu'na indirgenmez; yönetici olmayan çalışanların 5.4 d/e katılım kanalları ve kayıtları (`İSGYS-PR-05`, `İSGYS-LS-11`, `İSGYS-FR-15` 6331 m.13 çalışmaktan kaçınma) açıkça kurulur; 8.1.3 değişiklik ve 8.1.4 yüklenici süreçleri yalnız makine devreye alma veya ceza şartnamesine indirgenmez.
+   - **RD → saha zinciri:** `YS-İG-LS-01` risk değerlendirmesi (formüllü seviye, kontrol hiyerarşisi, rutin dışı işler, yükleniciler, özel politika grupları, psikososyal ve Amd 1:2024 iklim tehlikeleri) → talimatlar, KKD matrisi (`YS-İG-LS-05`), iş izni (`YS-İG-PR-08`/`YS-İG-FR-04`), eğitim (`YS-FR-01`, 2 Nisan 2026 tarihli yönetmelik) ve acil durum (`YS-İG-PN-01`).
+   - **Çalışan danışması ve katılımı (5.4):** İSG Kurulu'na indirgenmez; yönetici olmayan çalışanların 5.4 d/e katılım kanalları ve kayıtları (`YS-İG-PR-05`, `YS-İG-LS-11`, `YS-İG-FR-15` 6331 m.13 çalışmaktan kaçınma) açıkça kurulur; 8.1.3 değişiklik ve 8.1.4 yüklenici süreçleri yalnız makine devreye alma veya ceza şartnamesine indirgenmez.
    - **OHSAS temizliği ve mevzuat doğruluğu:** `"OHSAS 18001"` (Bloker 11), `"önleyici faaliyet"` ve zorunlu `"yönetim temsilcisi"` kullanılmaz; mülga tüzük ve uydurma Resmî Gazete künyesi yazılmaz.
-   - **Kapsam tekliği, özgüllük ve KVKK m.6:** `kapsam.metin` `İSGYS-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve `İSGYS-PL-01`'de birebir aynı; her `##` bölümünde profildeki onaylı unvan, sistem/ekipman, lokasyon veya kısa ad geçer; 8 ölçülemez ifade yasak; Türkçe büyük harf (K1) ve Türkçe terim (K3: Kilitleme ve Etiketleme, KKD, ramak kala, Güvenlik Bilgi Formu, patlayıcı ortam) korunur. Kaza/sağlık kayıtlarında tıbbi tanı, kişi adı, TCKN, IBAN veya GSM istenmez/yazılmaz; gerçekleşmemiş eğitim, tatbikat, kaza, iç tetkik veya YGG kaydı dolu üretilmez; gösterim satırı en fazla 1–2 `[ÖRNEK]` etiketlidir.
+   - **Kapsam tekliği, özgüllük ve KVKK m.6:** `kapsam.metin` `YS-İG-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve `YS-İG-PL-01`'de birebir aynı; her `##` bölümünde profildeki onaylı unvan, sistem/ekipman, lokasyon veya kısa ad geçer; 8 ölçülemez ifade yasak; Türkçe büyük harf (K1) ve Türkçe terim (K3: Kilitleme ve Etiketleme, KKD, ramak kala, Güvenlik Bilgi Formu, patlayıcı ortam) korunur. Kaza/sağlık kayıtlarında tıbbi tanı, kişi adı, TCKN, IBAN veya GSM istenmez/yazılmaz; gerçekleşmemiş eğitim, tatbikat, kaza, iç tetkik veya YGG kaydı dolu üretilmez; gösterim satırı en fazla 1–2 `[ÖRNEK]` etiketlidir.
 
 ### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
@@ -139,7 +149,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 - `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
 - Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
-- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; yalnız denetim sunumu `python-pptx==1.0.2`, logodan renk `Pillow` ister.
 - LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
@@ -147,9 +157,10 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
+| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, denetim sunumu, renk ve dil |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal (Çok Tehlikeli = Kurumsal), `Z`/`M`/`İ`, özgüllük |
 | `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste, talimat kataloğu ve sayılar |
-| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`İSGYS-` kodlama, tür profilleri (`saha`), `karma`/`birebir` şablon |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-İG-` kodlama, tür profilleri (`saha`), `karma`/`birebir` şablon |
 | `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
 | `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) ve 6331 kesişimi |
 | `references/risk-degerlendirme.md` | Adım 3 — L-matris / Fine-Kinney, kontrol hiyerarşisi, ekip ve kapsam |

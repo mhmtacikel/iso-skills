@@ -67,7 +67,7 @@ def _kucuk_set_uret(
     k1 = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Bilgi Güvenliği Politikası",
-        kod="BGYS-PL-01",
+        kod="YS-BG-PL-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         revizyon="00",
@@ -94,7 +94,7 @@ def _kucuk_set_uret(
     k2 = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Doküman Kontrol",
-        kod="BGYS-PR-01",
+        kod="YS-BG-PR-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         revizyon="00",
@@ -107,7 +107,7 @@ def _kucuk_set_uret(
         k2,
         [
             ("h1", "1. Amaç"),
-            ("p", "Bu prosedür BGYS-PL-01 kapsamındaki kontrollü dokümanları düzenler."),
+            ("p", "Bu prosedür YS-BG-PL-01 kapsamındaki kontrollü dokümanları düzenler."),
             ("h1", "2. Kapsam"),
             ("p", "Bilgi Güvenliği Sorumlusu dokümanları yılda bir kez gözden geçirir."),
         ],
@@ -126,8 +126,8 @@ def _gecerli_denetim_sonucu(**ozel) -> dict:
         "karar": "GECTI",
         "denetci": "alt-ajan",
         "asama1": [
-            {"madde": "ISO/IEC 27001:2022 madde 5.2", "sonuc": "E", "not": "BGYS-PL-01 karşılıyor"},
-            {"madde": "ISO/IEC 27001:2022 madde 7.5", "sonuc": "E", "not": "BGYS-PR-01 karşılıyor"},
+            {"madde": "ISO/IEC 27001:2022 madde 5.2", "sonuc": "E", "not": "YS-BG-PL-01 karşılıyor"},
+            {"madde": "ISO/IEC 27001:2022 madde 7.5", "sonuc": "E", "not": "YS-BG-PR-01 karşılıyor"},
         ],
         "asama2": [
             {
@@ -225,7 +225,7 @@ def test_k2_plan_onaysiz_ret(tmp_path: Path):
         p["kapsam"]["onay_tarihi"] = "2026-12-05"
         p["onaylar"]["plan"] = None
         p["dokumanlar"] = [
-            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+            {"kod": "YS-BG-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
         ]
 
     yol, p = _profil_hazirla(tmp_path, duzenle)
@@ -257,7 +257,7 @@ def test_k2_gecer(tmp_path: Path):
         p["kapsam"]["onay_tarihi"] = "2026-12-05"
         p["onaylar"]["plan"] = "2026-12-05"
         p["dokumanlar"] = [
-            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+            {"kod": "YS-BG-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
         ]
 
     yol, p = _profil_hazirla(tmp_path, duzenle)
@@ -274,7 +274,7 @@ def test_k2_gecer(tmp_path: Path):
 def test_k3_bozuk_kaynak_ret():
     ret = kapi.kapi_k3(FIKSTUR_BOZUK)
     assert ret
-    assert any("BGYS-PR-91" in r for r in ret)
+    assert any("YS-BG-PR-91" in r for r in ret)
 
     r = _cli(KAPI_PY, "K3", "--kaynak", str(FIKSTUR_BOZUK))
     assert r.returncode == 2
@@ -361,6 +361,36 @@ def test_k4_asama1_hayir_ile_gecti_celiskisi_ret(tmp_path: Path):
 
     ret = kapi.kapi_k4(set_dir, p)
     assert any("aşama 1 karşılanmamış madde var" in r for r in ret)
+
+
+def test_k4_yuksek_bulgu_kalir_orta_bulgu_danismana_kalir(tmp_path: Path):
+    yol, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    orta = {"no": "B-02", "onem": "orta", "konu": "YS-FR-05 iki satırda sahip rolü eksik"}
+
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(bulgular=[orta]))
+    assert kapi.kapi_k4(set_dir, p) == []
+    r = _cli(KAPI_PY, "K4", "--profil", str(yol), "--set", str(set_dir))
+    assert r.returncode == 0 and "danışman kararı" in r.stdout and "B-02" in r.stdout
+
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(bulgular=[orta, {**orta, "no": "B-01", "onem": "yuksek"}]))
+    ret = kapi.kapi_k4(set_dir, p)
+    assert len(ret) == 1 and "B-01" in ret[0] and "yüksek" in ret[0]
+
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(bulgular=[{**orta, "onem": "kritik"}, {"no": "B-03", "onem": "orta"}, "x"]))
+    assert len(kapi.kapi_k4(set_dir, p)) == 3
+
+
+def test_k4_asama2_hayir_bulgu_listesi_ister(tmp_path: Path):
+    _, p = _profil_hazirla(tmp_path / "proje")
+    set_dir = tmp_path / "set"
+    _kucuk_set_uret(set_dir)
+    a2 = [{"madde": "İç tutarlılık", "sonuc": "H", "not": "Rol eksik"}]
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(asama2=a2))
+    assert any("bulgular" in r for r in kapi.kapi_k4(set_dir, p))
+    _denetim_sonucu_yaz(set_dir, _gecerli_denetim_sonucu(asama2=a2, bulgular=[{"no": "B-01", "onem": "orta", "konu": "Rol eksik"}]))
+    assert kapi.kapi_k4(set_dir, p) == []
 
 
 def test_k4_karar_kaldi_ve_bozuk_bicim_ret(tmp_path: Path):
@@ -540,7 +570,7 @@ def test_k2_gecersiz_profil_ret(tmp_path: Path):
         p["kapsam"]["onay_tarihi"] = "2026-12-05"
         p["onaylar"]["plan"] = "2026-12-05"
         p["dokumanlar"] = [
-            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+            {"kod": "YS-BG-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
         ]
         p["firma"]["calisan_sayisi"] = "çok"
 
@@ -689,7 +719,7 @@ def test_k2_bos_kapsam_metni_ve_gecersiz_tarih_ret(tmp_path: Path):
         p["kapsam"]["onay_tarihi"] = "2026-12-05"
         p["onaylar"]["plan"] = "2026-12-05"
         p["dokumanlar"] = [
-            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+            {"kod": "YS-BG-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
         ]
 
     _, p_bos = _profil_hazirla(tmp_path / "bos_kapsam", duzenle_bos_kapsam)
@@ -701,7 +731,7 @@ def test_k2_bos_kapsam_metni_ve_gecersiz_tarih_ret(tmp_path: Path):
         p["kapsam"]["onay_tarihi"] = "05.12.2026"
         p["onaylar"]["plan"] = "2026-02-29"
         p["dokumanlar"] = [
-            {"kod": "BGYS-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
+            {"kod": "YS-BG-PL-01", "ad": "Bilgi Güvenliği Politikası", "tur": "PL", "rev": "00", "durum": "planlandi"}
         ]
 
     _, p_tarih = _profil_hazirla(tmp_path / "gecersiz_tarih", duzenle_gecersiz_tarih)

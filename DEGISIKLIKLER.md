@@ -1,3 +1,118 @@
+# 4.0.0 değişiklikleri (2026-12-25)
+
+Bu sürümde set, firmanın süreçleri üzerine kurulur. Doküman kodları, risk formları ve el kitabı değiştiği için 3.x ile üretilmiş setler kendiliğinden yeni yapıya geçmez. Eski bir projeye devam etmeden önce aşağıdaki "3.x'ten 4.0'a geçiş" bölümünü okuyun.
+
+## Süreç temelli yapı
+
+- Her süreç bir kez `00_HAFIZA/surecler/SR-NN.json` dosyasında tanımlanır. Süreç kartı (`YS-SK-NN`), KPI takibi, madde matrisi ve el kitabının madde slaytları bu dosyadan üretilir.
+- Dokuz standardın her birinde aday süreç, risk, kanıt ve KPI öneren bir süreç kütüphanesi vardır (`assets/surec_kutuphanesi.json`).
+- Ölçüt doküman sayısı değildir. Sahipsiz veya KPI'sız süreç ya da karşılığı olmayan madde ve kontrol varsa K2 geçmez. Süreç kaydı olmayan eski projede bu denetim çalışmaz, uyarı verir.
+- **`YS-FR-06 Hedef ve KPI Takibi`** (yeni): bütün standartların hedefleri tek dosyadadır. Dosya yeniden üretilirken aylık ölçümler korunur.
+- **`YS-LS-03 Madde Karşılama Matrisi`** (yeni): her madde ve kontrolün süreci, dokümanı, sorumlusu, kanıtı ve durumu. Kodsuz "Madde-Kanıt Matrisi"nin yerini alır.
+
+## El kitabı ve görünüm
+
+- **El kitabı (`YS-EK-01`) artık PowerPoint'tir.** Her madde için ne yapıldığı, kimin sorumlu olduğu ve kanıtın yeri yazar. Kapsamda 27001, 27701 veya 42001 varsa Ek A kontrolleri ayrı bir sunumda durur (`YS-SN-01 Kontroller Eki`).
+- Renkler firmanın logosundan çıkarılır (`ys_kimlik.py`) ve onaydan sonra kullanılır.
+- Hazırlayan ve onaylayan bilgisi her dokümanda tek yerdedir; alt bilgide yazmaz.
+- Doküman seti İngilizce de üretilebilir (profilde `dil: "en"`). Eksik çeviri varsa üretim durur.
+
+## Risk, envanter ve etki formları
+
+- Her standardın kendi envanteri, risk formu ve yöntemi vardır. Ortak olan çerçevedir (`YS-PR-01`, `references/risk-cercevesi.md`). Dosyalar `VG-01`, `İF-01`, `YZ-01`, `R-BG-001` gibi numaralarla bağlanır.
+- 27001, 27701, 42001, 22301 ve 20000-1 aynı seviye tablosunu kullanır. Tablo formun "Seviye Tablosu" sayfasındadır; hücre değişince bütün satırlar yeniden hesaplanır. 9001, 14001, 45001 ve 10002 kendi yöntemini korur.
+- Puanı yarım kalan satır artık "Düşük" veya boş görünmez, `EKSİK` yazar.
+- 27701'de kişiye etki, 42001'de sistemin kişiye, gruba ve topluma etkisi ayrı formlarda değerlendirilir. Bir iş ikisini de ilgilendiriyorsa iki değerlendirme yapılır ve numarayla bağlanır.
+- 42001'e YZ sisteminin bileşenleri eklendi: model, veri, bilgi kaynağı, sağlayıcı, altyapı ve gözetim rolü.
+- 20000-1'e hizmet riski envanteri eklendi (`YS-HY-FR-16`).
+- Riskler hazır listeden alınmaz. Aday riskler firma verisinden, standarda özgü sorulardan ve sektör araştırmasından çıkarılır; süreç sahibi "Var / Yok / Farklı" diye yanıtlar (`risk_aday.py`).
+
+## Kapılar ve tarama
+
+- K4, bağımsız denetimin bulgularını önem derecesiyle okur. Yüksek bulgu kapıyı kapatır; orta ve düşük bulgu ekrana yazılır ve karar danışmana kalır.
+- Yeni tarama kuralları: 21 kırık köprü, 22 kod ile ad uyuşmazlığı, 23 kırık kayıt numarası, 24 riske bağlanmayan kayıt, 25 firmaya özgü olmayan risk, 26 eski risk formu, 27 kalıp ifade.
+- Yazım dili kuralı eklendi (`references/yazim-dili.md`): kim, neyi, ne zaman yapar açık yazılır; terim ilk geçtiği yerde açıklanır.
+
+## 3.x'ten 4.0'a geçiş
+
+Doldurulmuş müşteri formu kendiliğinden dönüştürülmez. Yeni form boş üretilir, satırlar danışman ve süreç sahibiyle birlikte gözden geçirilerek aktarılır. Eski dosyayı silmeyin, arşivleyin. Tarama, eski yapıdaki 27001, 27701, 42001 ve 22301 risk formunu kural 26 ile bildirir.
+
+### Doküman kodları
+
+Numara değişmez, ön ek değişir: `BGYS-PR-09` → `YS-BG-PR-09`.
+
+| Eski | Yeni | Eski | Yeni | Eski | Yeni |
+|---|---|---|---|---|---|
+| `KYS-` | `YS-KY-` | `BGYS-` | `YS-BG-` | `HYYS-` | `YS-HY-` |
+| `İSYS-` | `YS-İS-` | `KVYS-` | `YS-KV-` | `YZYS-` | `YS-YZ-` |
+| `İSGYS-` | `YS-İG-` | `ÇYS-` | `YS-ÇY-` | `MMYS-` | `YS-MM-` |
+
+`python araclar/kod_gecir.py --onek <klasör>` kodları `.md`, `.json`, `.py`, `.txt` ve `.yml` dosyalarının içinde çevirir. Word ve Excel dosyalarına ve dosya adlarına dokunmaz. Önce `--kuru` ile deneyin.
+
+### Hedef dosyaları
+
+`YS-FR-06` şu dosyaların yerini alır: `BGYS-FR-04`, `KVYS-FR-04`, `HYYS-FR-04`, `İSYS-FR-04`, `YZYS-FR-02`, `KYS-PN-01`, `KYS-PN-03`, `ÇYS-PN-02`, `İSGYS-PN-05`, `MMYS-PN-02`. Hedef, formül ve sorumlu süreç dosyasına yazılır; geçmiş ölçümler "Ölçüm" sayfasına elle aktarılır.
+
+### Eski sütun → yeni sütun
+
+**Beş risk formunda ortak**
+
+| Eski sütun | Yeni sütun | Ne yapılır |
+|---|---|---|
+| Tehdit, Açıklık, Risk Tanımı, Tetikleyici / Senaryo, Kesinti Senaryosu, Tehdit Kaynağı | Risk Senaryosu | Tek cümle yazılır: hangi zayıflık, ne olur, kime zarar verir |
+| Varlık / Süreç, İlgili Faaliyet No, İlgili Sistem No | Kaynak No | Envanterdeki yeni numara yazılır |
+| Olasılık (1-5) | Olasılık | Puan aktarılır |
+| Etki (1-5) | Kuruluşa Etki (22301'de Kesinti Etkisi) | Yeni etki tanımına göre yeniden bakılır |
+| Risk Skoru | – | Kalktı; seviye tablodan okunur |
+| İşleme Seçeneği, İşleme Kararı | Karar | Değer aktarılır |
+| Sorumlu | Aksiyon Sorumlusu | Değer aktarılır |
+| Artık Risk | Artık Seviye | Artık olasılık ve artık etki yazılır, seviye hesaplanır |
+| Risk Sahibi Onayı, Onay | Plan Onay Tarihi, Artık Kabul Tarihi | İki onay ayrı tarihle yazılır |
+
+20000-1'in 3.x sürümünde bu form yoktu; `YS-HY-FR-16` sıfırdan doldurulur.
+
+**Standarda özgü**
+
+| Form | Eski sütun | Yeni sütun |
+|---|---|---|
+| `YS-BG-LS-01` | Varlık No, Varlık Adı, Varlık Tipi | VG No, Varlık Grubu, Ana Başlık (tek tek varlıklar gruplanır; ayrıntılı listenin yeri yazılır) |
+| `YS-BG-LS-01` | Yasal Dayanak, Saklama Süresi | Kalktı; kişisel veri için `YS-KV-LS-01` ve `YS-KV-LS-02` |
+| `YS-BG-FR-03` | – | Kişiye Etki (kişisel veri varsa zorunlu) |
+| `YS-KV-LS-01` | Faaliyet No, DPIA No, Sistem / Ortam | İF No, ED No, VG No |
+| `YS-KV-FR-05` | İlgili Kişiye Etki (1-5), Kırılgan Grup mu, Genel Risk Seviyesi | Kişiye Etki, Kırılgan Grup, Risk Seviyesi |
+| `YS-KV-FR-03` | Gereklilik ve Ölçülülük Değerlendirmesi | Gereklilik, Ölçülülük, Daha Az Veri Seçeneği |
+| `YS-KV-FR-03` | Tespit Edilen Riskler, Azaltıcı Önlemler, Kalan Risk | "Kişiye Etkiler" sayfası; her zarar ayrı satır |
+| `YS-YZ-LS-04` | Sistem No, Etki Değerlendirmesi No | YZ No, ED No; bileşenler yeni "Sistem Bileşenleri" sayfasında |
+| `YS-YZ-LS-06` | Sıra | Sağlayıcı No |
+| `YS-YZ-FR-03` | Etki (1-5) | Kuruluşa Etki, Bireye / Gruba Etki, Topluma Etki |
+| `YS-YZ-FR-04` | Değerlendirme No, Kalan Etki, Kabul Kararı | ED No; kalan şiddet ve olasılık "Etkiler" sayfasında, sonuç ve onay "Değerlendirme" sayfasında |
+| `YS-YZ-FR-04` | Sorumlu, Termin | Risk No (sorumlu ve termin yalnız risk formunda) |
+| `YS-İS-FR-02` ve bağlı 22301 formları | Faaliyet No, İlgili Faaliyet No | FA No |
+| `YS-HY-LS-01` ve bağlı 20000-1 formları | Hizmet Kodu | HZ No |
+| `YS-KY-LS-02` | İlgili Süreç No | Süreç No |
+| `YS-KY-LS-13` | Serbest Bırakan (rol) | Serbest Bırakan (ad ve görev) |
+
+9001, 14001, 45001 ve 10002 formlarında eski sütunlar bunların dışında aynıdır; birkaç yeni sütun eklendi.
+
+### Eski sette mutlaka gözden geçirilecek satırlar
+
+- **Puanı eksik satırlar.** 3.x bu satırı boş bırakıyordu. 27701'de yalnız kişiye etki puanı eksikse yine de "Düşük" görünebiliyordu; 45001 risk ve fırsat listesinde de tek etki puanıyla sonuç çıkıyordu. Yeni formda `EKSİK` yazar; puan süreç sahibinden alınır.
+- **Etkisi 5 olan satırlar.** Aynı puanın sonucu yalnız burada değişir: olasılık 1 ise Düşük yerine **Orta**, olasılık 2 ise Orta yerine **Yüksek** çıkar. Artık etkisi 5 olan her risk ayrıca üst yönetim kabulü ister.
+- **45001'de şiddeti 5 olan satırlar.** Olasılık 1 ise "Kabul Edilebilir" yerine en az **Orta** çıkar ve üst yönetim kabulü gerekir.
+- **27701 ve 42001'de kırılgan grup.** "Evet" artık yalnız zarar güç farkından doğuyorsa seçilir ve seviyeyi bir basamak yükseltir. 42001 etki formunda "Evet" önceden her zaman Yüksek sonucu veriyordu; aynı satır şimdi Orta çıkabilir.
+- **42001'de geri çevrilemez zarar.** Etki 4 veya 5 iken yanıt yazılmazsa sonuç `EKSİK` olur. "Hayır" yanıtı seviyeyi bir basamak yükseltir. Etki 3 ve altında artık yükseltme yapılmaz; önceden Yüksek görünen satır düşebilir.
+- **14001'de yanıtsız sorular.** Uygunluk yükümlülüğü veya ilgili taraf şikâyeti sorusu boşsa boyut "Önemsiz" değil `EKSİK` görünür.
+
+## Düzeltmeler
+
+- 27001'de mikro ölçekli firmada varlık envanteri (`YS-BG-LS-01`) ayrı dosyadır. Risk formundaki `VG` numaraları burada tanımlandığı için risk formuyla birleştirilmez.
+- Mikro ölçekte Uygulanabilirlik Bildirgesi'nin A.5.37 satırı El Kitabı kodunun yanına "İşletim Talimatları" adını yazıyordu; yalnız kod yazılır.
+
+## Gereksinim
+
+- El kitabı için `python-pptx==1.0.2`, logodan renk için `Pillow` gerekir. Diğer üretimler `python-docx` ve `openpyxl` ile çalışır.
+- `MOTOR_SURUM` 4.0.0.
+
 # 3.2.0 değişiklikleri (2026-12-23)
 
 ## Yeni skill

@@ -27,7 +27,7 @@ bulgu almış kalıplardır.
 > ve Ankara Veri Merkezi'nden, kamu ve özel sektör müşterilerine sunduğu
 > **bulut altyapı barındırma (IaaS)**, **yönetilen veritabanı** ve **7/24 hizmet
 > masası** hizmetlerinin planlanması, sunulması, izlenmesi ve iyileştirilmesini
-> kapsar. Kapsanan hizmetler HYYS-LS-01 Hizmet Kataloğu Rev. 02'de listelenmiştir.
+> kapsar. Kapsanan hizmetler YS-HY-LS-01 Hizmet Kataloğu Rev. 02'de listelenmiştir.
 >
 > **Kapsam dışı:** Yazılım geliştirme danışmanlığı, proje bazlı sunulduğu ve
 > sürekli bir hizmet niteliği taşımadığı için kapsam dışıdır.
@@ -36,7 +36,7 @@ bulgu almış kalıplardır.
 > altyapısı XYZ Veri Merkezi A.Ş. tarafından işletilmektedir. Kuruluş bu proses
 > üzerinde; sözleşmedeki erişilebilirlik hedefleri, aylık performans raporlaması,
 > çeyreklik yerinde denetim hakkı ve hedef ihlalinde yaptırım maddesi yoluyla
-> yönetişim göstermektedir (bkz. HYYS-LS-05).
+> yönetişim göstermektedir (bkz. YS-HY-LS-05).
 
 Son paragraf 20000-1'de kritiktir. 8.2.3'e açık atıf, kapsam tartışmasını
 denetimden önce kapatır.
@@ -45,19 +45,19 @@ denetimden önce kapatır.
 
 ## 2. Hizmet kataloğu kaydı
 
-**Zayıf:** `SRV-01 | Exchange | E-posta sunucusu | BT`
+**Zayıf:** `HZ-01 | Exchange | E-posta sunucusu | BT`
 
 **Güçlü:**
 
 | Alan | Değer |
 |---|---|
-| Hizmet Kodu / Adı | SRV-004 / Kurumsal E-posta ve Takvim |
+| HZ No / Adı | HZ-04 / Kurumsal E-posta ve Takvim |
 | Kategori | İletişim |
 | Açıklama (müşteri dili) | Kurumsal e-posta hesabı, paylaşımlı takvim ve mobil erişim. 50 GB posta kutusu, spam ve zararlı içerik filtreleme dahil. |
 | Hedef kullanıcı grubu | Tüm kadrolu personel ve 6 aydan uzun süreli danışmanlar |
 | Hizmet Sahibi / Teknik Sahip | Kurumsal Hizmetler Müdürü / Sistem Yönetimi Ekip Lideri |
 | Bağımlı KÖ'ler | CI-0112 (Exchange kümesi), CI-0034 (AD), CI-0201 (spam ağ geçidi) |
-| Bağımlı hizmetler | SRV-001 Ağ Bağlantısı, SRV-002 Kimlik Yönetimi |
+| Bağımlı hizmetler | HZ-01 Ağ Bağlantısı, HZ-02 Kimlik Yönetimi |
 | Tedarikçi bağımlılığı | Microsoft 365 E3 lisansı (TED-004) |
 | Hizmet / destek saatleri | 7/24 / 08:00–18:00 iş günleri (P1 için 7/24) |
 | İlgili SLA / Kritiklik | SLA-002 / Yüksek |
@@ -94,8 +94,8 @@ Bu tutarsızlık yazıldığı anda SLA tutulamaz hâle gelir.
 
 | Hizmet | Hedef | SLA | OLA (iç) | UC (tedarikçi) | Toplam | Kontrol |
 |---|---|---|---|---|---|---|
-| SRV-004 | P1 çözüm | 4 sa | BT Operasyon: 2,5 sa | Microsoft Premier: 1 sa | 3,5 sa | OK — 0,5 sa tampon |
-| SRV-002 | P1 çözüm | 2 sa | Kimlik ekibi: 1,5 sa | Donanım tedarikçisi: 2 sa | 3,5 sa | **ÇELİŞKİ** — SLA 2 sa'ya sığmıyor |
+| HZ-04 | P1 çözüm | 4 sa | BT Operasyon: 2,5 sa | Microsoft Premier: 1 sa | 3,5 sa | OK — 0,5 sa tampon |
+| HZ-02 | P1 çözüm | 2 sa | Kimlik ekibi: 1,5 sa | Donanım tedarikçisi: 2 sa | 3,5 sa | **ÇELİŞKİ** — SLA 2 sa'ya sığmıyor |
 
 İkinci satır bir bulgudur ve SLA imzalanmadan çözülmelidir: ya SLA hedefi
 gevşetilir, ya tedarikçi sözleşmesi sıkılaştırılır, ya yedek çözüm konur.
@@ -121,7 +121,7 @@ Bu tabloyu üretmek denetçinin işini önceden yapmaktır.
 > ve kapasite izleme eşiği bu bileşen için tanımlanmamış.
 > **Geçici çözüm:** haftalık planlı yeniden başlatma (bakım penceresinde).
 > **Kalıcı çözüm:** bellek 64 GB'a çıkarılacak (CHG-2026-0091) ve kapasite
-> izlemeye bellek eşiği eklenecek (HYYS-FR-10 satır 23).
+> izlemeye bellek eşiği eklenecek (YS-HY-FR-10 satır 23).
 > Kapanış: kalıcı çözüm sonrası 30 gün tekrar gözlenmezse.
 
 İki kaydın birbirine referans vermesi zinciri gösterir: olay → problem →
@@ -151,7 +151,7 @@ yaz ve alternatif kurtarma yolunu belirt. Boş bırakmak seçenek değil.
 **Zayıf:** CMDB dolu ama "son doğrulama" sütunu hiç doldurulmamış.
 
 **Güçlü:**
-> **Doğrulama yaklaşımı (HYYS-PR-08 §7):** Kritik KÖ'ler üç ayda bir, diğerleri
+> **Doğrulama yaklaşımı (YS-HY-PR-08 §7):** Kritik KÖ'ler üç ayda bir, diğerleri
 > yılda bir doğrulanır. Doğrulama, otomatik keşif (discovery) çıktısı ile CMDB
 > kaydının karşılaştırılması ve farkların incelenmesiyle yapılır. Fark tespit
 > edilirse kayıt düzeltilir ve farkın nedeni araştırılır — kontrolsüz değişikliğe
@@ -171,7 +171,7 @@ Son cümle önemli: doğrulamanın raporlamaya bağlanması, yapıldığının k
 
 | Alan | Değer |
 |---|---|
-| Rapor adı | SRV-004 Aylık Hizmet Performans Raporu |
+| Rapor adı | HZ-04 Aylık Hizmet Performans Raporu |
 | Amaç | SLA-002 hedeflerine uyumun müşteriye gösterilmesi ve sapmaların gerekçelendirilmesi |
 | Hedef kitle | Müşteri BT Koordinatörü, Hizmet Sahibi, HYYS Yöneticisi |
 | İçerik | Erişilebilirlik, olay hacmi ve öncelik dağılımı, SLA uyum oranları, ihlaller ve nedenleri, açık problemler, planlı değişiklikler, kapasite trendi |

@@ -79,14 +79,30 @@ strateji çalışmasının odağıdır.
 
 ### BIA tablosunun zorunlu sütunları
 
-`Faaliyet No | Faaliyet | Sahip Birim | Süreç Sahibi | Etki: 0-4s / 4-24s / 1-3g /
+`FA No | Faaliyet | Süreç No | Sahip Birim | Süreç Sahibi | Etki: 0-4s / 4-24s / 1-3g /
 3-7g / 7+g | Baskın etki türü | MTPD | RTO | RPO | MBCO (asgari çıktı) |
 Bağımlı olduğu personel/rol | Sistemler | Veri | Tedarikçiler | Lokasyon |
 Bağımlı olduğu diğer faaliyetler | Zirve dönem (mevsimsellik) | Mevcut kurtarma
-yeteneği | Boşluk | Değerlendirme tarihi`
+yeteneği | Boşluk | Değerlendirme tarihi | Onay | Onay tarihi`
 
 "Zirve dönem" sütununu atlama: bordro faaliyetinin ayın 25'inde kesilmesiyle
 ayın 5'inde kesilmesi aynı şey değildir. Denetçi bunu sorar.
+
+### Risk değerlendirmesine geçiş (8.2.3)
+
+Risk satırı bir faaliyete bağlanır: `Kaynak No` hücresine `FA-01` yazılır. Etki puanı, kesintinin
+MTPD ve RTO'ya göre ne kadar süreceğine bakılarak verilir:
+
+| Puan | Kesinti ne kadar sürer? |
+|---|---|
+| 5 | MTPD'yi aşar veya can güvenliği tehlikeye girer |
+| 4 | RTO'yu aşar, MTPD'ye yaklaşır; yasal süre veya önemli müşteri kaybedilir |
+| 3 | RTO'yu aşar, asgari hizmet elle veya yedekle sürdürülür |
+| 2 | RTO içinde giderilir, hizmet kısa süre aksar |
+| 1 | Faaliyet durmaz |
+
+Bu yüzden risk değerlendirmesi, süreleri onaylanmış bir iş etki analizinden sonra yapılır.
+Olasılık, seviye tablosu ve kabul kuralı `risk-cercevesi.md` dosyasındadır.
 
 ---
 

@@ -16,7 +16,7 @@ BOLUMLER_PR = [("h1", "1. Amaç"), ("p", "Prosedür metni.")]
 
 
 def K(**kw) -> Kimlik:
-    kod = kw.pop("kod", "BGYS-PR-01")
+    kod = kw.pop("kod", "YS-BG-PR-01")
     ad = kw.pop("ad", "Doküman Kontrol")
     k = _kimlik(kod, ad)
     for a, v in kw.items():
@@ -37,9 +37,11 @@ def antet_metni(d) -> str:
 
 
 def sayi_onay_blogu(d) -> int:
-    n = sum(1 for t in d.doc.tables if t.rows[0].cells[1].text == "Hazırlayan")
+    """Onay bilgisi: kapak tablosu, sondaki tablo veya talimattaki son satir."""
+    n = sum(1 for t in d.doc.tables for r in t.rows if r.cells[0].text == "Hazırlayan")
+    n += sum(1 for p in d.doc.paragraphs if "Hazırlayan: " in p.text)
     for s in d.doc.sections:
-        n += sum(1 for t in s.footer.tables if t.rows[0].cells[0].text == "Hazırlayan")
+        assert "Hazırlayan" not in _metinler(s.footer._element)
     return n
 
 
@@ -79,16 +81,17 @@ def sablon_letter(tmp_path):
 
 
 def test_profil_sec_turden():
-    assert profil_sec(K(kod="BGYS-PL-01")) == "tek_sayfa"
-    assert profil_sec(K(kod="İSGYS-TL-04")) == "saha"
-    assert profil_sec(K(kod="BGYS-PR-01")) == "kapakli"
+    assert profil_sec(K(kod="YS-BG-PL-01")) == "tek_sayfa"
+    assert profil_sec(K(kod="YS-İG-TL-04")) == "talimat"
+    assert profil_sec(K(kod="YS-FR-03")) == "saha"
+    assert profil_sec(K(kod="YS-BG-PR-01")) == "kapakli"
     assert profil_sec(K(kod="YS-XX-01")) == "kapakli"
     assert profil_sec(K(kod="", tur="yol_gosterici")) == "yol_gosterici"
 
 
 def test_tur_kodu():
-    assert K(kod="BGYS-PR-03").tur_kodu == "PR"
-    assert K(kod="İSGYS-TL-04").tur_kodu == "TL"
+    assert K(kod="YS-BG-PR-03").tur_kodu == "PR"
+    assert K(kod="YS-İG-TL-04").tur_kodu == "TL"
     assert K(kod="YS-FR-01-02").tur_kodu == "FR"
     assert K(kod="").tur_kodu == "" and K(kod="saçma").tur_kodu == ""
 
@@ -100,18 +103,19 @@ def test_yeni_alan_varsayilanlari():
 
 
 def test_politika_kapaksiz_tek_onay():
-    d = standart_belge(K(kod="BGYS-PL-01"), BOLUMLER_PL)
+    d = standart_belge(K(kod="YS-BG-PL-01"), BOLUMLER_PL)
     assert sayi_onay_blogu(d) == 1 and not kapak_var(d)
 
 
 def test_kapakli_tek_onay():
-    d = standart_belge(K(kod="BGYS-PR-01"), BOLUMLER_PR)
+    d = standart_belge(K(kod="YS-BG-PR-01"), BOLUMLER_PR)
     assert sayi_onay_blogu(d) == 1 and kapak_var(d)
 
 
-def test_saha_tek_onay():
-    assert sayi_onay_blogu(standart_belge(K(kod="İSGYS-TL-04"), BOLUMLER_PR)) == 1
-    assert sayi_onay_blogu(standart_belge(K(), BOLUMLER_PR, saha=True)) == 1
+def test_talimatta_tek_onay_formda_yok():
+    assert sayi_onay_blogu(standart_belge(K(kod="YS-İG-TL-04"), BOLUMLER_PR)) == 1
+    assert sayi_onay_blogu(standart_belge(K(kod="YS-İG-TL-04"), BOLUMLER_PR, saha=True)) == 1
+    assert sayi_onay_blogu(standart_belge(K(kod="YS-FR-03"), BOLUMLER_PR, saha=True)) == 0
 
 
 def test_yol_gosterici_onaysiz():
@@ -120,7 +124,7 @@ def test_yol_gosterici_onaysiz():
 
 
 def test_metaveri_kontrol_tablosunda():
-    d = standart_belge(K(kod="BGYS-PR-01", sahip_rol="BGYS Yöneticisi", saklama_suresi="5 Yıl",
+    d = standart_belge(K(kod="YS-BG-PR-01", sahip_rol="BGYS Yöneticisi", saklama_suresi="5 Yıl",
                          standart_maddeleri=["7.5", "A.5.1"]), BOLUMLER_PR)
     m = tum_metin(d)
     assert "BGYS Yöneticisi" in m and "5 Yıl" in m and "7.5, A.5.1" in m and "Taslak" in m
@@ -134,9 +138,9 @@ def test_karma_firma_rengi(sablon_firma):
 
 
 def test_karma_yer_tutucu_doldurulur(sablon_firma):
-    d = YSBelge(K(kod="BGYS-PR-01", ad="Doküman Kontrol"), sablon=sablon_firma)
+    d = YSBelge(K(kod="YS-BG-PR-01", ad="Doküman Kontrol"), sablon=sablon_firma)
     h = antet_metni(d)
-    assert "BGYS-PR-01" in h and "Doküman Kontrol" in h and "{{" not in h and "00" in h
+    assert "YS-BG-PR-01" in h and "Doküman Kontrol" in h and "{{" not in h and "00" in h
 
 
 def _yer_tutucusuz(tmp_path):
@@ -147,7 +151,7 @@ def _yer_tutucusuz(tmp_path):
 
 
 def test_karma_yer_tutucusuz_tek_sayfa_kontrol_tablosu_basta(tmp_path):
-    d = standart_belge(K(kod="BGYS-PL-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PL,
+    d = standart_belge(K(kod="YS-BG-PL-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PL,
                        sablon=_yer_tutucusuz(tmp_path))
     assert antet_metni(d) == "ACME A.Ş. Kurumsal Antet"
     m = tum_metin(d)
@@ -155,7 +159,7 @@ def test_karma_yer_tutucusuz_tek_sayfa_kontrol_tablosu_basta(tmp_path):
 
 
 def test_karma_yer_tutucusuz_kapakli_tablo_kapaktan_sonra_tekrarsiz(tmp_path):
-    d = standart_belge(K(kod="BGYS-PR-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PR,
+    d = standart_belge(K(kod="YS-BG-PR-01", sahip_rol="BGYS Yöneticisi"), BOLUMLER_PR,
                        sablon=_yer_tutucusuz(tmp_path))
     m = tum_metin(d)
     assert "Doküman Kontrol Tablosu" not in m and m.startswith(d.k.kurulus)
@@ -163,9 +167,9 @@ def test_karma_yer_tutucusuz_kapakli_tablo_kapaktan_sonra_tekrarsiz(tmp_path):
 
 
 @pytest.mark.parametrize("kod,mod,sablon_adi", [
-    ("İSGYS-TL-04", "karma", "firma"), ("İSGYS-TL-04", "birebir", "firma"),
-    ("İSGYS-TL-04", "karma", "bos"), ("BGYS-PL-01", "karma", "firma"),
-    ("BGYS-PR-01", "karma", "firma"), ("BGYS-PL-01", "birebir", "bos"),
+    ("YS-İG-TL-04", "karma", "firma"), ("YS-İG-TL-04", "birebir", "firma"),
+    ("YS-İG-TL-04", "karma", "bos"), ("YS-BG-PL-01", "karma", "firma"),
+    ("YS-BG-PR-01", "karma", "firma"), ("YS-BG-PL-01", "birebir", "bos"),
 ])
 def test_sablonla_tek_onay_blogu(tmp_path, sablon_firma, kod, mod, sablon_adi):
     if sablon_adi == "bos":
@@ -181,7 +185,7 @@ def test_sablonla_tek_onay_blogu(tmp_path, sablon_firma, kod, mod, sablon_adi):
         d.doc.sections[0].footer._element)
 
 
-@pytest.mark.parametrize("kod", ["BGYS-PL-01", "İSGYS-FR-01", "BGYS-PR-01"])
+@pytest.mark.parametrize("kod", ["YS-BG-PL-01", "YS-İG-TL-01", "YS-BG-PR-01"])
 def test_sahip_ve_saklama_gorunur(kod):
     d = standart_belge(K(kod=kod, sahip_rol="Rol X", saklama_suresi="3 Yıl"), BOLUMLER_PR)
     m = tum_metin(d) + _metinler(d.doc.sections[0].footer._element)

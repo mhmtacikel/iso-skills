@@ -27,6 +27,7 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza
+import ys_dil
 from tutarlilik_tarama import OLCULEMEZ
 
 DESTEKLENEN_TURLER = ("PL", "EK", "PR", "PN", "TL")
@@ -72,7 +73,10 @@ def _iskeletleri_yukle() -> dict[str, Any]:
 
 
 def tur_kodu_coz(kod: str) -> str:
-    """Dokuman kodundan ikinci segmenti cikarir: 'BGYS-PR-03' -> 'PR'."""
+    """Dokuman kodundan turu cikarir: 'YS-BG-PR-03' -> 'PR' (eski bicimler dahil)."""
+    cozum = hafiza.kod_coz(kod)
+    if cozum:
+        return cozum["tur"]
     parca = (kod or "").split("-")
     if len(parca) < 3:
         return ""
@@ -184,8 +188,20 @@ def _liste_nesneleri_dogrula(
     return gecerliler
 
 
-def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
+def _tum_metinler(veri: Any) -> list[str]:
+    if isinstance(veri, str):
+        return [veri]
+    if isinstance(veri, dict):
+        veri = list(veri.values())
+    return [m for x in veri for m in _tum_metinler(x)] if isinstance(veri, list) else []
+
+
+def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
+                  istisnalar: tuple[str, ...] | list[str] = ()) -> list[str]:
     """Tek bir sozlesme (JSON dict) + govde (MD str) ciftini dogrular.
+
+    dil: kimlik.dil yazmiyorsa gecerli olan dil (profilden). istisnalar: Ingilizce
+    belgede Turkce kalabilecek ozel adlar ve mevzuat adlari.
 
     Donus: hata mesajlari listesi (bos liste = gecerli).
     """
@@ -199,6 +215,11 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
 
     kod_ham = kimlik.get("kod")
     kod = kod_ham.strip() if isinstance(kod_ham, str) and kod_ham.strip() else "<kodsuz>"
+
+    dil = kimlik.get("dil") or dil
+    if dil not in ys_dil.DILLER or (kimlik.get("esas_dil") or "tr") not in ys_dil.DILLER:
+        return hatalar + [f"{kod}: 'kimlik.dil' ve 'kimlik.esas_dil' "
+                          f"{' veya '.join(ys_dil.DILLER)} olmalı"]
 
     for alan in ("kod", "ad", "tarih"):
         if _bos_mu(kimlik.get(alan)):
@@ -336,8 +357,8 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
 
     if tur in DESTEKLENEN_TURLER and tur in iskeletler:
         iskelet = iskeletler[tur]
-        beklenen_bolumler: list[str] = list(iskelet["bolumler"])
-        istege_bagli = set(iskelet.get("istege_bagli", []))
+        beklenen_bolumler = [ys_dil.etiket(b, dil) for b in iskelet["bolumler"]]
+        istege_bagli = {ys_dil.etiket(b, dil) for b in iskelet.get("istege_bagli", [])}
         zorunlu = [b for b in beklenen_bolumler if b not in istege_bagli]
 
         for b in md_basliklar:
@@ -367,10 +388,11 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
             )
 
         # PR: "Roller ve Sorumluluklar" bolumunde tek basina satirda {{tablo:roller}} zorunlu
-        if tur == "PR" and "Roller ve Sorumluluklar" in bolum_haritasi:
+        roller_basligi = ys_dil.etiket("Roller ve Sorumluluklar", dil)
+        if tur == "PR" and roller_basligi in bolum_haritasi:
             roller_var = False
             kod_icinde = False
-            for s in bolum_haritasi["Roller ve Sorumluluklar"].splitlines():
+            for s in bolum_haritasi[roller_basligi].splitlines():
                 if s.lstrip().startswith("```"):
                     kod_icinde = not kod_icinde
                     continue
@@ -381,7 +403,7 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
                         break
             if not roller_var:
                 hatalar.append(
-                    f"{kod}: PR türünde 'Roller ve Sorumluluklar' bölümünde "
+                    f"{kod}: PR türünde '{roller_basligi}' bölümünde "
                     "'{{tablo:roller}}' yer tutucusu zorunlu"
                 )
 
@@ -419,9 +441,18 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str) -> list[str]:
 
     # Olculemez ifadeler (govde + sozlesme metinleri)
     tum_metin = _tr_lower(govde + "\n" + "\n".join(_sozlesme_metinlerini_topla(sozlesme)))
-    for ifade in OLCULEMEZ:
+    for ifade in OLCULEMEZ if dil == "tr" else ys_dil.OLCULEMEZ_EN:
         if ifade in tum_metin:
             hatalar.append(f"{kod}: ölçülemez ifade bulundu: '{ifade}' (sayı/sıklık verin)")
+
+    if dil != "tr":
+        # Standart alan degerleri (Taslak, Yıllık ...) uretimde kendiliginden cevrilir.
+        metinler = [ys_dil.deger(m, dil) for m in _tum_metinler(sozlesme)]
+        kalan = ys_dil.turkce_kalinti("\n".join([govde, *metinler]),
+                                      [*istisnalar, str(kimlik.get("kurulus") or "")])
+        if kalan:
+            hatalar.append(f"{kod}: İngilizce belgede Türkçe metin kaldı: {', '.join(kalan[:15])} "
+                           "(özel ad veya mevzuat adıysa profildeki dil_istisnalari listesine ekleyin)")
 
     return hatalar
 
@@ -466,7 +497,7 @@ def ciftleri_tara(klasor: str) -> dict[str, dict[str, str | None]]:
     return ciftler
 
 
-def _beklenen_cikti_adi(sozlesme: Any) -> str | None:
+def _beklenen_cikti_adi(sozlesme: Any, dil: str = "tr") -> str | None:
     """Kimlik.dosya_adi() ile ayni kuralda beklenen .docx adini hesaplar."""
     if not isinstance(sozlesme, dict):
         return None
@@ -479,11 +510,14 @@ def _beklenen_cikti_adi(sozlesme: Any) -> str | None:
     kod = kimlik.get("kod")
     kod_temiz = kod.strip() if isinstance(kod, str) else ""
     yol_gosterici = kimlik.get("tur") == "yol_gosterici"
+    dil = kimlik.get("dil") or dil
+    ad = ad if dil == "tr" else f"{str(dil).upper()} {ad.strip()}"
     temel = ad.strip() if (yol_gosterici or not kod_temiz) else f"{kod_temiz} {ad.strip()}"
     return re.sub(r'[<>:"/\\|?*]', "-", temel).strip() + ".docx"
 
 
-def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
+def dogrula_klasor(klasor: str, dil: str = "tr",
+                   istisnalar: tuple[str, ...] | list[str] = ()) -> dict[str, list[str]]:
     """Klasordeki her <kod>.json + <kod>.md cifti icin hata listesi dondurur.
 
     Desene uymayan .json/.md dosyalari (README.md haric), esi eksik tekil dosyalar,
@@ -522,7 +556,7 @@ def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
             sonuclar[anahtar] = [f"{anahtar}: gövde MD okunamadı ({exc})"]
             continue
 
-        hatalar = dogrula_belge(sozlesme, govde)
+        hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar)
         dosya_kodu = os.path.basename(anahtar)
         kimlik = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
         kod_ham = kimlik.get("kod") if isinstance(kimlik, dict) else None
@@ -533,7 +567,7 @@ def dogrula_klasor(klasor: str) -> dict[str, list[str]]:
                 f"('{dosya_kodu}') uyuşmuyor"
             )
 
-        cikti_adi = _beklenen_cikti_adi(sozlesme)
+        cikti_adi = _beklenen_cikti_adi(sozlesme, dil)
         if cikti_adi:
             alt_klasor = os.path.dirname(anahtar)
             goreli_hedef = f"{alt_klasor}/{cikti_adi}" if alt_klasor else cikti_adi
@@ -574,11 +608,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = _ArgParser(description="Sözleşme (JSON) ve gövde (Markdown) doğrulama kapısı.")
     ap.add_argument("kaynak_klasoru", help="Doğrulanacak <kod>.json + <kod>.md klasörü")
     ap.add_argument("--json", dest="json_rapor", help="Raporu JSON olarak yazılacak dosya yolu")
+    ap.add_argument("--profil", help="İsteğe bağlı proje_profili.json (dil ve dil istisnaları)")
     args = ap.parse_args(argv)
 
     try:
-        sonuclar = dogrula_klasor(args.kaynak_klasoru)
-    except OSError as exc:
+        profil = hafiza.profil_oku(args.profil) if args.profil else None
+        sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil))
+    except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1
 

@@ -36,7 +36,7 @@ def test_dil_tr():
 
 def test_core_properties():
     cp = belge().core_properties
-    assert cp.title == "Doküman Kontrol" and cp.keywords == "BGYS-PR-01"
+    assert cp.title == "Doküman Kontrol" and cp.keywords == "YS-BG-PR-01"
 
 
 def test_tablo_baslik_tekrari_ve_bolunmez():
@@ -44,8 +44,11 @@ def test_tablo_baslik_tekrari_ve_bolunmez():
     assert tr_has(t.rows[0], "w:tblHeader") and all(tr_has(r, "w:cantSplit") for r in t.rows)
 
 
-def test_imza_satiri_yuksekligi():
-    assert onay_tablosu(belge()).rows[1].height.cm >= 1.5
+def test_onay_tablosunda_yalniz_unvan_var_imza_alani_yok():
+    d = belge(profil="tek_sayfa")
+    t = d.tables[-1]
+    assert [c.text for c in t.rows[0].cells] == ["Hazırlayan", "Kontrol Eden", "Onaylayan"]
+    assert len(t.rows) == 2 and not any("İmza" in p.text for p in d.paragraphs)
 
 
 def _uzun_belge(satir: int):
@@ -117,7 +120,7 @@ def test_logo_alt_metin(tmp_path):
 
 
 def test_turkce_dosya_adi(tmp_path):
-    yol = belge_kaydet(tmp_path, kod="İSGYS-PR-01", ad="İş İzni")
+    yol = belge_kaydet(tmp_path, kod="YS-İG-PR-01", ad="İş İzni")
     assert os.path.exists(yol)
 
 
@@ -127,10 +130,10 @@ def test_antet_deprecation():
         YSBelge(_kimlik(), antet="klasik")
 
 
-def test_saha_kapaksiz_altbilgi_seridi():
+def test_saha_kapaksiz_altbilgide_onay_yok():
     d = belge(saha=True)
     assert not d.sections[0].different_first_page_header_footer
-    assert any("Hazırlayan" in c.text for t in d.sections[0].footer.tables for c in t.rows[0].cells)
+    assert not d.sections[0].footer.tables
     assert "Sayfa" in d.sections[0].footer.paragraphs[-1].text
 
 
@@ -143,3 +146,8 @@ def test_altbilgi_metni():
 def test_logo_sigdir_svg_dogrudan():
     with pytest.raises(ValueError, match="SVG"):
         logo_sigdir(None, "x.svg", 2.8, 1.3)
+
+
+def test_tablo_basligi_sayfa_dibinde_yalniz_kalmaz():
+    d = belge()
+    assert d.styles["YS Tablo Basligi"].paragraph_format.keep_with_next is True

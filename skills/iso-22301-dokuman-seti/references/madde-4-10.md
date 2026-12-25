@@ -37,11 +37,11 @@ iklimle ilgili gereklilik varsa işaretle.
 
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
-| 4.1 | Amaçla ilgili iç ve dış hususlar | İSYS-FR-01 Bağlam Analizi | "Faaliyetinizi kesintiye uğratabilecek dış etkenler neler?" |
+| 4.1 | Amaçla ilgili iç ve dış hususlar | YS-İS-FR-01 Bağlam Analizi | "Faaliyetinizi kesintiye uğratabilecek dış etkenler neler?" |
 | 4.2.1 | İlgili taraflar ve gereklilikleri | YS-LS-01 | "Müşteri sözleşmelerinizde süreklilik taahhüdü var mı?" |
-| 4.2.2 **Z** | **Yasal ve düzenleme amaçlı gereklilikler** — belirlenmeli, erişilebilir olmalı, güncel tutulmalı | İSYS-LS-03 Yasal Yükümlülükler Matrisi | "Sektörünüzde süreklilik konusunda zorunluluk var mı? Nasıl takip ediyorsunuz?" |
-| 4.3.1 **Z** | Kapsam sınırları ve uygulanabilirlik; kapsam dışı bırakılanların gerekçesi | İSYS-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız birim/faaliyet var mı, neden?" |
-| 4.3.2 | Kapsam belirlenirken misyon, hedefler, iç/dış yükümlülükler, risk iştahı dikkate alınmalı | İSYS-PL-00 | "Kapsamı belirlerken neyi göz önüne aldınız?" |
+| 4.2.2 **Z** | **Yasal ve düzenleme amaçlı gereklilikler** — belirlenmeli, erişilebilir olmalı, güncel tutulmalı | YS-İS-LS-03 Yasal Yükümlülükler Matrisi | "Sektörünüzde süreklilik konusunda zorunluluk var mı? Nasıl takip ediyorsunuz?" |
+| 4.3.1 **Z** | Kapsam sınırları ve uygulanabilirlik; kapsam dışı bırakılanların gerekçesi | YS-İS-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız birim/faaliyet var mı, neden?" |
+| 4.3.2 | Kapsam belirlenirken misyon, hedefler, iç/dış yükümlülükler, risk iştahı dikkate alınmalı | YS-İS-PL-00 | "Kapsamı belirlerken neyi göz önüne aldınız?" |
 | 4.4 | İSYS'nin kurulması, uygulanması, sürdürülmesi, sürekli iyileştirilmesi | YS-EK-01 El Kitabı | "Süreç haritanız var mı?" |
 
 **Yazarken:** 4.2.2 diğer Annex SL standartlarında olmayan **ayrı bir alt
@@ -56,7 +56,7 @@ gözden geçirme sıklığı.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 5.1 | Üst yönetimin liderlik ve taahhüdü | YGG tutanakları, bütçe, kaynak kararları | "Süreklilik için ayırdığınız bütçe/kaynak nedir?" |
-| 5.2.1 **Z** | Politika: amaca uygun, hedeflere çerçeve, uygulanabilir gereklilikleri karşılama ve sürekli iyileştirme taahhüdü | İSYS-PL-01 | "Politikayı üst yönetim onayladı mı, ne zaman?" |
+| 5.2.1 **Z** | Politika: amaca uygun, hedeflere çerçeve, uygulanabilir gereklilikleri karşılama ve sürekli iyileştirme taahhüdü | YS-İS-PL-01 | "Politikayı üst yönetim onayladı mı, ne zaman?" |
 | 5.2.2 | Politikanın **iletilmesi**: dokümante, duyurulmuş, uygunsa ilgili taraflara açık | Duyuru kanıtı | "Politika çalışanlara nasıl ulaştı?" |
 | 5.3 | Görev, sorumluluk ve yetkilerin atanması ve duyurulması; İSYS performansının üst yönetime raporlanması | Görev tanımları, organizasyon şeması | "İSYS performansını kim, ne sıklıkla raporluyor?" |
 
@@ -67,9 +67,9 @@ gözden geçirme sıklığı.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 6.1.1 | İSYS'ye ilişkin risk ve fırsatların belirlenmesi | YS-PR-01 | "İSYS'nin amaçlanan sonuca ulaşmasını ne engelleyebilir?" |
-| 6.1.2 | Risk ve fırsatların ele alınması; eylemlerin entegrasyonu ve etkinliğin değerlendirilmesi | İSYS-FR-03 | "Bu riske karşı hangi eylemi aldınız, işe yaradı mı?" |
-| 6.2.1 | Amaçların belirlenmesi | İSYS-FR-04 | — |
-| 6.2.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, gereklilikleri dikkate alan, izlenen, duyurulan, güncellenen; ne/kaynak/kim/ne zaman/nasıl değerlendirilecek | İSYS-FR-04 | "Bu yılki süreklilik hedefleriniz ve mevcut durumunuz?" |
+| 6.1.2 | Risk ve fırsatların ele alınması; eylemlerin entegrasyonu ve etkinliğin değerlendirilmesi | YS-İS-FR-03 | "Bu riske karşı hangi eylemi aldınız, işe yaradı mı?" |
+| 6.2.1 | Amaçların belirlenmesi | YS-FR-06 | — |
+| 6.2.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, gereklilikleri dikkate alan, izlenen, duyurulan, güncellenen; ne/kaynak/kim/ne zaman/nasıl değerlendirilecek | YS-FR-06 | "Bu yılki süreklilik hedefleriniz ve mevcut durumunuz?" |
 | 6.3 | İSYS değişikliklerinin planlı yapılması | YS-PR-02 | "Son değişikliği nasıl planladınız?" |
 
 **Yazarken:** 22301'de hedefler, minimum kabul edilebilir hizmet seviyeleriyle
@@ -84,8 +84,8 @@ tatbikatta ulaşma oranı ≥ %90".
 |---|---|---|
 | 7.1 | Kaynakların belirlenmesi ve sağlanması | Bütçe, kadro |
 | 7.2 **Z** | Yetkinlik belirleme, sağlama, etkinlik değerlendirme; **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi |
-| 7.3 | Farkındalık: politika, katkı, uygunsuzluğun sonuçları, **kesinti anındaki kendi rolü** | İSYS-PN-02 Farkındalık Planı |
-| 7.4 | İletişim: ne, ne zaman, kim, kime, nasıl | İSYS-PN-06 İletişim Planı |
+| 7.3 | Farkındalık: politika, katkı, uygunsuzluğun sonuçları, **kesinti anındaki kendi rolü** | YS-İS-PN-02 Farkındalık Planı |
+| 7.4 | İletişim: ne, ne zaman, kim, kime, nasıl | YS-İS-PN-06 İletişim Planı |
 | 7.5.1–7.5.3 **Z** | Dokümante bilgi: oluşturma, güncelleme, kontrol, erişim, saklama | YS-PR-05 |
 
 **Yazarken:** 7.3 farkındalığı 22301'de daha somut: her çalışan **kesinti
@@ -104,9 +104,9 @@ dokümante bilginin saklanması; dış kaynaklı proseslerin kontrolü.
 
 | Alt madde | Gereklilik | Doküman |
 |---|---|---|
-| 8.2.1 | BIA ve risk değerlendirme sürecinin uygulanması ve sürdürülmesi | İSYS-PR-03 BIA ve Risk Metodolojisi |
-| 8.2.2 **Z** | BIA: faaliyet türlerinin analizi, kesinti etkilerinin zaman içinde değerlendirilmesi, **öncelikli faaliyetlerin belirlenmesi ve zaman çerçeveleri**, bağımlılıklar ve destekleyici kaynaklar | İSYS-FR-02 İş Etki Analizi |
-| 8.2.3 | Öncelikli faaliyetlerin kesintiye uğrama riskinin değerlendirilmesi ve işlenmesi | İSYS-FR-03 Risk Değerlendirmesi |
+| 8.2.1 | BIA ve risk değerlendirme sürecinin uygulanması ve sürdürülmesi | YS-İS-PR-03 BIA ve Risk Metodolojisi |
+| 8.2.2 **Z** | BIA: faaliyet türlerinin analizi, kesinti etkilerinin zaman içinde değerlendirilmesi, **öncelikli faaliyetlerin belirlenmesi ve zaman çerçeveleri**, bağımlılıklar ve destekleyici kaynaklar | YS-İS-FR-02 İş Etki Analizi |
+| 8.2.3 | Öncelikli faaliyetlerin kesintiye uğrama riskinin değerlendirilmesi ve işlenmesi | YS-İS-FR-03 Risk Değerlendirmesi |
 
 BIA'nın çıktısı **zorunlu olarak** şunları içerir: önceliklendirilmiş faaliyetler,
 her biri için kesintinin kabul edilemez hâle geldiği süre (MTPD), kurtarma süresi
@@ -129,11 +129,11 @@ bulgu üretir; "uygulanabilir değil" yazacaksan gerekçesini yaz.
 
 | Alt madde | Gereklilik | Doküman |
 |---|---|---|
-| 8.4.1 | Kesintiye müdahale, sürdürme ve geri dönüş için yapı, plan ve prosedürler | İSYS-PN-03 IS Planları |
-| 8.4.2 | **Müdahale yapısı**: olay değerlendirme, müdahale ekipleri, yetkiler, **yedek atamalar**, tetikleme kriterleri | İSYS-PN-01 Olay Müdahale Yapısı |
-| 8.4.3 | **Uyarı ve iletişim**: iç/dış ilgili taraflar, yetkili merciler, **alternatif iletişim kanalları**, iletişim kayıtları | İSYS-PN-06 |
-| 8.4.4 | **İş sürekliliği planları**: amaç ve kapsam, roller, aktivasyon, kaynaklar, iç/dış bağımlılıklar, bilgi gereksinimleri, ilgili taraf iletişimi | İSYS-PN-03 |
-| 8.4.5 | **Eski hâline geri dönme** — normal operasyona dönüş prosedürleri | İSYS-PN-03 §Geri Dönüş |
+| 8.4.1 | Kesintiye müdahale, sürdürme ve geri dönüş için yapı, plan ve prosedürler | YS-İS-PN-03 IS Planları |
+| 8.4.2 | **Müdahale yapısı**: olay değerlendirme, müdahale ekipleri, yetkiler, **yedek atamalar**, tetikleme kriterleri | YS-İS-PN-01 Olay Müdahale Yapısı |
+| 8.4.3 | **Uyarı ve iletişim**: iç/dış ilgili taraflar, yetkili merciler, **alternatif iletişim kanalları**, iletişim kayıtları | YS-İS-PN-06 |
+| 8.4.4 | **İş sürekliliği planları**: amaç ve kapsam, roller, aktivasyon, kaynaklar, iç/dış bağımlılıklar, bilgi gereksinimleri, ilgili taraf iletişimi | YS-İS-PN-03 |
+| 8.4.5 | **Eski hâline geri dönme** — normal operasyona dönüş prosedürleri | YS-İS-PN-03 §Geri Dönüş |
 
 ### 8.5 Alıştırma (tatbikat) programı **Z**
 Tatbikatlar: hedeflerle tutarlı, senaryolar planlı ve gerçekçi, riski minimize
@@ -151,8 +151,8 @@ edilmeli** ve iyileştirmeye dönüşmeli.
 
 | Madde | Gereklilik | Doküman |
 |---|---|---|
-| 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim; sonuçların ne zaman ve kim tarafından analiz ve değerlendirileceği; **sonuçların kaydı** | İSYS-FR-04 + periyodik rapor |
-| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | YS-PR-07 + İSYS-PN-07 |
+| 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim; sonuçların ne zaman ve kim tarafından analiz ve değerlendirileceği; **sonuçların kaydı** | YS-FR-06 + periyodik rapor |
+| 9.2.1–9.2.2 **Z** | İç tetkik; program: sıklık, yöntem, sorumluluk, planlama, raporlama; tarafsızlık; **program ve sonuç kaydı** | YS-PR-07 + YS-İS-PN-07 |
 | 9.3.2 | YGG girdileri: önceki YGG durumu, değişen iç/dış hususlar, performans bilgisi (uygunsuzluk/DÖF, izleme, tetkik sonuçları), ilgili taraf geri bildirimi, **BIA ve risk değerlendirmesi güncellik durumu**, **tatbikat sonuçları**, iyileştirme fırsatları | YS-FR-03 |
 | 9.3.3 **Z** | Kararlar: sürekli iyileştirme fırsatları, İSYS değişiklik ihtiyaçları; **sonuçların kaydı** | YS-FR-03 |
 

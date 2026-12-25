@@ -1,7 +1,7 @@
 {
   "kimlik": {
     "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-    "kod": "BGYS-PR-93",
+    "kod": "YS-BG-PR-93",
     "ad": "Değişiklik Yönetimi",
     "sistem": "BGYS",
     "standart": "ISO/IEC 27001:2022",
@@ -32,11 +32,11 @@
   ],
   "kayitlar": [
     {
-      "kod": "BGYS-FR-23",
+      "kod": "YS-BG-FR-23",
       "ad": "Değişiklik Talep Kaydı",
       "saklama_suresi": "5 yıl",
       "sorumlu_rol": "Teknoloji Direktörü"
     }
   ],
-  "ilgili_dokumanlar": ["BGYS-PL-01"]
+  "ilgili_dokumanlar": ["YS-BG-PL-01"]
 }

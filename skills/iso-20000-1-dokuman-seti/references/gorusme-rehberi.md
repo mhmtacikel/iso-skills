@@ -14,6 +14,7 @@
   - Sektörel zorunluluk
 - 4. Soru sorma — ne zaman sorMA
 - 5. Üretim öncesi teyit (K2 kapısı)
+- 6. Risk teyidi — süreç sahibine ne sorulur?
 
 Bu skill'in en kolay hata yapacağı yer burasıdır. İki uçtan da kaçınmak gerekir:
 
@@ -30,7 +31,7 @@ Bu soruları **tek turda** sor. Bulunduğun ortamda etkileşimli soru sorma arac
 
 | # | Soru | Neden bu soru | Cevap yoksa davranış |
 |---|---|---|---|
-| 1 | Kuruluşun tam ticari unvanı, sunulan BT hizmetleri ve müşteri grubu (iç/dış)? | Kapak, antet, profil (`firma.unvan`), kapsam ve `HYYS-LS-01` Hizmet Kataloğu buna bağlı | **Zorunlu** — sorulmadan K1 geçilmez |
+| 1 | Kuruluşun tam ticari unvanı, sunulan BT hizmetleri ve müşteri grubu (iç/dış)? | Kapak, antet, profil (`firma.unvan`), kapsam ve `YS-HY-LS-01` Hizmet Kataloğu buna bağlı | **Zorunlu** — sorulmadan K1 geçilmez |
 | 2 | Kapsam: hangi lokasyonlar, hangi hizmetler ve birimler dahil? | Sertifika kapsam beyanı denetimin çıpasıdır; yanlışsa tüm set yanlış | **Zorunlu** — sorulmadan K2 geçilmez |
 | 3 | Toplam/kapsam içi çalışan sayısı ve regüle sektör/lisans durumu (BDDK, BTK, EPDK vb.)? | `scripts/hafiza.py olcek` kademesini (`mikro` / `kobi` / `kurumsal`) belirler (`references/olcek-ve-bayraklar.md`) | **Zorunlu** — ölçek kademesi buna bağlı |
 | 4 | Hizmet masası aracı ve diğer taraflarca işletilen prosesler (8.2.3)? | Olay/talep akışı, `sistemler[]` sözlüğü ve yönetişim sınırı buna bağlı | Teyit et; bilinmeyen adlar `[DOLDURULACAK]` bırakılır |
@@ -97,7 +98,7 @@ BDDK, BTK, EPDK lisanslı veya kritik altyapı kurumları → `firma.regule: tru
 
 Bunları sorma; standart kuralı uygula veya açıklamasını yazarak `[DOLDURULACAK]` bırak:
 
-- Standart `YS-` / `HYYS-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
+- Standart `YS-` / `YS-HY-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
 - İlk yayın revizyon numarası (`00`) ve taslak durumu (`Taslak`)
 - İdeal şablon sayfa düzeni, yazı tipi ve bölüm sırası (`scripts/iskeletler.json`)
 - Standart madde başlıkları ve süreçlerin genel akış iskeleti
@@ -114,7 +115,7 @@ K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve ku
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
 Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi — hizmetler ve müşteri grubu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ 4 kodsuz yol gösterici + OKUBENI.md)
-Kodlama        : Ortak Annex SL -> YS-XX-NN | 20000-1'e özgü -> HYYS-XX-NN
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 20000-1'e özgü -> YS-HY-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]
 Dış prosesler  : [8.2.3 kapsamındaki diğer taraflar ve yönetişim özeti]
 Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
@@ -122,3 +123,15 @@ Teslim klasörü : [hedef klasör yolu]
 ```
 
 Kullanıcı onayladıktan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` ve planlanan tüm `dokumanlar` kalemleri `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json` ile kapı geçirilir.
+
+---
+
+## 6. Risk teyidi — süreç sahibine ne sorulur?
+
+Süreç sahibine boş risk formu gönderilmez. Önce adaylar çıkarılır, sonra sahibine kısa bir liste sorulur.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır. Bir turda en çok 15 aday sorulur; fazlası süreçlere bölünür ve sonraki tura kalır.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur. Sahibinden puan istenmez.
+3. `Yok` yanıtının nedeni, `Farklı` yanıtının doğrusu yazılır. "Bizde olmaz" tek başına neden değildir; olmasını engelleyen önlem sorulur.
+4. Yanıtlar tarihiyle `00_HAFIZA/risk_adaylari.json` dosyasına işlenir. Kişi adı yazılmaz, unvan yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar risk formuna geçer. Puanı risk sahibiyle birlikte danışman verir.

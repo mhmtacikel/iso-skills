@@ -31,34 +31,44 @@ Tehlike sınıfına göre değişen değerler. Kuruluşun sınıfını görüşm
 
 | Konu | Az tehlikeli | Tehlikeli | Çok tehlikeli | Dayanak (teyit et) | Doküman |
 |---|---|---|---|---|---|
-| Risk değerlendirmesi yenileme (en geç) | 6 yıl | 4 yıl | 2 yıl | RD Yön. | İSGYS-PR-03, İSGYS-LS-01 |
-| İSG kurulu toplantı sıklığı (50+ çalışan, 6 aydan uzun süreli işler) | 3 ayda bir | 2 ayda bir | ayda bir | İSG Kurulları Yön. | İSGYS-PR-05, İSGYS-FR-12 |
-| Destek elemanı (her bir ekip için, çalışan sayısına göre) | 50'ye kadar 1 | 30'a kadar 1 | 20'ye kadar 1 | Acil Durumlar Yön. | İSGYS-PN-01, İSGYS-LS-12 |
-| İlk yardımcı | 20 çalışana 1 | 15 çalışana 1 | 10 çalışana 1 | İlkyardım Yön. | İSGYS-PN-01, İSGYS-LS-12 |
-| Periyodik sağlık muayenesi | 5 yılda bir | 3 yılda bir | yılda bir | İSG Hizmetleri Yön. | İSGYS-PR-19 |
-| Tatbikat | en az yılda bir | en az yılda bir | en az yılda bir | Acil Durumlar Yön. | İSGYS-PR-12, İSGYS-PN-01 |
-| Çalışan temsilcisi sayısı | 2–50: 1 · 51–100: 2 · 101–500: 3 · 501–1000: 4 · 1001–2000: 5 · 2001+: 6 | | | 6331 m.20 | İSGYS-PR-05, İSGYS-FR-17 |
-| İş kazası SGK bildirimi | kazadan sonraki en geç 3 iş günü | | | 5510 m.13, 6331 m.14 | İSGYS-PR-16 |
-| Meslek hastalığı bildirimi | öğrenildiği tarihten itibaren 3 iş günü | | | 5510 m.14 | İSGYS-PR-16 |
+| Risk değerlendirmesi yenileme (en geç) | 6 yıl | 4 yıl | 2 yıl | RD Yön. | YS-İG-PR-03, YS-İG-LS-01 |
+| İSG kurulu toplantı sıklığı (50+ çalışan, 6 aydan uzun süreli işler) | 3 ayda bir | 2 ayda bir | ayda bir | İSG Kurulları Yön. | YS-İG-PR-05, YS-İG-FR-12 |
+| Destek elemanı (her bir ekip için, çalışan sayısına göre) | 50'ye kadar 1 | 30'a kadar 1 | 20'ye kadar 1 | Acil Durumlar Yön. | YS-İG-PN-01, YS-İG-LS-12 |
+| İlk yardımcı | 20 çalışana 1 | 15 çalışana 1 | 10 çalışana 1 | İlkyardım Yön. | YS-İG-PN-01, YS-İG-LS-12 |
+| Periyodik sağlık muayenesi | 5 yılda bir | 3 yılda bir | yılda bir | İSG Hizmetleri Yön. | YS-İG-PR-19 |
+| Tatbikat | en az yılda bir | en az yılda bir | en az yılda bir | Acil Durumlar Yön. | YS-İG-PR-12, YS-İG-PN-01 |
+| Çalışan temsilcisi sayısı | 2–50: 1 · 51–100: 2 · 101–500: 3 · 501–1000: 4 · 1001–2000: 5 · 2001+: 6 | | | 6331 m.20 | YS-İG-PR-05, YS-İG-FR-17 |
+| İş kazası SGK bildirimi | kazadan sonraki en geç 3 iş günü | | | 5510 m.13, 6331 m.14 | YS-İG-PR-16 |
+| Meslek hastalığı bildirimi | öğrenildiği tarihten itibaren 3 iş günü | | | 5510 m.14 | YS-İG-PR-16 |
 
 ## 2. 2026 değişiklikleri (skill yazılırken bilinenler)
 
 **Çalışanların İSG Eğitimlerinin Usul ve Esasları Hakkında Yönetmelik** —
-2 Nisan 2026 tarihli, 33212 sayılı Resmî Gazete (ikincil kaynaktan; resmî metinden teyit et):
+2 Nisan 2026 tarihli, 33212 sayılı Resmî Gazete. Yeni bir yönetmeliktir; 15 Mayıs 2013 tarihli,
+28648 sayılı yönetmeliği yürürlükten kaldırdı (resmî metinden okundu, 25 Aralık 2026):
 
-- Temel İSG eğitimi işe girişten itibaren **en geç 3 ay** içinde tamamlanır
-- **1 ders saati = 45 dk eğitim + 15 dk ara** (60 dk)
-- Ek-1 konu başlıklarından 1–3 (genel, sağlık, teknik) uzaktan/yüz yüze/karma verilebilir;
-  **4. başlık (işe ve işyerine özgü riskler)** tehlikeli ve çok tehlikeli sınıfta **yalnız yüz yüze**
-- 4. başlık asgari süresi: az tehlikeli 2, tehlikeli 3, çok tehlikeli 4 ders saati
-- Tekrar eğitimlerinde toplam asgari süre sınıflardan bağımsız 8 ders saati olarak bildirilmektedir — teyit et
-- Uzaktan eğitimde giriş-çıkış saatleri, tamamlama oranı ve ölçme-değerlendirme sonuçları kayıt altına alınır
-- Temel eğitim belgesinde eğitimin türü (ilk/tekrar), şekli (uzaktan/yüz yüze) ve konu başlığı süreleri yazılır
+- **İşe başlama eğitimi (m.7):** çalışan fiilen işe başlamadan önce, uygulamalı ve yüz yüze, en az 2 saat.
+  Temel eğitim süresinden sayılmaz; imzalı tutanağı özlük dosyasına girer.
+- **Temel eğitim (m.8, m.13):** en kısa sürede, her durumda **işe başlamadan itibaren en geç 3 ay** içinde.
+  Toplam süre az tehlikelide 8, tehlikelide 12, çok tehlikelide 16 ders saati.
+- **1 ders saati = 45 dk eğitim + 15 dk ara**
+- **Konular (Ek-1):** 1 genel, 2 sağlık, 3 teknik, 4 işe ve işyerine özgü riskler. 4. başlık en az 2, 3 veya
+  4 ders saatidir; tehlikeli ve çok tehlikeli sınıfta **yalnız yüz yüze** verilir. 1–3 uzaktan verilebilir.
+- **Tekrar (m.14):** az tehlikelide 3 yılda, tehlikelide 2 yılda, çok tehlikelide yılda bir; en az 8 ders saati.
+- **Kim verir (m.10):** işyerinde görevli iş güvenliği uzmanı ve işyeri hekimi; ayrıca ÇASGEM, üniversiteler ve
+  maddede sayılan kamu, meslek, işçi ve işveren kuruluşları. Eğiticinin uzmanlığı konuyla örtüşür. Özel eğitim
+  şirketi listede yoktur; şirketten eğitim alınacaksa eğiticinin yetkisi önce hukukça doğrulanır.
+- **Uygulama:** sağlık konularını işyeri hekimi verir; işyeri hemşiresi (diğer sağlık personeli) eğitimde görev
+  alır, tek başına eğitici olarak yazılmaz. Genel, teknik ve işe özgü konuları iş güvenliği uzmanı verir.
+- **Uzaktan eğitim (m.12):** giriş-çıkış, tamamlama ve sınav sonucu kaydedilir; içerik ileri sarılamaz.
+- **Sınav ve belge (m.16, m.17):** başarı notu 60, iki yeniden sınav hakkı; Ek-2 belgesi özlük dosyasında saklanır.
+- **Bilgi yenileme (m.18, m.19):** 6 aydan uzun ayrılıktan ve iş kazası veya meslek hastalığından sonra, işe
+  dönmeden önce verilir.
 
-Etkilenen dokümanlar: YS-PR-03, YS-FR-01 (Eğitim Matrisi "3 ay" formülü), İSGYS-FR-05 (yöntem ve ders saati alanları).
+Etkilenen dokümanlar: YS-PR-03, YS-FR-01 (Eğitim Matrisi "3 ay" formülü), YS-İG-FR-05 (yöntem ve ders saati alanları).
 
 **21 Temmuz 2026, 33316 sayılı Resmî Gazete:** İşyerlerinde İşin Durdurulmasına
-Dair Yönetmelik'te değişiklik (ve maden İSG değişikliği). İSGYS-PR-04'te izleme kaydı
+Dair Yönetmelik'te değişiklik (ve maden İSG değişikliği). YS-İG-PR-04'te izleme kaydı
 olarak geç; tehlikeli/çok tehlikeli işyerlerinde iş durdurma riskini YGG girdisine al.
 
 **ISO 45001 revizyonu:** ISO/DIS 45001 2026'da yayımlandı; nihai standardın 2027'de
@@ -78,8 +88,8 @@ Mühendisi" gibi üç ayrı unvan görülür — denetçi bunu tutarsızlık ola
 |---|---|---|
 | İşveren / işveren vekili | Üst yönetim (5.1) | Sorumluluk devredilemez |
 | İş güvenliği uzmanı (A/B/C sınıfı — tehlike sınıfına uygun) | İSGYS koordinasyonu, RD liderliği | OSGB'den hizmet alınıyorsa 8.1.4.3 dış kaynak |
-| İşyeri hekimi, diğer sağlık personeli | Sağlık gözetimi (9.1, İSGYS-PR-19) | |
-| Çalışan temsilcisi | 5.4'ün birincil kanalı | Seçim/atama kaydı İSGYS-FR-17 |
+| İşyeri hekimi, diğer sağlık personeli | Sağlık gözetimi (9.1, YS-İG-PR-19) | |
+| Çalışan temsilcisi | 5.4'ün birincil kanalı | Seçim/atama kaydı YS-İG-FR-17 |
 | Destek elemanı | 8.2 acil durum ekipleri | |
 | İSG kurulu | 5.4 kanalı + 5.1 e | 5.4'ün tamamı değil |
 | Yönetim temsilcisi (OHSAS mirası) | Zorunlu değil | İsteğe bağlı "İSGYS Koordinatörü" |

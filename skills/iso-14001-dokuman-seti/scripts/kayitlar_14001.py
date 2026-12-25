@@ -13,10 +13,10 @@ açılır listeleriyle kurar; kuruluşa özgü satırları sen doldurursun.
 Kullanım:
     python3 kayitlar_14001.py --kurulus "ÖRNEK METAL A.Ş." --cikti "<klasör>" \\
         --tarih 2026-12-16 --hazirlayan "Çevre Görevlisi" --onaylayan "Genel Müdür" \\
-        [--yontem puanlama|filtre] [--surum 2015|2026] [--onek ÇYS] \\
+        [--yontem puanlama|filtre] [--surum 2015|2026] [--onek YS-ÇY] \\
         [--hangi boyut,yasal,...] [--sade] [--profil <proje_profili.json>]
 
-Varsayılan kod öneki "ÇYS" (iso-*-dokuman-seti ailesi: [SİSTEM]-[TİP]-[SIRA]; PN=plan, LS=liste).
+Varsayılan kod öneki "YS-ÇY" (iso-*-dokuman-seti ailesi: YS-[KISALTMA]-[TÜR]-[NO]; PN=plan, LS=liste).
 Ortak Annex SL kayıtları (baglam -> YS-LS-01, egitim -> YS-FR-01, dof -> YS-FR-04,
 dokuman -> YS-FR-05) varsayılan önekte "YS-" koduyla üretilir. Kuruluşun kendi kodlama
 kuralı varsa --onek veya --kodlar ile JSON verip kodları ezebilirsin:
@@ -34,7 +34,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDARTLAR = {
     "2015": "TS EN ISO 14001:2015 (+ Amd 1:2024)",
@@ -57,13 +59,13 @@ KAYITLAR = {
     "degisiklik": ("LS", "12", "Değişiklik Yönetimi Kayıt Listesi"),
     "dof":        ("LS", "13", "Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi"),
     "dokuman":    ("LS", "14", "Doküman Ana Listesi"),
-    "hedef":      ("PN", "02", "Çevre Amaçları ve Eylem Programı"),
+    "hedef":      ("FR", "06", kpi_takip.AD),
     "izleme":     ("PN", "03", "İzleme, Ölçme ve Kalibrasyon Planı"),
     "egitim":     ("PN", "04", "Yıllık Eğitim Planı ve Eğitim Matrisi"),
     "tetkik":     ("PN", "05", "İç Tetkik Programı"),
 }
 
-# Ortak Annex SL kayıtları varsayılan önekte ("ÇYS") ideal-sablon.md §4 gereği
+# Ortak Annex SL kayıtları varsayılan önekte ("YS-ÇY") ideal-sablon.md §4 gereği
 # YS- koduyla üretilir; kuruluş özel --onek veya --kodlar verirse onlar uygulanır.
 ORTAK_KODLAR = {
     "baglam":  "YS-LS-01",
@@ -75,10 +77,12 @@ ORTAK_KODLAR = {
 # Mikro (sade) kademede birleştirilen kayıtlar başka bir dosyanın sayfası olur.
 SADE_DISI = {"degisiklik", "tedarikci"}
 
-VARSAYILAN_ONEK = "ÇYS"
+VARSAYILAN_ONEK = "YS-ÇY"
 
 
 def _kod(bilgi, anahtar):
+    if anahtar == "hedef":     # bütün standartların hedefleri tek dosyadadır
+        return kpi_takip.KOD
     ozel = bilgi.get("kodlar", {})
     if anahtar in ozel:
         return ozel[anahtar]
@@ -100,21 +104,17 @@ def _kayit(bilgi, anahtar):
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
                    durum=bilgi.get("durum", "Taslak"),
-                   kapsam=bilgi.get("kapsam", ""))
+                   kapsam=bilgi.get("kapsam", ""),
+                   **kayit_ek(bilgi))
 
 
 def _dosya(bilgi, anahtar, cikti):
-    return os.path.join(cikti, f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx")
+    return os.path.join(cikti, dosya_adi(f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx", bilgi.get("dil", "tr")))
 
 
-def _tarih_bicimi(k, sayfa, sutunlar, son=500):
+def _tarih_bicimi(k, sayfa, sutunlar):
     """Formülle hesaplanan tarih sütunları seri sayı yerine GG.AA.YYYY görünsün."""
-    ws = k.wb[sayfa]
-    idx = {c.value: c.column for c in ws[1] if c.value}
-    for s in sutunlar:
-        if s in idx:
-            for r in range(2, son + 1):
-                ws.cell(r, idx[s]).number_format = "DD.MM.YYYY"
+    k.tarih_bicimi(sayfa, sutunlar)
 
 
 EVET_HAYIR = ["Evet", "Hayır"]
@@ -133,14 +133,22 @@ KONTROL = ["Doğrudan kontrol", "Etkilenebilir (tedarikçi / müşteri / dış k
 # Puanlama: Şiddet × Olasılık/Sıklık × Kapsam (1–75). Eşik >= 24 önemli.
 # Ek-A A.6.1.2: diğer kriterler (yasal şart, ilgili taraf) yalnız önemsiz olanı
 # önemliye yükseltebilir; çevresel kritere göre önemli olanı önemsizleştiremez.
-PUAN_ONEMLI = ('=IF(AND([Skor]{r}="",[Uygunluk Yükümlülüğü Var mı?]{r}="",[İlgili Taraf Şikâyeti / Endişesi]{r}=""),"",'
+PUAN_ONEMLI = ('=IF(AND(COUNT([Şiddet]{r},[Olasılık / Sıklık]{r},[Kapsam]{r})=0,[Uygunluk Yükümlülüğü Var mı?]{r}="",[İlgili Taraf Şikâyeti / Endişesi]{r}=""),"",'
                'IF(OR(N([Skor]{r})>=24,'
                'AND([Uygunluk Yükümlülüğü Var mı?]{r}="Evet",[Yükümlülük Uygunluğu]{r}<>"Uygun",[Yükümlülük Uygunluğu]{r}<>""),'
                '[İlgili Taraf Şikâyeti / Endişesi]{r}="Evet",'
-               'AND([İşletme Koşulu]{r}="Acil durum",[Şiddet]{r}>=4)),"Önemli","Önemsiz"))')
+               'AND([İşletme Koşulu]{r}="Acil durum",[Şiddet]{r}>=4)),"Önemli",'
+               'IF(OR([Skor]{r}="",[Uygunluk Yükümlülüğü Var mı?]{r}="",[İlgili Taraf Şikâyeti / Endişesi]{r}="",'
+               'AND([Uygunluk Yükümlülüğü Var mı?]{r}="Evet",[Yükümlülük Uygunluğu]{r}="")),"EKSİK","Önemsiz")))')
 FILTRE_ONEMLI = ('=IF(COUNTA([S1 Yasal sınır / izin şartı var mı?]{r}:[S5 Acil durumda ciddi etki?]{r})=0,"",'
                  'IF(COUNTIF([S1 Yasal sınır / izin şartı var mı?]{r}:[S5 Acil durumda ciddi etki?]{r},"Evet")>0,'
-                 '"Önemli","Önemsiz"))')
+                 '"Önemli",IF(COUNTA([S1 Yasal sınır / izin şartı var mı?]{r}:[S5 Acil durumda ciddi etki?]{r})<5,'
+                 '"EKSİK","Önemsiz")))')
+
+
+# Onem derecesinin ortak kabul yetkisindeki karsiligi (YS-PR-01).
+ONAY_SATIRLARI = [["Onay", "Önemsiz", "Değerlendirmeyi süreç sahibi onaylar"],
+                  ["Onay", "Önemli", "Kontrolü ve gerekiyorsa çevre amacını süreç sahibi ile üst yönetim birlikte onaylar"]]
 
 
 def boyut(bilgi, yol):
@@ -154,12 +162,11 @@ def boyut(bilgi, yol):
                   + ("nitel filtre (beş soru; herhangi biri 'Evet' ise önemli)." if filtre else
                      "puanlama (Şiddet × Olasılık/Sıklık × Kapsam; eşik 24) + yasal/ilgili taraf/acil durum "
                      "yükseltme kuralları.")),
-        kullanim_notu=("'Önemli mi?' sütunu formüldür — elle yazma. Diğer kriterler (yasal şart, ilgili taraf "
-                       "şikâyeti) yalnız önemsiz bir boyutu önemliye yükseltir; hiçbir kriter çevresel "
-                       "açıdan önemli bir boyutu önemsiz yapamaz (Ek A.6.1.2). Tablo yılda en az bir kez, "
-                       "yeni ürün/proses/hammadde, tesis değişikliği, mevzuat değişikliği, çevre kazası ve "
+        kullanim_notu=("'Önemli mi?' sütunu formüldür, elle yazılmaz. Yasal şart ve ilgili taraf şikâyeti bir "
+                       "boyutu önemliye yükseltebilir, önemsize düşüremez (Ek A.6.1.2). Tablo yılda en az bir kez; "
+                       "ayrıca yeni ürün, proses veya hammadde, tesis veya mevzuat değişikliği, çevre kazası ve "
                        "ilgili taraf şikâyetinden sonra güncellenir."))
-    ortak_bas = ["Sıra No", "Bölüm / Süreç", "Faaliyet / Ürün / Hizmet", "Yaşam Döngüsü Aşaması",
+    ortak_bas = ["Sıra No", "Süreç No", "Bölüm / Süreç", "Faaliyet / Ürün / Hizmet", "Yaşam Döngüsü Aşaması",
                  "Çevre Boyutu", "Boyut Kategorisi", "Çevresel Etki", "Etki Yönü", "İşletme Koşulu",
                  "Kontrol / Etki Düzeyi", "Mevcut Kontroller"]
     son_bas = ["Önemli mi?", "Operasyonel Kontrol (Doküman Kodu)", "Çevre Amacı No", "İzleme Parametresi",
@@ -187,17 +194,18 @@ def boyut(bilgi, yol):
                           '[Şiddet]{r}*[Olasılık / Sıklık]{r}*[Kapsam]{r},"")',
                   "Önemli mi?": PUAN_ONEMLI}
         isi = ["Skor"]
-    ornek = [["1", "ÖRNEK — Boyahane", "Toz boya kürleme fırını", "Üretim / hizmet sunumu",
+    ornek = [["1", "", "ÖRNEK — Boyahane", "Toz boya kürleme fırını", "Üretim / hizmet sunumu",
               "Doğal gaz yakımı kaynaklı baca emisyonu", "Havaya emisyon",
               "Hava kalitesinin bozulması, sera gazı", "Olumsuz", "Normal", "Doğrudan kontrol",
-              "Brülör bakımı, baca ölçümü"] + [""] * (len(bas) - 11)]
+              "Brülör bakımı, baca ölçümü"] + [""] * (len(bas) - 12)]
     k.sayfa("Çevre Boyutları", bas, ornek, listeler=liste, formuller=formul, isi_haritasi=isi,
             durum_sutunu="Durum", bos_satir=80,
-            notlar={"Yaşam Döngüsü Aşaması": "Ayrıntılı yaşam döngüsü değerlendirmesi (LCA) gerekmez; "
+            notlar={"Süreç No": "Süreç kartının numarası: SR-01.",
+                    "Yaşam Döngüsü Aşaması": "Ayrıntılı yaşam döngüsü değerlendirmesi (LCA) gerekmez; "
                     "kuruluşun kontrol edebildiği veya etkileyebildiği aşamalar düşünülür (Ek A.6.1.2).",
                     "Kontrol / Etki Düzeyi": "Tedarikçi, taşeron, müşteri kullanımı ve ömür sonu "
                     "boyutları 'Etkilenebilir' olarak ayrıca değerlendirilir.",
-                    "Önemli mi?": "Formül. Elle değiştirme; karar gerekçesi kriter sütunlarıdır."})
+                    "Önemli mi?": "Formül. Sonucun nedeni soldaki ölçüt sütunlarında görülür."})
     if filtre:
         k.sayfa("Yöntem", ["Soru", "Evet ise", "Açıklama"], [
             ["S1", "Önemli", "Emisyon/deşarj sınır değeri, çevre izni şartı, atık yükümlülüğü gibi yasal şart"],
@@ -205,7 +213,8 @@ def boyut(bilgi, yol):
             ["S3", "Önemli", "Tehlikeli atık, tehlikeli madde, toprak/yer altı suyu kirliliği, biyoçeşitlilik kaybı"],
             ["S4", "Önemli", "Kuruluş toplamında ilk %80'i oluşturan enerji, su veya hammadde tüketimi"],
             ["S5", "Önemli", "Yangın, döküntü, sızıntı gibi senaryoda etki alanı tesis dışına taşabilir"],
-            ["Kural", "—", "Hiçbiri 'Evet' değilse önemsiz; boyut kayıtta kalır ve yılda bir yeniden sorulur."]],
+            ["Kural", "—", "Hiçbiri 'Evet' değilse önemsiz; boyut kayıtta kalır ve yılda bir yeniden sorulur."],
+            *ONAY_SATIRLARI],
             genislikler=[10, 12, 90])
     else:
         k.sayfa("Yöntem", ["Parametre", "Değer", "Tanım"], [
@@ -222,9 +231,9 @@ def boyut(bilgi, yol):
             ["Eşik", ">=24", "Önemli çevre boyutu"],
             ["Yükseltme", "Yasal şart + uygunluk 'Uygun' değil", "Skor ne olursa olsun önemli"],
             ["Yükseltme", "İlgili taraf şikâyeti 'Evet'", "Skor ne olursa olsun önemli"],
-            ["Yükseltme", "Acil durum + Şiddet >= 4", "Skor ne olursa olsun önemli"]],
+            ["Yükseltme", "Acil durum + Şiddet >= 4", "Skor ne olursa olsun önemli"], *ONAY_SATIRLARI],
             genislikler=[18, 26, 70])
-    k.ozet_sayfasi("Özet", "Çevre Boyutları", "Önemli mi?", ["Önemli", "Önemsiz"])
+    k.ozet_sayfasi("Özet", "Çevre Boyutları", "Önemli mi?", ["Önemli", "Önemsiz", "EKSİK"])
     return k.kaydet(yol)
 
 
@@ -237,18 +246,27 @@ def riskfirsat(bilgi, yol):
                   "değerlendirmesinin kendisi Çevre Boyutları tablosundadır."),
         kullanim_notu="Girdi: İç-Dış Hususlar ve İlgili Taraflar Listesi, Çevre Boyutları, Uygunluk Yükümlülükleri. "
                       "YGG öncesi gözden geçirilir.")
-    bas = ["No", "Tarih", "Kaynak (husus / boyut / yükümlülük)", "Tür", "Kategori", "Tanım",
+    bas = ["No", "Tarih", "Süreç No", "Kaynak (husus / boyut / yükümlülük)", "Tür", "Kategori", "Tanım",
            "Olasılık (1-5)", "Etki (1-5)", "Skor", "Öncelik", "Aksiyon", "Sorumlu", "Termin",
            "Etkinlik Değerlendirmesi", "Durum"]
-    k.sayfa("Risk ve Fırsatlar", bas, [["RF-01", "", "ÖRNEK — Dış husus: iklim (Amd 1:2024)", "Risk",
+    k.sayfa("Risk ve Fırsatlar", bas, [["RF-01", "", "", "ÖRNEK — Dış husus: iklim (Amd 1:2024)", "Risk",
             "İklim", "Sağanak yağışta atık sahasından yağmur suyu ile kirletici taşınması"] + [""] * 9],
             listeler={"Tür": ["Risk", "Fırsat"], "Olasılık (1-5)": [1, 2, 3, 4, 5], "Etki (1-5)": [1, 2, 3, 4, 5],
                       "Kategori": ["Çevre boyutu", "Uygunluk yükümlülüğü", "İklim", "Kaynak erişimi",
                                    "Tedarik zinciri", "İtibar / ilgili taraf", "Teknoloji", "Finansal"],
                       "Durum": DURUM},
             formuller={"Skor": '=IF(OR([Olasılık (1-5)]{r}="",[Etki (1-5)]{r}=""),"",[Olasılık (1-5)]{r}*[Etki (1-5)]{r})',
-                       "Öncelik": '=IF([Skor]{r}="","",IF([Skor]{r}>=15,"Yüksek",IF([Skor]{r}>=8,"Orta","Düşük")))'},
-            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40)
+                       "Öncelik": ys_risk.oncelik_formulu("Skor", ["Olasılık (1-5)", "Etki (1-5)"])},
+            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40, notlar={"Süreç No": "Süreç kartının numarası: SR-01."})
+    ys_risk.yontem_sayfasi(k, [
+        ["Etki", 1, "Çevre amaçlarına ve izinlere etkisi yok"], ["Etki", 2, "Bir çevre amacı gecikir, iç düzeltmeyle giderilir"],
+        ["Etki", 3, "Bir çevre amacı tutmaz veya komşu şikâyeti gelir"],
+        ["Etki", 4, "Yasal şart karşılanamaz, ceza veya izin sorunu doğar"],
+        ["Etki", 5, "Faaliyet durdurulur, izin iptal edilir veya kalıcı çevre zararı oluşur"],
+        ["Fırsat", "1-5", "Aynı ölçekle beklenen faydanın büyüklüğü puanlanır"],
+        ["Öncelik", "15 ve üstü", "Yüksek: aksiyon, sorumlu ve termin yazılır"],
+        ["Öncelik", "8 ile 14 arası", "Orta: aksiyon planlanır veya neden beklendiği yazılır"],
+        ["Öncelik", "7 ve altı", "Düşük: izlenir"]])
     return k.kaydet(yol)
 
 
@@ -459,13 +477,13 @@ def tedarikci(bilgi, yol):
               ["Çevre olay / ceza geçmişi", 15], ["Saha kurallarına uyum (taşeron)", 15],
               ["ISO 14001 veya eşdeğer sistem", 10], ["Çevre bilgisi paylaşımı (GBF, ürün beyanı)", 10],
               ["İyileştirme önerisine yanıt", 5]]
-    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", "=SUM(B2:B8)"]],
+    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", f"=SUM(B{ILK_VERI}:B{ILK_VERI + 6})"]],
             genislikler=[60, 14])
     k.sayfa("Değerlendirme", ["Firma", "Ürün / Hizmet", "Değerlendirme Tarihi"] + [c[0] for c in kriter] +
             ["Ağırlıklı Puan", "Sonuç", "İletilen Çevre Şartları"], [],
             listeler={c[0]: [0, 1, 2, 3, 4, 5] for c in kriter},
             formuller={"Ağırlıklı Puan": "=IF(COUNT(D{r}:J{r})<7,\"\",(" + "+".join(
-                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=2)) + ")/5)",
+                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=ILK_VERI)) + ")/5)",
                        "Sonuç": '=IF([Ağırlıklı Puan]{r}="","",IF([Ağırlıklı Puan]{r}>=70,"Onaylı",IF([Ağırlıklı Puan]{r}>=50,"Şartlı","Red")))'},
             bos_satir=30,
             notlar={"Ağırlıklı Puan": "Her kriter 0-5 puan; ağırlıklarla 0-100 ölçeğine çevrilir. Lisansı geçersiz "
@@ -499,7 +517,7 @@ def degisiklik(bilgi, yol):
                     kullanim_notu="Değişiklik uygulanmadan önce boyut tablosu ve uygunluk yükümlülükleri kontrol edilir.")
     k.sayfa("Değişiklikler", ["Değişiklik No", "Talep Tarihi", "Talep Eden (rol)", "Değişiklik Türü", "Tanım",
             "Geçici / Kalıcı", "Etkilenen Çevre Boyutları", "Yeni / Değişen Yükümlülük", "İzin Değişikliği Gerekir mi?",
-            "Gerekli Önlemler", "Doküman Güncellemesi", "Çevre Onayı", "Devreye Alma Tarihi", "Durum"], [],
+            "Gerekli Önlemler", "Doküman Güncellemesi", "Çevre Onayı", "Uygulayan (ad ve görev)", "Devreye Alma Tarihi", "Durum"], [],
             listeler={"Değişiklik Türü": ["Hammadde / kimyasal", "Proses", "Ekipman", "Tesis / yerleşim",
                                           "Tedarikçi / taşeron", "Mevzuat", "Organizasyon"],
                       "Geçici / Kalıcı": ["Geçici", "Kalıcı"], "İzin Değişikliği Gerekir mi?": EVET_HAYIR,
@@ -531,31 +549,12 @@ def dokuman(bilgi, yol):
     k = _kayit(bilgi, "dokuman")
     k.bilgi_sayfasi(aciklama="Madde 7.5: iç ve dış kaynaklı dokümanların ana listesi (dış kaynaklı: mevzuat, "
                              "izin belgeleri, Güvenlik Bilgi Formları, lisanslı firma belgeleri).",
-                    kullanim_notu="Yol gösterici (kodsuz) dosyalar bu listeye girmez — bilinçli tercihtir.")
+                    kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
             [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat / İzin", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
-    return k.kaydet(yol)
-
-
-def hedef(bilgi, yol):
-    k = _kayit(bilgi, "hedef")
-    k.bilgi_sayfasi(aciklama="Madde 6.2.1–6.2.2: politika ile tutarlı, ölçülebilir çevre amaçları ve eylem planı "
-                             "(ne, hangi kaynak, kim, ne zaman, nasıl değerlendirilecek). Önemli çevre boyutları "
-                             "amaç belirlemede yüksek önceliklidir; her boyut için ayrı amaç zorunlu değildir.",
-                    kullanim_notu="Gerçekleşme sütunu aylık güncellenir; 'İlerleme %' formüldür.")
-    k.sayfa("Amaçlar", ["No", "İlgili Politika Taahhüdü", "İlgili Önemli Boyut No", "Çevre Amacı",
-            "Gösterge", "Birim", "Başlangıç Değeri", "Hedef Değer", "Gerçekleşen", "İlerleme %",
-            "Faaliyetler", "Kaynak", "Sorumlu", "Termin", "İzleme Sıklığı", "Durum"],
-            [["ÇA-01", "Kirliliğin önlenmesi", "", "ÖRNEK — Tehlikeli atık yoğunluğunu azaltmak",
-              "Tehlikeli atık / üretim", "kg/ton", "", "", "", "", "", "", "", "", "Aylık", "Açık"]],
-            listeler={"Durum": DURUM, "İzleme Sıklığı": ["Aylık", "3 aylık", "6 aylık", "Yıllık"]},
-            formuller={"İlerleme %": '=IF(OR([Başlangıç Değeri]{r}="",[Hedef Değer]{r}="",[Gerçekleşen]{r}="",'
-                                     '[Hedef Değer]{r}=[Başlangıç Değeri]{r}),"",'
-                                     'ROUND(([Gerçekleşen]{r}-[Başlangıç Değeri]{r})/([Hedef Değer]{r}-[Başlangıç Değeri]{r})*100,0))'},
-            durum_sutunu="Durum", bos_satir=15)
     return k.kaydet(yol)
 
 
@@ -623,7 +622,7 @@ def tetkik(bilgi, yol):
 URETICI = {"boyut": boyut, "riskfirsat": riskfirsat, "baglam": baglam, "yasal": yasal, "izin": izin,
            "atik": atik, "kaynak": kaynak, "kimyasal": kimyasal, "acil": acil, "tedarikci": tedarikci,
            "iletisim": iletisim, "degisiklik": degisiklik, "dof": dof, "dokuman": dokuman,
-           "hedef": hedef, "izleme": izleme, "egitim": egitim, "tetkik": tetkik}
+           "hedef": kpi_takip.uretec, "izleme": izleme, "egitim": egitim, "tetkik": tetkik}
 
 
 def _utf8_konsol() -> None:
@@ -681,17 +680,21 @@ def main():
         raise SystemExit(1)
 
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
-                 yontem=a.yontem, onek=a.onek, kodlar=kodlar, standart=STANDARTLAR[surum],
-                 kapsam=hafiza.profil_kapsam_metni(profil))
+                 yontem=a.yontem, onek=a.onek, kodlar=kodlar, standart=STANDARTLAR[surum])
     secim = [x.strip() for x in a.hangi.split(",") if x.strip()] or list(URETICI)
     if sade:
-        secim = [x for x in secim if x not in SADE_DISI]
+        secim = [x for x in secim if x not in SADE_DISI or hafiza.planli_mi(profil, _kod(bilgi, x))]
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:
             print(f"  ! bilinmeyen: {anahtar}")
             continue
-        print(URETICI[anahtar](bilgi, _dosya(bilgi, anahtar, a.cikti)))
+        guvenli_uret(URETICI[anahtar], bilgi, _dosya(bilgi, anahtar, a.cikti))
 
 
 if __name__ == "__main__":

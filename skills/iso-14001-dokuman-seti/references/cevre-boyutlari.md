@@ -11,7 +11,7 @@
 - 7. Ekip, güncelleme tetikleyicileri ve kanıt
 - 8. Sık yapılan hatalar
 
-`ÇYS-LS-01` (`kayitlar_14001.py boyut`) ve `ÇYS-PR-03` bu dosyaya göre yazılır.
+`YS-ÇY-LS-01` (`kayitlar_14001.py boyut`) ve `YS-ÇY-PR-03` bu dosyaya göre yazılır.
 Mevcut yöntemi olan kuruluşta o yöntem korunur; yeni kurulumda `--yontem` K1'de sorulur.
 
 ---
@@ -37,14 +37,14 @@ aşamalar düşünülür. `Yaşam Döngüsü Aşaması` sütunu açılır listed
 
 | Aşama | Kuruluşun tipik etki aracı | Bağlandığı süreç |
 |---|---|---|
-| Hammadde temini | Satın alma şartnamesi, tedarikçi seçimi | ÇYS-PR-10 |
-| Tasarım ve geliştirme | Malzeme seçimi, ambalaj azaltma, enerji verimli tasarım | ÇYS-PR-07 (8.1 a) |
-| Üretim / hizmet sunumu | Doğrudan operasyonel kontrol | ÇYS-PR-07, talimatlar |
-| Depolama | Sızdırmaz alan, uyumluluk | ÇYS-PR-09 |
-| Taşıma / teslimat | Lojistik firması seçimi, rota, tehlikeli madde sevkiyatı | ÇYS-PR-10 |
-| Kullanım | Kullanım kılavuzu, müşteri bilgilendirme (8.1 d) | ÇYS-PR-07 |
-| Ömür sonu işlem | Geri alma, ambalaj atığı yükümlülüğü | ÇYS-PR-08 |
-| Nihai bertaraf | Bilgi sağlama, lisanslı bertaraf | ÇYS-PR-08 |
+| Hammadde temini | Satın alma şartnamesi, tedarikçi seçimi | YS-ÇY-PR-10 |
+| Tasarım ve geliştirme | Malzeme seçimi, ambalaj azaltma, enerji verimli tasarım | YS-ÇY-PR-07 (8.1 a) |
+| Üretim / hizmet sunumu | Doğrudan operasyonel kontrol | YS-ÇY-PR-07, talimatlar |
+| Depolama | Sızdırmaz alan, uyumluluk | YS-ÇY-PR-09 |
+| Taşıma / teslimat | Lojistik firması seçimi, rota, tehlikeli madde sevkiyatı | YS-ÇY-PR-10 |
+| Kullanım | Kullanım kılavuzu, müşteri bilgilendirme (8.1 d) | YS-ÇY-PR-07 |
+| Ömür sonu işlem | Geri alma, ambalaj atığı yükümlülüğü | YS-ÇY-PR-08 |
+| Nihai bertaraf | Bilgi sağlama, lisanslı bertaraf | YS-ÇY-PR-08 |
 
 Hizmet kuruluşlarında (yazılım, danışmanlık, lojistik) "ürün" hizmettir: veri merkezi
 enerjisi, servis araç filosu, sahada müşteri tesisinde üretilen atık gibi boyutlar
@@ -67,14 +67,14 @@ Ek A.6.1.2 a–h kategorileri `Boyut Kategorisi` açılır listesidir:
 | Alan kullanımı ve biyoçeşitlilik | Tesis genişlemesi, depolama sahası, ağaç kesimi | Habitat kaybı |
 
 `Etki Yönü` **Olumlu** olabilir (ör. geri kazanılan atık, güneş enerjisi santrali,
-ağaçlandırma) — olumlu önemli boyutlar fırsat olarak `ÇYS-LS-02`'ye taşınır.
+ağaçlandırma) — olumlu önemli boyutlar fırsat olarak `YS-ÇY-LS-02`'ye taşınır.
 
 ## 4. Yöntem seçimi: `puanlama` veya `filtre`
 
 ### `puanlama` (varsayılan)
 
 `Skor = Şiddet (1–5) × Olasılık / Sıklık (1–5) × Kapsam (1–3)` → 1–75; **eşik ≥ 24**.
-Skala tanımları `ÇYS-LS-01` "Yöntem" sayfasındadır. Ek kriter sütunları:
+Skala tanımları `YS-ÇY-LS-01` "Yöntem" sayfasındadır. Ek kriter sütunları:
 `Uygunluk Yükümlülüğü Var mı?`, `Yükümlülük Uygunluğu`, `İlgili Taraf Şikâyeti / Endişesi`.
 
 Uygun olduğu durum: çok satırlı (> 40 boyut) üretim tesisi, eğilim izlemek ve
@@ -90,8 +90,8 @@ Uygun olduğu durum: mikro/KOBİ hizmet kuruluşu, az sayıda (< 30) boyut, puan
 skalasının "sayı uydurma" algısı yaratacağı durumlar.
 
 Her iki yöntemde `Önemli mi?` sütunu **formüldür**; elle yazılmaz, değiştirilmez.
-Yöntem `ÇYS-PR-03`'te sayısal eşik ve skala tanımlarıyla birebir yazılır;
-`ÇYS-LS-01` ile prosedür arasında eşik farkı bloker sayılır (denetimde tutarsızlık).
+Yöntem `YS-ÇY-PR-03`'te sayısal eşik ve skala tanımlarıyla birebir yazılır;
+`YS-ÇY-LS-01` ile prosedür arasında eşik farkı bloker sayılır (denetimde tutarsızlık).
 
 ## 5. Önemlilik kuralları (iki yöntemde ortak)
 
@@ -113,10 +113,10 @@ Ek A.6.1.2'den türetilen kurallar, formüllere işlenmiştir:
 Her önemli boyut için tabloda şu sütunlar dolu olmalıdır — bağımsız denetçi bu
 zinciri izler:
 
-`Önemli boyut` → `İlgili Uygunluk Yükümlülüğü` (ÇYS-LS-04 satırı) → `Operasyonel
-Kontrol (Doküman Kodu)` (prosedür/talimat, 8.1) → `İzleme Parametresi` (ÇYS-PN-03 /
-ÇYS-LS-06 / ÇYS-LS-07, 9.1.1) → gerekiyorsa `Çevre Amacı No` (ÇYS-PN-02, 6.2) →
-acil durum ise senaryo (ÇYS-LS-09, 8.2) → yetkinlik/farkındalık (YS-FR-01, 7.2–7.3).
+`Önemli boyut` → `İlgili Uygunluk Yükümlülüğü` (YS-ÇY-LS-04 satırı) → `Operasyonel
+Kontrol (Doküman Kodu)` (prosedür/talimat, 8.1) → `İzleme Parametresi` (YS-ÇY-PN-03 /
+YS-ÇY-LS-06 / YS-ÇY-LS-07, 9.1.1) → gerekiyorsa `Çevre Amacı No` (YS-FR-06, 6.2) →
+acil durum ise senaryo (YS-ÇY-LS-09, 8.2) → yetkinlik/farkındalık (YS-FR-01, 7.2–7.3).
 
 Her önemli boyut için ayrı çevre amacı zorunlu değildir (Ek A.6.2); ancak amaç
 belirlemede yüksek öncelik verildiği YGG veya amaç kaydında görünür olmalıdır.

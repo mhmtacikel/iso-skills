@@ -25,8 +25,8 @@ KOK = Path(__file__).resolve().parent.parent
 # ----------------------------------------------------------------- brifing testleri
 def test_olc_kodlar_ve_basliklar(ornek_set):
     o = olc(ornek_set)
-    assert o["kodlar"] == ["BGYS-PL-01", "BGYS-PR-01"]
-    assert o["basliklar"]["BGYS-PL-01"][0].startswith("1.")
+    assert o["kodlar"] == ["YS-BG-PL-01", "YS-BG-PR-01"]
+    assert o["basliklar"]["YS-BG-PL-01"][0].startswith("1.")
     assert o["uretim_yapildi"] is True
 
 
@@ -57,12 +57,12 @@ def test_olc_sayfa_ve_ys_baslik_1(tmp_path: Path):
     doc.add_paragraph("1. Amaç", style="YS Baslik 1")
     doc.add_paragraph("Bu belge bilgi güvenliği ilkelerini tanımlar.")
     doc.add_paragraph("2. Kapsam", style="YS Baslik 1")
-    doc.save(str(tmp_path / "BGYS-PL-01 Bilgi Güvenliği Politikası.docx"))
+    doc.save(str(tmp_path / "YS-BG-PL-01 Bilgi Güvenliği Politikası.docx"))
 
     o = olc(str(tmp_path))
-    assert o["kodlar"] == ["BGYS-PL-01"]
-    assert o["basliklar"]["BGYS-PL-01"] == ["1. Amaç", "2. Kapsam"]
-    assert o["sayfa"]["BGYS-PL-01"] == [21.0, 29.7]
+    assert o["kodlar"] == ["YS-BG-PL-01"]
+    assert o["basliklar"]["YS-BG-PL-01"] == ["1. Amaç", "2. Kapsam"]
+    assert o["sayfa"]["YS-BG-PL-01"] == [21.0, 29.7]
     assert karsilastir([o])["sayfa_a4_orani"] == 1.0
 
 
@@ -72,7 +72,7 @@ def test_olc_turkce_yol_ve_bulgu_sayimi(tmp_path: Path):
     k = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Bilgi Güvenliği Politikası",
-        kod="BGYS-PL-01",
+        kod="YS-BG-PL-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         tarih="2026-12-05",
@@ -84,14 +84,14 @@ def test_olc_turkce_yol_ve_bulgu_sayimi(tmp_path: Path):
         k,
         [
             ("h1", "1. Amaç"),
-            ("p", "Bu politika sette bulunmayan BGYS-PR-99 dokümanına atıf verir."),
+            ("p", "Bu politika sette bulunmayan YS-BG-PR-99 dokümanına atıf verir."),
         ],
     )
     d.kaydet(str(hedef / k.dosya_adi()))
 
     o = olc(str(hedef))
     assert o["uretim_yapildi"] is True
-    assert o["kodlar"] == ["BGYS-PL-01"]
+    assert o["kodlar"] == ["YS-BG-PL-01"]
     assert o["bloker"] >= 1
     assert o["uyari"] == 0
 
@@ -102,7 +102,7 @@ def test_olc_json_bulgu_say_v3_semasi():
         "kodlu": 2,
         "yol_gosterici": 0,
         "bloker": {
-            "6 Kirik dokuman kodu atfi": ["a.docx: BGYS-PR-99 sette yok"],
+            "6 Kirik dokuman kodu atfi": ["a.docx: YS-BG-PR-99 sette yok"],
             "4 Olculemez ifade": ["a.docx: 'düzenli olarak'", "b.docx: 'zamanında'"],
         },
         "uyari": {
@@ -191,7 +191,7 @@ def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):
     cikti = tmp_path / "alt" / "olc.json"
     assert olc_mod.main([ornek_set, "--json", str(cikti)]) == 0
     veri = json.loads(cikti.read_text(encoding="utf-8"))
-    assert veri["kodlar"] == ["BGYS-PL-01", "BGYS-PR-01"]
+    assert veri["kodlar"] == ["YS-BG-PL-01", "YS-BG-PR-01"]
     assert veri["okunamayan"] == []
 
     assert olc_mod.main([str(tmp_path / "olmayan_klasor")]) == 1
@@ -200,29 +200,29 @@ def test_olc_cli_ve_hata(ornek_set, tmp_path: Path, capsys):
 
 
 def test_olc_okunamayan_docx(tmp_path: Path):
-    bozuk = tmp_path / "BGYS-PL-01 Bozuk.docx"
+    bozuk = tmp_path / "YS-BG-PL-01 Bozuk.docx"
     bozuk.write_bytes(b"bu gecerli bir zip veya docx degil")
 
     o = olc(str(tmp_path))
     assert o["uretim_yapildi"] is True
-    assert o["okunamayan"] == ["BGYS-PL-01 Bozuk.docx"]
-    assert "BGYS-PL-01" not in o["basliklar"]
+    assert o["okunamayan"] == ["YS-BG-PL-01 Bozuk.docx"]
+    assert "YS-BG-PL-01" not in o["basliklar"]
 
 
 # ----------------------------------------------------------- karsilastir ek testler
 def test_karsilastir_metrikler_ve_cli(tmp_path: Path):
     o1 = {
-        "kodlar": ["BGYS-PL-01", "BGYS-PR-01"],
-        "basliklar": {"BGYS-PL-01": ["1. Amaç"], "BGYS-PR-01": ["1. Amaç"]},
-        "sayfa": {"BGYS-PL-01": [21.0, 29.7], "BGYS-PR-01": [21.6, 27.9]},
+        "kodlar": ["YS-BG-PL-01", "YS-BG-PR-01"],
+        "basliklar": {"YS-BG-PL-01": ["1. Amaç"], "YS-BG-PR-01": ["1. Amaç"]},
+        "sayfa": {"YS-BG-PL-01": [21.0, 29.7], "YS-BG-PR-01": [21.6, 27.9]},
         "bloker": 1,
         "uyari": 0,
         "uretim_yapildi": True,
     }
     o2 = {
-        "kodlar": ["BGYS-PL-01", "BGYS-PR-01"],
-        "basliklar": {"BGYS-PL-01": ["1. Amaç"], "BGYS-PR-01": ["1. Farklı"]},
-        "sayfa": {"BGYS-PL-01": [29.7, 21.0], "BGYS-PR-01": [21.6, 27.9]},
+        "kodlar": ["YS-BG-PL-01", "YS-BG-PR-01"],
+        "basliklar": {"YS-BG-PL-01": ["1. Amaç"], "YS-BG-PR-01": ["1. Farklı"]},
+        "sayfa": {"YS-BG-PL-01": [29.7, 21.0], "YS-BG-PR-01": [21.6, 27.9]},
         "bloker": 3,
         "uyari": 0,
         "uretim_yapildi": False,
@@ -1042,14 +1042,14 @@ def test_kos_limit_bekle_asistan_ciktisiz_orijinal_istemi_tekrarlar(tmp_path: Pa
 
 
 def test_olc_uc_haneli_ve_alt_kodlu_dokumanlari_tanir(tmp_path: Path):
-    for ad in ("İSGYS-TL-201 CNC Talimati.docx", "YS-TL-01-01 Giris.docx"):
+    for ad in ("YS-İG-TL-201 CNC Talimati.docx", "YS-TL-01-01 Giris.docx"):
         doc = Document()
         doc.add_heading("1. Amaç ve Kapsam", level=1)
         doc.add_paragraph("Güvenli çalışma kuralları.")
         doc.save(str(tmp_path / ad))
 
     o = olc(tmp_path)
-    assert o["kodlar"] == ["YS-TL-01-01", "İSGYS-TL-201"]
+    assert o["kodlar"] == ["YS-TL-01-01", "YS-İG-TL-201"]
     assert o["bloker"] == 0
 
 
@@ -1066,7 +1066,7 @@ def test_olc_profil_varsa_taramaya_gecirir(tmp_path: Path):
     # 1) Dogrudan <kok>/00_HAFIZA/proje_profili.json varsa Bloker 16 ve Uyari 17 olculur
     kok1 = tmp_path / "proje1"
     _profil_kur(kok1)
-    ek1 = kok1 / "BGYS-EK-01 El Kitabi.docx"
+    ek1 = kok1 / "YS-BG-EK-01 El Kitabi.docx"
     d_eksik = Document()
     d_eksik.add_heading("1. Kapsam", level=1)
     d_eksik.add_paragraph("Genel metin; profil kapsamı ve rol terimi yok.")
@@ -1089,5 +1089,5 @@ def test_olc_profil_varsa_taramaya_gecirir(tmp_path: Path):
     kok2 = tmp_path / "proje2"
     _profil_kur(kok2 / "cikti")
     assert olc_mod._profil_bul(kok2) == kok2 / "cikti" / "00_HAFIZA" / "proje_profili.json"
-    d_eksik.save(str(kok2 / "cikti" / "BGYS-EK-01 El Kitabi.docx"))
+    d_eksik.save(str(kok2 / "cikti" / "YS-BG-EK-01 El Kitabi.docx"))
     assert olc(kok2)["bloker"] >= 1

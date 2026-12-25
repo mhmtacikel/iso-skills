@@ -2,7 +2,7 @@
 
 İSGYS'nin kalbi bu kayıttır: politikadaki taahhüt buradan önleme, önlemden talimata,
 talimattan eğitime ve denetim kontrol listesine akar. Denetçi sahada bir çalışanın
-yanında durup "bu işin risk değerlendirmesini göster" der; cevap `İSGYS-LS-01`'deki
+yanında durup "bu işin risk değerlendirmesini göster" der; cevap `YS-İG-LS-01`'deki
 bir satır olmalıdır.
 
 ## İçindekiler
@@ -65,7 +65,7 @@ L-matris varsayılan eşikleri (kuruluş farklıysa onunkini kullan):
 
 Risk değerlendirmesi 5.4 e-2'nin doğrudan konusudur. Kayıtta ekip listesi
 **unvanı ve görevi/rolüyle** tutulur (kişi adı şablonda yazılmaz; isim sütunu `[DOLDURULACAK]` kalır); içinde en az bir yönetici olmayan çalışan ve
-çalışan temsilcisi bulunur. Saha turu tarihleri ve katılan çalışanlar İSGYS-LS-11'e
+çalışan temsilcisi bulunur. Saha turu tarihleri ve katılan çalışanlar YS-İG-LS-11'e
 "e2 Tehlike/risk belirleme" satırı olarak işlenir — 5.4 kanıtı buradan çıkar.
 
 ---
@@ -111,7 +111,7 @@ değerlendirildi mi?"
 | İkame | Solvent bazlı temizleyici yerine su bazlı |
 | Mühendislik | Makine koruyucusu, kilitlemeli kapak, lokal havalandırma, ışık perdesi |
 | İdari | İş izni, LOTO, rotasyon, talimat, eğitim, işaretleme |
-| KKD | Son çare; KKD matrisi (İSGYS-LS-05) ile seçilir |
+| KKD | Son çare; KKD matrisi (YS-İG-LS-05) ile seçilir |
 
 ---
 

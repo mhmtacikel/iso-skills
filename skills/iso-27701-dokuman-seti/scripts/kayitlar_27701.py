@@ -31,7 +31,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import madde_matrisi  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 KONTROLLER = os.path.join(BURASI, "..", "assets", "kontroller_27701.json")
@@ -57,9 +60,18 @@ HUKUKI_SEBEP = [
     "m.5/2-d İlgili kişinin alenileştirmesi",
     "m.5/2-e Hakkın tesisi/kullanılması/korunması",
     "m.5/2-f Meşru menfaat",
-    "m.6/2 Açık rıza (özel nitelikli)",
-    "m.6/3 Kanunda öngörülen hâller (özel nitelikli)",
+    "m.6/3-a Açık rıza (özel nitelikli)",
+    "m.6/3-b Kanunlarda açıkça öngörülme (özel nitelikli)",
+    "m.6/3-c Fiili imkânsızlık / hayat veya beden bütünlüğünün korunması (özel nitelikli)",
+    "m.6/3-ç Alenileştirme iradesine uygun işleme (özel nitelikli)",
+    "m.6/3-d Hakkın tesisi/kullanılması/korunması (özel nitelikli)",
+    "m.6/3-e Sır saklama yükümlüsünce sağlık amaçlı işleme (özel nitelikli)",
+    "m.6/3-f İstihdam / İSG / sosyal güvenlik yükümlülüğü (özel nitelikli)",
+    "m.6/3-g Vakıf / dernek ve benzeri kuruluşun üyeleri (özel nitelikli)",
 ]
+
+
+EK_DISI_NOT = "Ek A dışından seçilen önlem listenin sonuna Diğer-1, Diğer-2 numarasıyla eklenir."
 
 
 def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
@@ -71,7 +83,8 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
                    durum=bilgi.get("durum", "Taslak"),
-                   kapsam=bilgi.get("kapsam", ""))
+                   kapsam=bilgi.get("kapsam", ""),
+                   **kayit_ek(bilgi))
 
 
 def _kontroller() -> dict:
@@ -88,12 +101,13 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
     'rol gereği uygulanabilir değil' gerekcesi yazilir. Denetci tam listeyi
     gormek ister.
     """
-    uygulanmayan = uygulanmayan or {}
+    uygulanmayan = {**madde_matrisi.haricler(bilgi.get("profil"), "iso-27701"), **(uygulanmayan or {})}
     gerekce = gerekce or {}
     sorumlu = sorumlu or {}
     surum = bilgi.get("surum", "2025")
     rol = bilgi.get("rol", "her-ikisi")
     k27 = _kontroller()
+    proje = madde_matrisi.bildirge_bilgisi(bilgi, "iso-27701")
 
     satirlar = []
     gruplar = [("controller", "Veri sorumlusu", rol in ("sorumlu", "her-ikisi")),
@@ -117,15 +131,19 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
                 g = gerekce[no]
             else:
                 g = "[DOLDURULACAK: ilgili işleme faaliyeti no ve/veya mevzuat dayanağı]"
+            kayit = proje.get(no, {})
             satirlar.append([
                 no, grup_adi, c["baslik"], "H" if haric else "E", g,
-                "", "" if haric else "Planlandı",
-                "" if haric else c["dokuman"], sorumlu.get(no, ""),
-                "" if haric else c["kanit"], haric or "", bilgi.get("tarih", ""),
+                "", "" if haric else kayit.get("durum", "Planlandı"),
+                "" if haric else kayit.get("dokuman", "" if proje else c["dokuman"]),
+                sorumlu.get(no) or kayit.get("sorumlu", ""),
+                "" if haric else kayit.get("kanit") or kayit.get("beklenen") or c["kanit"], haric or "", bilgi.get("tarih", ""),
             ])
 
+    satirlar += [[x["madde"], "Ek A dışından", x["ad"], "E", x["gerekce"], "", x["durum"], x["dokuman"], x["sorumlu"], x["kanit"], "",
+                  bilgi.get("tarih", "")] for x in madde_matrisi.bildirge_ekleri(bilgi, "iso-27701")]
     k = _kayit(bilgi, f"Uygulanabilirlik Bildirgesi (SoA) — {surum}",
-               bilgi.get("kod_soa", "KVYS-LS-11"))
+               bilgi.get("kod_soa", "YS-KV-LS-11"))
     k.bilgi_sayfasi(
         aciklama=(f"ISO/IEC 27701:{surum} kapsamındaki Uygulanabilirlik Bildirgesi. "
                   f"Kuruluşun rolü: {rol}. Kontrollerin tamamı listelenmiştir; "
@@ -134,9 +152,9 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
                   + (" 2019 sürümünde bu bildirge, BGYS Uygulanabilirlik "
                      "Bildirgesi'nin eki veya genişletilmiş hâlidir."
                      if surum == "2019" else "")),
-        kullanim_notu=("Risk değerlendirmesi ve işleme envanteri her güncellendiğinde "
-                       "gözden geçirilir. Kontrol numaralandırması sürüme özgüdür — "
-                       "2019 ve 2025 numaraları KARIŞTIRILMAMALIDIR."))
+        kullanim_notu=("Risk değerlendirmesi veya işleme envanteri değiştiğinde gözden geçirilir. 2019 ve 2025 "
+                       "sürümlerinin kontrol numaraları farklıdır; dosyada yalnız seçilen sürümün numaraları "
+                       "kullanılır."))
     k.sayfa("SoA",
             ["Kontrol No", "Kontrol Grubu", "Kontrol Başlığı", "Uygulanabilir (E/H)",
              "Dahil Etme Gerekçesi", "İlgili İşleme Faaliyeti No", "Uygulama Durumu",
@@ -150,36 +168,38 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
             durum_sutunu="Uygulama Durumu",
             notlar={"Hariç Tutma Gerekçesi":
                     "Boş bırakılamaz. Rol gereği uygulanmayanlar da gerekçelendirilir.",
+                    "Kontrol No": EK_DISI_NOT,
                     "İlgili İşleme Faaliyeti No":
-                    "KVYS-LS-01 envanterindeki faaliyet numarası — zincirin kanıtı."})
+                    "Faaliyetin YS-KV-LS-01 envanterindeki numarası."})
     k.ozet_sayfasi("Özet", "SoA", "Uygulama Durumu",
                    ["Planlandı", "Uygulanıyor", "Uygulandı", "Kısmen", "Uygulanmıyor"])
     return k.kaydet(cikti)
 
 
 # ----------------------------------------------------------------- envanter
-def envanter(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Kişisel Veri İşleme Envanteri", bilgi.get("kod_env", "KVYS-LS-01"))
+def envanter(bilgi: dict, cikti: str, satirlar: list[dict] | None = None) -> str:
+    """satirlar: {baslik: deger} sozlukleri."""
+    k = _kayit(bilgi, "Kişisel Veri İşleme Envanteri", bilgi.get("kod_env", "YS-KV-LS-01"))
     k.bilgi_sayfasi(
-        aciklama=("KVYS'nin merkez kaydı ve zincirin başı. Alan yapısı VERBİS "
-                  "bildirimiyle hizalıdır; envanter ile VERBİS kaydı arasındaki "
-                  "çelişki hem 27701 hem KVKK açısından bulgu üretir."),
-        kullanim_notu=("'Kuruluşun Rolü' her faaliyet için TEKİLDİR — 'her ikisi' "
-                       "yazılmaz, faaliyet bazında netleşir. 'Hukuki Sebep' boş "
-                       "bırakılamaz. Yılda en az bir kez ve yeni işleme faaliyeti "
+        aciklama=("Kuruluşun hangi kişisel veriyi, ne amaçla ve hangi hukuki sebeple işlediğini gösteren liste. "
+                  "Aydınlatma, saklama, aktarım ve risk kayıtları buradaki numaraya bağlanır. Alanlar VERBİS "
+                  "bildirimiyle aynı sıradadır; envanter VERBİS kaydıyla aynı bilgiyi verir."),
+        kullanim_notu=("Koyu başlıklı sütunlar her faaliyette doldurulur, açık başlıklı sütunlar yalnız o durum "
+                       "varsa. 'Kuruluşun Rolü' sütununda her faaliyet için tek rol seçilir. Tek faaliyetin bütün "
+                       "alanları Faaliyet Kartı sayfasından basılır. Yılda en az bir kez ve yeni işleme faaliyeti "
                        "başladığında güncellenir."))
-    k.sayfa("İşleme Envanteri",
-            ["Faaliyet No", "Faaliyet Adı", "Süreç Sahibi Birim", "Kuruluşun Rolü",
-             "İlgili Kişi Grubu", "Veri Kategorileri", "Özel Nitelikli Var mı",
-             "İşleme Amacı", "Hukuki Sebep", "Meşru Menfaat Testi No",
-             "Toplama Yöntemi", "Aktarılan Taraflar (yurt içi)",
-             "Yurt Dışına Aktarım", "Aktarım No", "Saklama Süresi",
-             "Sürenin Başlangıcı", "Saklama Dayanağı", "İmha Yöntemi",
-             "Teknik Tedbirler", "İdari Tedbirler", "Aydınlatma Metni Ref.",
-             "Rıza Gerekiyor mu", "DPIA Gerekli mi", "DPIA No",
-             "Sistem / Ortam", "Kayıt Sayısı (yaklaşık)", "Son Güncelleme", "Durum"],
-            [], genislikler=[11, 36, 20, 18, 24, 30, 17, 44, 34, 17, 26, 30, 17, 13,
-                             16, 24, 34, 24, 34, 30, 22, 15, 15, 12, 26, 17, 15, 12],
+    sutunlar = [("İF No", 9), ("Faaliyet Adı", 26), ("Süreç No", 9), ("Süreç Sahibi Birim", 17), ("Kuruluşun Rolü", 13),
+                ("İlgili Kişi Grubu", 18), ("Veri Kategorileri", 22), ("Özel Nitelikli Var mı", 11), ("İşleme Amacı", 28),
+                ("Hukuki Sebep", 24), ("Alıcı Grubu", 19), ("Yurt Dışına Aktarım", 10), ("Saklama Süresi", 12),
+                ("VG No", 12), ("ED No", 9),
+                ("Uyarı", 34), ("Adına İşlenen Veri Sorumlusu", 24), ("Müşteri Talimatı Ref.", 20), ("Alt İşleyenler", 28), ("Meşru Menfaat Testi No", 14), ("Toplama Yöntemi", 26),
+                ("Aktarılan Taraflar (yurt içi)", 30), ("Aktarım No", 13), ("Sürenin Başlangıcı", 24),
+                ("Saklama Dayanağı", 34), ("İmha Yöntemi", 24), ("Teknik Tedbirler", 34), ("İdari Tedbirler", 30),
+                ("Aydınlatma Metni Ref.", 22), ("Rıza Gerekiyor mu", 15), ("DPIA Gerekli mi", 15),
+                ("Kayıt Sayısı (yaklaşık)", 17), ("Risk Görülmedi Gerekçesi", 32), ("Son Güncelleme", 13), ("Durum", 12)]
+    bas = [b for b, _ in sutunlar]
+    k.sayfa("İşleme Envanteri", bas, [[s.get(b, "") for b in bas] for s in satirlar or []],
+            genislikler=[g for _, g in sutunlar],
             listeler={"Kuruluşun Rolü": ["Veri sorumlusu", "Veri işleyen",
                                           "Ortak veri sorumlusu"],
                       "Özel Nitelikli Var mı": ["Yok", "Var"],
@@ -187,147 +207,203 @@ def envanter(bilgi: dict, cikti: str) -> str:
                       "Yurt Dışına Aktarım": ["Yok", "Var"],
                       "Rıza Gerekiyor mu": ["Hayır", "Evet", "Kısmen"],
                       "DPIA Gerekli mi": ["Hayır", "Evet", "Değerlendirilmedi"],
-                      "Durum": ["Aktif", "Planlanan", "Sonlandırıldı"]},
+                      "Durum": ["Aktif", "Pilot", "Planlanan", "Sonlandırıldı"]},
+            formuller={"Uyarı": ys_risk.uyari_formulu("İF No", [
+                ('AND([Kuruluşun Rolü]{r}="Veri işleyen",[Müşteri Talimatı Ref.]{r}="")', "Müşterinin talimatı veya sözleşmesi yazılmamış."),
+                ('AND([Kuruluşun Rolü]{r}="Veri işleyen",[Alt İşleyenler]{r}="")', "Alt işleyen yazılmamış; yoksa Yok yazılır."),
+                ('AND([Yurt Dışına Aktarım]{r}="Var",OR([Alıcı Grubu]{r}="",[Alıcı Grubu]{r}="Yok"))',
+                 "Yurt dışına aktarım var, alıcı yazılmamış."),
+                ('AND([DPIA Gerekli mi]{r}="Evet",[ED No]{r}="")', "ED No yazılmamış.")])},
             durum_sutunu="Durum", bos_satir=60,
-            notlar={"Kuruluşun Rolü": "Faaliyet bazında TEKİL. Kuruluş genelinde iki "
-                                       "rolde olabilir ama tek faaliyette bir roldedir.",
-                    "Hukuki Sebep": "Açık rıza SON çare. Sözleşme ifası veya kanuni "
-                                     "yükümlülük varken rıza almak rızayı geçersiz kılar.",
+            notlar={"Müşteri Talimatı Ref.": "Rol Veri işleyen ise verinin hangi sözleşme veya talimatla işlendiği.",
+                    "Alt İşleyenler": "Müşteri adına işlenen veriyi gören hizmet sağlayıcılar. Örnek: bulut barındırma firması. "
+                                      "Müşteriye bildirilen listeyle aynı olur.",
+                    "Süreç No": "Süreç listesindeki numara.",
+                    "Özel Nitelikli Var mı": "Sağlık, sendika, din, biyometri ve benzeri. Kişi bunu serbest metin alanına kendisi "
+                                             "yazabiliyorsa da Var seçilir.",
+                    "Teknik Tedbirler": "Bugün çalışan önlem. Planlanan önlem risk formuna yazılır.",
+                    "İdari Tedbirler": "Bugün uygulanan kural. Planlanan kural risk formuna yazılır.",
+                    "Kuruluşun Rolü": "Bu faaliyetteki rol. Kuruluş başka bir faaliyette farklı rolde olabilir; tek "
+                                      "faaliyette bir rolü vardır. Var olan işe yeni araç eklemek yeni İF açmaz, satır güncellenir.",
+                    "Adına İşlenen Veri Sorumlusu": "Rol Veri işleyen ise hangi müşteri veya müşteri grubu adına işlendiği.",
+                    "Alıcı Grubu": "VERBİS'teki alıcı grubu. Veriyi bizim için saklayan bulut ve e-posta hizmeti de alıcıdır. Alıcının adı Aktarılan Taraflar sütununa yazılır.",
+                    "VG No": "Verinin durduğu varlık grubu (YS-BG-LS-01). 27001 kapsamda değilse sistem veya ortam adı yazılır.",
+                    "ED No": "Gizlilik etki değerlendirmesi yapıldıysa numarası: ED-KV-01 (YS-KV-FR-03).",
+                    "Risk Görülmedi Gerekçesi": "Faaliyete bağlı risk yoksa nedeni yazılır; ikisi birden boş kalmaz.",
+                    "Hukuki Sebep": "İş neden yapılıyor? Sebep hukuk desteğiyle seçilir. Açık rıza, başka bir hukuki sebep yoksa seçilir. Örnek: ücret bordrosu kanuni "
+                                    "yükümlülüktür, rıza istenmez.",
                     "Meşru Menfaat Testi No": "m.5/2-f seçildiyse yazılı dengeleme testi zorunlu.",
-                    "Saklama Dayanağı": "Mevzuat maddesi / zamanaşımı / sözleşme. "
-                                         "'10 yıl' tek başına savunulamaz.",
+                    "Aktarım No": "Yurt dışına aktarım kaydının numarası: AK-01. Hangi ülkeye, kime ve hangi güvenceyle gittiği o kayıttadır.",
+                    "Toplama Yöntemi": "Verinin geldiği yol. Örnek: web formu, müşterinin gönderdiği liste.",
+                    "İmha Yöntemi": "Süre dolunca ne yapılıyor? Örnek: sistemden otomatik silme, kâğıdın imha makinesinden geçirilmesi.",
+                    "Aydınlatma Metni Ref.": "Kişiye verilen aydınlatma metninin numarası veya adı.",
+                    "Saklama Dayanağı": "Sürenin dayandığı kanun maddesi, zamanaşımı veya sözleşme hükmü. Yalnız '10 "
+                                        "yıl' yazmak yetmez.",
                     "Sürenin Başlangıcı": "Tetikleyici olay: sözleşme sonu, son işlem, "
                                            "hesap dönemi kapanışı..."})
+    ys_risk.kosullu_basliklar(k, "İşleme Envanteri", [
+        "ED No", "Adına İşlenen Veri Sorumlusu", "Müşteri Talimatı Ref.", "Alt İşleyenler", "Meşru Menfaat Testi No", "Aktarılan Taraflar (yurt içi)", "Aktarım No",
+        "Kayıt Sayısı (yaklaşık)", "Risk Görülmedi Gerekçesi"])
+    ys_risk.sutun_bicimi(k, "İşleme Envanteri", ["Son Güncelleme"])
+    k.baski_alani("İşleme Envanteri", "ED No")
+    ys_risk.risk_karti(k, "İşleme Envanteri", ["Son Güncelleme"], ad="Faaliyet Kartı")
     k.ozet_sayfasi("Özet — Rol", "İşleme Envanteri", "Kuruluşun Rolü",
                    ["Veri sorumlusu", "Veri işleyen", "Ortak veri sorumlusu"])
     return k.kaydet(cikti)
 
 
 # --------------------------------------------------------------------- risk
-def risk(bilgi: dict, cikti: str) -> str:
-    """27701'e ozgu: KURULUSA etki ve ILGILI KISIYE etki AYRI degerlendirilir."""
-    k = _kayit(bilgi, "Kişisel Veri Risk Envanteri", bilgi.get("kod_risk", "KVYS-FR-05"))
+def risk(bilgi: dict, cikti: str, satirlar: list[dict] | None = None) -> str:
+    """27701'e ozgu: KURULUSA etki ve KISIYE etki AYRI puanlanir, toplanmaz."""
+    k = _kayit(bilgi, "Kişisel Veri Risk Envanteri", bilgi.get("kod_risk", "YS-KV-FR-05"))
     k.bilgi_sayfasi(
-        aciklama=("Risk değerlendirmesi iki boyutludur: riskin KURULUŞA etkisi ve "
-                  "riskin İLGİLİ KİŞİYE etkisi. İkisi farklı sorulardır ve farklı "
-                  "önlemler doğurur; tek skorda birleştirilemez."),
-        kullanim_notu=("İlgili kişi etkisi yüksek olan riskler, kuruluş etkisi düşük "
-                       "olsa bile önceliklidir — 27701'in ayırt edici beklentisi budur."))
-    k.sayfa("Risk Envanteri",
-            ["Risk No", "İlgili Faaliyet No", "Risk Kategorisi", "Risk Tanımı",
-             "Tehdit", "Açıklık", "Mevcut Kontroller",
-             "Olasılık (1-5)",
-             "Kuruluşa Etki (1-5)", "Kuruluş Risk Skoru",
-             "İlgili Kişiye Etki (1-5)", "İlgili Kişi Risk Skoru",
-             "Kırılgan Grup mu", "Genel Risk Seviyesi", "Risk Sahibi",
-             "İşleme Seçeneği", "Planlanan Kontroller", "Sorumlu", "Termin",
-             "Artık Risk", "Risk Sahibi Onayı", "Değerlendirme Tarihi",
-             "Sonraki Gözden Geçirme", "Durum"],
-            [], genislikler=[9, 15, 22, 44, 30, 30, 30, 12, 14, 15, 16, 16, 14, 16,
-                             18, 14, 34, 16, 12, 11, 16, 15, 16, 11],
-            listeler={"Risk Kategorisi": ["Yetkisiz erişim/ifşa", "Aşırı veri toplama",
-                                           "Amaç dışı kullanım", "Saklama süresi aşımı",
-                                           "Hatalı/güncel olmayan veri", "Hukuki sebep eksikliği",
-                                           "Aktarım riski", "Veri kaybı",
-                                           "İlgili kişi hakkının kullanılamaması",
-                                           "Otomatik karar/profilleme", "Tedarikçi riski"],
-                      "Olasılık (1-5)": [1, 2, 3, 4, 5],
-                      "Kuruluşa Etki (1-5)": [1, 2, 3, 4, 5],
-                      "İlgili Kişiye Etki (1-5)": [1, 2, 3, 4, 5],
-                      "Kırılgan Grup mu": ["Hayır", "Evet"],
-                      "İşleme Seçeneği": ["Azalt", "Kabul et", "Aktar", "Kaçın"],
-                      "Risk Sahibi Onayı": ["Onaylandı", "Beklemede"],
-                      "Durum": ["Açık", "Devam", "Kapalı"]},
-            formuller={
-                "Kuruluş Risk Skoru":
-                    '=IF(AND([Olasılık (1-5)]{r}<>"",[Kuruluşa Etki (1-5)]{r}<>""),'
-                    '[Olasılık (1-5)]{r}*[Kuruluşa Etki (1-5)]{r},"")',
-                "İlgili Kişi Risk Skoru":
-                    '=IF(AND([Olasılık (1-5)]{r}<>"",[İlgili Kişiye Etki (1-5)]{r}<>""),'
-                    '[Olasılık (1-5)]{r}*[İlgili Kişiye Etki (1-5)]{r},"")',
-                "Genel Risk Seviyesi":
-                    '=IF([Kuruluş Risk Skoru]{r}="","",'
-                    'IF(OR(MAX([Kuruluş Risk Skoru]{r},[İlgili Kişi Risk Skoru]{r})>=15,'
-                    'AND([Kırılgan Grup mu]{r}="Evet",[İlgili Kişi Risk Skoru]{r}>=8)),'
-                    '"Yüksek",IF(MAX([Kuruluş Risk Skoru]{r},'
-                    '[İlgili Kişi Risk Skoru]{r})>=8,"Orta","Düşük")))',
-            },
-            isi_haritasi=["Kuruluş Risk Skoru", "İlgili Kişi Risk Skoru"],
-            durum_sutunu="Durum", bos_satir=50,
-            notlar={"İlgili Kişiye Etki (1-5)": "Mahremiyet ihlali, ayrımcılık, maddi kayıp, "
-                                                 "itibar zedelenmesi, veri üzerinde kontrol kaybı.",
-                    "Genel Risk Seviyesi": "Otomatik: iki skorun yükseği; kırılgan grup önceliği yükseltir.",
-                    "Kırılgan Grup mu": "Çocuk, hasta, engelli, çalışan (bağımlılık ilişkisi), sığınmacı vb."})
-    k.ozet_sayfasi("Özet", "Risk Envanteri", "Genel Risk Seviyesi",
-                   ["Yüksek", "Orta", "Düşük"])
+        aciklama=("Her riskin iki etkisi ayrı puanlanır: kuruluşa etkisi ve kişiye etkisi. Seviyeyi yüksek olan "
+                  "belirler."),
+        kullanim_notu=("Kişiye etkisi yüksek olan risk, kuruluşa etkisi düşük olsa bile öne alınır. Kırılgan grup "
+                       "seviyeyi bir basamak yükseltir. Puanlardan biri boşsa seviye EKSİK görünür. Ortak kurallar "
+                       "YS-PR-01'de, etki ölçütleri kişisel veri risk değerlendirme yöntemindedir."))
+    kirilgan = '[Kırılgan Grup]{r}="Evet"'
+    ys_risk.risk_sayfasi(
+        k, "Risk Envanteri", {"Kuruluşa Etki": ys_risk.ETKI_KURULUS, "Kişiye Etki": ys_risk.ETKI_KISI},
+        satirlar=satirlar or [], kontrol="Planlanan Kontroller (Ek A)", orta=[("Kırılgan Grup", 10, ys_risk.EVET_HAYIR)],
+        sag=[("Risk Kategorisi", 22, ["Yetkisiz erişim/ifşa", "Aşırı veri toplama", "Amaç dışı kullanım",
+                                      "Saklama süresi aşımı", "Hatalı/güncel olmayan veri", "Hukuki sebep eksikliği",
+                                      "Aktarım riski", "Veri kaybı", "İlgili kişi hakkının kullanılamaması",
+                                      "Otomatik karar/profilleme", "Tedarikçi riski"]),
+             ("ED No", 9, None), *ys_risk.OZEL_SUTUNLAR],
+        yukselt=kirilgan, nedenler=[(kirilgan, "Kırılgan grup. ")],
+        uyarilar=ys_risk.ozel_uyarilar(),
+        notlar={**ys_risk.OZEL_NOTLAR, "Kaynak No": "İşleme envanterindeki İF numarası.",
+                "Planlanan Kontroller (Ek A)": "Önlem ve Ek A numarası. A.1 veri sorumlusunun, A.2 veri işleyenin, A.3 ikisinin "
+                                               "kontrolleridir. Ek A'da olmayan önleme Diğer yazılır.",
+                "Kişiye Etki": "Mahremiyet ihlali, ayrımcılık, maddi kayıp, "
+                               "itibar zedelenmesi, veri üzerinde kontrol kaybı.",
+                "ED No": "Risk bir etki değerlendirmesinden geldiyse numarası: ED-KV-01 (YS-KV-FR-03)."})
     return k.kaydet(cikti)
 
 
 # --------------------------------------------------------------------- DPIA
-def dpia(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Gizlilik Etki Değerlendirmesi (DPIA) Kayıtları",
-               bilgi.get("kod_dpia", "KVYS-FR-03"))
+ON_SUTUNLAR = [
+    ("İF No", 9), ("Faaliyet Adı", 30), ("Değerlendirme Nedeni", 20), ("Karşılanan Kriterler", 15), ("Sonuç", 15),
+    ("Gerekçe", 50), ("ED No", 12), ("Değerlendiren", 20), ("Değerlendirme Tarihi", 14), ("Uyarı", 40)]
+KISI_ETKI_SUTUNLARI = [
+    ("ED No", 11), ("Etkilenen Taraf", 20), ("Potansiyel Olumsuz Etki", 38), ("Nasıl Ortaya Çıkar", 38), ("Kırılgan Grup mu", 10),
+    ("Şiddet (1-5)", 9), ("Olasılık (1-5)", 9), ("Öncelik", 10), ("Azaltıcı Önlem", 36), ("Kalan Şiddet", 9),
+    ("Kalan Olasılık", 9), ("Kalan Öncelik", 10), ("Risk No", 12),
+    ("Uyarı", 36), ("Öncelik Gerekçesi", 32), *((b, g) for b, g, _ in ys_risk.OZEL_SUTUNLAR), ("Durum", 10)]
+DEG_SUTUNLARI = [
+    ("ED No", 11), ("İF No", 8), ("Faaliyet Adı", 20), ("İşleme Amacı", 26), ("Gereklilik", 32), ("Ölçülülük", 32),
+    ("Daha Az Veri Seçeneği", 30), ("Etkilenen İlgili Kişi Grubu", 18), ("Kalan En Yüksek Seviye", 11), ("Sonuç", 18),
+    ("Onaylayan", 14), ("Onay Tarihi", 11), ("Sonraki Gözden Geçirme", 12),
+    ("Uyarı", 40), ("İşlemenin Tanımı", 40), ("İşlenen Veri Tipleri", 28), ("Tahmini Kişi Sayısı", 14),
+    ("İlgili Kişilerin Görüşü", 30), ("Diğer Görüşler", 28), ("Kurul Görüşü Gerekli mi", 14), ("İlgili ED No", 13),
+    ("Yenileme Nedeni", 20), ("Değerlendiren", 18), ("Değerlendirme Tarihi", 14), ("Kaydın Saklama Süresi", 14), ("Durum", 14)]
+
+
+def dpia(bilgi: dict, cikti: str, satirlar: list[dict] | None = None, etkiler: list[dict] | None = None,
+         on: list[dict] | None = None, esikler: dict[int, tuple[str, str, str]] | None = None) -> str:
+    """satirlar: Değerlendirme, etkiler: Kişiye Etkiler, on: Ön Değerlendirme satirlari ({baslik: deger}).
+
+    esikler: {kriter sirasi: (uygulanir mi, esik/tanim, not)}; verilmeyen kriter bos kalir.
+    """
+    k = _kayit(bilgi, "Gizlilik Etki Değerlendirmesi (DPIA) Kayıtları", bilgi.get("kod_dpia", "YS-KV-FR-03"))
     esik = ["Özel nitelikli kişisel veri işleniyor (KVKK m.6)",
             "Otomatik karar verme veya profilleme var",
             "Sistematik izleme (kamera, konum, aktivite izleme)",
             "Çocuklara ait veri işleniyor",
-            "Büyük ölçekli işleme (eşik: [DOLDURULACAK])",
+            "Büyük ölçekli işleme",
             "Yeni teknoloji kullanımı (biyometrik, YZ tabanlı analiz)",
             "Yeterlilik kararı bulunmayan ülkeye aktarım",
             "İki veya daha fazla veri setinin eşleştirilmesi"]
     k.bilgi_sayfasi(
-        aciklama="Gizlilik etki değerlendirmesi kayıtları (2019: 7.2.5 / 2025: A.1.2.6).",
-        kullanim_notu=("Eşik kriterlerinden en az biri karşılanıyorsa DPIA zorunludur "
-                       "ve işleme BAŞLAMADAN ÖNCE tamamlanır. Kriter karşılanmıyorsa "
-                       "gerekçe envantere yazılır — boş bırakılmaz."))
-    k.sayfa("Eşik Kriterleri",
-            ["Sıra", "Kriter", "Bu kuruluşta uygulanır mı", "Eşik/Tanım", "Not"],
-            [[i + 1, e, "", "", ""] for i, e in enumerate(esik)],
-            genislikler=[7, 56, 22, 30, 40],
-            listeler={"Bu kuruluşta uygulanır mı": ["Evet", "Hayır"]},
-            notlar={"Eşik/Tanım": "'Büyük ölçekli' gibi ifadeler sayısallaştırılmalı."})
-    k.sayfa("DPIA Kayıtları",
-            ["DPIA No", "İlgili Faaliyet No", "Faaliyet Adı", "Tetikleyen Kriter",
-             "Değerlendirme Tarihi", "Değerlendiren", "İşlemenin Tanımı",
-             "Gereklilik ve Ölçülülük Değerlendirmesi", "Etkilenen İlgili Kişi Grubu",
-             "Tahmini Kişi Sayısı", "Tespit Edilen Riskler (Risk No)",
-             "En Yüksek İlgili Kişi Etkisi", "Azaltıcı Önlemler", "Kalan Risk",
-             "İlgili Kişi Görüşü Alındı mı", "Sonuç",
-             "Kurul Görüşü Gerekli mi", "Onaylayan", "Onay Tarihi",
-             "Sonraki Gözden Geçirme", "Durum"],
-            [], genislikler=[11, 15, 30, 30, 16, 18, 44, 44, 26, 15, 22, 18, 44, 26,
-                             20, 20, 20, 18, 14, 17, 12],
-            listeler={"İlgili Kişi Görüşü Alındı mı": ["Evet", "Hayır", "Uygulanabilir değil"],
-                      "Sonuç": ["Kabul edilebilir", "Ek önlemle kabul edilebilir",
-                                 "Kabul edilemez — işleme yapılmayacak"],
-                      "Kurul Görüşü Gerekli mi": ["Hayır", "Evet", "Değerlendirilecek"],
+        aciklama="Kişisel veri işlemenin gerekli ve ölçülü olup olmadığını, kişiye ne zarar verebileceğini gösteren kayıt "
+                 "(2019: 7.2.5 / 2025: A.1.2.6).",
+        kullanim_notu="1) Yeni veya değişen her işleme faaliyeti Ön Değerlendirme sayfasına yazılır. 2) Eşik kriterlerinden biri "
+                      "karşılanıyorsa Değerlendirme sayfasında ED-KV numarası açılır ve iş başlamadan bitirilir. 3) Her zarar "
+                      "Kişiye Etkiler sayfasında ayrı satırdır. Faaliyette yapay zekâ da varsa YZ etki değerlendirmesi ayrıca yapılır; "
+                      "iki kayıt İlgili ED No ile bağlanır.")
+    k.sayfa("Eşik Kriterleri", ["Sıra", "Kriter", "Kriter Kullanılıyor mu", "Eşik/Tanım", "Not"],
+            [[i, e, *(esikler or {}).get(i, ("", "[DOLDURULACAK: kişi veya kayıt sayısı]" if i == 5 else "", ""))]
+             for i, e in enumerate(esik, start=1)], genislikler=[7, 56, 22, 30, 40],
+            listeler={"Kriter Kullanılıyor mu": ["Evet", "Hayır"]},
+            notlar={"Eşik/Tanım": "'Büyük ölçekli' gibi ifadeler sayıyla yazılır. Örnek: 10.000'den fazla kişi."})
+    yenileme = ["Yeni faaliyet", "Amaç değişti", "Veri değişti", "Teknoloji değişti", "Aktarım değişti", "Olay sonrası",
+                "Periyodik gözden geçirme"]
+    bas = [b for b, _ in ON_SUTUNLAR]
+    s, kriter = "[Sonuç]{r}", "[Karşılanan Kriterler]{r}"
+    k.sayfa("Ön Değerlendirme", bas, [[x.get(b, "") for b in bas] for x in on or []], genislikler=[g for _, g in ON_SUTUNLAR],
+            listeler={"Değerlendirme Nedeni": yenileme, "Sonuç": ["Gerekli", "Gerekli değil"]}, bos_satir=60,
+            formuller={"Uyarı": ys_risk.uyari_formulu("İF No", [
+                (f'{s}=""', "Sonuç yazılmamış."),
+                (f'AND({s}="Gerekli",[ED No]{{r}}="")', "ED No yazılmamış."),
+                (f'AND({s}="Gerekli değil",[Gerekçe]{{r}}="")', "Gerekçe yazılmamış."),
+                (f'AND({s}="Gerekli değil",{kriter}<>"")', "Eşik kriteri karşılanıyor, değerlendirme gerekir.")])},
+            notlar={"Karşılanan Kriterler": "Eşik Kriterleri sayfasındaki sıra numaraları. Örnek: 2, 6. Hiçbiri yoksa boş bırakılır. "
+                                             "Emin olunmayan kriter yazılır; yönetim sistemi sorumlusu kontrol eder.",
+                    "Gerekçe": "Değerlendirme gerekmiyorsa nedeni tek cümleyle yazılır."})
+    ys_risk.sutun_bicimi(k, "Ön Değerlendirme", ["Değerlendirme Tarihi"])
+    k.baski_alani("Ön Değerlendirme", "Değerlendirme Tarihi")
+
+    etki_bas = [b for b, _ in KISI_ETKI_SUTUNLARI]
+    bas = [b for b, _ in DEG_SUTUNLARI]
+    k.sayfa("Değerlendirme", bas, [[x.get(b, "") for b in bas] for x in satirlar or []], genislikler=[g for _, g in DEG_SUTUNLARI],
+            listeler={"Sonuç": ["Kabul edilebilir", "Ek önlemle kabul edilebilir", "Kabul edilemez — işleme yapılmayacak"],
+                      "Kurul Görüşü Gerekli mi": ["Hayır", "Evet", "Değerlendirilecek"], "Yenileme Nedeni": yenileme,
                       "Durum": ["Taslak", "Tamamlandı", "Gözden geçirilecek"]},
+            formuller={"Kalan En Yüksek Seviye": ys_risk.en_yuksek_formulu("Kişiye Etkiler", etki_bas),
+                       "Uyarı": ys_risk.uyari_formulu("ED No", [
+                           ('OR([Gereklilik]{r}="",[Ölçülülük]{r}="",[Daha Az Veri Seçeneği]{r}="",[İlgili Kişilerin Görüşü]{r}="",'
+                            '[Kaydın Saklama Süresi]{r}="")', "Bir veya daha çok başlık boş; uygulanmıyorsa nedeni yazılır."),
+                           ('[Kalan En Yüksek Seviye]{r}=""', "Kişiye Etkiler sayfasında puanlanmış zarar yok."),
+                           ('AND([Sonuç]{r}<>"",[Onay Tarihi]{r}="")', "Onay tarihi yok."),
+                           ('AND([Sonuç]{r}="Kabul edilebilir",[Kalan En Yüksek Seviye]{r}="Yüksek")',
+                            "Kalan seviye Yüksek iken sonuç Kabul edilebilir olamaz.")])},
             durum_sutunu="Durum", bos_satir=30,
-            notlar={"Gereklilik ve Ölçülülük Değerlendirmesi":
-                    "Amaç daha az veriyle gerçekleşebilir mi? Alternatifler değerlendirildi mi?",
-                    "Sonraki Gözden Geçirme":
-                    "Amaç/veri/teknoloji değişiminde ve en geç iki yılda bir."})
+            notlar={"ED No": "ED-KV-01, ED-KV-02. YZ etki değerlendirmesinin numarası ayrıdır (ED-YZ-01).",
+                    "Gereklilik": "Bu veri işlenmezse amaç neden gerçekleşmez?",
+                    "Ölçülülük": "İşlenen veri, kişi sayısı ve süre amaca göre fazla mı?",
+                    "Daha Az Veri Seçeneği": "Daha az veriyle veya kimliksiz veriyle yapma seçeneği ve neden seçildiği ya da seçilmediği.",
+                    "İlgili Kişilerin Görüşü": "Kişilerin veya temsilcilerinin görüşü. Alınmadıysa nedeni yazılır.",
+                    "Diğer Görüşler": "Hukuk, bilgi güvenliği veya veri sorumlusu irtibat kişisinin görüşü.",
+                    "İlgili ED No": "Faaliyette yapay zekâ varsa YZ etki değerlendirmesinin numarası: ED-YZ-01.",
+                    "Kaydın Saklama Süresi": "Bu değerlendirmenin ne kadar süre saklanacağı. Verinin saklama süresi değildir.",
+                    "Kalan En Yüksek Seviye": "Formül. Kişiye Etkiler sayfasındaki kalan önceliklerin en yükseği.",
+                    "Sonraki Gözden Geçirme": "Amaç, veri veya teknoloji değiştiğinde ve en geç iki yılda bir."})
+    ys_risk.sutun_bicimi(k, "Değerlendirme", ["Onay Tarihi", "Sonraki Gözden Geçirme", "Değerlendirme Tarihi"])
+    ys_risk.seviye_renklendir(k, "Değerlendirme", ["Kalan En Yüksek Seviye"])
+    k.baski_alani("Değerlendirme", "Sonraki Gözden Geçirme")
+
+    kirilgan = '[Kırılgan Grup mu]{r}="Evet"'
+    k.sayfa("Kişiye Etkiler", etki_bas, [[x.get(b, "") for b in etki_bas] for x in etkiler or []],
+            genislikler=[g for _, g in KISI_ETKI_SUTUNLARI], listeler=ys_risk.ETKI_LISTELERI,
+            formuller=ys_risk.etki_formulleri(lambda siddet: kirilgan, [(kirilgan, "Kırılgan grup. ")]),
+            durum_sutunu="Durum", bos_satir=60, notlar=ys_risk.ETKI_NOTLARI)
+    ys_risk.seviye_renklendir(k, "Kişiye Etkiler", ["Öncelik", "Kalan Öncelik"])
+    ys_risk.sutun_bicimi(k, "Kişiye Etkiler", (), ["Şiddet (1-5)", "Olasılık (1-5)", "Kalan Şiddet", "Kalan Olasılık"])
+    k.baski_alani("Kişiye Etkiler", "Risk No")
+    ys_risk.risk_karti(k, "Değerlendirme", ["Onay Tarihi", "Sonraki Gözden Geçirme", "Değerlendirme Tarihi"],
+                       ad="Değerlendirme Kartı", ek=ys_risk.zarar_satirlari("Kişiye Etkiler", etki_bas))
+    ys_risk.matris_sayfasi(k, {"Kişiye Etki": ys_risk.ETKI_KISI})
     return k.kaydet(cikti)
 
 
 # ----------------------------------------------------------------- basvuru
 def basvuru(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "İlgili Kişi Başvuru Kayıt Defteri",
-               bilgi.get("kod_bsv", "KVYS-LS-06"))
+               bilgi.get("kod_bsv", "YS-KV-LS-06"))
     k.bilgi_sayfasi(
         aciklama="İlgili kişi (veri sahibi) taleplerinin kaydı. KVKK m.13: en geç 30 gün.",
-        kullanim_notu=("'Kalan Gün' ve 'Süre Uyumu' otomatik hesaplanır. Süre aşımı "
-                       "denetimde en somut bulgudur; 20. günde sorumluya, 25. günde "
-                       "yöneticiye uyarı mekanizması kurulmalıdır."))
+        kullanim_notu=("'Kalan Gün' ve 'Süre Uyumu' formüldür. Başvurunun 20. gününde sorumluya, 25. gününde "
+                       "yöneticiye uyarı gider; yanıt 30. günü geçmez."))
     k.sayfa("Başvurular",
             ["Başvuru No", "Geliş Tarihi", "Kanal", "Başvuran (ilgili kişi)",
-             "Kimlik Doğrulama", "Vekâleten mi", "Talep Tipi",
-             "İlgili Faaliyet No", "Talep Özeti", "Sorumlu",
+             "Adına İşlenen Veri Sorumlusu", "Veri Sorumlusuna İletim Tarihi", "Kimlik Doğrulama", "Vekâleten mi", "Talep Tipi",
+             "İF No", "Talep Özeti", "Sorumlu",
              "Son Tarih (30 gün)", "Kalan Gün", "Yapılan İşlem",
              "Sonuç", "Ret Gerekçesi", "Ücret Talep Edildi mi",
              "Yanıt Tarihi", "Süre Uyumu", "Üçüncü Taraflara Bildirim",
              "Kurul'a Şikâyet Oldu mu", "Durum"],
-            [], genislikler=[12, 13, 22, 24, 17, 13, 26, 15, 44, 18, 16, 12, 40,
+            [], genislikler=[12, 13, 22, 24, 24, 16, 17, 13, 26, 15, 44, 18, 16, 12, 40,
                              16, 34, 18, 14, 14, 22, 20, 12],
             listeler={"Kanal": ["Yazılı (ıslak imza)", "KEP", "Güvenli elektronik imza",
                                  "Mobil imza", "Kayıtlı e-posta adresi", "Sistemde kayıtlı e-posta",
@@ -348,13 +424,16 @@ def basvuru(bilgi: dict, cikti: str) -> str:
                       "Durum": ["Açık", "İşlemde", "Kapalı"]},
             formuller={
                 "Son Tarih (30 gün)": '=IF([Geliş Tarihi]{r}="","",[Geliş Tarihi]{r}+30)',
-                "Kalan Gün": '=IF(OR([Geliş Tarihi]{r}="",[Yanıt Tarihi]{r}<>""),"",'
+                "Kalan Gün": '=IF(OR([Geliş Tarihi]{r}="",[Yanıt Tarihi]{r}<>"",[Veri Sorumlusuna İletim Tarihi]{r}<>""),"",'
                              '[Son Tarih (30 gün)]{r}-TODAY())',
                 "Süre Uyumu": '=IF(OR([Yanıt Tarihi]{r}="",[Geliş Tarihi]{r}=""),"",'
                               'IF([Yanıt Tarihi]{r}<=[Son Tarih (30 gün)]{r},"Uygun","AŞILDI"))',
             },
             durum_sutunu="Durum", bos_satir=50,
-            notlar={"Kalan Gün": "Bugüne göre otomatik. Negatifse süre aşılmış demektir.",
+            notlar={"Kalan Gün": "Bugüne göre otomatik. Negatifse süre aşılmış demektir. Başvuru veri sorumlusuna iletildiyse boş kalır.",
+                    "Adına İşlenen Veri Sorumlusu": "Veri başka bir kuruluş adına işleniyorsa o kuruluşun adı. Kendi verimizse boş kalır.",
+                    "Veri Sorumlusuna İletim Tarihi": "Başvurunun, adına veri işlenen kuruluşa gönderildiği gün. Yanıtı o kuruluş verir; "
+                                                       "bizden istediği bilgi Yapılan İşlem sütununa yazılır.",
                     "Ret Gerekçesi": "Ret de yazılı ve gerekçeli olmalı; hukuki dayanak belirtilmeli.",
                     "Talep Tipi": "KVKK m.11 bentlerine göre; her bent ayrı iş akışı gerektirebilir."})
     k.ozet_sayfasi("Özet", "Başvurular", "Süre Uyumu", ["Uygun", "AŞILDI"])
@@ -363,15 +442,13 @@ def basvuru(bilgi: dict, cikti: str) -> str:
 
 # ---------------------------------------------------------------- saklama
 def saklama(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Saklama ve İmha Tablosu", bilgi.get("kod_sak", "KVYS-LS-02"))
+    k = _kayit(bilgi, "Saklama ve İmha Tablosu", bilgi.get("kod_sak", "YS-KV-LS-02"))
     k.bilgi_sayfasi(
         aciklama="Kişisel Veri Saklama ve İmha Politikası'nın veri tablosu.",
-        kullanim_notu=("'Sürenin Başlangıcı' ve 'Saklama Dayanağı' boş bırakılamaz. "
-                       "Yedeklerdeki kopyanın ne zaman düşeceği ayrı sütundadır — "
-                       "silme talebi karşılandı denip yedekte kopya kalması en sık "
-                       "gözden kaçan noktadır."))
+        kullanim_notu=("'Sürenin Başlangıcı' ve 'Saklama Dayanağı' her satırda yazılır. Silinen veri yedekte bir süre"
+                       " daha durur; yedekten ne zaman çıkacağı ayrı sütunda gösterilir."))
     k.sayfa("Saklama ve İmha",
-            ["Sıra", "Veri Kategorisi", "İlgili Faaliyet No", "Saklama Ortamı",
+            ["Sıra", "Veri Kategorisi", "İF No", "Saklama Ortamı",
              "Saklama Süresi", "Birim", "Sürenin Başlangıcı (tetikleyici olay)",
              "Saklama Dayanağı (mevzuat/zamanaşımı/sözleşme)", "İmha Yöntemi",
              "Yedekten Düşme Süresi", "İmha Sorumlusu", "Periyodik İmha Dönemi",
@@ -379,12 +456,11 @@ def saklama(bilgi: dict, cikti: str) -> str:
             [], genislikler=[7, 30, 15, 24, 14, 12, 34, 44, 26, 20, 18, 20, 15, 16, 34],
             listeler={"Birim": ["Gün", "Ay", "Yıl"],
                       "İmha Yöntemi": ["Silme", "Yok etme", "Anonim hâle getirme"],
-                      "Periyodik İmha Dönemi": ["3 ayda bir", "6 ayda bir", "Yıllık"],
+                      "Periyodik İmha Dönemi": ["Haftalık", "Aylık", "3 ayda bir", "6 ayda bir", "Yıllık"],
                       "Saklama Ortamı": ["Elektronik (uygulama)", "Elektronik (dosya sunucu)",
                                           "Bulut", "Fiziksel arşiv", "Yedek ortam", "Karma"]},
             bos_satir=50,
-            notlar={"Saklama Dayanağı": "Mevzuat maddesi numarasıyla. '10 yıl' tek başına "
-                                         "savunulamaz; dayanağı yazılmalı.",
+            notlar={"Saklama Dayanağı": "Kanunun adı ve madde numarası. Yalnız '10 yıl' yazmak yetmez.",
                     "Yedekten Düşme Süresi": "Yedek rotasyonu nedeniyle verinin yedekten "
                                               "ne kadar sürede tamamen çıkacağı.",
                     "Periyodik İmha Dönemi": "İmha Yönetmeliği periyodik imha öngörür; "
@@ -394,14 +470,13 @@ def saklama(bilgi: dict, cikti: str) -> str:
 
 # ---------------------------------------------------------------- aktarim
 def aktarim(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yurt Dışı Aktarım Envanteri", bilgi.get("kod_akt", "KVYS-LS-04"))
+    k = _kayit(bilgi, "Yurt Dışı Aktarım Envanteri", bilgi.get("kod_akt", "YS-KV-LS-04"))
     k.bilgi_sayfasi(
         aciklama="Yurt dışına kişisel veri aktarımlarının kaydı (KVKK m.9).",
-        kullanim_notu=("Bulut hizmetleri en sık gözden kaçan aktarımdır: sunucu yurt "
-                       "dışındaysa aktarım vardır. Kullanılan tüm SaaS/bulut "
-                       "hizmetlerinin veri barındırma bölgesi sorgulanmalıdır."))
+        kullanim_notu=("Kullanılan her bulut hizmetinin sunucularının hangi ülkede olduğu sorulur. Sunucu yurt "
+                       "dışındaysa bu bir yurt dışı aktarımdır ve listeye yazılır."))
     k.sayfa("Yurt Dışı Aktarım",
-            ["Aktarım No", "İlgili Faaliyet No", "Alıcı (unvan)", "Alıcı Ülke",
+            ["Aktarım No", "İF No", "Alıcı (unvan)", "Alıcı Ülke",
              "Alıcının Rolü", "Aktarılan Veri Kategorileri", "Özel Nitelikli Var mı",
              "Aktarım Amacı", "Aktarım Sıklığı", "Hukuki Dayanak (m.9)",
              "Dayanak Belgesi / Referansı", "Kurul Bildirim/İzin Durumu",
@@ -422,31 +497,32 @@ def aktarim(bilgi: dict, cikti: str) -> str:
                                                       "Beklemede", "[DOLDURULACAK]"],
                       "Durum": ["Aktif", "Sonlandırıldı", "Planlanan"]},
             durum_sutunu="Durum", bos_satir=40,
-            notlar={"Hukuki Dayanak (m.9)": "Dayanak türleri ve bildirim/izin gereklilikleri "
-                                             "Kurul düzenlemelerine göre değişir — güncel "
-                                             "durumu teyit ettirin.",
+            notlar={"Hukuki Dayanak (m.9)": "Aktarımın dayanağı ve bildirim gerekip gerekmediği güncel Kurul "
+                                            "düzenlemesinden kontrol edilir.",
                     "Alıcı Ülke": "Bulut hizmetlerinde veri barındırma bölgesi yazılır."})
     return k.kaydet(cikti)
 
 
 # ------------------------------------------------------------------- ihlal
 def ihlal(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Veri İhlali Kayıt Defteri", bilgi.get("kod_ihl", "KVYS-LS-10"))
+    k = _kayit(bilgi, "Veri İhlali Kayıt Defteri", bilgi.get("kod_ihl", "YS-KV-LS-10"))
     k.bilgi_sayfasi(
         aciklama="Kişisel veri ihlallerinin kaydı (KVKK m.12/5).",
-        kullanim_notu=("Süreler SAAT bazında izlenir — 72 saat gün üzerinden "
-                       "hesaplanmaz. '72 Saat Uyumu' otomatik hesaplanır."))
+        kullanim_notu=("Süre saat olarak hesaplanır, çünkü 72 saat takvim gününe yuvarlanamaz. '72 Saat Uyumu' "
+                       "formüldür."))
     k.sayfa("İhlal Kayıtları",
             ["İhlal No", "Tespit Tarihi/Saati", "Öğrenme Tarihi/Saati", "Kaynak",
              "İhlal Tipi", "Ne Oldu (özet)", "Etkilenen Veri Kategorileri",
              "Özel Nitelikli Var mı", "Etkilenen Kişi Sayısı",
-             "Etkilenen İlgili Kişi Grubu", "İlgili Faaliyet No", "Olası Sonuçlar",
+             "Etkilenen İlgili Kişi Grubu", "İF No", "Olası Sonuçlar",
              "Acil Müdahale", "Kurul'a Bildirim Gerekli mi", "Bildirim Karar Gerekçesi",
              "Kurul Bildirim Tarihi/Saati", "Geçen Saat", "72 Saat Uyumu",
+             "Müşteri Kurum", "Sözleşmedeki Bildirim Süresi (saat)",
+             "Kuruma Bildirim Tarihi/Saati", "Kurum Bildirimi Uyumu",
              "İlgili Kişiye Bildirim", "Bildirim Yöntemi", "Kök Neden",
              "DÖF No", "Kapanış Tarihi", "Durum"],
             [], genislikler=[11, 18, 18, 22, 24, 44, 30, 17, 16, 26, 15, 34, 40, 22,
-                             40, 20, 13, 15, 20, 22, 40, 12, 14, 12],
+                             40, 20, 13, 15, 26, 18, 20, 16, 20, 22, 40, 12, 14, 12],
             listeler={"Kaynak": ["Çalışan bildirimi", "İzleme sistemi", "İlgili kişi şikâyeti",
                                   "Tedarikçi bildirimi", "Denetim", "Üçüncü taraf uyarısı"],
                       "İhlal Tipi": ["Gizlilik (yetkisiz erişim/ifşa)",
@@ -463,27 +539,35 @@ def ihlal(bilgi: dict, cikti: str) -> str:
                               '[Öğrenme Tarihi/Saati]{r})*24,1))',
                 "72 Saat Uyumu": '=IF([Geçen Saat]{r}="","",'
                                  'IF([Geçen Saat]{r}<=72,"Uygun","AŞILDI"))',
+                "Kurum Bildirimi Uyumu": '=IF([Müşteri Kurum]{r}="","",'
+                                         'IF(OR([Öğrenme Tarihi/Saati]{r}="",'
+                                         '[Sözleşmedeki Bildirim Süresi (saat)]{r}=""),"EKSİK",'
+                                         'IF([Kuruma Bildirim Tarihi/Saati]{r}="","BEKLİYOR",'
+                                         'IF(ROUND(([Kuruma Bildirim Tarihi/Saati]{r}-'
+                                         '[Öğrenme Tarihi/Saati]{r})*24,1)<='
+                                         '[Sözleşmedeki Bildirim Süresi (saat)]{r},"Uygun","AŞILDI"))))',
             },
             durum_sutunu="72 Saat Uyumu", bos_satir=40,
-            notlar={"Öğrenme Tarihi/Saati": "72 saatlik sürenin başlangıcı budur — tespit "
-                                             "değil, ihlal olduğunun anlaşıldığı an.",
+            notlar={"Öğrenme Tarihi/Saati": "72 saat, ihlalin öğrenildiği andan başlar. İhlalin gerçekleştiği an "
+                                            "farklı olabilir.",
                     "Geçen Saat": "Otomatik. Tarih hücrelerini tarih-saat biçiminde girin.",
-                    "Bildirim Karar Gerekçesi": "Bildirim yapılmadıysa NEDEN yapılmadığı "
-                                                 "yazılmalı — karar kaydı denetlenir."})
+                    "Müşteri Kurum": "Veri müşteri kurum adına işleniyorsa yazılır. İhlal birden çok kurumu "
+                                     "etkiliyorsa her kurum için ayrı satır açılır.",
+                    "Bildirim Karar Gerekçesi": "Bildirim yapılmadıysa nedeni ve kararı verenin unvanı yazılır."})
     k.ozet_sayfasi("Özet", "İhlal Kayıtları", "72 Saat Uyumu", ["Uygun", "AŞILDI"])
     return k.kaydet(cikti)
 
 
 # --------------------------------------------------------- diger kayitlar
 def riza(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Açık Rıza Kayıt Defteri", bilgi.get("kod_riz", "KVYS-LS-05"))
+    k = _kayit(bilgi, "Açık Rıza Kayıt Defteri", bilgi.get("kod_riz", "YS-KV-LS-05"))
     k.bilgi_sayfasi(
         aciklama="Açık rıza kayıtları (2019: 7.2.4 / 2025: A.1.2.5).",
-        kullanim_notu=("Rıza, hukuki sebep olarak SON çaredir. Sözleşme ifası veya "
-                       "kanuni yükümlülük varken rıza almak rızayı geçersiz kılar. "
-                       "Her rıza kaydı geri çekilebilir olmalıdır."))
+        kullanim_notu=("Açık rıza, başka bir hukuki sebep yoksa alınır. İşleme sözleşmenin ifası veya kanuni "
+                       "yükümlülük için zaten gerekliyse rıza istenmez; istenirse kişi rızasını geri aldığında "
+                       "işlemenin duracağını sanır. Kişi verdiği rızayı geri alabilmelidir."))
     k.sayfa("Rıza Kayıtları",
-            ["Kayıt No", "İlgili Kişi (kimlik/ref)", "İlgili Faaliyet No", "Rıza Konusu",
+            ["Kayıt No", "İlgili Kişi (kimlik/ref)", "İF No", "Rıza Konusu",
              "Rıza Metni Sürümü", "Alınma Tarihi/Saati", "Alınma Kanalı",
              "Bilgilendirme Yapıldı mı", "Ayrı ve Özgür İrade Teyidi",
              "Geçerlilik Süresi", "Geri Çekildi mi", "Geri Çekilme Tarihi",
@@ -503,15 +587,15 @@ def riza(bilgi: dict, cikti: str) -> str:
 
 
 def ifsa(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "İfşa ve Paylaşım Kayıt Defteri", bilgi.get("kod_ifs", "KVYS-LS-07"))
+    k = _kayit(bilgi, "İfşa ve Paylaşım Kayıt Defteri", bilgi.get("kod_ifs", "YS-KV-LS-07"))
     k.bilgi_sayfasi(aciklama="Üçüncü taraflara yapılan kişisel veri ifşalarının kaydı.")
     k.sayfa("İfşa Kayıtları",
-            ["Kayıt No", "Tarih", "İlgili Faaliyet No", "İfşa Edilen Taraf",
+            ["Kayıt No", "Tarih", "İF No", "İfşa Edilen Taraf",
              "Taraf Tipi", "İfşa Edilen Veri", "Etkilenen Kişi Sayısı", "İfşa Amacı",
              "Hukuki Dayanak", "Talep Eden Makam (varsa)", "Talep Belgesi Ref.",
              "Hukuki İnceleme Yapıldı mı", "Müşteriye/İlgili Kişiye Bildirim",
-             "Bildirim Yapılmadıysa Gerekçe", "Sorumlu", "Durum"],
-            [], genislikler=[11, 13, 15, 26, 20, 34, 16, 34, 30, 26, 20, 22, 26, 34, 18, 12],
+             "Bildirim Yapılmadıysa Gerekçe", "Onaylayan", "Onay Tarihi", "Sorumlu", "Durum"],
+            [], genislikler=[11, 13, 15, 26, 20, 34, 16, 34, 30, 26, 20, 22, 26, 34, 20, 13, 18, 12],
             listeler={"Taraf Tipi": ["Kamu kurumu", "Kolluk", "Yargı", "Tedarikçi",
                                       "İş ortağı", "Denetim kuruluşu", "Diğer"],
                       "Hukuki İnceleme Yapıldı mı": ["Evet", "Hayır"],
@@ -527,12 +611,12 @@ def ifsa(bilgi: dict, cikti: str) -> str:
 
 def altyuklenici(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Tedarikçi ve Alt Yüklenici Envanteri",
-               bilgi.get("kod_alt", "KVYS-LS-09"))
+               bilgi.get("kod_alt", "YS-KV-LS-09"))
     k.bilgi_sayfasi(
         aciklama="Veri işleyen ve alt yüklenici envanteri (2019: 8.5.6–8.5.8 / 2025: A.2.5.7–A.2.5.9).",
-        kullanim_notu="Alt yüklenici değişikliğinin müşteriye ÖNCEDEN bildirimi zorunludur.")
+        kullanim_notu="Alt yüklenici değişmeden önce müşteriye bildirilir.")
     k.sayfa("Tedarikçi / Alt Yüklenici",
-            ["Sıra", "Unvan", "Tip", "Sağlanan Hizmet", "İlgili Faaliyet No",
+            ["Sıra", "Unvan", "Tip", "Sağlanan Hizmet", "İF No",
              "İşlenen Veri Kategorileri", "Özel Nitelikli Var mı", "Lokasyon / Ülke",
              "Yurt Dışı Aktarım Var mı", "Sözleşme No", "Veri İşleme Eki Var mı",
              "Gizlilik Taahhüdü", "Değerlendirme Tarihi", "Değerlendirme Sonucu",
@@ -554,30 +638,6 @@ def altyuklenici(bilgi: dict, cikti: str) -> str:
     return k.kaydet(cikti)
 
 
-def hedefler(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "KVYS Hedefleri ve İzleme Tablosu", bilgi.get("kod_hedef", "KVYS-FR-04"))
-    k.bilgi_sayfasi(
-        aciklama="Kişisel veri koruma hedefleri ve performans izleme.",
-        kullanim_notu=("KVYS'ye özgü göstergeler: başvuru süre uyumu, ihlal sayısı ve "
-                       "72 saat uyumu, envanter güncelliği, eğitim tamamlanma, "
-                       "DPIA tamamlanma, saklama süresi aşımı."))
-    k.sayfa("Hedefler",
-            ["Hedef No", "Hedef", "Kategori", "Politika İlkesiyle İlişkisi",
-             "Gösterge (KPI)", "Ölçüm Yöntemi", "Başlangıç Değeri", "Hedef Değer",
-             "Ölçüm Sıklığı", "Sorumlu", "Kaynak", "Termin",
-             "Q1", "Q2", "Q3", "Q4", "Yıl Sonu", "Değerlendirme", "Durum"],
-            [], genislikler=[10, 38, 22, 24, 30, 26, 14, 12, 14, 18, 18, 12,
-                             8, 8, 8, 8, 13, 34, 12],
-            listeler={"Kategori": ["İlgili kişi hakları", "Veri minimizasyonu",
-                                    "İhlal yönetimi", "Farkındalık", "Envanter kalitesi",
-                                    "Saklama ve imha", "Tedarikçi yönetimi", "Uyum"],
-                      "Ölçüm Sıklığı": ["Aylık", "Üç aylık", "Altı aylık", "Yıllık"],
-                      "Durum": ["Açık", "Devam", "Tamamlandı", "Gecikti"]},
-            durum_sutunu="Durum", bos_satir=20,
-            notlar={"Gösterge (KPI)": "Örnek: 'ilgili kişi başvurularında 30 gün süre uyumu = %100'."})
-    return k.kaydet(cikti)
-
-
 def dof(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Uygunsuzluk ve Düzeltici Faaliyet Takip Formu",
                bilgi.get("kod_dof", "YS-FR-04"))
@@ -588,9 +648,9 @@ def dof(bilgi: dict, cikti: str) -> str:
              "Kök Neden Analizi (yöntem + sonuç)", "Benzer Uygunsuzluk Taraması",
              "Düzeltici Faaliyet", "Sorumlu", "Termin", "Tamamlanma",
              "Etkinlik Doğrulama Yöntemi", "Doğrulama Tarihi", "Doğrulayan",
-             "KVYS Değişikliği Gerekti mi", "Durum"],
+             "KVYS Değişikliği Gerekti mi", "Durum", "Etkilediği Risk No"],
             [], genislikler=[10, 13, 24, 44, 20, 12, 34, 44, 30, 44, 16, 12, 14,
-                             34, 16, 16, 24, 12],
+                             34, 16, 16, 24, 12, 16],
             listeler={"Kaynak": ["İç tetkik", "Dış tetkik", "Veri ihlali",
                                   "İlgili kişi şikâyeti", "Kurul kararı/incelemesi",
                                   "DPIA sonucu", "İzleme/ölçme", "YGG", "Diğer"],
@@ -655,11 +715,12 @@ def zincir(bilgi: dict, cikti: str) -> str:
     """Envanter zincir kontrolu — denetcinin yapacagi testi onceden yapar."""
     k = _kayit(bilgi, "Envanter Zincir Kontrolü", bilgi.get("kod_zin", "Yol Gösterici"))
     k.bilgi_sayfasi(
-        aciklama=("Denetçi envanterden rastgele bir faaliyet seçip zinciri takip eder: "
-                  "hukuki sebep → aydınlatma → saklama → aktarım → DPIA → SoA."),
+        aciklama=("Denetçi envanterden bir faaliyet seçer ve sırayla şu kayıtlarına bakar: hukuki sebep, aydınlatma, "
+                  "saklama, aktarım, gizlilik etki değerlendirmesi, Uygulanabilirlik Bildirgesi. Bu tablo aynı "
+                  "kontrolü denetimden önce yapar."),
         kullanim_notu="Altı halkanın tamamı 'Evet' olmalıdır.")
     k.sayfa("Zincir Kontrolü",
-            ["Faaliyet No", "Faaliyet Adı", "Hukuki sebep yazılı mı",
+            ["İF No", "Faaliyet Adı", "Hukuki sebep yazılı mı",
              "Aydınlatma metni var mı", "Saklama süresi + dayanak var mı",
              "Aktarım envanterinde var mı (gerekiyorsa)", "DPIA yapıldı mı (gerekiyorsa)",
              "SoA'ya bağlı mı", "Zincir Durumu", "Eksik Halka", "Aksiyon", "Sorumlu"],
@@ -678,13 +739,13 @@ def zincir(bilgi: dict, cikti: str) -> str:
 
 
 def kvkk(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "KVKK Uyum Matrisi", bilgi.get("kod_kvkk", "KVYS-LS-03"))
+    k = _kayit(bilgi, "KVKK Uyum Matrisi", bilgi.get("kod_kvkk", "YS-KV-LS-03"))
     k.bilgi_sayfasi(
         aciklama=("27701 kontrolleri ile 6698 sayılı KVKK ve ikincil mevzuat "
                   "yükümlülüklerinin eşlemesi."),
-        kullanim_notu=("27701 belgesi KVKK uyumunu garanti etmez; bu matris iki "
-                       "çerçevenin kesişimini görünür kılar. Hukuki yorum gerektiren "
-                       "satırlarda hukuk birimi görüşü alınmalıdır."))
+        kullanim_notu=("27701 kontrolleri ile KVKK maddelerinin hangi noktada aynı işi istediğini gösterir. 27701 "
+                       "belgesi almak KVKK'ya uyulduğu anlamına gelmez. Hukuki yorum gereken satırda hukuk biriminin "
+                       "görüşü alınır."))
     satirlar = [
         ["m.4", "Genel ilkeler (hukuka uygunluk, doğruluk, amaçla sınırlılık, ölçülülük, süre)", "", "", "", "", ""],
         ["m.5", "Kişisel verilerin işlenme şartları", "", "", "", "", ""],
@@ -742,12 +803,10 @@ def gecis(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "2019 → 2025 Geçiş Boşluk Analizi",
                bilgi.get("kod_gec", "Yol Gösterici"))
     k.bilgi_sayfasi(
-        aciklama=("ISO/IEC 27701:2019'dan 2025'e geçiş için kontrol eşlemesi ve "
-                  "boşluk analizi. Kontrollerin büyük kısmı yalnızca yeniden "
-                  "numaralandırılır; asıl yeni iş A.3 ve bağımsız yönetim sistemi "
-                  "gövdesidir."),
-        kullanim_notu=("Geçiş son tarihini belgelendirme kuruluşunuzdan yazılı olarak "
-                       "teyit edin — bu tablo tarih üretmez."))
+        aciklama=("ISO/IEC 27701:2019'dan 2025'e geçişte kontrollerin eşlemesi ve yapılacak işler. Kontrollerin "
+                  "çoğunda yalnız numara değişir. Yeni iş A.3 tablosunda ve bağımsız yönetim sistemi maddelerindedir."),
+        kullanim_notu=("Geçişin son tarihi belgelendirme kuruluşundan yazılı olarak alınır; bu tabloda tarih "
+                       "verilmez."))
     satirlar = []
     for c in k27["controller"]:
         satirlar.append(["Kontrol", "A." + c["v2019"], c["v2025"], "Veri sorumlusu",
@@ -793,7 +852,7 @@ def gecis(bilgi: dict, cikti: str) -> str:
             durum_sutunu="Durum2", bos_satir=15,
             notlar={"Yapılacak İş": "27001 belgesi olan kuruluşta tipik dağılım: "
                                      "~%60 yalnız numara, ~%25 revizyon, ~%15 yeni üretim.",
-                    "2019 Referansı": "'—' işaretli satırlar 2025'te YENİ olan gerekliliklerdir."})
+                    "2019 Referansı": "'—' işaretli satırlar 2025 sürümünde eklenen gerekliliklerdir."})
     k.ozet_sayfasi("Özet", "Geçiş Boşluk Analizi", "Yapılacak İş",
                    ["Yalnız numara değişimi", "Revizyon", "Yeni üretim",
                     "Yeni — bağımsız madde kurulacak",
@@ -802,23 +861,23 @@ def gecis(bilgi: dict, cikti: str) -> str:
 
 
 URETICILER = {
-    "envanter": (envanter, "KVYS-LS-01 Kisisel Veri Isleme Envanteri.xlsx"),
-    "soa": (soa, "KVYS-LS-11 Uygulanabilirlik Bildirgesi.xlsx"),
-    "risk": (risk, "KVYS-FR-05 Kisisel Veri Risk Envanteri.xlsx"),
-    "dpia": (dpia, "KVYS-FR-03 Gizlilik Etki Degerlendirmesi (DPIA).xlsx"),
-    "basvuru": (basvuru, "KVYS-LS-06 Ilgili Kisi Basvuru Kayit Defteri.xlsx"),
-    "saklama": (saklama, "KVYS-LS-02 Saklama ve Imha Tablosu.xlsx"),
-    "aktarim": (aktarim, "KVYS-LS-04 Yurt Disi Aktarim Envanteri.xlsx"),
-    "ihlal": (ihlal, "KVYS-LS-10 Veri Ihlali Kayit Defteri.xlsx"),
-    "riza": (riza, "KVYS-LS-05 Acik Riza Kayit Defteri.xlsx"),
-    "ifsa": (ifsa, "KVYS-LS-07 Ifsa ve Paylasim Kayit Defteri.xlsx"),
-    "altyuklenici": (altyuklenici, "KVYS-LS-09 Tedarikci ve Alt Yuklenici Envanteri.xlsx"),
-    "hedef": (hedefler, "KVYS-FR-04 KVYS Hedefleri.xlsx"),
-    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
-    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
+    "envanter": (envanter, "YS-KV-LS-01 Kişisel Veri İşleme Envanteri.xlsx"),
+    "soa": (soa, "YS-KV-LS-11 Uygulanabilirlik Bildirgesi.xlsx"),
+    "risk": (risk, "YS-KV-FR-05 Kişisel Veri Risk Envanteri.xlsx"),
+    "dpia": (dpia, "YS-KV-FR-03 Gizlilik Etki Değerlendirmesi (DPIA).xlsx"),
+    "basvuru": (basvuru, "YS-KV-LS-06 İlgili Kişi Başvuru Kayıt Defteri.xlsx"),
+    "saklama": (saklama, "YS-KV-LS-02 Saklama ve İmha Tablosu.xlsx"),
+    "aktarim": (aktarim, "YS-KV-LS-04 Yurt Dışı Aktarım Envanteri.xlsx"),
+    "ihlal": (ihlal, "YS-KV-LS-10 Veri İhlali Kayıt Defteri.xlsx"),
+    "riza": (riza, "YS-KV-LS-05 Açık Rıza Kayıt Defteri.xlsx"),
+    "ifsa": (ifsa, "YS-KV-LS-07 İfşa ve Paylaşım Kayıt Defteri.xlsx"),
+    "altyuklenici": (altyuklenici, "YS-KV-LS-09 Tedarikçi ve Alt Yüklenici Envanteri.xlsx"),
+    "hedef": (kpi_takip.uretec, f"{kpi_takip.KOD} {kpi_takip.AD}.xlsx"),
+    "dof": (dof, "YS-FR-04 DÖF Takip Formu.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Eğitim Matrisi.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Doküman Ana Listesi.xlsx"),
     "zincir": (zincir, "Envanter Zincir Kontrolu.xlsx"),
-    "kvkk": (kvkk, "KVYS-LS-03 KVKK Uyum Matrisi.xlsx"),
+    "kvkk": (kvkk, "YS-KV-LS-03 KVKK Uyum Matrisi.xlsx"),
     "gecis": (gecis, "Gecis Bosluk Analizi.xlsx"),
 }
 
@@ -881,9 +940,11 @@ def main() -> None:
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
                  surum=surum, rol=a.rol, sade=sade)
-    kapsam = hafiza.profil_kapsam_metni(profil)
-    if kapsam:
-        bilgi["kapsam"] = kapsam
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     print(f"Sürüm: {surum} | Rol: {a.rol}")
     for ad in [x.strip() for x in a.hangi.split(",") if x.strip()]:
@@ -891,7 +952,7 @@ def main() -> None:
             print(f"  ! bilinmeyen: {ad}")
             continue
         fn, dosya = URETICILER[ad]
-        print(" ->", fn(bilgi, os.path.join(a.cikti, dosya)))
+        guvenli_uret(fn, bilgi, os.path.join(a.cikti, dosya_adi(dosya, bilgi.get("dil", "tr"))))
 
 
 if __name__ == "__main__":

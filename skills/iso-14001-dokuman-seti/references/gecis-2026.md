@@ -37,10 +37,13 @@ zaten vardır; iklim değişikliği 4.1'de gerekçeli değerlendirilir. Böylece
 
 ## 2. Kaynak güvenilirliği kuralı
 
-- Aşağıdaki §3 tablosu belgelendirme ve akreditasyon kuruluşlarının yayımladığı
-  **ikincil kaynak** özetlerine dayanır. Madde numaraları ve ifadeler **ISO/TS EN
-  metniyle teyit edilir**; teyit edilmemiş bir 2026 madde numarası dokümanlara
-  yazılırken `[TEYİT: ISO 14001:2026 madde no]` etiketi korunur.
+- **Madde numaraları ve başlıkları** ISO 14001:2026'nın herkese açık önizlemesindeki
+  içindekiler sayfasından doğrulanmıştır (24.12.2026): 6.1.4 Risk ve fırsatlar,
+  6.1.5 Faaliyetlerin planlanması, 6.3 Değişikliklerin planlanması, 10.1 Sürekli
+  iyileştirme, 10.2 Uygunsuzluk ve düzeltici faaliyet. 10.3 yoktur.
+- §3 tablosundaki **şart özetleri** belgelendirme kuruluşlarının yayımladığı ikincil
+  kaynaklara dayanır; ISO/TS EN metniyle teyit edilir. Teyit edilmemiş bir şart
+  dokümana yazılırken `[TEYİT: ISO 14001:2026 madde no]` etiketi korunur.
 - Kullanıcı 2026 metnini (PDF) proje klasörüne koyarsa önce onu oku; §3'ü o metne göre
   düzelt ve `OKUBENI.md`'de "2026 madde eşlemesi resmi metinden yapıldı" diye belirt.
 - 2015 sertifikalı kuruluşa "2015 artık geçersiz" deme; geçiş süresi içinde
@@ -53,9 +56,9 @@ zaten vardır; iklim değişikliği 4.1'de gerekçeli değerlendirilir. Böylece
 | Yapı | Annex SL (2012 yüksek seviye yapı) | Uyumlaştırılmış Yapı (Harmonized Structure) ile hizalama | Madde başlıkları ve eşleme tablosu (`YS-EK-01` madde matrisi) güncellenir |
 | İklim değişikliği | Amd 1:2024 ile 4.1/4.2'ye eklendi | Metne bütünleşik; çevresel durumlar (iklim, biyoçeşitlilik, kirlilik, kaynak erişimi) vurgusu güçlü | `YS-LS-01` çevresel durum satırları; 6.1 risk/fırsat bağlantısı |
 | Değişikliklerin planlanması | 8.1 ve Ek A.1 içinde dağınık | Ayrı alt madde (Uyumlaştırılmış Yapı 6.3) | `YS-PR-02` 6.3'e eşlenir; YGG ve 4.4'e bağlanır |
-| Risk ve fırsatlar | 6.1.1 içinde boyut/yükümlülük ile birlikte | Boyutlar, uygunluk yükümlülükleri ve risk/fırsat belirleme alt maddeleri daha net ayrıştırıldı | `YS-PR-01` ve `ÇYS-LS-02` bölüm başlıkları; madde numaraları teyit edilir |
-| Yaşam döngüsü ve dış kaynak | 8.1 a–d | Dışarıdan temin edilen prosesler ve değer zinciri kontrolüne açıklık | `ÇYS-PR-10` kontrol türü ve kapsamı tablosu |
-| İyileştirme sırası | 10.1 Genel, 10.2 Uygunsuzluk, 10.3 Sürekli iyileştirme | Uyumlaştırılmış Yapıya göre başlık sırası değişebilir | Yalnız madde matrisi |
+| Risk ve fırsatlar | 6.1.1 içinde boyut/yükümlülük ile birlikte | Boyutlar, uygunluk yükümlülükleri ve risk/fırsat belirleme alt maddeleri daha net ayrıştırıldı | `YS-PR-01` ve `YS-ÇY-LS-02` bölüm başlıkları; risk ve fırsatlar 6.1.4, faaliyet planı 6.1.5 |
+| Yaşam döngüsü ve dış kaynak | 8.1 a–d | Dışarıdan temin edilen prosesler ve değer zinciri kontrolüne açıklık | `YS-ÇY-PR-10` kontrol türü ve kapsamı tablosu |
+| İyileştirme sırası | 10.1 Genel, 10.2 Uygunsuzluk, 10.3 Sürekli iyileştirme | 10.1 Sürekli iyileştirme, 10.2 Uygunsuzluk ve düzeltici faaliyet | Yalnız madde matrisi |
 | Ek A | Kullanım kılavuzu | Genişletilmiş açıklamalar | Yorum referansı güncellenir |
 
 ## 4. Geçiş boşluk analizi akışı
@@ -73,7 +76,7 @@ zaten vardır; iklim değişikliği 4.1'de gerekçeli değerlendirilir. Böylece
 4. Değişen dokümanları `_kaynak/` üzerinden revize et (rev `01`), `YS-FR-05`'te
    revizyon geçmişini güncelle.
 5. Geçiş için farkındalık eğitimi (`YS-FR-01` satırı) ve geçiş sonrası iç tetkik
-   (`ÇYS-PN-05`) planla; YGG'de geçiş kararını kayıt altına al (`YS-FR-03`).
+   (`YS-ÇY-PN-05`) planla; YGG'de geçiş kararını kayıt altına al (`YS-FR-03`).
 
 ## 5. Sette yapılacak değişiklikler
 

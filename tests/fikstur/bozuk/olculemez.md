@@ -22,4 +22,4 @@ Sunucu ve uygulama zafiyet taramaları düzenli olarak yürütülür; kritik bul
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası

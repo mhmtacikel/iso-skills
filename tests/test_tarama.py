@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from docx import Document
 from openpyxl import Workbook
 
@@ -105,7 +106,7 @@ def test_olculemez_ve_sabitler_modul_duzeyinde():
 
 # --------------------------------------------------- Bloker 1: Unvan varyanti
 def test_bloker_01_unvan_varyanti_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["KuzeyBulut Ltd. bilgi varlıklarını korur."])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["KuzeyBulut Ltd. bilgi varlıklarını korur."])
     sonuc = tt.tara(str(tmp_path), {
         "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
         "unvan_varyantlari": ["KuzeyBulut Ltd."],
@@ -115,7 +116,7 @@ def test_bloker_01_unvan_varyanti_yakalar(tmp_path: Path):
 
 
 def test_bloker_01_dogru_unvan_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx",
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx",
               ["KuzeyBulut Yazılım Teknolojileri A.Ş. bilgi varlıklarını korur."])
     sonuc = tt.tara(str(tmp_path), {
         "unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
@@ -126,7 +127,7 @@ def test_bloker_01_dogru_unvan_bloker_degil(tmp_path: Path):
 
 # ------------------------------------------------ Bloker 4: Olculemez ifade
 def test_bloker_04_olculemez_ifade_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PR-01 Prosedur.docx",
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Prosedur.docx",
               ["Yedekler düzenli olarak test edilir ve PERİYODİK OLARAK doğrulanır."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "4 Olculemez ifade" in sonuc["bloker"]
@@ -134,7 +135,7 @@ def test_bloker_04_olculemez_ifade_yakalar(tmp_path: Path):
 
 
 def test_bloker_04_sayisal_siklik_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PR-01 Prosedur.docx",
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Prosedur.docx",
               ["Yedekler ayda bir kez test edilir ve en geç 24 saat içinde doğrulanır."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "4 Olculemez ifade" not in sonuc["bloker"]
@@ -142,28 +143,28 @@ def test_bloker_04_sayisal_siklik_bloker_degil(tmp_path: Path):
 
 # -------------------------------------------- Bloker 5: Hatali buyuk harf (K1)
 def test_bloker_05_hatali_buyuk_harf_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["BILGI GÜVENLIĞI POLITIKASI"])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["BILGI GÜVENLIĞI POLITIKASI"])
     sonuc = tt.tara(str(tmp_path), {})
     assert "5 Hatali buyuk harf (K1)" in sonuc["bloker"]
 
 
 def test_bloker_05_dogru_turkce_buyuk_harf_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["BİLGİ GÜVENLİĞİ POLİTİKASI"])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["BİLGİ GÜVENLİĞİ POLİTİKASI"])
     sonuc = tt.tara(str(tmp_path), {})
     assert "5 Hatali buyuk harf (K1)" not in sonuc["bloker"]
 
 
 # ----------------------------------------- Bloker 6: Kirik dokuman kodu atfi
 def test_bloker_06_kirik_dokuman_kodu_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["Detaylar BGYS-PR-99 belgesindedir."])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["Detaylar YS-BG-PR-99 belgesindedir."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "6 Kirik dokuman kodu atfi" in sonuc["bloker"]
-    assert any("BGYS-PR-99" in s for s in sonuc["bloker"]["6 Kirik dokuman kodu atfi"])
+    assert any("YS-BG-PR-99" in s for s in sonuc["bloker"]["6 Kirik dokuman kodu atfi"])
 
 
 def test_bloker_06_mevcut_kod_atfi_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["Detaylar BGYS-PR-01 belgesindedir."])
-    _docx_yaz(tmp_path / "BGYS-PR-01 Prosedur.docx", ["Bu prosedür BGYS-PL-01 ile uyumludur."])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["Detaylar YS-BG-PR-01 belgesindedir."])
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Prosedur.docx", ["Bu prosedür YS-BG-PL-01 ile uyumludur."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "6 Kirik dokuman kodu atfi" not in sonuc["bloker"]
 
@@ -185,7 +186,7 @@ def test_bloker_07_kodsuz_yol_gosterici_bloker_degil(tmp_path: Path):
 
 # ---------------------------------------- Bloker 11: Eski surum / mulga atif
 def test_bloker_11_eski_surum_atiflari_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PR-01 Prosedur.docx", [
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Prosedur.docx", [
         "ISO/IEC 27001:2013 kapsamındaki A.12.4 ve A.18.1 kontrolleri.",
         "OHSAS 18001 ve ISO 9001:2008 ile ISO/IEC 27701:2019 atıfları.",
     ])
@@ -197,7 +198,7 @@ def test_bloker_11_eski_surum_atiflari_yakalar(tmp_path: Path):
 
 
 def test_bloker_11_guncel_surumler_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PR-01 Prosedur.docx", [
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Prosedur.docx", [
         "ISO/IEC 27001:2022 Ek A.5.15 ve A.8.24 kontrolleri uygulanır.",
         "ISO 45001:2018, ISO 9001:2015 ve ISO/IEC 27701:2025 A.1.2.6 ile uyumludur.",
     ])
@@ -206,7 +207,7 @@ def test_bloker_11_guncel_surumler_bloker_degil(tmp_path: Path):
 
 
 def test_bloker_11_27701_2019_profilde_seciliyse_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "KVYS-PL-01 Politika.docx",
+    _docx_yaz(tmp_path / "YS-KV-PL-01 Politika.docx",
               ["Bu politika ISO/IEC 27701:2019 eklentisi gereğince hazırlanmıştır."])
     profil = _temel_profil(
         standartlar=[{"kod": "iso-27701", "surum": "2019", "durum": "planlandi"}],
@@ -219,7 +220,7 @@ def test_bloker_11_27701_2019_profilde_seciliyse_bloker_degil(tmp_path: Path):
 
 # -------------------------------------- Bloker 12: Etiketsiz gecmis kayit
 def test_bloker_12_etiketsiz_gecmis_kayit_yakalar(tmp_path: Path):
-    _xlsx_yaz(tmp_path / "BGYS-FR-12 Kayitlar.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-FR-12 Kayitlar.xlsx", {
         "DÖF Takip": [
             ["DÖF No", "Tespit Tarihi", "Açıklama"],
             ["DÖF-01", datetime.date(2025, 10, 15), "Parola politikası ihlali"],
@@ -251,7 +252,7 @@ def test_bloker_12_etiketsiz_gecmis_kayit_yakalar(tmp_path: Path):
 
 
 def test_ornek_etiketli_gecmis_kayit_bloker_degil(tmp_path: Path):
-    _xlsx_yaz(tmp_path / "BGYS-FR-12 DOF.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-FR-12 DOF.xlsx", {
         "DÖF Takip": [
             ["DÖF No", "Tespit Tarihi", "Açıklama"],
             ["ÖRNEK — DÖF-01", datetime.date(2025, 1, 10), "Örnek uygunsuzluk kaydı"],
@@ -271,7 +272,7 @@ def test_ornek_etiketli_gecmis_kayit_bloker_degil(tmp_path: Path):
 def test_bloker_12_yayin_tarihi_yoksa_bugunu_baz_alir(tmp_path: Path):
     dun = datetime.date.today() - datetime.timedelta(days=1)
     yarin = datetime.date.today() + datetime.timedelta(days=1)
-    _xlsx_yaz(tmp_path / "BGYS-FR-12 DOF.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-FR-12 DOF.xlsx", {
         "DÖF Takip": [
             ["DÖF No", "Tarih"],
             ["DÖF-01", dun.isoformat()],
@@ -286,7 +287,7 @@ def test_bloker_12_yayin_tarihi_yoksa_bugunu_baz_alir(tmp_path: Path):
 
 # ----------------------------------------- Bloker 13: Excel formul hatasi
 def test_bloker_13_excel_formul_hatasi_yakalar(tmp_path: Path):
-    _xlsx_yaz(tmp_path / "BGYS-FR-03 Risk.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-FR-03 Risk.xlsx", {
         "Risk Envanteri": [
             ["Risk No", "Skor", "Özet"],
             ["R-01", "=SUM(#REF!)", "=COUNTIF('Olmayan Sayfa'!A:A, \"Açık\")"],
@@ -303,7 +304,7 @@ def test_bloker_13_excel_formul_hatasi_yakalar(tmp_path: Path):
 
 
 def test_bloker_13_gecerli_formul_ve_metin_unlemi_bloker_degil(tmp_path: Path):
-    _xlsx_yaz(tmp_path / "BGYS-FR-03 Risk.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-FR-03 Risk.xlsx", {
         "Risk Envanteri": [
             ["Risk No", "Olasılık", "Etki", "Skor", "Uyarı"],
             ["R-01", 3, 4, "=B2*C2", '=IF(D2>=15,"KRİTİK!","")'],
@@ -323,23 +324,23 @@ def test_bloker_13_gecerli_formul_ve_metin_unlemi_bloker_degil(tmp_path: Path):
 
 # ---------------------------------------------- Bloker 14: Teyitsiz OSINT
 def test_bloker_14_teyitsiz_osint_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-EK-01 El Kitabi.docx",
+    _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx",
               ["Kuruluş Ankara ofisi 2020'de açılmıştır [TEYİT GEREKLİ: web sitesinden]."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "14 Teyitsiz OSINT" in sonuc["bloker"]
 
 
 def test_bloker_14_diger_etiketler_osint_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-EK-01 El Kitabi.docx",
+    _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx",
               ["Yıllık bütçe [DOLDURULACAK] olup RG künyesi [TEYİT: RG tarih/sayı] biçimindedir."])
     sonuc = tt.tara(str(tmp_path), {})
     assert "14 Teyitsiz OSINT" not in sonuc["bloker"]
-    assert "BGYS-EK-01 El Kitabi.docx" in sonuc["bosluk"]
+    assert "YS-BG-EK-01 El Kitabi.docx" in sonuc["bosluk"]
 
 
 # ----------------------------------------- Bloker 15: Kisisel veri kalibi
 def test_bloker_15_kisisel_veri_kalibi_yakalar(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-FR-01 Kayit.docx", [
+    _docx_yaz(tmp_path / "YS-BG-FR-01 Kayit.docx", [
         "TCKN: 10000000146",
         "IBAN: TR33 0006 1005 1978 6457 8413 26",
         "Telefon: 0532 123 45 67",
@@ -359,7 +360,7 @@ def test_tckn_gecersiz_hane_bloker_degil(tmp_path: Path):
     assert tt.tckn_gecerli_mi("10000000147") is False
     assert tt.tckn_gecerli_mi("01234567890") is False
 
-    _docx_yaz(tmp_path / "BGYS-FR-01 Kayit.docx", [
+    _docx_yaz(tmp_path / "YS-BG-FR-01 Kayit.docx", [
         "Geçersiz 11 hane: 12345678901 ve 10000000147 ve 01234567890.",
         "Vergi no (10 hane): 1234567890. Sabit telefon: 0212 345 67 89.",
         "Eksik IBAN kodu: TR33 0006 1005.",
@@ -371,9 +372,9 @@ def test_tckn_gecersiz_hane_bloker_degil(tmp_path: Path):
 # ---------------------------------------- Bloker 16: Kapsam metni sapmasi
 def test_bloker_16_kapsam_metni_sapmasi_yakalar(tmp_path: Path):
     kapsam = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
-    _docx_yaz(tmp_path / "BGYS-EK-01 El Kitabi.docx",
+    _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx",
               ["Kapsam: KuzeyBulut yalnızca yazılım geliştirme hizmetleri."])
-    _xlsx_yaz(tmp_path / "BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx", {
         "Bilgi": [["Kapsam", "Eksik kapsam metni"]],
         "SoA": [["Kontrol No", "Başlık"], ["A.5.1", "Politikalar"]],
     })
@@ -384,14 +385,14 @@ def test_bloker_16_kapsam_metni_sapmasi_yakalar(tmp_path: Path):
 
 def test_bloker_16_birebir_kapsam_ve_bosluk_normalize_bloker_degil(tmp_path: Path):
     kapsam = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
-    _docx_yaz(tmp_path / "BGYS-EK-01 El Kitabi.docx", [
+    _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx", [
         "Kapsam: KuzeyBulut   bulut yazılım\ngeliştirme   ve işletim hizmetleri.",
     ])
-    _xlsx_yaz(tmp_path / "BGYS-LS-02 SoA.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-BG-LS-02 SoA.xlsx", {
         "Bilgi": [["Kapsam", "KuzeyBulut bulut yazılım\n  geliştirme ve işletim hizmetleri."]],
     })
     # EK veya SoA disindaki dokuman kapsam metni icermese de bloker olmaz
-    _docx_yaz(tmp_path / "BGYS-PR-01 Dokuman Kontrol.docx",
+    _docx_yaz(tmp_path / "YS-BG-PR-01 Dokuman Kontrol.docx",
               ["Bu prosedür doküman kontrol kurallarını belirler."])
     sonuc = tt.tara(str(tmp_path), {"kapsam_metni": kapsam})
     assert "16 Kapsam metni sapmasi" not in sonuc["bloker"]
@@ -402,7 +403,7 @@ def test_jenerik_bolum_uyarisi(tmp_path: Path):
     k = Kimlik(
         kurulus="KuzeyBulut Yazılım Teknolojileri A.Ş.",
         ad="Bilgi Güvenliği Politikası",
-        kod="BGYS-PL-01",
+        kod="YS-BG-PL-01",
         sistem="BGYS",
         standart="ISO/IEC 27001:2022",
         tarih="2026-12-05",
@@ -449,7 +450,7 @@ def test_jenerik_bolum_uyarisi(tmp_path: Path):
 
 
 def test_uyari_kategorileri_ve_bosluk_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", [
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", [
         "Yayın tarihi: 2026-11-01. Bilgi İşlem Şefi süreci titizlikle yürütür.",
         "SIEM izleme kapsamı [DOLDURULACAK] ve [ÖRNEK] satırları içerir.",
     ])
@@ -462,14 +463,14 @@ def test_uyari_kategorileri_ve_bosluk_bloker_degil(tmp_path: Path):
     assert "3 Yasakli klishe" in sonuc["uyari"]
     assert "9 Yayin tarihi farkli" in sonuc["uyari"]
     assert "10 Kalan Ingilizce kisaltma (K3)" in sonuc["uyari"]
-    assert sonuc["bosluk"]["BGYS-PL-01 Politika.docx"]["DOLDURULACAK"] == 1
-    assert sonuc["bosluk"]["BGYS-PL-01 Politika.docx"]["ÖRNEK"] == 1
+    assert sonuc["bosluk"]["YS-BG-PL-01 Politika.docx"]["DOLDURULACAK"] == 1
+    assert sonuc["bosluk"]["YS-BG-PL-01 Politika.docx"]["ÖRNEK"] == 1
 
 
 # ----------------------------------------- CLI: cikis kodlari ve --profil
 def test_cikis_kodu_2(tmp_path: Path):
     set_dir = tmp_path / "set"
-    _docx_yaz(set_dir / "BGYS-PL-01 Politika.docx",
+    _docx_yaz(set_dir / "YS-BG-PL-01 Politika.docx",
               ["Kontroller düzenli olarak gözden geçirilir."])
     json_yol = tmp_path / "rapor" / "sonuc.json"
     md_yol = tmp_path / "rapor" / "sonuc.md"
@@ -488,7 +489,7 @@ def test_cikis_kodu_2(tmp_path: Path):
 def test_sadece_uyari_cikis_0(tmp_path: Path):
     set_dir = tmp_path / "set"
     _docx_yaz(
-        set_dir / "BGYS-PL-01 Politika.docx",
+        set_dir / "YS-BG-PL-01 Politika.docx",
         bolumler=[
             ("1. Amaç", [
                 "Bu politika titizlikle uygulanır ve SIEM kayıtları [DOLDURULACAK] gün saklanır.",
@@ -509,7 +510,7 @@ def test_sadece_uyari_cikis_0(tmp_path: Path):
     assert "3 Yasakli klishe" in veri["uyari"]
     assert "10 Kalan Ingilizce kisaltma (K3)" in veri["uyari"]
     assert "17 Jenerik bolum" in veri["uyari"]
-    assert "BGYS-PL-01 Politika.docx" in veri["bosluk"]
+    assert "YS-BG-PL-01 Politika.docx" in veri["bosluk"]
 
 
 def test_profilden_sozluk(tmp_path: Path):
@@ -520,7 +521,7 @@ def test_profilden_sozluk(tmp_path: Path):
 
     # EK dokumaninda kapsam metni sapmis + jenerik bolum + varyant (ek --sozluk ile)
     _docx_yaz(
-        set_dir / "BGYS-EK-01 El Kitabi.docx",
+        set_dir / "YS-BG-EK-01 El Kitabi.docx",
         bolumler=[
             ("1. Kapsam", ["Eksik kapsam anlatımı — KuzeyBulut Ltd. tarafından işletilir."]),
         ],
@@ -585,7 +586,7 @@ def test_cli_kullanim_hatasi_cikis_1_traceback_yok(tmp_path: Path):
 # ===================================================== Duzeltme turu 1 testleri
 # ----------------------------- Bloker 11: ISO 42001 Ek A'daki A.10.x mesrudur
 def test_bloker_11_42001_profilinde_a10_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "YZYS-PL-01 Politika.docx", [
+    _docx_yaz(tmp_path / "YS-YZ-PL-01 Politika.docx", [
         "Kontroller A.10.2, A.10.3 ve A.10.4 ile eşlenir.",
     ])
     sozluk = tt.profilden_sozluk(_temel_profil(
@@ -596,7 +597,7 @@ def test_bloker_11_42001_profilinde_a10_bloker_degil(tmp_path: Path):
 
 
 def test_bloker_11_42001_profilinde_a11_a18_hala_bloker(tmp_path: Path):
-    _docx_yaz(tmp_path / "YZYS-PL-01 Politika.docx", [
+    _docx_yaz(tmp_path / "YS-YZ-PL-01 Politika.docx", [
         "Eski numaralandırma A.11.1 ve A.18.2 ile birlikte A.10.2 kullanılır.",
     ])
     sozluk = {"standartlar": [{"kod": "iso-42001", "surum": "2023"}]}
@@ -607,7 +608,7 @@ def test_bloker_11_42001_profilinde_a11_a18_hala_bloker(tmp_path: Path):
 
 
 def test_bloker_11_profilsiz_veya_baska_standartta_a10_bloker(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", ["Eski ek: A.10.1 kontrolü."])
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", ["Eski ek: A.10.1 kontrolü."])
     # Profil yok -> mevcut davranis
     sonuc = tt.tara(str(tmp_path), {})
     assert any("A.10.1" in s for s in sonuc["bloker"].get("11 Eski surum/mulga atif", []))
@@ -619,7 +620,7 @@ def test_bloker_11_profilsiz_veya_baska_standartta_a10_bloker(tmp_path: Path):
 
 # ----------------------------------------------- Sozluk alanlari tip koruması
 def test_sozluk_tip_korumasi_traceback_yok(tmp_path: Path):
-    _docx_yaz(tmp_path / "BGYS-PL-01 Politika.docx", [
+    _docx_yaz(tmp_path / "YS-BG-PL-01 Politika.docx", [
         "KuzeyBulut Ltd. metni. Genel Müdür onaylar.",
     ])
     bozuk_sozlukler = [
@@ -653,7 +654,7 @@ def test_sozluk_tip_korumasi_traceback_yok(tmp_path: Path):
 
 def test_sozluk_tip_korumasi_cli_traceback_yok(tmp_path: Path):
     set_dir = tmp_path / "set"
-    _docx_yaz(set_dir / "BGYS-PL-01 Politika.docx", ["Sade bir metin."])
+    _docx_yaz(set_dir / "YS-BG-PL-01 Politika.docx", ["Sade bir metin."])
     sozluk_yol = tmp_path / "sozluk.json"
     sozluk_yol.write_text(
         json.dumps({"unvan_varyantlari": None, "terimler": 5, "roller": []}), encoding="utf-8"
@@ -668,12 +669,12 @@ def test_dosyalari_oku_arac_klasorlerini_atlar(tmp_path: Path):
     set_dir = tmp_path / "set"
     kotu = ["Yedekler düzenli olarak test edilir."]
     for klasor in (".git", ".claude", ".agents", "__pycache__", "_to_delete", "eski_to_delete_arsiv"):
-        _docx_yaz(set_dir / klasor / "BGYS-PR-77 Gizli.docx", kotu)
-    _docx_yaz(set_dir / "alt" / "BGYS-PR-01 Prosedur.docx", kotu)
+        _docx_yaz(set_dir / klasor / "YS-BG-PR-77 Gizli.docx", kotu)
+    _docx_yaz(set_dir / "alt" / "YS-BG-PR-01 Prosedur.docx", kotu)
 
     metinler = tt.dosyalari_oku(str(set_dir))
     adlar = sorted(p.replace("\\", "/") for p in metinler)
-    assert adlar == ["alt/BGYS-PR-01 Prosedur.docx"]
+    assert adlar == ["alt/YS-BG-PR-01 Prosedur.docx"]
 
     sonuc = tt.tara(str(set_dir), {})
     assert sonuc["dosya_sayisi"] == 1
@@ -682,7 +683,7 @@ def test_dosyalari_oku_arac_klasorlerini_atlar(tmp_path: Path):
 
 def test_dosyalari_oku_ust_dizin_to_delete_icerse_de_tarar(tmp_path: Path):
     set_dir = tmp_path / "proje_to_delete_yedek" / "set"
-    _docx_yaz(set_dir / "BGYS-PR-01 Prosedur.docx", ["Yedekler düzenli olarak test edilir."])
+    _docx_yaz(set_dir / "YS-BG-PR-01 Prosedur.docx", ["Yedekler düzenli olarak test edilir."])
     sonuc = tt.tara(str(set_dir), {})
     assert sonuc["dosya_sayisi"] == 1
     assert "4 Olculemez ifade" in sonuc["bloker"]
@@ -692,7 +693,7 @@ def test_dosyalari_oku_ust_dizin_to_delete_icerse_de_tarar(tmp_path: Path):
 def test_bloker_13_array_formula_var_olmayan_sayfa_yakalar(tmp_path: Path):
     from openpyxl.worksheet.formula import ArrayFormula
 
-    yol = tmp_path / "BGYS-FR-01 Kayit.xlsx"
+    yol = tmp_path / "YS-BG-FR-01 Kayit.xlsx"
     wb = Workbook()
     ws = wb.active
     ws.title = "Kayit"
@@ -709,7 +710,7 @@ def test_bloker_13_array_formula_var_olmayan_sayfa_yakalar(tmp_path: Path):
 def test_bloker_13_array_formula_gecerli_sayfa_bloker_degil(tmp_path: Path):
     from openpyxl.worksheet.formula import ArrayFormula
 
-    yol = tmp_path / "BGYS-FR-01 Kayit.xlsx"
+    yol = tmp_path / "YS-BG-FR-01 Kayit.xlsx"
     wb = Workbook()
     ws = wb.active
     ws.title = "Kayit"
@@ -730,20 +731,20 @@ def test_bloker_18_okunamayan_bozuk_dosyalar_fail_closed(tmp_path: Path, monkeyp
 
     set_dir = tmp_path / "set"
     set_dir.mkdir()
-    _docx_yaz(set_dir / "BGYS-PL-01 Politika.docx", ["Geçerli politika metni."])
-    (set_dir / "BGYS-PR-01 BozukZip.docx").write_bytes(b"zip degil bu dosya")
-    (set_dir / "BGYS-FR-01 BozukExcel.xlsx").write_bytes(b"bozuk xlsx icerigi")
+    _docx_yaz(set_dir / "YS-BG-PL-01 Politika.docx", ["Geçerli politika metni."])
+    (set_dir / "YS-BG-PR-01 BozukZip.docx").write_bytes(b"zip degil bu dosya")
+    (set_dir / "YS-BG-FR-01 BozukExcel.xlsx").write_bytes(b"bozuk xlsx icerigi")
 
     # Gecerli zip ama kesik/bozuk XML iceren docx de yakalanmali
-    bozuk_xml_docx = set_dir / "BGYS-PR-02 BozukXml.docx"
+    bozuk_xml_docx = set_dir / "YS-BG-PR-02 BozukXml.docx"
     with zipfile.ZipFile(bozuk_xml_docx, "w") as z:
         z.writestr("word/document.xml", "<w:document><w:body><w:p>kesik")
 
     sonuc = tt.tara(str(set_dir), {})
     okunamayan = sonuc["bloker"].get("18 Okunamayan dosya", [])
-    assert any("BGYS-PR-01 BozukZip.docx" in s for s in okunamayan)
-    assert any("BGYS-FR-01 BozukExcel.xlsx" in s for s in okunamayan)
-    assert any("BGYS-PR-02 BozukXml.docx" in s for s in okunamayan)
+    assert any("YS-BG-PR-01 BozukZip.docx" in s for s in okunamayan)
+    assert any("YS-BG-FR-01 BozukExcel.xlsx" in s for s in okunamayan)
+    assert any("YS-BG-PR-02 BozukXml.docx" in s for s in okunamayan)
 
     r = _cli(str(set_dir))
     assert r.returncode == 2
@@ -774,7 +775,7 @@ def test_bloker_18_okunamayan_bozuk_dosyalar_fail_closed(tmp_path: Path, monkeyp
 
     # docx_bolumler hatasi da yutulmamali, Bloker 18 uretmeli
     set_temiz = tmp_path / "set_bolum_hatasi"
-    _docx_yaz(set_temiz / "BGYS-PL-01 Politika.docx", bolumler=[("1. Amaç", ["KuzeyBulut metni."])])
+    _docx_yaz(set_temiz / "YS-BG-PL-01 Politika.docx", bolumler=[("1. Amaç", ["KuzeyBulut metni."])])
     monkeypatch.setattr(
         tt, "docx_bolumler", lambda _yol: (_ for _ in ()).throw(RuntimeError("xml kirik"))
     )
@@ -788,12 +789,12 @@ def test_uc_haneli_ve_alt_kodlu_belge_kodlari_taramada_taninir(tmp_path: Path):
 
     set_dir = tmp_path / "set_kodlar"
     _docx_yaz(
-        set_dir / "İSGYS-TL-201 CNC Talimati.docx",
+        set_dir / "YS-İG-TL-201 CNC Talimati.docx",
         ["İlgili talimat: YS-TL-01-01 ile birlikte uygulanır."],
     )
     _docx_yaz(
         set_dir / "YS-TL-01-01 Giris Talimati.docx",
-        ["Makine güvenliği için İSGYS-TL-201 geçerlidir."],
+        ["Makine güvenliği için YS-İG-TL-201 geçerlidir."],
     )
     sonuc = tt.tara(str(set_dir), {})
     assert sonuc["kodlu"] == 2
@@ -801,17 +802,17 @@ def test_uc_haneli_ve_alt_kodlu_belge_kodlari_taramada_taninir(tmp_path: Path):
 
     # Var olmayan 3 haneli / alt kod atfi Bloker 6 uretmeli
     _docx_yaz(
-        set_dir / "İSGYS-TL-201 CNC Talimati.docx",
-        ["Eksik atıflar: İSGYS-TL-202 ve YS-TL-01-02."],
+        set_dir / "YS-İG-TL-201 CNC Talimati.docx",
+        ["Eksik atıflar: YS-İG-TL-202 ve YS-TL-01-02."],
     )
     sonuc2 = tt.tara(str(set_dir), {})
     kirik = sonuc2["bloker"].get("6 Kirik dokuman kodu atfi", [])
-    assert any("İSGYS-TL-202" in s for s in kirik)
+    assert any("YS-İG-TL-202" in s for s in kirik)
     assert any("YS-TL-01-02" in s for s in kirik)
 
 
 def test_bloker_11_eski_14001_10002_10001_surumleri(tmp_path: Path):
-    _docx_yaz(tmp_path / "ÇYS-PR-03 Prosedur.docx", [
+    _docx_yaz(tmp_path / "YS-ÇY-PR-03 Prosedur.docx", [
         "ISO 14001:2004 gereğince çevre boyutları belirlenir.",
         "Şikâyetler ISO 10002:2014 ve ISO 10001:2007 rehberine göre yönetilir.",
     ])
@@ -822,9 +823,74 @@ def test_bloker_11_eski_14001_10002_10001_surumleri(tmp_path: Path):
 
 
 def test_bloker_11_guncel_14001_10002_surumleri_bloker_degil(tmp_path: Path):
-    _docx_yaz(tmp_path / "MMYS-PR-03 Prosedur.docx", [
+    _docx_yaz(tmp_path / "YS-MM-PR-03 Prosedur.docx", [
         "TS EN ISO 14001:2015 ve ISO 14001:2026 geçişi dikkate alınır.",
         "ISO 10002:2018 ve ISO 10001:2018 kılavuzları uygulanır.",
     ])
     sonuc = tt.tara(str(tmp_path), {})
     assert "11 Eski surum/mulga atif" not in sonuc["bloker"]
+
+
+# --------------------------------------------- Uyari 27: Kalip ifade
+@pytest.mark.parametrize("cumle,parca", [
+    ("Envanter yalnızca bir liste değil, aynı zamanda denetimin girdisidir.", "aynı zamanda"),
+    ("Günümüzün hızla değişen dünyasında veri korunmalıdır.", "günümüz"),
+    ("Risk değerlendirmesi hayati önem taşır.", "hayati önem"),
+    ("Bu form sistemin merkez kaydı ve zincirin başıdır.", "zincirin baş"),
+    ("Envanter sistemin omurgasıdır.", "omurga"),
+    ("Unutulmamalıdır ki yedekler sınanır.", "unutulmamalıdır"),
+    ("Riskin KURULUŞA etkisi ayrı puanlanır.", "KURULUŞA"),
+    ("Olay ile talep AYRI kayıt türüdür.", "AYRI"),
+    ("Training is not only required but also useful.", "not only"),
+    ("Supplier control plays a crucial role in security.", "plays a crucial role"),
+])
+def test_kalip_ifade_yakalar(cumle, parca):
+    bulunan = tt.kalip_ifadeler(cumle)
+    assert any(parca.lower() in b.lower() for b in bulunan), bulunan
+
+
+@pytest.mark.parametrize("cumle", [
+    "Form yalnız kişisel veri işleyen birimlerce doldurulur.",
+    "Aynı zamanda iki yönetici izinde olamaz.",
+    "AYRI KAYIT TÜRLERİ",                                          # tamami buyuk baslik
+    "KVKK m.12 uyarınca BGYS kapsamındaki kayıtlar RPO değerine göre geri yüklenir.",
+    "Tedarik zinciri riski ve soğuk zincir sıcaklığı izlenir.",
+    "Omurga switch yılda bir değiştirilir; omurga ağ bağlantısı yedeklidir.",
+    "The form is only used by the privacy team.",
+    "HER YENİ ÇALIŞAN İÇİN DOLDURULUR",
+])
+def test_kalip_ifade_yanlis_alarm_vermez(cumle):
+    assert tt.kalip_ifadeler(cumle) == []
+
+
+def test_kalip_ifade_uyaridir_bloker_degil(tmp_path: Path):
+    d = Document()
+    d.add_paragraph("Envanter yalnızca bir liste değil, aynı zamanda denetimin girdisidir.")
+    d.save(tmp_path / "YS-BG-PR-09 Olay Yönetimi.docx")
+    sonuc = tt.tara(str(tmp_path), {})
+    assert len(sonuc["uyari"]["27 Kalip ifade"]) == 1
+    assert not any("27" in k for k in sonuc["bloker"])
+
+
+def test_form_metinlerinde_kalip_ifade_yok():
+    """Ureteclerdeki aciklama, not ve uyarilar yazim-dili.md kuralina uyar."""
+    import ast
+    kok = Path(__file__).resolve().parents[1]
+    bulgu = []
+    for f in [*kok.glob("skills/iso-*/scripts/kayitlar_*.py"), *(kok / "_ortak/scripts").glob("ys_*.py"),
+              kok / "_ortak/scripts/kpi_takip.py", kok / "_ortak/scripts/surec.py"]:
+        agac = ast.parse(f.read_text(encoding="utf-8"))
+        aciklama = {id(n.value) for n in ast.walk(agac) if isinstance(n, ast.Expr)}      # docstring kullaniciya cikmaz
+        for n in ast.walk(agac):
+            if id(n) not in aciklama and isinstance(n, ast.Constant) and isinstance(n.value, str) and " " in n.value:
+                bulgu += [f"{f.name}:{n.lineno}: {b}" for b in tt.kalip_ifadeler(n.value)]
+    assert bulgu == []
+
+
+def test_yayin_tarihi_profilden_okunur(tmp_path: Path):
+    """Set yayimlandigi gun acilan gercek kayit, ertesi gunku taramada 'gecmis kayit' sayilmaz."""
+    profil = {**_temel_profil(), "yayin_tarihi": "2026-12-05"}
+    assert hafiza.profil_dogrula(profil) == []
+    assert tt.profilden_sozluk(profil)["yayin_tarihi"] == "2026-12-05"
+    assert "yayin_tarihi" not in tt.profilden_sozluk(_temel_profil())      # yazilmazsa bugun esas alinir
+    assert any("yayin_tarihi" in h for h in hafiza.profil_dogrula({**_temel_profil(), "yayin_tarihi": "05.12.2026"}))

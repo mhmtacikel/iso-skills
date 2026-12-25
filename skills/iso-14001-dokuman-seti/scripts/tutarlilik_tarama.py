@@ -41,12 +41,15 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from typing import Any
+from urllib.parse import unquote
 
 _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza  # noqa: E402
+import kayit_bagi  # noqa: E402
+import ys_dil  # noqa: E402
 
 KOD_RE = hafiza.DOKUMAN_KOD_METIN_RE
 K1_HATALI = ["YÖNETIM", "BILGI", "POLITIKA", "ILGILI", "SISTEM", "TETKIK", "DEĞIŞIKLIK",
@@ -56,12 +59,33 @@ KLISELER = ["kapsamlı bir şekilde", "titizlikle", "önemli ölçüde", "sağla
             "detaylı bir analiz sonucunda", "genel olarak değerlendirildiğinde",
             "ayrıca belirtmek gerekir ki", "büyük önem", "en üst düzeyde",
             "son derece", "etkin ve verimli bir şekilde"]
+# 27: yazim-dili.md'de yasaklanan kaliplar. Liste kaliteyi kanitlamaz; okuyanin gozune yardim eder.
+KALIP_IFADELER = tuple(re.compile(k, re.IGNORECASE) for k in (
+    r"\b(?:yalnızca|yalnız|sadece)\b[^.;:\n]{1,120}\bdeğil[,;]?\s+aynı zamanda\b", r"\bgünümüz(?:ün|de|deki)?\s+(?:hızla|dijital|iş|rekabet|dünya)\w*",
+    r"\bhızla (?:değişen|gelişen)\b", r"\bolmazsa olmaz\w*", r"\bvazgeçilmez\b", r"\bhayati önem\w*", r"\bkritik (?:bir )?öneme? (?:sahip|taş)\w*",
+    r"\b(?:önemli|kilit|kritik) (?:bir )?rol oyna\w*", r"\bmihenk taş\w*", r"\btemel taş\w*", r"\bcan damar\w*", r"\bomurgası(?:dır|nı)\b",
+    r"\bkalbi(?:dir|nde)\b", r"\bzincirin (?:baş|kanıt)\w*", r"\bmerkez kayd\w*", r"\bunutulmamalıdır\b", r"\bgöz ardı edilmemelidir\b",
+    r"\baltını çizmek\b", r"\bbütüncül (?:bir )?(?:yaklaşım|bakış)\w*", r"\bsorunsuz bir şekilde\b", r"\buydurulmaz\b",
+    r"\bnot only\b[^.;\n]{1,120}\bbut also\b", r"\bin today's\b[^.\n]{0,40}\b(?:world|landscape|environment)\b", r"\bever-(?:evolving|changing)\b",
+    r"\bplays? an? (?:crucial|vital|pivotal|key) role\b", r"\bit is important to note\b", r"\b(?:cornerstone|backbone) of\b",
+    r"\bholistic approach\b", r"\bseamless(?:ly)?\b", r"\btestament to\b", r"\bdelv(?:e|es|ing) into\b"))
+# Kisaltma olmayan, vurgu icin buyutulen sozcukler; yalniz kucuk harfli cumle icindeyse sayilir.
+VURGU_SOZCUKLERI = frozenset(("AYRI AYNI SON HEM HER BİR TAM TAMAMEN OLARAK MUTLAKA ASLA KESİNLİKLE SADECE YALNIZ YALNIZCA ÖNCE SONRA ÖNCEDEN "
+                              "YENİ TEKİL ZORUNLU BOŞ DEĞİL DEĞİLDİR NEDEN NASIL NEYİN KISA KISADIR SAAT BASILI MÜŞTERİNİN KURULUŞA KİŞİYE "
+                              "KİŞİLER TOPLUM BAŞLAMADAN BULUNMALIDIR BIRAKILAMAZ BIRAKILMAZ KARIŞTIRILMAMALIDIR YAPILMAZ YAZILMAZ UYDURULMAZ "
+                              "MUST ALWAYS NEVER ONLY SEPARATE SAME BOTH NOT").split())
 OLCULEMEZ = ["düzenli olarak", "gerektiğinde", "en kısa sürede", "periyodik olarak",
              "yeterli düzeyde", "zamanında", "uygun aralıklarla", "makul sürede"]
 KISALTMALAR = ["SoA", "DPIA", "PII", "BIA", "SLA", "OLA", "CMDB", "RTO", "RPO", "MTPD",
                "AIMS", "DLP", "SIEM", "CCTV", "IVR", "MFA", "SOC", "ISMS", "BCMS", "SMS",
-               "PIMS", "OFI", "KPI"]
-ETIKETLER = ["[DOLDURULACAK", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK"]
+               "PIMS", "OFI"]
+# 07 klasorunde durabilen kodlu dokumanlar: madde matrisi ve denetim sunumu
+DENETIM_KODLARI = ("YS-LS-03 ",)
+# Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
+ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
+                            "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
+ETIKETLER = ["[DOLDURULACAK", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
+             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED"]
 TARIH_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.20\d{2})\b")
 
 # v3 kurallari
@@ -78,6 +102,7 @@ ESKI_27701_RE = re.compile(r"27701:2019")
 
 GECMIS_KAYIT_SAYFALARI = (
     "döf", "dof", "tetkik", "ygg", "olay", "eğitim katılım", "egitim katilim", "tatbikat",
+    "nonconformit", "audit", "management review", "incident", "training attendance", "drill",
 )
 _ISO_TARIH_RE = re.compile(r"\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b")
 _TR_TARIH_RE = re.compile(r"\b(\d{2})\.(\d{2})\.((?:19|20)\d{2})\b")
@@ -93,11 +118,12 @@ TCKN_RE = re.compile(r"(?<!\d)(\d{11})(?!\d)")
 IBAN_RE = re.compile(r"(?<![A-Za-z0-9])(TR\d{2}\s?(?:\d{4}\s?){5}\d{2})(?!\d)")
 GSM_RE = re.compile(r"(?<!\d)(05\d{2}\s?\d{3}\s?\d{2}\s?\d{2})(?!\d)")
 
+_KOD_ONEKI = rf"(?:YS-(?:{'|'.join(hafiza.STANDART_KISALTMA)})|{hafiza.SISTEM_ONEK_DESENI})"
 EK_DOSYA_RE = re.compile(
-    rf"^(?:YS|{hafiza.SISTEM_ONEK_DESENI})-EK-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+    rf"^{_KOD_ONEKI}-EK-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
 )
 _YOL_GOSTERICI_KOD_RE = re.compile(
-    rf"^(?:YS|{hafiza.SISTEM_ONEK_DESENI})-[A-ZÇĞİÖŞÜ]{{2,3}}-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
+    rf"^{_KOD_ONEKI}-[A-ZÇĞİÖŞÜ]{{2,3}}-\d{{2,3}}(?:-\d{{2}})?(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
 )
 
 
@@ -108,6 +134,13 @@ def _tr_lower(metin: str) -> str:
 
 def _bosluk_normalize(metin: str) -> str:
     return re.sub(r"\s+", " ", metin).strip()
+
+
+def ingilizce_mi(rel: str) -> bool:
+    """Dosya adinda koddan sonra (veya basta) 'EN ' varsa belge Ingilizcedir."""
+    ad = os.path.basename(rel)
+    m = KOD_RE.match(ad)
+    return (ad[m.end():].lstrip() if m else ad).startswith("EN ")
 
 
 def tckn_gecerli_mi(deger: str) -> bool:
@@ -128,6 +161,17 @@ def profilden_sozluk(profil: dict[str, Any]) -> dict[str, Any]:
     standartlar = profil.get("standartlar")
     if isinstance(standartlar, list):
         sozluk["standartlar"] = standartlar
+    sozluk["dokuman_adlari"] = {d["kod"]: d["ad"] for d in profil.get("dokumanlar") or []
+                                if isinstance(d, dict) and d.get("kod") and isinstance(d.get("ad"), str)}
+    sozluk["dil_istisnalari"] = ys_dil.profil_dili(profil)[1]
+    firma = profil.get("firma") if isinstance(profil.get("firma"), dict) else {}
+    sozluk["ozgu_adlar"] = [s["ad"] for s in profil.get("sistemler") or [] if isinstance(s, dict) and isinstance(s.get("ad"), str)
+                            ] + _metin_listesi(firma.get("lokasyonlar"))
+    sozluk["surec_adlari"] = [s["ad"] for s in profil.get("surecler") or [] if isinstance(s, dict) and isinstance(s.get("ad"), str)]
+    if profil.get("yayin_tarihi"):
+        sozluk["yayin_tarihi"] = profil["yayin_tarihi"]
+    kapsam = profil.get("kapsam")
+    sozluk["kapsam_metni_en"] = kapsam.get("metin_en") or "" if isinstance(kapsam, dict) else ""
     return sozluk
 
 
@@ -255,7 +299,7 @@ def _ek_veya_soa_mi(rel: str) -> bool:
         return True
     if uzanti.lower() in (".xlsx", ".xlsm"):
         ad_kucuk = _tr_lower(dosya)
-        if "uygulanabilirlik" in ad_kucuk or "soa" in ad_kucuk:
+        if "uygulanabilirlik" in ad_kucuk or "applicability" in ad_kucuk or "soa" in ad_kucuk:
             return True
     return False
 
@@ -279,6 +323,24 @@ def docx_metin(yol: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", xml))
 
 
+def onay_rolleri(yol: str) -> tuple[str, str]:
+    """Word belgesindeki (hazirlayan, onaylayan) unvanlari; bulunamayan bos metindir."""
+    from docx import Document
+
+    doc = Document(yol)
+    haz, ona = (tuple(ys_dil.etiket(a, d) for d in ys_dil.DILLER) for a in ("Hazırlayan", "Onaylayan"))
+    bulunan: dict[str, str] = {}
+    for t in doc.tables:
+        satirlar = [[c.text.strip() for c in r.cells] for r in t.rows]
+        if len(satirlar) == 2 and satirlar[0][0] in haz:
+            bulunan.update(zip(*satirlar))
+        elif len(t.columns) == 2:
+            bulunan.update({a: b for a, b in satirlar if a in haz + ona})
+    for p in doc.paragraphs[-1:]:
+        bulunan.update(x.split(": ", 1) for x in p.text.split(" | ") if ": " in x)
+    return tuple(next((bulunan[a] for a in adlar if a in bulunan), "") for adlar in (haz, ona))
+
+
 def docx_bolumler(yol: str) -> list[tuple[str, str]]:
     """Docx'teki Heading 1 basliklarini ve aralarindaki (paragraf + tablo) metni dondurur."""
     from docx import Document
@@ -287,6 +349,7 @@ def docx_bolumler(yol: str) -> list[tuple[str, str]]:
     p_harita = {p._p: p for p in doc.paragraphs}
     t_harita = {t._tbl: t for t in doc.tables}
 
+    onay_etiketi = [ys_dil.etiket("Hazırlayan", d) for d in ys_dil.DILLER]
     bolumler: list[tuple[str, list[str]]] = []
     aktif_baslik: str | None = None
     aktif_metin: list[str] = []
@@ -313,11 +376,12 @@ def docx_bolumler(yol: str) -> list[tuple[str, str]]:
                     aktif_baslik = None
                     aktif_metin = []
                 continue
-            if aktif_baslik is not None and p.text:
+            if aktif_baslik is not None and p.text and not any(f"{a}: " in p.text for a in onay_etiketi):
                 aktif_metin.append(p.text)
         elif cocuk in t_harita:
-            if aktif_baslik is not None:
-                t = t_harita[cocuk]
+            t = t_harita[cocuk]
+            # Sondaki onay tablosu/satiri bolum icerigi degildir; unvanlar terim sayilmaz.
+            if aktif_baslik is not None and t.cell(0, 0).text not in onay_etiketi:
                 for row in t.rows:
                     for cell in row.cells:
                         if cell.text:
@@ -340,6 +404,16 @@ def xlsx_metin(yol: str) -> str:
         return "\n".join(satirlar)
     finally:
         wb.close()
+
+
+def pptx_metin(yol: str) -> str:
+    """Slayt metinleri, paragraf basina bir satir. Sunum kutuphanesi gerektirmez."""
+    a = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    with zipfile.ZipFile(yol) as z:
+        slaytlar = sorted((n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+                          key=lambda n: int(re.findall(r"\d+", n)[0]))
+        return "\n".join("".join(t.text or "" for t in p.iter(a + "t"))
+                         for n in slaytlar for p in ET.fromstring(z.read(n)).iter(a + "p"))
 
 
 def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, list[str]]) -> None:
@@ -387,7 +461,7 @@ def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, li
                     continue
 
                 satir_metni = " ".join(str(c) for c in dolu)
-                if "örnek" in _tr_lower(satir_metni):
+                if "örnek" in _tr_lower(satir_metni) or "[example" in satir_metni.lower():
                     continue
 
                 for hucre in dolu:
@@ -421,6 +495,8 @@ def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
                     metinler[rel] = docx_metin(yol)
                 elif f.lower().endswith((".xlsx", ".xlsm")):
                     metinler[rel] = xlsx_metin(yol)
+                elif f.lower().endswith(".pptx"):
+                    metinler[rel] = pptx_metin(yol)
             except Exception as e:  # bozuk dosya blokerdir
                 metinler[rel] = ""
                 hatalar[rel] = str(e) or type(e).__name__
@@ -431,6 +507,54 @@ def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
 def dosyalari_oku(kok: str) -> dict[str, str]:
     metinler, _ = _dosyalari_oku_detayli(kok)
     return metinler
+
+
+def kirik_kopruler(yol: str) -> list[str]:
+    """Belgedeki yerel koprulerden hedefi bulunmayan veya mutlak yol olanlar."""
+    kirik: dict[str, None] = {}
+    with zipfile.ZipFile(yol) as z:
+        for n in z.namelist():
+            if not n.endswith(".rels"):
+                continue
+            for r in ET.fromstring(z.read(n)):
+                if r.get("TargetMode") != "External" or not r.get("Type", "").endswith("/hyperlink"):
+                    continue
+                hedef = unquote(r.get("Target", "")).split("#")[0]
+                if not hedef or re.match(r"(?i)(?!file:)[a-z][a-z0-9+.-]+:", hedef):   # http, mailto ...
+                    continue
+                if re.match(r"(?i)file:|[a-z]:|[\\/]", hedef):
+                    kirik[f"{hedef} (mutlak yol)"] = None
+                elif not os.path.exists(os.path.join(os.path.dirname(yol), hedef)):
+                    kirik[hedef] = None
+    return list(kirik)
+
+
+def _ad_sade(metin: str) -> str:
+    return " ".join(re.findall(r"\w+", _tr_lower(metin)))
+
+
+def kod_ad_uyusmazliklari(metin: str, adlar: dict[str, str]) -> list[tuple[str, str]]:
+    """Yaninda baska bir dokumanin adi yazan kodlar: [(yazilan kod, adin sahibi kod)].
+
+    KY ile KV gibi tek harf farkli kodlarin karismasini yakalar. adlar: {kod: sade ad}.
+    """
+    bulgu: dict[tuple[str, str], None] = {}
+    for m in KOD_RE.finditer(metin):
+        devam = _ad_sade(metin[m.end():m.end() + 160].split("\n")[0]).removeprefix("en ") + " "
+        uyan = [(len(ad), kod) for kod, ad in adlar.items() if " " in ad and devam.startswith(ad + " ")]
+        if uyan and m.group(1) not in {k for n, k in uyan if n == max(uyan)[0]}:
+            bulgu[m.group(1), max(uyan)[1]] = None
+    return list(bulgu)
+
+
+def kalip_ifadeler(metin: str) -> list[str]:
+    """Metindeki kalip ifadeler ve vurgu icin buyuk yazilmis sozcukler, gectigi sirayla."""
+    bulunan = [m.group(0) for desen in KALIP_IFADELER for m in desen.finditer(metin)]
+    for cumle in re.split(r"[.!?;\n]+", metin):
+        sozcukler = re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşüâîû]+", cumle)
+        if sum(s.islower() for s in sozcukler) >= 2:
+            bulunan += [s for s in sozcukler if s in VURGU_SOZCUKLERI]
+    return bulunan
 
 
 def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -453,6 +577,16 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         elif "Yol Gösterici" in metin or "YOL GÖSTERİCİ" in metin:
             yol_gostericiler.append(ad)
 
+    # Dosya adlari, sonra plandaki adlar (plan esastir)
+    dokuman_adlari: dict[str, str] = {}
+    for rel in metinler:
+        ad = os.path.splitext(os.path.basename(rel))[0]
+        if m := KOD_RE.match(ad):
+            dokuman_adlari[m.group(1)] = _ad_sade(ad[m.end():]).removeprefix("en ")
+    plan = sozluk.get("dokuman_adlari")
+    for kod, ad in (plan if isinstance(plan, dict) else {}).items():
+        dokuman_adlari[kod] = _ad_sade(re.sub(r"\([^)]*\)", "", str(ad)))
+
     izinli_27701_2019 = _surum_27701_2019_secili_mi(sozluk)
     izinli_a10 = _standart_secili_mi(sozluk, "42001")  # ISO 42001 Ek A'da A.10.x mesru
     unvan_varyantlari = _metin_listesi(sozluk.get("unvan_varyantlari"))
@@ -460,6 +594,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
     referans_tarih = _referans_tarih(sozluk)
     kapsam_ham = sozluk.get("kapsam_metni")
     kapsam_norm = _bosluk_normalize(kapsam_ham) if isinstance(kapsam_ham, str) else ""
+    kapsam_en_norm = _bosluk_normalize(str(sozluk.get("kapsam_metni_en") or ""))
     terimler_ham = sozluk.get("terimler")
     terimler_kucuk = [
         _tr_lower(t.strip())
@@ -476,7 +611,14 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         if rel in okuma_hatalari:
             continue
         tam_yol = os.path.join(kok, rel)
-        kucuk = _tr_lower(metin)
+        en = ingilizce_mi(rel)
+        kucuk = metin.lower() if en else _tr_lower(metin)
+
+        # 19 Ingilizce belgede Turkce kalinti (bloker)
+        if en:
+            kalan = ys_dil.turkce_kalinti(metin, _metin_listesi(sozluk.get("dil_istisnalari")))
+            if kalan:
+                bloker["19 Ingilizce belgede Turkce metin"].append(f"{rel}: {', '.join(kalan[:15])}")
 
         # 1 unvan varyantlari (bloker)
         for v in unvan_varyantlari:
@@ -492,9 +634,13 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         for k in KLISELER:
             if k in kucuk:
                 uyari["3 Yasakli klishe"].append(f"{rel}: '{k}'")
-        for k in OLCULEMEZ:
+        for k in ys_dil.OLCULEMEZ_EN if en else OLCULEMEZ:
             if k in kucuk:
                 bloker["4 Olculemez ifade"].append(f"{rel}: '{k}' (sayi/siklik ver)")
+
+        # 27 kalip ifade ve buyuk harfle vurgu (uyari)
+        if kaliplar := list(dict.fromkeys(kalip_ifadeler(metin))):
+            uyari["27 Kalip ifade"].append(f"{rel}: " + ", ".join(f"'{k}'" for k in kaliplar[:8]))
 
         # 5 K1 hatali buyuk harf (bloker)
         for k in K1_HATALI:
@@ -506,8 +652,18 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             if dosya_kodlari and kod not in dosya_kodlari and not rel.startswith(kod):
                 bloker["6 Kirik dokuman kodu atfi"].append(f"{rel}: {kod} sette yok")
 
+        # 21 kirik kopru (bloker)
+        for hedef in kirik_kopruler(tam_yol):
+            bloker["21 Kirik kopru"].append(f"{rel}: {hedef}")
+
+        # 22 kod yaninda baska dokumanin adi (bloker)
+        dosya_ad = os.path.splitext(os.path.basename(rel))[0]
+        for kod, sahip in kod_ad_uyusmazliklari(f"{dosya_ad}\n{metin}", dokuman_adlari):
+            bloker["22 Kod ve ad uyusmuyor"].append(f"{rel}: {kod} yanında {sahip} dokümanının adı yazıyor")
+
         # 7 yol gosterici kodlu (K2, bloker)
-        if any(p.startswith("07") for p in rel.split(os.sep)) and _YOL_GOSTERICI_KOD_RE.match(os.path.basename(rel)):
+        if (any(p.startswith("07") for p in rel.split(os.sep)) and _YOL_GOSTERICI_KOD_RE.match(os.path.basename(rel))
+                and not os.path.basename(rel).startswith(DENETIM_KODLARI)):
             bloker["7 Yol gosterici kodlu (K2)"].append(f"{rel}: denetim hazirlik dosyasi kodsuz olmali")
 
         # 8 etiket sayimi (bosluk)
@@ -518,7 +674,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             tarihler[t] += 1
 
         # 10 kisaltmalar (K3, uyari — Tanimlar tablosundaki parantez ici kullanim haric)
-        for k in KISALTMALAR:
+        for k in () if en else KISALTMALAR:
             for _ in re.finditer(r"(?<![\w(])" + re.escape(k) + r"(?![\w)])", metin):
                 uyari["10 Kalan Ingilizce kisaltma (K3)"].append(f"{rel}: '{k}'")
                 break
@@ -569,16 +725,26 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             )
 
         # 16 kapsam metni sapmasi (bloker)
-        if kapsam_norm and _ek_veya_soa_mi(rel):
-            if kapsam_norm not in _bosluk_normalize(metin):
+        beklenen_kapsam = kapsam_en_norm if en else kapsam_norm
+        if beklenen_kapsam and _ek_veya_soa_mi(rel):
+            if beklenen_kapsam not in _bosluk_normalize(metin):
                 bloker["16 Kapsam metni sapmasi"].append(
                     f"{rel}: profildeki kapsam metni birebir gecmiyor"
                 )
 
+        # 20 hazirlayan ile onaylayan ayni rol, gerekce yok (uyari)
+        if rel.lower().endswith(".docx") and rel not in okuma_hatalari:
+            hazirlayan, onaylayan = onay_rolleri(tam_yol)
+            gerekceli = any(ys_dil.etiket("Onay Gerekçesi", d) in metin for d in ys_dil.DILLER)
+            if hazirlayan and _tr_lower(hazirlayan) == _tr_lower(onaylayan) and not gerekceli:
+                uyari["20 Hazirlayan ile onaylayan ayni rol"].append(f"{rel}: '{hazirlayan}' (gerekce yazin)")
+
         # 17 jenerik bolum (uyari — yalniz docx, terimler bos degilse)
-        if terimler_kucuk and rel.lower().endswith(".docx"):
+        if terimler_kucuk and not en and rel.lower().endswith(".docx"):
             try:
                 for baslik, bolum_metni in docx_bolumler(tam_yol):
+                    if _tr_lower(baslik).lstrip("0123456789. ") in ATIF_BOLUMLERI:
+                        continue
                     bolum_kucuk = _tr_lower(bolum_metni)
                     if not any(t in bolum_kucuk for t in terimler_kucuk):
                         uyari["17 Jenerik bolum"].append(
@@ -588,6 +754,12 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
                 hata = str(e) or type(e).__name__
                 bloker["18 Okunamayan dosya"].append(f"{rel}: bolum taramasi basarisiz ({hata})")
                 print(f"UYARI: {rel} bolum taramasi atlandi: {e}", file=sys.stderr)
+
+    # 23-26 kayit numaralari arasindaki baglar
+    bag = kayit_bagi.bulgular(kok, sozluk, metinler)
+    for hedef, yeni in ((bloker, bag["bloker"]), (uyari, bag["uyari"])):
+        for baslik, satirlar in yeni.items():
+            hedef[baslik].extend(satirlar)
 
     # 9 yayin tarihi tutarliligi (uyari)
     beklenen = sozluk.get("yayin_tarihi")

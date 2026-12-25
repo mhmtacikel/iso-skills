@@ -1,7 +1,7 @@
 {
   "kimlik": {
     "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-    "kod": "BGYS-PR-92",
+    "kod": "YS-BG-PR-92",
     "ad": "Yedekleme Yönetimi",
     "sistem": "BGYS",
     "standart": "ISO/IEC 27001:2022",
@@ -39,11 +39,11 @@
   ],
   "kayitlar": [
     {
-      "kod": "BGYS-FR-22",
+      "kod": "YS-BG-FR-22",
       "ad": "Yedek Geri Yükleme Test Kaydı",
       "saklama_suresi": "3 yıl",
       "sorumlu_rol": "Sistem ve Ağ Yöneticisi"
     }
   ],
-  "ilgili_dokumanlar": ["BGYS-PL-01"]
+  "ilgili_dokumanlar": ["YS-BG-PL-01"]
 }

@@ -51,32 +51,32 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `KYS-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
-      `KYS-PL-01` içinde **kelimesi kelimesine aynı**; ürün ve hizmet türleri aynı terimlerle.
+- [ ] Onaylı `kapsam.metin` `YS-KY-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
+      `YS-KY-PL-01` içinde **kelimesi kelimesine aynı**; ürün ve hizmet türleri aynı terimlerle.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı.
-- [ ] Risk ve fırsat ölçekleri ve eşikleri `YS-PR-01` ile `KYS-LS-02` Yöntem sayfasında aynı.
-- [ ] Tedarikçi kriter ağırlıkları `KYS-PR-05` ile `KYS-LS-06` Kriterler sayfasında aynı;
-      şikâyet yanıt süreleri `KYS-PR-11` ile `KYS-LS-11` formülünde aynı (2/5/10 iş günü
-      veya kuruluşun seçtiği değerler); 10002 kapsamdaysa süreler yalnız `MMYS-`
-      dokümanlarında yazılır, `KYS-PR-11` onlara atıf verir.
+- [ ] Risk ve fırsat ölçekleri ve eşikleri `YS-PR-01` ile `YS-KY-LS-02` Yöntem sayfasında aynı.
+- [ ] Tedarikçi kriter ağırlıkları `YS-KY-PR-05` ile `YS-KY-LS-06` Kriterler sayfasında aynı;
+      şikâyet yanıt süreleri `YS-KY-PR-11` ile `YS-KY-LS-11` formülünde aynı (2/5/10 iş günü
+      veya kuruluşun seçtiği değerler); 10002 kapsamdaysa süreler yalnız `YS-MM-`
+      dokümanlarında yazılır, `YS-KY-PR-11` onlara atıf verir.
 - [ ] Standart sürümü (2026 veya 2015 + Amd 1:2024) tüm kimlik bloklarında, Excel
       şeritlerinde ve madde ilişkisi tablolarında aynı (2026'da 6.1.3 ve 10.1 = sürekli
-      iyileştirme; 2015'te 6.1.2 ve 10.3); çapraz referans verilen tüm `YS-` / `KYS-`
+      iyileştirme; 2015'te 6.1.2 ve 10.3); çapraz referans verilen tüm `YS-` / `YS-KY-`
       kodları sette mevcut.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler, kayıtlar ve saklama süreleri tanımlı.
-- [ ] Zincir kapalı: süreç (`KYS-LS-01`) → gösterge (`KYS-PN-03`) → kalite hedefi
-      (`KYS-PN-01`) → risk/fırsat (`KYS-LS-02`) → analiz (9.1.3) → YGG (`YS-FR-03`).
-- [ ] Müşteri şartı (`KYS-LS-04`) → kontrol planı kabul kriteri (`KYS-PN-02`) → serbest
-      bırakma (`KYS-LS-13`) → uygun olmayan çıktı (`KYS-LS-12`) → DÖF (`YS-FR-04`).
+- [ ] Zincir kapalı: süreç (`YS-KY-LS-01`) → gösterge (`YS-FR-06`) → kalite hedefi
+      (`YS-FR-06`) → risk/fırsat (`YS-KY-LS-02`) → analiz (9.1.3) → YGG (`YS-FR-03`).
+- [ ] Müşteri şartı (`YS-KY-LS-04`) → kontrol planı kabul kriteri (`YS-KY-PN-02`) → serbest
+      bırakma (`YS-KY-LS-13`) → uygun olmayan çıktı (`YS-KY-LS-12`) → DÖF (`YS-FR-04`).
 - [ ] 8 yasak ölçülemez ifade sıfır (`references/kaynak-yazimi.md` §4).
 
 ### D — Biçim ve Görsel Kabuk
 
 - [ ] Her anlatı dokümanı `ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline
-      uygun (`KYS-PL-01` `tek_sayfa`, `TL` ve saha formları `saha`).
+      uygun (`YS-KY-PL-01` `tek_sayfa`, `TL` ve saha formları `saha`).
 - [ ] Logo veya onaylı logosuz antet doğru; şablon modu (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf ve TS terminolojisi eksiksiz; "süreç/proses" tercihi set boyunca tek.
 - [ ] Excel'de Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller
@@ -104,11 +104,11 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 
 ### G — KYS'ye Özgü Kontroller
 
-- [ ] Uygulanamaz şartlar `KYS-PL-00`'da gerekçeli; 8.3 uygulanamaz ise kuruluşun ürün
+- [ ] Uygulanamaz şartlar `YS-KY-PL-00`'da gerekçeli; 8.3 uygulanamaz ise kuruluşun ürün
       veya hizmet özelliği belirlemediği açık; uygulanamazlık uygunluğu, memnuniyeti veya
       yasal yükümlülüğü etkilemiyor (Ek A.3).
-- [ ] Politika (`KYS-PL-01`) 5.2.1 a–e unsurlarını taşıyor; 2026'da kalite kültürü ve
-      etik davranış beklentisi politikada veya `KYS-PL-02`'de; 7.3 e farkındalık satırı
+- [ ] Politika (`YS-KY-PL-01`) 5.2.1 a–e unsurlarını taşıyor; 2026'da kalite kültürü ve
+      etik davranış beklentisi politikada veya `YS-KY-PL-02`'de; 7.3 e farkındalık satırı
       `YS-FR-01`'de.
 - [ ] Riskler ve fırsatlar ayrı belirlenmiş, analiz ve değerlendirme ölçütü var, aksiyon
       sürece entegre ve etkinlik yöntemi yazılı (2026 6.1.2–6.1.3).
@@ -156,8 +156,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ## 2. Aşama 1 ve Aşama 2 öncesi kuruluşun üretmesi gereken kanıtlar
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, Kalite Politikası, süreç envanteri, risk ve fırsat listesi ve kalite hedeflerinin üst yönetim onayı | KYS-PL-00, KYS-PL-01, KYS-LS-01, KYS-LS-02, KYS-PN-01 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Sözleşme gözden geçirme ve serbest bırakma kayıtları, kalibrasyon, tedarikçi değerlendirmesi, memnuniyet ölçümü, eğitimler, iç tetkik, YGG | KYS-LS-04, KYS-LS-13, KYS-LS-07, KYS-LS-06, KYS-LS-11, YS-FR-01, YS-FR-02, YS-FR-03 | [KYS sorumlusu unvanı] | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, Kalite Politikası, süreç envanteri, risk ve fırsat listesi ve kalite hedeflerinin üst yönetim onayı | YS-KY-PL-00, YS-KY-PL-01, YS-KY-LS-01, YS-KY-LS-02, YS-FR-06 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Sözleşme gözden geçirme ve serbest bırakma kayıtları, kalibrasyon, tedarikçi değerlendirmesi, memnuniyet ölçümü, eğitimler, iç tetkik, YGG | YS-KY-LS-04, YS-KY-LS-13, YS-KY-LS-07, YS-KY-LS-06, YS-KY-LS-11, YS-FR-01, YS-FR-02, YS-FR-03 | [KYS sorumlusu unvanı] | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

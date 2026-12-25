@@ -17,8 +17,8 @@
 Word anlatı dokümanları doğrudan `.docx` olarak değil, önce doğrulanabilir **iki kaynak dosya** halinde yazılır:
 - **Kapsamdaki türler (5 tür):** `PL`, `EK`, `PR`, `PN`, `TL`.
 - **Kapsam dışı türler:** `FR` (Form) ve `LS` (Liste/Envanter) mevcut `kayitlar_<std>.py` üreteçleriyle üretilir.
-- **Dosya eşleştirme:** Kaynak klasöründe (ör. `03_YS_DOKUMANLARI/_kaynak/`) her belge aynı kod adıyla bir `.json` (sözleşme) ve bir `.md` (gövde) çiftidir: ör. `BGYS-PR-09.json` + `BGYS-PR-09.md`.
-- **Dosya adı biçimi:** `[A-ZÇĞİÖŞÜ]{2,5}-(PL|EK|PR|PN|TL)-\d{2}` (tüm harfler büyük; `belge_dogrula.py` 2–6, `tutarlilik_tarama.py` 2–5 büyük harf kabul eder — ikisinin de eşleşmesi için 2–5 büyük harfli sistem ön eki kullan). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
+- **Dosya eşleştirme:** Kaynak klasöründe (ör. `03_YS_DOKUMANLARI/_kaynak/`) her belge aynı kod adıyla bir `.json` (sözleşme) ve bir `.md` (gövde) çiftidir: ör. `YS-BG-PR-09.json` + `YS-BG-PR-09.md`.
+- **Dosya adı biçimi:** `YS-[TÜR]-[NO]` veya `YS-[KISALTMA]-[TÜR]-[NO]` (ör. `YS-PR-01`, `YS-BG-PR-09`; kısaltmalar `ideal-sablon.md` §4). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
 - Kaynaklar projede saklanır; revizyon doğrudan `.docx` üzerinde değil kaynak çifti üzerinden yapılıp yeniden basılır.
 
 ## 2. Sözleşme JSON Kuralları
@@ -32,7 +32,7 @@ Yapısal veriler (kimlik, roller, sayısal ölçütler, risk bağları, kayıtla
 | `olcutler` | **`PR` ve `PN` için ≥ 1 zorunlu** | `[{"ad": "...", "deger": "<= 30" veya 30, "birim": "...", "siklik": "..."}]`. Her `deger` alanında mutlaka **en az bir rakam** bulunmalıdır. |
 | `risk_baglari` | İsteğe bağlı (risk bağlantılı belgelerde önerilir) | `[{"risk_no": "...", "kontrol": "..."}]` |
 | `kayitlar` | **`PR` için ≥ 1 zorunlu** | `[{"kod": "...", "ad": "...", "saklama_suresi": "...", "sorumlu_rol": "..."}]` |
-| `ilgili_dokumanlar` | İsteğe bağlı | Boş olmayan doküman kodları listesi (`["BGYS-PL-01", ...]`). Sette olmayan koda atıf K-4 blokeridir. |
+| `ilgili_dokumanlar` | İsteğe bağlı | Boş olmayan doküman kodları listesi (`["YS-BG-PL-01", ...]`). Sette olmayan koda atıf K-4 blokeridir. |
 | `tablolar` | İsteğe bağlı | Özel tablolar nesnesi: `{"tablo_adi": {"basliklar": [...], "satirlar": [[...]], "genislikler": [...]}}`. Her satırın sütun sayısı `basliklar` uzunluğuna eşit olmalı; `genislikler` verilirse pozitif sayılardan oluşmalı ve uzunluğu başlık sayısına eşit olmalıdır. `"tanimlar"` anahtarı `["Terim", "Tanım"]` başlığıyla verilirse motor K3 çevirisini kapatarak `tanimlar()` bileşeniyle basar. |
 
 ## 3. Gövde Markdown Kuralları
@@ -66,7 +66,9 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
 - `uygun aralıklarla`
 - `makul sürede`
 
-Her biri yerine firmanın uygulayabileceği somut sayı, süre veya tetikleyici yazılır (ör. `"en geç 15 dakika içinde"`, `"6 ayda bir"`, `"her kritik olay sonrası"`).
+Anlatım dili, kullanılmayan kalıplar ve örnekler `yazim-dili.md` dosyasındadır; her belge o kurallarla yazılır.
+
+Ölçülemez ifadenin yerine firmanın uygulayabileceği somut sayı, süre veya tetikleyici yazılır (ör. `"en geç 15 dakika içinde"`, `"6 ayda bir"`, `"her kritik olay sonrası"`).
 
 ## 5. Doğrulama ve Word Üretimi
 
@@ -84,13 +86,13 @@ python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti 03_YS_DOKUMANLARI/BGY
 
 Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar ve `PR` iskeletindeki tüm zorunlu bölümleri (`Tanımlar` dahil) içerir.
 
-### Sözleşme: `BGYS-PR-09.json`
+### Sözleşme: `YS-BG-PR-09.json`
 
 ```json
 {
   "kimlik": {
     "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-    "kod": "BGYS-PR-09",
+    "kod": "YS-BG-PR-09",
     "ad": "Bilgi Güvenliği Olay Yönetimi",
     "sistem": "BGYS",
     "standart": "ISO/IEC 27001:2022",
@@ -126,9 +128,9 @@ Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar ve
     {"risk_no": "RSK-BT-09", "kontrol": "A.5.26 — Bilgi güvenliği olaylarına müdahale"}
   ],
   "kayitlar": [
-    {"kod": "BGYS-FR-11", "ad": "Bilgi Güvenliği Olay Bildirim Formu", "saklama_suresi": "5 yıl", "sorumlu_rol": "Bilgi Güvenliği Yöneticisi"}
+    {"kod": "YS-BG-FR-11", "ad": "Bilgi Güvenliği Olay Bildirim Formu", "saklama_suresi": "5 yıl", "sorumlu_rol": "Bilgi Güvenliği Yöneticisi"}
   ],
-  "ilgili_dokumanlar": ["BGYS-PL-01", "YS-PR-05", "BGYS-FR-11"],
+  "ilgili_dokumanlar": ["YS-BG-PL-01", "YS-PR-05", "YS-BG-FR-11"],
   "tablolar": {
     "tanimlar": {
       "basliklar": ["Terim", "Tanım"],
@@ -149,7 +151,7 @@ Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar ve
 }
 ```
 
-### Gövde: `BGYS-PR-09.md`
+### Gövde: `YS-BG-PR-09.md`
 
 ```markdown
 ## Amaç
@@ -172,7 +174,7 @@ Bu prosedür, KuzeyBulut Yazılım Teknolojileri A.Ş. bünyesinde tespit edilen
 
 ### Bildirim ve Müdahale
 
-Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve BGYS-FR-11 kaydı açılır. Bilgi Güvenliği Yöneticisi olayı aşağıdaki matrise göre sınıflandırır; Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir.
+Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve YS-BG-FR-11 kaydı açılır. Bilgi Güvenliği Yöneticisi olayı aşağıdaki matrise göre sınıflandırır; Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir.
 
 {{tablo:oncelik_matrisi}}
 
@@ -188,9 +190,9 @@ Kritik olayların kapanmasını izleyen 5 iş günü içinde kök neden analizi 
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası
 - YS-PR-05 — Doküman ve Kayıt Kontrol Prosedürü
-- BGYS-FR-11 — Bilgi Güvenliği Olay Bildirim Formu
+- YS-BG-FR-11 — Bilgi Güvenliği Olay Bildirim Formu
 ```
 
 ## 7. Özgüllük Farkı: İyi Örnek vs. Jenerik Kötü Örnek
@@ -198,7 +200,7 @@ Kritik olayların kapanmasını izleyen 5 iş günü içinde kök neden analizi 
 Aşağıdaki iki paragraf aynı prosedür adımını anlatır. Birincisi kapıdan geçer; ikincisi hem deterministik doğrulamada hem bağımsız denetimde reddedilir.
 
 **İyi örnek (firmaya özgül ve ölçülebilir):**
-> Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve BGYS-FR-11 kaydı açılır. Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir. Kişisel veri ihlali şüphesinde 72 saatlik Kurum bildirim süresi gözetilir.
+> Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve YS-BG-FR-11 kaydı açılır. Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir. Kişisel veri ihlali şüphesinde 72 saatlik Kurum bildirim süresi gözetilir.
 
 **Kötü örnek (jenerik — REDDEDİLİR):**
 > Kuruluş bünyesinde bir bilgi güvenliği olayı tespit edildiğinde ilgili personel durumu en kısa sürede yetkili birime bildirir. Gerektiğinde SOC ekibi olaya müdahale ederek sistemleri yeterli düzeyde koruma altına alır ve düzenli olarak üst yönetime raporlama yapar.
@@ -207,4 +209,4 @@ Aşağıdaki iki paragraf aynı prosedür adımını anlatır. Birincisi kapıda
 1. **Jenerik metin:** Firma adı bile yok; herhangi bir şirketin dokümanına aynen yapıştırılabilir (`17 Jenerik bolum` uyarısı + Aşama 2 rubrik reddi).
 2. **Ölçülemez ifadeler (Bloker):** `en kısa sürede`, `gerektiğinde`, `yeterli düzeyde`, `düzenli olarak` → `belge_dogrula.py` ve `tutarlilik_tarama.py` **Bloker** verir.
 3. **Hayali birim ve araç eksikliği (Sert Ret):** 16 kişilik firmada bulunmayan `SOC ekibi` uydurulmuş; profildeki `Jira`, `AWS Frankfurt`, `Google Workspace` ve onaylı rol unvanları kullanılmamış.
-4. **Kayıt ve izlenebilirlik kopukluğu:** Hangi formun (`BGYS-FR-11`) açılacağı, hangi eşiklerde kimin devreye gireceği belirsiz.
+4. **Kayıt ve izlenebilirlik kopukluğu:** Hangi formun (`YS-BG-FR-11`) açılacağı, hangi eşiklerde kimin devreye gireceği belirsiz.

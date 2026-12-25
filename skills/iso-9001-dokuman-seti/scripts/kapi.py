@@ -7,16 +7,18 @@ Kapi gecmeden sonraki adima gecilmez. Her kapi bir ret nedeni listesi doner;
 bos liste = kapi gecti.
 
     K1  profil gecerli; logo dosyasi var VEYA logo_yok_onayi; osint.durum tamam/atlandi
-    K2  kapsam.metin, kapsam.onay_tarihi ve onaylar.plan gecerli; dokumanlar >= 1
-    K3  kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz
+    K2  kapsam.metin, kapsam.onay_tarihi ve onaylar.plan gecerli; dokumanlar >= 1;
+        surec kaydi varsa surecler gecerli (sahip, KPI) ve karsiliksiz madde yok
+    K3  kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz (uyari: teyitsiz risk adayi forma gecmis)
     K4  tutarlilik taramasinda bloker = 0 ve <set>/_denetim/DENETIM_SONUCU.json
-        mevcut, karar == "GECTI", sert_ret == []
+        mevcut, karar == "GECTI", sert_ret == []; surec kaydi varsa madde matrisinin
+        atif verdigi dokuman ve bolumler sette
 
 Kullanim:
     python kapi.py {K1,K2,K3,K4} --profil <proje_profili.json> [--kaynak <klasor>] [--set <klasor>]
 
     K1, K2 : --profil
-    K3     : --kaynak
+    K3     : --kaynak [--profil]  (profil varsa dil ayari okunur)
     K4     : --profil ve --set
 
 Cikis kodlari:
@@ -40,7 +42,11 @@ if _BU_KLASOR not in sys.path:
 
 import belge_dogrula  # noqa: E402
 import hafiza  # noqa: E402
+import madde_matrisi  # noqa: E402
+import risk_aday  # noqa: E402
+import surec  # noqa: E402
 import tutarlilik_tarama  # noqa: E402
+import ys_dil  # noqa: E402
 
 KAPILAR = ("K1", "K2", "K3", "K4")
 DENETIM_KLASORU = "_denetim"
@@ -49,6 +55,7 @@ GECERLI_KARARLAR = ("GECTI", "KALDI")
 GECERLI_DENETCILER = ("alt-ajan", "ayri-oturum")
 GECERLI_ASAMA_SONUCLARI = ("E", "H")
 GECERLI_ASAMA1_SONUCLARI = GECERLI_ASAMA_SONUCLARI
+GECERLI_ONEMLER = ("yuksek", "orta", "dusuk")
 _TARIH_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -125,9 +132,31 @@ def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
 # ---------------------------------------------------------------- K2
 
 
-def kapi_k2(profil: dict[str, Any]) -> list[str]:
+def _kapsama(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None
+             ) -> tuple[list[dict[str, Any]], list[str]]:
+    """(madde matrisi, ret nedenleri). Surec kaydi olmayan eski projede ikisi de bostur."""
+    if not profil.get("surecler"):
+        return [], []
+    try:
+        matris = madde_matrisi.matris_kur(profil, surec.surecleri_yukle(proje_koku or ".", profil))
+    except ValueError as exc:
+        return [], [f"madde karşılama: {x}" for x in str(exc).splitlines()]
+    return matris, [f"madde karşılama: {x}" for x in madde_matrisi.karsiliksizlar(matris)]
+
+
+def kapi_uyarilari(kapi: str, profil: dict[str, Any],
+                   proje_koku: str | os.PathLike[str] | None = None) -> list[str]:
+    """Kapiyi durdurmayan uyarilar."""
+    if kapi == "K3" and proje_koku:
+        return risk_aday.uyarilar(proje_koku)
+    if kapi in ("K2", "K4") and not profil.get("surecler"):
+        return ["süreç kaydı yok; süreç ve madde karşılama denetimi yapılmadı"]
+    return []
+
+
+def kapi_k2(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = None) -> list[str]:
     """K2: profil gecerli; kapsam.metin dolu, kapsam.onay_tarihi ve onaylar.plan
-    gecerli ISO tarih (YYYY-AA-GG); dokumanlar >= 1."""
+    gecerli ISO tarih (YYYY-AA-GG); dokumanlar >= 1; surecler ve madde karsilamasi tam."""
     if not isinstance(profil, dict):
         return ["profil: nesne (dict) olmalı"]
 
@@ -162,20 +191,23 @@ def kapi_k2(profil: dict[str, Any]) -> list[str]:
     if not isinstance(dokumanlar, list) or len(dokumanlar) < 1:
         ret.append("dokumanlar: en az 1 doküman planlanmış olmalı")
 
+    if not any(x.startswith("profil geçersiz") for x in ret):
+        ret += _kapsama(profil, proje_koku)[1]
     return ret
 
 
 # ---------------------------------------------------------------- K3
 
 
-def kapi_k3(kaynak_klasoru: str | os.PathLike[str]) -> list[str]:
-    """K3: kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz."""
+def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
+            profil: dict[str, Any] | None = None) -> list[str]:
+    """K3: kaynak klasoru belge_dogrula.dogrula_klasor ile hatasiz (dil profilden)."""
     klasor = os.fspath(kaynak_klasoru)
     if not os.path.isdir(klasor):
         return [f"kaynak klasörü bulunamadı: {klasor}"]
 
     try:
-        sonuclar = belge_dogrula.dogrula_klasor(klasor)
+        sonuclar = belge_dogrula.dogrula_klasor(klasor, *ys_dil.profil_dili(profil))
     except Exception as exc:  # kapi cokmesin, ret nedeni olsun
         return [f"kaynak klasörü doğrulanamadı: {exc}"]
 
@@ -219,6 +251,30 @@ def _asama_ogelerini_dogrula(
         if "not" in oge and not isinstance(oge["not"], str):
             ret.append(f"{DENETIM_SONUCU_DOSYASI}: {asama_adi}[{i}].not metin (str) olmalı")
     return karsilanmayan
+
+
+def _bulgulari_dogrula(veri: dict[str, Any], ret: list[str]) -> list[dict[str, str]]:
+    """Istege bagli bulgular listesi. Yüksek bulgu kapiyi kapatir; digerleri danisman kararina kalir."""
+    liste = veri.get("bulgular", [])
+    if not isinstance(liste, list):
+        ret.append(f"{DENETIM_SONUCU_DOSYASI}: bulgular liste olmalı")
+        return []
+    acik = []
+    for i, b in enumerate(liste):
+        if not isinstance(b, dict) or not all(_dolu_metin(b.get(x)) for x in ("no", "onem", "konu")) \
+                or b["onem"] not in GECERLI_ONEMLER:
+            ret.append(f"{DENETIM_SONUCU_DOSYASI}: bulgular[{i}] için no, onem ({' / '.join(GECERLI_ONEMLER)}) ve konu gerekli")
+        elif b["onem"] == "yuksek":
+            ret.append(f"yüksek önemde açık bulgu {b['no']}: {b['konu']}")
+        else:
+            acik.append(b)
+    return acik
+
+
+def danisman_karari_bekleyenler(set_klasoru: str | os.PathLike[str]) -> list[str]:
+    """K4'u engellemeyen acik bulgular; danismana tek tek gosterilir."""
+    with open(os.path.join(os.fspath(set_klasoru), DENETIM_KLASORU, DENETIM_SONUCU_DOSYASI), encoding="utf-8-sig") as f:
+        return [f"{b['no']} ({b['onem']}): {b['konu']}" for b in _bulgulari_dogrula(json.load(f), [])]
 
 
 def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
@@ -296,7 +352,10 @@ def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
             )
 
     if asama2_gecerli:
-        _asama_ogelerini_dogrula("asama2", asama2, ret)
+        eksik = _asama_ogelerini_dogrula("asama2", asama2, ret)
+        if karar == "GECTI" and eksik and not veri.get("bulgular"):
+            ret.append("karar GECTI ama aşama 2'de H var; önemleriyle bulgular listesine yazılmalı: " + ", ".join(eksik))
+    _bulgulari_dogrula(veri, ret)
 
     return ret
 
@@ -304,8 +363,10 @@ def denetim_sonucu_dogrula(yol: str | os.PathLike[str]) -> list[str]:
 def kapi_k4(
     set_klasoru: str | os.PathLike[str],
     profil: dict[str, Any],
+    proje_koku: str | os.PathLike[str] | None = None,
 ) -> list[str]:
-    """K4: profil gecerli, tarama bloker = 0 ve DENETIM_SONUCU.json GECTI (sert_ret bos)."""
+    """K4: profil gecerli, tarama bloker = 0, madde matrisinin atiflari sette ve
+    DENETIM_SONUCU.json GECTI (sert_ret bos)."""
     klasor = os.fspath(set_klasoru)
     if not os.path.isdir(klasor):
         return [f"set klasörü bulunamadı: {klasor}"]
@@ -329,6 +390,11 @@ def kapi_k4(
             for kategori in sorted(bloker, key=sira):
                 for satir in bloker[kategori]:
                     ret.append(f"tarama bloker [{kategori}]: {satir}")
+
+        if not any(x.startswith("profil geçersiz") for x in ret):
+            matris, eksikler = _kapsama(profil, proje_koku)
+            ret += eksikler
+            ret += [f"madde karşılama: {x}" for x in madde_matrisi.belge_hatalari(klasor, matris)]
 
     ret.extend(
         denetim_sonucu_dogrula(os.path.join(klasor, DENETIM_KLASORU, DENETIM_SONUCU_DOSYASI))
@@ -390,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
             print("HATA: K4 için --set gerekli", file=sys.stderr)
             return 1
 
-        if kapi == "K3":
+        if kapi == "K3" and not a.profil:
             return _ret_yaz(kapi, kapi_k3(a.kaynak))
 
         try:
@@ -400,11 +466,19 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as exc:
             return _ret_yaz(kapi, [f"profil okunamadı: {exc}"])
 
+        for x in kapi_uyarilari(kapi, profil, proje_koku(a.profil)):
+            print(f"UYARI: {x}", file=sys.stderr)
+        if kapi == "K3":
+            return _ret_yaz(kapi, kapi_k3(a.kaynak, profil))
         if kapi == "K1":
             return _ret_yaz(kapi, kapi_k1(profil, proje_koku(a.profil)))
         if kapi == "K2":
-            return _ret_yaz(kapi, kapi_k2(profil))
-        return _ret_yaz(kapi, kapi_k4(a.set_klasoru, profil))
+            return _ret_yaz(kapi, kapi_k2(profil, proje_koku(a.profil)))
+        kod = _ret_yaz(kapi, kapi_k4(a.set_klasoru, profil, proje_koku(a.profil)))
+        if kod == 0:
+            for x in danisman_karari_bekleyenler(a.set_klasoru):
+                print(f"AÇIK BULGU, danışman kararı gerekir: {x}")
+        return kod
     except SystemExit:
         raise
     except Exception as exc:

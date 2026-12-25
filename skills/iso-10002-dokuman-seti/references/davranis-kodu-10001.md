@@ -33,20 +33,20 @@ eklenir; `kayitlar_10002.py` bunu görünce `kod` kaydını otomatik üretir (ve
 
 | Kod | Doküman | 10001 maddesi |
 |---|---|---|
-| `MMYS-PL-02` | Müşteri Memnuniyeti Davranış Kodu (müşteriye yayımlanan metin) | 6.4, Ek H |
-| `MMYS-PR-09` | Davranış Kodu Yönetim Prosedürü (mikro'da `MMYS-PL-02` içinde bölüm) | 5.2, 6.6–6.8, 7, 8 |
-| `MMYS-LS-08` | Davranış Kodu Taahhüt ve Performans Takip Listesi (`kod`) | 6.5, 7, 8.2 |
+| `YS-MM-PL-02` | Müşteri Memnuniyeti Davranış Kodu (müşteriye yayımlanan metin) | 6.4, Ek H |
+| `YS-MM-PR-09` | Davranış Kodu Yönetim Prosedürü (mikro'da `YS-MM-PL-02` içinde bölüm) | 5.2, 6.6–6.8, 7, 8 |
+| `YS-MM-LS-08` | Davranış Kodu Taahhüt ve Performans Takip Listesi (`kod`) | 6.5, 7, 8.2 |
 
-Kod iletişim planı (6.7) `MMYS-LS-08` "İletişim Planı" sayfasındadır; kodla ilgili
-şikâyetler ayrı liste açılmadan `MMYS-LS-01`'e "Davranış kodu taahhüdü" kategorisiyle
-işlenir; kodla ilgili memnuniyet (8.3) `MMYS-LS-07`'de ayrı satırla ölçülür.
+Kod iletişim planı (6.7) `YS-MM-LS-08` "İletişim Planı" sayfasındadır; kodla ilgili
+şikâyetler ayrı liste açılmadan `YS-MM-LS-01`'e "Davranış kodu taahhüdü" kategorisiyle
+işlenir; kodla ilgili memnuniyet (8.3) `YS-MM-LS-07`'de ayrı satırla ölçülür.
 
 ## 3. Kod hazırlama kuralları (10001 madde 6)
 
 1. **Amaç belirleme (6.1):** kodun çözmek istediği müşteri sorunu ve ölçülebilir amaç.
 2. **Bilgi toplama (6.2):** sorunlar nasıl ortaya çıkıyor, başka kuruluşlar ne yapıyor,
    kaynak etkisi, yasal şartlar, riskler/fırsatlar. Girdi: şikâyet trendi
-   (`MMYS-LS-06`).
+   (`YS-MM-LS-06`).
 3. **İlgili taraf girdisi (6.3):** müşteri, bayi, tüketici örgütü, personel görüşü;
    kaydı tutulur.
 4. **Kod metni (6.4):** açık, kısa, doğru, **yanıltıcı olmayan**, hedef kitlenin
@@ -54,7 +54,7 @@ işlenir; kodla ilgili memnuniyet (8.3) `MMYS-LS-07`'de ayrı satırla ölçül�
    sınırlamaları**; tanımlar; kodla ilgili soru ve şikâyetin kime/nasıl iletileceği;
    taahhüt tutulmazsa yapılacak işlem (telafi).
 5. **Performans göstergeleri (6.5):** her taahhüdün göstergesi, hedefi ve ölçüm
-   yöntemi (`MMYS-LS-08` Taahhütler sayfası).
+   yöntemi (`YS-MM-LS-08` Taahhütler sayfası).
 6. **Prosedürler (6.6):** kodun duyurulması, personel eğitimi, taahhüt tutulmadığında
    çözüm, kayıt, performans değerlendirme, kod yerine getirme bilgisinin açıklanması.
 7. **İletişim planı (6.7)** ve **kaynaklar (6.8):** telafi bütçesi dahil.
@@ -81,12 +81,12 @@ taahhüdün tutulabildiği gösterilmeden yayımlanmaz.
 
 | 10001 | 10002 karşılığı | Ortak doküman |
 |---|---|---|
-| 4 İlkeler | 4 İlkeler | `MMYS-PL-01` |
+| 4 İlkeler | 4 İlkeler | `YS-MM-PL-01` |
 | 5.1 Bağlam | 5.1 | `YS-LS-01` |
 | 5.3 Entegrasyon | 6.3 KYS bağlantısı | El Kitabı |
-| 6.4 Kodla ilgili şikâyet yolu | 7.1–7.9 | `MMYS-PR-03`, `MMYS-LS-01` |
-| 8.2 Analiz | 8.2 | `MMYS-LS-06` |
-| 8.3 Memnuniyet | 8.3 | `MMYS-LS-07` |
+| 6.4 Kodla ilgili şikâyet yolu | 7.1–7.9 | `YS-MM-PR-03`, `YS-MM-LS-01` |
+| 8.2 Analiz | 8.2 | `YS-MM-LS-06` |
+| 8.3 Memnuniyet | 8.3 | `YS-MM-LS-07` |
 | 8.4 Gözden geçirme | 8.6 YGG | `YS-FR-03` |
 
 ## 6. Yazım hataları ve yasal sınırlar
@@ -96,6 +96,6 @@ taahhüdün tutulabildiği gösterilmeden yayımlanmaz.
 | "En hızlı hizmeti veririz" | Ölçülebilir: "Arıza bildirimine 24 saat içinde teknik ekip yönlendirilir (resmi tatiller hariç)." |
 | Sınırlama yazılmamış | Her taahhüdün kapsamı ve istisnası açık (stok, bölge, mücbir sebep) |
 | Telafi yazılmamış | "Taahhüt tutulmazsa ..." cümlesi zorunlu |
-| Yasal hakkı "ayrıcalık" gibi sunmak | 6502'deki yasal haklar kod taahhüdü gibi pazarlanamaz; kod yasal hakların **üstünde** taahhüt verir — yanıltıcı ticari uygulama riski (`MMYS-LS-04`) |
-| Ölçülmeyen taahhüt | Her taahhüdün `MMYS-LS-08`'de göstergesi ve sorumlusu var |
+| Yasal hakkı "ayrıcalık" gibi sunmak | 6502'deki yasal haklar kod taahhüdü gibi pazarlanamaz; kod yasal hakların **üstünde** taahhüt verir — yanıltıcı ticari uygulama riski (`YS-MM-LS-04`) |
+| Ölçülmeyen taahhüt | Her taahhüdün `YS-MM-LS-08`'de göstergesi ve sorumlusu var |
 | Kod metni yalnız iç dokümanda | Müşteriye yayımlanır (web, mağaza, sözleşme eki) |

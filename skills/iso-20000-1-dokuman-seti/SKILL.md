@@ -2,7 +2,7 @@
 name: iso-20000-1-dokuman-seti
 description: "Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde; ISO/IEC 20000-1:2018 denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "3.2.0"
+  surum: "4.0.0"
 ---
 
 # ISO/IEC 20000-1:2018 Hizmet Yönetimi Doküman Seti Üretimi
@@ -13,11 +13,21 @@ Hedef dosya sayısı değil, Madde 4–10 yönetim sistemini ve Madde 8 hizmet y
 
 ## Çalışma akışı
 
+### Süreç temelli yapı (bütün adımlarda geçerli)
+
+Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, süreçlerin ve bütün madde/kontrollerin karşılanmasıdır. Adım 1'den önce `references/surec-temelli-yapi.md` dosyasını oku.
+
+- **Adım 1:** Süreçleri `assets/surec_kutuphanesi.json` adaylarından ve firmanın gerçek işinden çıkar; `00_HAFIZA/surecler/SR-NN.json` dosyalarına yaz (örnek `scripts/surec.ornek.json`) ve profildeki `surecler[]` dizinine ekle. Logodan paleti `scripts/ys_kimlik.py` ile çıkar, önizlemeyi kullanıcıya onaylat. Doküman dilini sor (`dil`: `tr` veya `en`).
+- **Adım 2:** Karşılığı planla belli olmayan maddeleri ve hariç tutma gerekçelerini profildeki `madde_kaydi[]` listesine yaz. Sahipsiz veya KPI'sız süreç ya da karşılıksız madde/kontrol varsa K2 geçmez.
+- **Riskler:** `references/risk-cercevesi.md` §3 sırasını izle. Aday riskleri firma verisinden, `references/risk-sorulari.md` sorularından ve bağlantılı, tarihli sektör araştırmasından çıkar; `00_HAFIZA/risk_adaylari.json` dosyasına yaz (örnek `scripts/risk_adaylari.ornek.json`). `python scripts/risk_aday.py liste --proje <proje_klasoru> --rol "<süreç sahibi unvanı>"` ile en çok 15 satırlık teyit listesini bas ve sahibine sor. Teyitsiz aday risk formuna geçmez; geçerse K3 uyarır.
+- **Adım 3:** Süreç kartlarını (`YS-SK-NN`) `scripts/render.py --surec` ile, `YS-FR-06 Hedef ve KPI Takibi` dosyasını `scripts/kpi_takip.py` ile bas.
+- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Matrisi`ni `scripts/madde_matrisi.py` ile, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. Aynı komut, kapsamda Ek A kontrolü olan standart (27001, 27701, 42001) varsa `YS-SN-01 Kontroller Eki`ni de açar. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır.
+
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 20000-1'e özgü şu dört noktayı netleştir:
-   - **Sunulan hizmetler ve müşteri grubu:** iç müşteri mi (kurum içi/kamu BT) dış müşteri mi, ikisi de mi? (`HYYS-LS-01` Hizmet Kataloğu ve kapsam buna dayanır.)
+   - **Sunulan hizmetler ve müşteri grubu:** iç müşteri mi (kurum içi/kamu BT) dış müşteri mi, ikisi de mi? (`YS-HY-LS-01` Hizmet Kataloğu ve kapsam buna dayanır.)
    - **Hizmet masası aracı:** Jira Service Management, ServiceNow, GLPI, OTRS vb. (`sistemler[]` ve olay/talep akışı buna göre yazılır).
    - **Diğer taraflarca işletilen prosesler (8.2.3) ve yönetişim:** hizmetin hangi parçalarını tedarikçi/iç birim işletiyor? Kuruluş yönetişim (governance) gösteremediği hizmeti kapsama alamaz.
    - **Mevcut Hizmet Düzeyi Anlaşmaları ve roller:** varsa mevcut anlaşmaları iste; roller yalnız unvan olarak alınır (`scripts/hafiza.py` kişi adını reddeder). Regüle sektör/lisans durumunu (`firma.regule`) teyit et.
@@ -42,8 +52,8 @@ python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **olay (`HYYS-PR-01`) ile problem (`HYYS-PR-03`) asla birleştirilmez**. Küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
-3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 20000-1'e özgü dokümanlar **`HYYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini başlangıç önerisi olarak al, firmanın süreçlerine göre `references/surec-temelli-yapi.md` §5 kuralıyla kesinleştir ve **kesin** listeyi çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; **olay (`YS-HY-PR-01`) ile problem (`YS-HY-PR-03`) asla birleştirilmez**. Küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 20000-1'e özgü dokümanlar **`YS-HY-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne girmez.
 4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + lokasyon + müşteri grubu + kapsanan hizmet listesi + diğer taraflarca işletilen proseslerde yönetişim sınırı (8.2.3). **Madde 4–10 hariç tutulamaz**; yönetişim gösterilemeyen hizmet kapsama alınmaz.
 5. Tek ekranlık planı (birebir kapsam beyanı, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar` (planlanan tüm kodlu dokümanlar), `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
@@ -58,7 +68,7 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 Üretime başlamadan `references/madde-4-10.md`, `references/madde-8-surecler.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Planlama/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Kayitlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`HYYS-PL-00` `PL`/`tek_sayfa`, `HYYS-PN-01` `PN`/`kapakli`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; `FR` formlarını `_kaynak/` içine koyma.
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Planlama/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Kayitlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-HY-PL-00` `PL`/`tek_sayfa`, `YS-HY-PN-01` `PN`/`kapakli`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
@@ -73,14 +83,14 @@ python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_
 python scripts/kayitlar_20000.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <o klasördeki anahtarlar>
 ```
 
-   - Betik anahtarları: `katalog, sla, hizalama, cmdb, olay, problem, degisiklik, surum, kapasite, tedarikci, hedef, iyilestirme, dof, zincir, dokuman, yetkinlik`.
-   - `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle (`7.5.4` bilgi varlıkları sekmesi dahil) ve `scripts/kayitlar_20000.py` içindeki İngilizce kısaltmaları (`SLA`, `OLA`, `UC`, `CMDB`, `CAB`, `KPI`) Türkçe terim kuralına (K3) göre denetle. `zincir` anahtarı kodlu `HYYS-FR-15` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir).
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`HYYS-FR-06`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_20000.py` dışındaki Excel kayıtlar (`HYYS-PN-03`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `Hizmet-Zincir-Kontrolu.xlsx`, `SLA-OLA-UC-Hizalama.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
+   - Betik anahtarları: `katalog, sla, hizalama, cmdb, risk, olay, problem, degisiklik, surum, kapasite, tedarikci, hedef, iyilestirme, dof, zincir, dokuman, yetkinlik`.
+   - `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle (`7.5.4` bilgi varlıkları sekmesi dahil) ve `scripts/kayitlar_20000.py` içindeki İngilizce kısaltmaları (`SLA`, `OLA`, `UC`, `CMDB`, `CAB`, `KPI`) Türkçe terim kuralına (K3) göre denetle. `zincir` anahtarı kodlu `YS-HY-FR-15` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir).
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-HY-FR-06`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_20000.py` dışındaki Excel kayıtlar (`YS-HY-PN-03`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Madde-Kanit-Matrisi.xlsx`, `Hizmet-Zincir-Kontrolu.xlsx`, `SLA-OLA-UC-Hizalama.xlsx`, `Oz-Degerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
 
 4. **20000-1 zinciri, özgüllük ve kayıt dürüstlüğü (`references/madde-8-surecler.md`, `references/olcek-ve-bayraklar.md` §4–5):**
-   - **Hizmet zinciri:** Katalog (`HYYS-LS-01`, müşteri dili) → Hizmet Düzeyi Anlaşması (`HYYS-LS-04`, 5 bileşen: metrik + eşik + dönem + ölçüm kaynağı + istisna) → Operasyonel Düzey Anlaşması / Dayanak Sözleşme hizalaması (`HYYS-LS-08`, müşteri vaadi iç/dış süreden kısa olamaz) → ölçüm → hizmet raporu (`HYYS-FR-06`, 8.4.2).
-   - **Madde 8 kritik ayrımları:** Olay/Talep (8.6.1–8.6.2) ≠ Problem (8.6.3 kök neden); Değişiklik (8.5.1, acil değişiklik dahil) ≠ Sürüm/Dağıtım (8.5.3); Yeni/değişen hizmet tasarımı ve geçişi (8.5.2) atlanmaz; Konfigürasyon Yönetim Veri Tabanı (`HYYS-LS-03`, 8.2.6) "son doğrulama tarihi" ve "doğrulayan" sütunlarını taşır; diğer taraflarca işletilen proseslerde (8.2.3) yönetişim ve müdahale hakkı yazılı olur.
-   - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `HYYS-PL-00`, `YS-EK-01`, `HYYS-PL-01` ve `HYYS-PN-01`'de kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.
+   - **Hizmet zinciri:** Katalog (`YS-HY-LS-01`, müşteri dili) → Hizmet Düzeyi Anlaşması (`YS-HY-LS-04`, 5 bileşen: metrik + eşik + dönem + ölçüm kaynağı + istisna) → Operasyonel Düzey Anlaşması / Dayanak Sözleşme hizalaması (`YS-HY-LS-08`, müşteri vaadi iç/dış süreden kısa olamaz) → ölçüm → hizmet raporu (`YS-HY-FR-06`, 8.4.2).
+   - **Madde 8 kritik ayrımları:** Olay/Talep (8.6.1–8.6.2) ≠ Problem (8.6.3 kök neden); Değişiklik (8.5.1, acil değişiklik dahil) ≠ Sürüm/Dağıtım (8.5.3); Yeni/değişen hizmet tasarımı ve geçişi (8.5.2) atlanmaz; Konfigürasyon Yönetim Veri Tabanı (`YS-HY-LS-03`, 8.2.6) "son doğrulama tarihi" ve "doğrulayan" sütunlarını taşır; diğer taraflarca işletilen proseslerde (8.2.3) yönetişim ve müdahale hakkı yazılı olur.
+   - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `YS-HY-PL-00`, `YS-EK-01`, `YS-HY-PL-01` ve `YS-HY-PN-01`'de kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.
    - **Derinlik = firmaya özgüllük:** Her `##` bölümünde profildeki onaylı unvan, hizmet masası/sistem adı, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade (`references/kaynak-yazimi.md` §4) yasaktır; kişi adı yazılmaz; Türkçe büyük harf (K1) ve Türkçe terim (K3: Hizmet Düzeyi Anlaşması, Operasyonel Düzey Anlaşması, Dayanak Sözleşme, Konfigürasyon Yönetim Veri Tabanı, hizmet masası; İngilizcesi yalnız `Tanımlar` tablosunda) korunur.
    - **Kayıt dürüstlüğü:** İşlem kayıt formları (olay, problem, değişiklik, hizmet raporu, DÖF, iç tetkik, YGG) boş ama kuruluşa kurgulanmış teslim edilir; gerçekleşmiş hizmet raporu, ölçülmüş erişilebilirlik oranı veya kapanmış olay kaydı asla uydurulmaz. Gösterim satırı en fazla 1–2 adet ve `[ÖRNEK]` etiketli; `[TEYİT GEREKLİ]` teslimde 0; eksik bilgi açıklamalı `[DOLDURULACAK]` ile görünür kalır.
 
@@ -140,7 +150,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 - `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
 - Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
-- Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl`'dir.
+- Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; yalnız denetim sunumu `python-pptx==1.0.2`, logodan renk `Pillow` ister.
 - LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
@@ -148,9 +158,10 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
+| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, denetim sunumu, renk ve dil |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
-| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste ve dosya sayıları |
-| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`HYYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/dokuman-listesi.md` | Adım 2 — kodlu başlangıç listesi ve süreç temelli ortak dokümanlar |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-HY-` kodlama, tür profilleri, `karma`/`birebir` şablon |
 | `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
 | `references/madde-4-10.md` | Adım 3 — Madde 4–7, 9–10 yönetim sistemi gereklilikleri |
 | `references/madde-8-surecler.md` | Adım 3 — Madde 8 hizmet yönetimi süreçleri (katalog, SLA/OLA/UC, CMDB, olay/problem) |

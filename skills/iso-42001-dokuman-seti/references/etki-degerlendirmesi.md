@@ -5,14 +5,14 @@
 - 1. İki soru, iki değerlendirme
 - 2. YZ risk değerlendirmesi (6.1.2 / 6.1.3)
 - 3. YZ sistemi etki değerlendirmesi (6.1.4 / 8.4 / Ek A.5)
-  - A.5.3 — dokümantasyonun içermek zorunda olduğu yedi kalem
-  - Değerlendirme yapısı
+  - Belgede ele alınacak yedi başlık (A.5.3)
+  - Formun sayfaları ve sorular
 - 4. Ne zaman etki değerlendirmesi yapılır
 - 5. Adillik metriği seçimi
 - 6. Çift zincir kontrolü
 
-Bu ayrım 42001'in kalbidir ve en sık yapılan hata bunları birleştirmektir.
-Birleştirilmiş bir doküman her iki gerekliliği de karşılamaz.
+42001 iki ayrı değerlendirme ister. İkisi tek belgede birleştirilirse sorulardan biri
+genellikle cevapsız kalır.
 
 > **Yardımcı standartlar.** İki zincirin de kendi rehber standardı vardır ve
 > metodoloji dokümanında bunlara atıf vermek denetimde metodolojinin
@@ -63,47 +63,51 @@ potansiyel risk kaynaklarını listeler; başlıca kategoriler:
 | Uyum | Yasal düzenleme değişikliği, telif ihlali, kişisel veri ihlali |
 | Kaynak | Hesaplama maliyeti, yetkinlik eksikliği, altyapı yetersizliği |
 
-Risk envanteri sütunları: `Risk No | İlgili YZ Sistemi | Risk Kategorisi |
-Risk Tanımı | Tetikleyici/Senaryo | Mevcut Kontroller | Olasılık | Etki |
-Risk Skoru | Risk Sahibi | İşleme Seçeneği | Planlanan Kontroller (Ek A ref) |
-Sorumlu | Termin | Artık Risk | Risk Sahibi Onayı | Durum`
+Risk envanteri (`YS-YZ-FR-03`) üç etkiyi ayrı puanlar: **kuruluşa**, **bireye veya
+gruba**, **topluma**. Puanlar toplanmaz; seviyeyi en yükseği belirler, kırılgan grup
+veya kişiye ya da topluma verilen, geri çevrilemeyen ağır zarar seviyeyi bir basamak
+yükseltir. Etki değerlendirmesinde Orta veya Yüksek çıkan zarar bu formda risk satırına dönüşür ve `ED No` ile bağlanır; ayrıntılı çözümleme etki değerlendirmesinde kalır.
 
 ---
 
 ## 3. YZ sistemi etki değerlendirmesi (6.1.4 / 8.4 / Ek A.5)
 
-Bu, 42001'i diğer yönetim sistemi standartlarından ayıran çıktıdır. Her YZ
-sistemi için ayrı yapılır ve yaşam döngüsü boyunca güncellenir.
+Her YZ sistemi için ayrı yapılır ve sistem kullanıldığı sürece güncellenir. Kayıt
+yeri `YS-YZ-FR-04`'tür. Sistem kişisel veri de işliyorsa 27701'in gizlilik etki
+değerlendirmesi (`YS-KV-FR-03`) ayrıca yapılır. 42001 6.1.4 ve B.5.2, güvenlik veya
+gizlilik gibi alanlarda ayrı değerlendirme istenebileceğini söyler. İki kayıt
+`İlgili ED No` ile bağlanır.
 
-### A.5.3 — dokümantasyonun içermek zorunda olduğu yedi kalem
+### Belgede ele alınacak yedi başlık (A.5.3)
 
-Tetkik kontrol listeleri bu kalemleri tek tek sorar. Aşağıdaki tabloyu etki
-değerlendirme şablonunun kapak kontrolü olarak kullan; **eksik kalem = bulgu.**
+A.5.3 değerlendirmenin belgelenmesini ve sonucun belirli bir süre saklanmasını
+ister. Aşağıdaki yedi başlık uygulama rehberinde (B.5.3) dikkate alınması önerilen
+konulardır; tek başına zorunlu şart değildir. Formda hepsinin yeri vardır.
+Sisteminize uymayan başlığı boş bırakmayın, uymama nedenini bir cümleyle yazın.
 
-| # | Kalem | Nerede karşılanır | Sık atlanan yön |
+| # | Başlık | Nerede yazılır | Sık atlanan yön |
 |---|---|---|---|
-| 1 | Amaçlanan kullanım ve **makul şekilde öngörülebilir amaç dışı kullanım** | Bölüm 1 | "Yasak" listesi yazılıyor ama "öngörülebilir amaç dışı" yazılmıyor — ikisi farklıdır |
-| 2 | **Olumlu** ve olumsuz etkiler | Bölüm 3 | Olumlu etki neredeyse hiç yazılmaz; oysa standart ikisini de ister |
-| 3 | **Öngörülebilir hatalar** ve bunları azaltacak faaliyetler | Bölüm 3b | Etki listesi var, hata modu listesi yok |
-| 4 | Sistemin uygulanabildiği **ilgili demografik gruplar** | Bölüm 2 | "Herkes" yazılıyor; grup ayrıştırması yapılmıyor |
-| 5 | **Sistemin karmaşıklığı** | Bölüm 1 | Hiç yazılmıyor — oysa açıklanabilirlik ve gözetim tasarımının gerekçesidir |
-| 6 | İnsanların sistemle ilişkisindeki **rolü** | Bölüm 5 | Gözetim yazılıyor, rol/ilişki yazılmıyor |
-| 7 | **İstihdam ve personel beceri kazanımı** üzerindeki etki | Bölüm 3c | Neredeyse her sette eksik |
-| + | **Sonuçların tanımlı bir süre saklanması** | Kapak/meta | Saklama süresi belirtilmiyor |
+| 1 | Amaçlanan kullanım ve **makul şekilde öngörülebilir amaç dışı kullanım** | Değerlendirme | "Yasak" listesi yazılıyor ama "öngörülebilir amaç dışı" yazılmıyor — ikisi farklıdır |
+| 2 | **Olumlu** ve olumsuz etkiler | Etkiler: Fayda, Potansiyel Olumsuz Etki | Yarar çoğu zaman yazılmaz |
+| 3 | **Öngörülebilir hatalar** ve bunları azaltacak faaliyetler | Öngörülebilir Hatalar | Etki listesi var, hata modu listesi yok |
+| 4 | Sistemin uygulanabildiği **ilgili demografik gruplar** | Değerlendirme: İlgili Kişi Grupları | "Herkes" yazılıyor; grup ayrıştırması yapılmıyor |
+| 5 | **Sistemin karmaşıklığı** | Değerlendirme | Yazılmıyor. Oysa gözetimin ne kadar sıkı olacağını bu belirler |
+| 6 | İnsanların sistemle ilişkisindeki **rolü** | Değerlendirme; ayrıntısı İnsan Gözetimi | Gözetim yazılıyor, rol/ilişki yazılmıyor |
+| 7 | **İstihdam ve personel beceri kazanımı** üzerindeki etki | Değerlendirme | Çoğu zaman atlanıyor |
+| + | **Sonuçların tanımlı bir süre saklanması** | Değerlendirme: Saklama Süresi | Saklama süresi belirtilmiyor. Bu, A.5.3'ün kendi şartıdır |
 
-**5. kalem — karmaşıklık.** "Bu sistem ne kadar karmaşık?" sorusunun cevabı
+**5. başlık, karmaşıklık.** "Bu sistem ne kadar karmaşık?" sorusunun cevabı
 gözetim tasarımını belirler: çıktısı bir kural motorundan gelen sistemle,
 milyarlarca parametreli bir dil modelinden gelen sistemin gözetimi aynı olamaz.
 Karmaşıklığı bir cümleyle yaz ve bunun açıklanabilirlik üzerindeki sonucunu
 belirt.
 
-**7. kalem — istihdam etkisi.** Bir YZ sistemi bir işi tamamen ortadan
+**7. başlık, istihdam etkisi.** Bir YZ sistemi bir işi tamamen ortadan
 kaldırmasa bile o işin içeriğini değiştirir: rutin karar azalır, istisna
-yönetimi artar, yeni yetkinlik gerekir. Bunu yazmak hem A.5.3'ü karşılar hem
-7.2 yetkinlik zinciriyle bağlanır. Cevap "istihdam etkisi yoktur" ise bile
-gerekçesi yazılmalıdır.
+yönetimi artar, yeni yetkinlik gerekir. Gereken eğitim yetkinlik matrisine
+(`YS-FR-01`, Madde 7.2) işlenir. Cevap "etkisi yok" ise nedeni yazılır.
 
-### Değerlendirme yapısı
+### Formun sayfaları ve sorular
 
 **Bölüm 1 — Sistem tanımı**
 - Sistem adı, sürüm, sağlayıcı, model tipi
@@ -123,7 +127,8 @@ değerlendirme tetikleyicisidir.
 - Doğrudan etkilenenler (sistemi kullananlar)
 - Dolaylı etkilenenler (sistemin kararına maruz kalanlar — çoğu zaman asıl grup)
 - **İlgili demografik gruplar** — sistemin uygulandığı nüfusun ayrıştırılması (A.5.3)
-- Kırılgan gruplar (çocuklar, engelliler, dil azınlıkları, düşük dijital okuryazarlık)
+- Özel korunma gerektiren kişiler: çocuk, yaşlı, engelli, çalışan (B.5.4). İhtiyaçlarının nasıl karşılandığı yazılır
+- Kırılgan grup: zarar taraflar arasındaki güç farkından doğuyorsa "Evet"; seviye bir basamak yükselir
 - Toplumsal/çevresel etki alanı
 
 Dolaylı etkilenenler en sık atlananlardır. İşe alım eleme modelinde kullanıcı
@@ -131,8 +136,11 @@ Dolaylı etkilenenler en sık atlananlardır. İşe alım eleme modelinde kullan
 
 **Bölüm 3 — Etki analizi**
 
-**3a — Kişiler ve kişi grupları üzerindeki etkiler (A.5.4).** Kontrol listesi
-sekiz alanı sayar; her biri ayrı satır olmalı:
+**3a — Kişiler ve kişi grupları üzerindeki etkiler (A.5.4).** Uygulama rehberi
+aşağıdaki sekiz alanı örnek verir. Formdaki "Etki Alanı" listesi bunları ve B.5.2'den
+gelen iki konuyu içerir: kişinin hukuki durumu ve yaşam olanakları, bedensel ve ruhsal
+iyiliği. Her alan ayrı satırdır; formdaki "Yazılmayan Etki Alanları" sütunu satırı
+olmayan alanları gösterir.
 
 | Etki alanı | Sorulacak soru |
 |---|---|
@@ -145,8 +153,7 @@ sekiz alanı sayar; her biri ayrı satır olmalı:
 | **Erişilebilirlik** | Engelli, yaşlı, düşük okuryazarlıklı kullanıcı sistemi eşit kullanabiliyor mu? İtiraz kanalı erişilebilir mi? |
 | **İnsan hakları** | Ayrımcılık yasağı, ifade özgürlüğü, özel hayatın gizliliği, adil yargılanma gibi haklara dokunuyor mu? |
 
-Son iki satır neredeyse her sette eksiktir ve tetkik kontrol listelerinde
-açıkça sayılır. **Erişilebilirlik**, itiraz kanalının kendisini de kapsar:
+Son iki satır sık unutulur. **Erişilebilirlik**, itiraz kanalının kendisini de kapsar:
 yalnızca web formuyla itiraz kabul eden bir sistem, dijital erişimi olmayan
 etkilenen için itiraz hakkını fiilen ortadan kaldırır.
 
@@ -171,7 +178,7 @@ kabul kararını gerekçelendirir. Ölçülebilir yaz (erişimin genişlemesi, b
 süresinin düşmesi, insan hatasının azalması) ve ölçüm yoksa `[DOLDURULACAK]`
 bırak — uydurma.
 
-**3e — Toplumsal etkiler (A.5.5).** Dört alan ayrı ayrı değerlendirilir:
+**3e — Toplumsal etkiler (A.5.5).** Uygulama rehberi beş alan sayar:
 
 | Alan | Kapsam |
 |---|---|
@@ -179,18 +186,24 @@ bırak — uydurma.
 | **Ekonomi** | Finansal hizmetlere erişim, vergi, istihdam olanakları, ticaret ve rekabet |
 | **Yönetişim** | Yasama süreci, siyasi kazanç amaçlı yanlış bilgi, ulusal güvenlik, ceza adaleti sistemleri |
 | **Sağlık ve emniyet** | Toplum ölçeğinde sağlık ve emniyet sonuçları |
+| **Kültür ve değerler** | Dilin, kültürün veya toplumsal kuralların zarar görmesi; bir kültürü yanlış veya küçültücü gösteren içerik |
 
-Çoğu kuruluş için "yönetişim" alanı uygulanabilir değildir — sorun değil, ama
-**"uygulanabilir değil" de yazılmalıdır.** Boş bırakılan alan, değerlendirilmemiş
-alandır.
+Etkisi olan alan ayrı satıra yazılır ve puanlanır. Uygulanmayan toplum alanları tek
+satırda toplanır: Etki Alanı olarak "Toplum: Uygulanmayan alanlar" seçilir, Potansiyel
+Olumsuz Etki sütununa her alanın adı, iki nokta ve nedeni yazılır. Örnek: "Ekonomi: iki
+kişilik ekip kullanır; iş sayısı değişmez. Kültür ve değerler: çıktı yalnız sayıdır."
+Formda alan adları "Çevre", "Ekonomi", "Kamu yönetimi ve seçimler", "Halk sağlığı ve
+emniyeti", "Kültür ve değerler" olarak geçer. Adı yazılmayan alan "Yazılmayan Etki
+Alanları" sütununda eksik görünür. Kişiyle ilgili alanlar bu satırda birleştirilmez.
 
 **Bölüm 4 — Etki değerlendirmesi ve azaltıcı önlemler**
 
-Her tespit edilen etki için: şiddet · olasılık · etkilenen kitle büyüklüğü ·
-tersine çevrilebilirlik · azaltıcı önlem · kalan etki · kabul kararı ve onaylayan.
+Etkiler sayfasında her zarar için şiddet, olasılık, geri çevrilebilirlik, önlem ve kalan
+şiddet ile olasılık yazılır. Zararın kaç kişiye ulaştığı şiddet puanında gösterilir. Önlemin sorumlusu ve
+termini burada tekrar edilmez; `Risk No` ile risk formundaki satıra bağlanır.
 
-**Tersine çevrilebilirlik** sütunu önemlidir: geri alınamayan bir zarar (yanlış
-tıbbi tanı, haksız iş reddi) düşük olasılıkta bile yüksek öncelikli olabilir.
+Şiddeti 4 veya 5 olan bir zarar geri alınamıyorsa (yanlış tıbbi tanı, haksız iş
+reddi) öncelik bir basamak yükselir.
 
 **Bölüm 5 — İnsan gözetimi ve insanın sistemle ilişkisi**
 - **İnsanın rolü** (A.5.3): sistem insanın yerine mi geçiyor, kararını mı
@@ -217,8 +230,7 @@ denetçi bunu sorar.
 
 **Bölüm 8 — Sonuç ve onay**
 - Genel değerlendirme, kalan etkilerin kabulü, onaylayan ve tarih
-- **Saklama süresi** — bu kaydın ne kadar süre saklanacağı (A.5.3 tanımlı bir
-  süre ister; "süresiz" veya boş kabul edilmez)
+- **Saklama süresi:** kaydın ne kadar süre saklanacağı (A.5.3 belirli bir süre ister)
 - Sonraki gözden geçirme tarihi
 
 ---
@@ -232,7 +244,7 @@ denetçi bunu sorar.
 - **Üçüncü taraf sağlayıcı modeli sürüm yükselttiğinde** — kuruluş bunu kendisi
   yapmasa da etki değişebilir; sözleşmede bildirim yükümlülüğü yoksa bu
   tetikleyici çalışmaz, o hâlde bu bir risktir (bkz. `mevzuat-kesisimi.md` §5)
-- Yeni bir veri kaynağı eklendiğinde
+- Yeni bir veri kaynağı eklendiğinde veya `YS-YZ-LS-04` Sistem Bileşenleri sayfasında "Etki değerlendirmesini yenile" yazan bir bileşen değiştiğinde
 - Yeni bir kullanıcı grubu veya coğrafya eklendiğinde
 - Olumsuz etki bildirimi veya endişe bildirimi (A.3.3) geldiğinde
 - İzlemede adillik veya performans eşiği aşıldığında
@@ -273,9 +285,10 @@ yapar. Sahte adillik metriği hem denetimi hem etkilenen kişileri yanıltır.
 hem bir etki değerlendirmesi var mı?** Eksik olan varsa `OKUBENI.md`'de raporla.
 
 ```
-YZ Sistem Envanteri
+YZ Sistem Envanteri ve Sistem Bileşenleri
    ├─ (zincir 1) → Risk kaydı → İşleme kararı → SoA kontrolü → Uygulama kanıtı
    └─ (zincir 2) → Etki değerlendirmesi → Azaltıcı önlem → İzleme metriği → Şeffaflık taahhüdü
+                    └─ kişisel veri varsa → ED-KV kaydı (YS-KV-FR-03)
 ```
 
 Denetçi envanterden bir sistem seçip iki zinciri de takip eder.

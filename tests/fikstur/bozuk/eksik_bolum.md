@@ -18,4 +18,4 @@ Erişim talepleri yönetici onayı sonrası 1 iş günü içinde tanımlanır; i
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası

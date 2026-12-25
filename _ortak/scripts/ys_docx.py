@@ -12,7 +12,7 @@ Kullanim:
     from ys_docx import YSBelge, Kimlik
 
     k = Kimlik(kurulus="ACME A.S.", sistem="BGYS", standart="ISO/IEC 27001:2022",
-               ad="Bilgi Guvenligi Politikasi", kod="BGYS-PL-01", revizyon="00",
+               ad="Bilgi Guvenligi Politikasi", kod="YS-BG-PL-01", revizyon="00",
                tarih="2026-08-11", hazirlayan="BG Yoneticisi",
                kontrol_eden="Kalite Yoneticisi", onaylayan="Genel Mudur",
                gizlilik="İç Kullanım")
@@ -24,7 +24,7 @@ Kullanim:
     d.h1("1. Amac"); d.p("...")
     d.tablo(["Rol", "Sorumluluk"], [["Genel Mudur", "Kaynak saglar"]])
     d.onay_blogu()
-    d.kaydet("/cikti/BGYS-PL-01.docx")
+    d.kaydet("/cikti/YS-BG-PL-01.docx")
 
 Yol gosterici (K2): Kimlik(tur="yol_gosterici") verilirse kapakta ve antette
 kod yerine "YOL GÖSTERİCİ" / "Doküman Türü | Yol Gösterici" yazilir, kapaktan
@@ -50,20 +50,25 @@ import math
 import os
 import re
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Iterable, Sequence
+from urllib.parse import quote
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.table import WD_ROW_HEIGHT_RULE, WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor, Twips
 
+import surec as surec_tanimi
+import ys_dil
+from hafiza import kod_coz
 from ys_sablon import sablon_temasi, yabanci_unvan, yer_tutucu_doldur  # noqa: F401
 
-MOTOR_SURUM = "3.2.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "4.0.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 SAYFA = {"en": 21.0, "boy": 29.7, "sol": 2.2, "sag": 2.0, "ust": 2.5, "alt": 2.0}   # cm, A4
 GENISLIK_CM = 16.8      # kullanilabilir metin genisligi = 21.0 - 2.2 - 2.0
 ANTET_LOGO_CM = (2.8, 1.3)
@@ -141,6 +146,7 @@ VARSAYILAN_TEMA = {
     "vurgu_renk": "2E74B5",   # orta mavi - alt basliklar
     "gri": "595959",
     "acik_gri": "D9D9D9",
+    "zemin": "F2F6FA",        # tablo seridi
     "tablo_seritli": True,
 }
 
@@ -169,10 +175,21 @@ class Kimlik:
     erisim_grubu: str = ""
     saklama_suresi: str = ""
     standart_maddeleri: list = field(default_factory=list)
+    dil: str = "tr"               # "tr" | "en"
+    onay_gerekcesi: str = ""      # hazirlayan ile onaylayan ayni rolse nedeni
+    esas_dil: str = ""            # iki dil birlikte uretiliyorsa gecerli olan surum
+
+    def yerel(self) -> "Kimlik":
+        """Standart alan degerlerini (Taslak, Yıllık, BGYS ...) belge diline cevirir."""
+        return replace(self, **{a: ys_dil.deger(getattr(self, a), self.dil) for a in
+                                ("sistem", "gizlilik", "durum", "gozden_gecirme", "erisim_grubu")})
 
     @property
     def tur_kodu(self) -> str:
-        """Koddan ikinci segment: 'BGYS-PR-03' -> 'PR'; cozulemezse ''."""
+        """Koddaki tur: 'YS-BG-PR-03' -> 'PR' (eski bicimler dahil); cozulemezse ''."""
+        cozum = kod_coz(self.kod)
+        if cozum:
+            return cozum["tur"]
         parca = (self.kod or "").split("-")
         if len(parca) < 3:
             return ""
@@ -185,11 +202,16 @@ class Kimlik:
 
     def kod_etiketi(self) -> tuple:
         """Kodlu -> ("Doküman No", kod); yol gösterici -> ("Doküman Türü", "Yol Gösterici")."""
-        return ("Doküman Türü", "Yol Gösterici") if self.yol_gosterici else ("Doküman No", self.kod)
+        ikili = ("Doküman Türü", "Yol Gösterici") if self.yol_gosterici else ("Doküman No", None)
+        return (ys_dil.etiket(ikili[0], self.dil),
+                ys_dil.etiket(ikili[1], self.dil) if ikili[1] else self.kod)
 
     def dosya_adi(self, uzanti: str = ".docx") -> str:
-        """Kodlu: 'KOD Ad.docx'; yol gösterici: 'Ad.docx'. Yasak karakterler '-' olur."""
-        ad = self.ad if (self.yol_gosterici or not self.kod) else f"{self.kod} {self.ad}"
+        """Kodlu: 'KOD Ad.docx'; yol gösterici: 'Ad.docx'. Yasak karakterler '-' olur.
+        İngilizce belgede adın önüne 'EN' gelir: 'YS-PR-01 EN Risk Management.docx'."""
+        ad = self.ad if self.dil == "tr" else f"{self.dil.upper()} {self.ad}"
+        if not self.yol_gosterici and self.kod:
+            ad = f"{self.kod} {ad}"
         return re.sub(r'[<>:"/\\|?*]', "-", ad).strip() + uzanti
 
 
@@ -321,7 +343,7 @@ class YSBelge:
                  terim_cevir: bool = True, sozluk: dict | None = None,
                  antet: str | None = None):
         """profil: iskeletler.json "profiller" anahtarlarindan biri (kapakli, tek_sayfa,
-        saha, yol_gosterici); kapak/icindekiler/onay/ilk sayfa anteti davranisini belirler.
+        saha, talimat, surec_karti, yol_gosterici); kapak/icindekiler/onay/ilk sayfa anteti davranisini belirler.
         antet: v2 uyumu icin kabul edilir, yok sayilir (tek antet turu var)."""
         if antet is not None:
             warnings.warn("antet parametresi kaldirildi; tek antet turu kullanilir",
@@ -337,16 +359,16 @@ class YSBelge:
             raise FileNotFoundError(f"Logo dosyası bulunamadı: {logo_yol}")
         if sablon_yol and not os.path.isfile(sablon_yol):
             raise FileNotFoundError(f"Şablon dosyası bulunamadı: {sablon_yol}")
-        self.k = kimlik
+        self.dil = kimlik.dil
+        self.k = kimlik.yerel()
         self.profil = profil
         self.profil_ayar = profiller[profil]
         if sablon_modu not in ("karma", "birebir"):
             raise ValueError(f"Bilinmeyen sablon_modu: {sablon_modu!r} (karma, birebir)")
         self.sablon_modu = sablon_modu
         self.uyarilar: list[str] = []
-        self.serit_var = False          # saha onay seridi altbilgide uretildi mi
         self.kontrol_gerekli = False    # sablon anteti yer tutucusuz: govdede kontrol tablosu
-        self.terim_cevir = terim_cevir
+        self.terim_cevir = terim_cevir and self.dil == "tr"
         self.sozluk = sozluk or {}
         self.logo = logo_yol or None
         self.sablon_kullanildi = bool(sablon_yol)
@@ -377,6 +399,10 @@ class YSBelge:
         if not self.birebir:
             return ad
         return self._BIREBIR_STIL.get(ad, "Normal")
+
+    def _e(self, anahtar: str) -> str:
+        """Sabit etiketin belge dilindeki karsiligi (dil.json)."""
+        return ys_dil.etiket(anahtar, self.dil)
 
     def _t(self, metin) -> str:
         if not self.terim_cevir:
@@ -432,13 +458,12 @@ class YSBelge:
         for nitelik in ("ascii", "hAnsi", "eastAsia", "cs"):
             rf.set(qn(f"w:{nitelik}"), ad)
 
-    @staticmethod
-    def _dil_yaz(rPr) -> None:
+    def _dil_yaz(self, rPr) -> None:
         for eski in rPr.findall(qn("w:lang")):
             rPr.remove(eski)
         lang = OxmlElement("w:lang")
-        lang.set(qn("w:val"), "tr-TR")
-        lang.set(qn("w:eastAsia"), "tr-TR")
+        lang.set(qn("w:val"), ys_dil.BELGE_DILI[self.dil])
+        lang.set(qn("w:eastAsia"), ys_dil.BELGE_DILI[self.dil])
         rPr.append(lang)
 
     def _stilleri_kur(self) -> None:
@@ -486,7 +511,7 @@ class YSBelge:
             "YS Kapak Alt": dict(size=12, bold=False, color=t["gri"], align="center", after=24),
             "YS Govde": dict(size=t["govde_punto"], bold=False, color="000000", align="justify", after=6),
             "YS Not": dict(size=9.5, bold=False, color=t["gri"], align="left", after=6, italic=True),
-            "YS Tablo Basligi": dict(size=9.5, bold=True, color="FFFFFF", align="center", after=0),
+            "YS Tablo Basligi": dict(size=9.5, bold=True, color="FFFFFF", align="center", after=0, keep=True),
             "YS Tablo Govde": dict(size=9.5, bold=False, color="000000", align="left", after=0),
             "YS Sekil Yazisi": dict(size=9, bold=False, color=t["gri"], align="center", after=8, italic=True),
             # Heading 1 gorunumunde ama outlineLvl'siz: icindekiler/onay basliklari TOC'a girmez.
@@ -519,7 +544,7 @@ class YSBelge:
         cp.keywords = k.kod
         cp.subject = k.standart or k.sistem
         cp.author = k.hazirlayan or k.kurulus
-        cp.language = "tr-TR"
+        cp.language = ys_dil.BELGE_DILI[self.dil]
         ayarlar = self.doc.settings.element
         if ayarlar.find(qn("w:updateFields")) is None:
             uf = OxmlElement("w:updateFields")
@@ -542,7 +567,7 @@ class YSBelge:
             if any(p.text.strip() for p in hdr.paragraphs) or hdr.tables or gorsel_var:
                 k = self.k
                 bulundu = yer_tutucu_doldur(self.doc, {
-                    "DOK_KOD": "Yol Gösterici" if k.yol_gosterici else k.kod, "DOK_AD": k.ad,
+                    "DOK_KOD": k.kod_etiketi()[1], "DOK_AD": k.ad,
                     "REV_NO": k.revizyon, "TARIH": k.tarih, "GIZLILIK": k.gizlilik})
                 if not self.birebir:
                     for unvan in yabanci_unvan(self.doc, k.kurulus):
@@ -565,12 +590,12 @@ class YSBelge:
     def kontrol_tablosu(self) -> "YSBelge":
         """Sablon anteti yer tutucu icermiyorsa kimlik + metaveriyi govdede verir."""
         k = self.k
-        self._sabit_baslik("Doküman Kontrol Tablosu")
-        satirlar = [["Doküman No", "Yol Gösterici" if k.yol_gosterici else k.kod],
-                    ["Doküman Adı", k.ad], ["Rev. No", k.revizyon], ["Tarih", k.tarih],
-                    ["Gizlilik", k.gizlilik]]
+        self._sabit_baslik(self._e("Doküman Kontrol Tablosu"))
+        satirlar = [[self._e("Doküman No"), k.kod_etiketi()[1]],
+                    [self._e("Doküman Adı"), k.ad], [self._e("Rev. No"), k.revizyon],
+                    [self._e("Tarih"), k.tarih], [self._e("Gizlilik"), k.gizlilik]]
         satirlar += [[a, b] for a, b in self._metaveri_satirlari()]
-        self.tablo(["Alan", "Değer"], satirlar, genislikler=[5.0, 11.8])
+        self.tablo([self._e("Alan"), self._e("Değer")], satirlar, genislikler=[5.0, 11.8])
         return self
 
     def metaveri_seridi(self) -> "YSBelge":
@@ -578,16 +603,10 @@ class YSBelge:
         k = self.k
         alanlar = [("Sahip", k.sahip_rol), ("Gözden Geçirme", k.gozden_gecirme),
                    ("Durum", k.durum), ("Erişim", k.erisim_grubu), ("Saklama", k.saklama_suresi)]
-        alanlar = [(a, b) for a, b in alanlar if b]
+        alanlar = [(self._e(a), b) for a, b in alanlar if b]
         if alanlar:
             self.tablo([a for a, _ in alanlar], [[b for _, b in alanlar]])
         return self
-
-    def sahip_saklama_satiri(self) -> str:
-        k = self.k
-        parcalar = [f"Sahip: {k.sahip_rol}" if k.sahip_rol else "",
-                    f"Saklama: {k.saklama_suresi}" if k.saklama_suresi else ""]
-        return " | ".join(x for x in parcalar if x)
 
     def _antet(self, hdr) -> None:
         """Tek antet: logo/kurulus | dokuman adi | dokuman no + revizyon."""
@@ -611,13 +630,20 @@ class YSBelge:
         r.font.size = Pt(9.5)
         orta.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-        ust = ("Doküman Türü | Yol Gösterici" if k.yol_gosterici else f"Dok. No: {k.kod}")
+        ust = " | ".join(k.kod_etiketi()) if k.yol_gosterici else f"{self._e('Dok. No')}: {k.kod}"
         for hucre, metin in ((tbl.cell(0, 2), ust),
-                             (tbl.cell(1, 2), f"Rev. {k.revizyon} / {k.tarih}")):
+                             (tbl.cell(1, 2), f"{self._e('Rev.')} {k.revizyon} / {k.tarih}")):
             r = hucre.paragraphs[0].add_run(metin)
             r.font.size = Pt(8.5)
             r.font.color.rgb = _hex(self.tema["gri"])
             hucre.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        sol.vertical_alignment = orta.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        for hucre in (sol, orta, tbl.cell(0, 2), tbl.cell(1, 2)):
+            for p in list(hucre.paragraphs):
+                if len(hucre.paragraphs) > 1 and not p.runs:
+                    p._p.getparent().remove(p._p)   # hucre birlestirmeden kalan bos paragraf
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.line_spacing = 1.0
         _kenarlik(tbl, self.tema["acik_gri"], 4)
         _tablo_bicim(tbl, baslik_satiri=False, genislikler=[3.4, 8.6, 4.8])
         # Ust bilgi bolumu paragrafla bitmeli: bos paragraf tablonun ardina tasinir.
@@ -625,34 +651,9 @@ class YSBelge:
         p0.paragraph_format.space_after = Pt(0)
 
     def _altbilgi(self, ftr) -> None:
-        """Sol: gizlilik ve basili kopya uyarisi; sag: Sayfa X / Y. Saha profilinde
-        ustte Hazirlayan/Kontrol/Onay seridi."""
+        """Sol: gizlilik ve basili kopya uyarisi; sag: Sayfa X / Y. Onay bilgisi yazilmaz."""
         k = self.k
         p0 = ftr.paragraphs[0]
-        if self.profil_ayar["onay"] == "altbilgi_serit":
-            tbl = ftr.add_table(rows=2, cols=3, width=Cm(GENISLIK_CM))
-            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-            for j, (e, v) in enumerate((("Hazırlayan", k.hazirlayan),
-                                        ("Kontrol Eden", k.kontrol_eden),
-                                        ("Onaylayan", k.onaylayan))):
-                rr = tbl.cell(0, j).paragraphs[0].add_run(e)
-                rr.bold = True
-                rr.font.size = Pt(7.5)
-                rr = tbl.cell(1, j).paragraphs[0].add_run(v or "")
-                rr.font.size = Pt(7.5)
-                for i in (0, 1):
-                    tbl.cell(i, j).paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-            _kenarlik(tbl, "808080", 4)
-            _tablo_bicim(tbl, baslik_satiri=False, genislikler=[GENISLIK_CM / 3] * 3)
-            tbl._tbl.addnext(p0._p)
-            self.serit_var = True
-            satir = self.sahip_saklama_satiri()
-            if satir:
-                pm = ftr.add_paragraph()
-                rr = pm.add_run(satir)
-                rr.font.size = Pt(7.5)
-                pm.paragraph_format.space_after = Pt(0)
-                tbl._tbl.addnext(pm._p)
         ts = p0.paragraph_format.tab_stops
         for eski in (4680, 9360):   # Footer stilinin ortala/sagla duraklari
             ts.add_tab_stop(Twips(eski), WD_TAB_ALIGNMENT.CLEAR)
@@ -664,7 +665,8 @@ class YSBelge:
             r.font.color.rgb = _hex(self.tema["gri"])
             return r
 
-        run(f"Gizlilik: {k.gizlilik} | Basılı kopya kontrolsüzdür\tSayfa ")
+        run(f"{self._e('Gizlilik')}: {k.gizlilik} | {self._e('Basılı kopya kontrolsüzdür')}"
+            f"\t{self._e('Sayfa')} ")
         _alan(p0, "PAGE").font.size = Pt(8)
         run(" / ")
         _alan(p0, "NUMPAGES").font.size = Pt(8)
@@ -685,15 +687,16 @@ class YSBelge:
             self.doc.add_paragraph(self.k.standart, style=self._s("YS Kapak Alt"))
 
         if self.k.yol_gosterici:
-            self.doc.add_paragraph("YOL GÖSTERİCİ", style=self._s("YS Kapak Alt"))
+            self.doc.add_paragraph(self._e("YOL GÖSTERİCİ"), style=self._s("YS Kapak Alt"))
         satirlar = [
             self.k.kod_etiketi(),
-            ("Revizyon No", self.k.revizyon),
-            ("Yayın / Revizyon Tarihi", self.k.tarih),
-            ("Gizlilik Derecesi", self.k.gizlilik),
+            (self._e("Revizyon No"), self.k.revizyon),
+            (self._e("Yayın / Revizyon Tarihi"), self.k.tarih),
+            (self._e("Gizlilik Derecesi"), self.k.gizlilik),
         ]
         satirlar += self._metaveri_satirlari()
         satirlar += [(a, b) for a, b in self.k.ek_alanlar.items()]
+        satirlar += self._onay_alanlari()
         self._tablo_oncesi()
         t = self.doc.add_table(rows=len(satirlar), cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -707,7 +710,7 @@ class YSBelge:
         _tablo_bicim(t, baslik_satiri=False, genislikler=[6.0, 8.0])
         if self.k.yol_gosterici:
             self.doc.add_paragraph("", style=self._s("YS Govde"))
-            self.not_kutusu(YOL_GOSTERICI_NOTU)
+            self.not_kutusu(self._e(YOL_GOSTERICI_NOTU))
         self.sayfa_sonu()
         return self
 
@@ -716,25 +719,25 @@ class YSBelge:
         sat = [("Durum", k.durum), ("Doküman Sahibi (Rol)", k.sahip_rol),
                ("Gözden Geçirme", k.gozden_gecirme), ("Erişim Grubu", k.erisim_grubu),
                ("Saklama Süresi", k.saklama_suresi),
-               ("Standart Maddeleri", ", ".join(map(str, k.standart_maddeleri)))]
-        return [(a, b) for a, b in sat if b]
+               ("Standart Maddeleri", _maddeleri_grupla(k.standart_maddeleri)),
+               ("Esas Sürüm", self._e(ys_dil.DIL_ADI[k.esas_dil]) if k.esas_dil else "")]
+        return [(self._e(a), b) for a, b in sat if b]
 
     def revizyon_tablosu(self, kayitlar: Sequence[Sequence[str]] | None = None) -> "YSBelge":
         """kayitlar: (rev_no, tarih, degisiklik, yapan) dortlusu."""
-        self._sabit_baslik("Revizyon Geçmişi")
-        kayitlar = kayitlar or [(self.k.revizyon, self.k.tarih, "İlk yayın", self.k.hazirlayan)]
-        self.tablo(["Rev. No", "Tarih", "Değişiklik Açıklaması", "Yapan"],
+        self._sabit_baslik(self._e("Revizyon Geçmişi"))
+        kayitlar = kayitlar or [(self.k.revizyon, self.k.tarih, self._e("İlk yayın"), self.k.hazirlayan)]
+        self.tablo([self._e(x) for x in ("Rev. No", "Tarih", "Değişiklik Açıklaması", "Yapan")],
                    [list(x) for x in kayitlar], genislikler=[2.0, 2.6, 8.4, 3.0])
         return self
 
     def icindekiler(self, derinlik: int = 3) -> "YSBelge":
-        self._sabit_baslik("İçindekiler")
+        self._sabit_baslik(self._e("İçindekiler"))
         p = self.doc.add_paragraph()
         _alan(p, f'TOC \\o "1-{derinlik}" \\h \\z \\u')
-        self.not_kutusu(
+        self.not_kutusu(self._e(
             "İçindekiler alanını güncellemek için Word'de tümünü seçip F9 tuşuna basın "
-            "(veya Başvurular > Tabloyu Güncelleştir)."
-        )
+            "(veya Başvurular > Tabloyu Güncelleştir)."))
         self.sayfa_sonu()
         return self
 
@@ -778,14 +781,14 @@ class YSBelge:
         return self
 
     def not_kutusu(self, metin: str) -> "YSBelge":
-        self.doc.add_paragraph(f"NOT: {self._t(metin)}", style=self._s("YS Not"))
+        self.doc.add_paragraph(f"{self._e('NOT')}: {self._t(metin)}", style=self._s("YS Not"))
         return self
 
     def doldurulacak(self, metin: str) -> "YSBelge":
         """Kuruluştan bilgi bekleyen alanlari gorunur birakir - denetim oncesi
         bunlarin hepsinin kapatilmis olmasi gerekir."""
         p = self.doc.add_paragraph(style=self._s("YS Govde"))
-        r = p.add_run(f"[DOLDURULACAK] {metin}")
+        r = p.add_run(f"{self._e('[DOLDURULACAK]')} {metin}")
         r.bold = True
         r.font.color.rgb = _hex("C00000")
         return self
@@ -809,7 +812,7 @@ class YSBelge:
                 hucreler[i].paragraphs[0].add_run(self._t(deger))
             if self.tema["tablo_seritli"] and j % 2 == 1:
                 for c in hucreler:
-                    _shade(c, "F2F6FA")
+                    _shade(c, self.tema["zemin"])
         _kenarlik(t, self.tema["acik_gri"])
         _tablo_bicim(t, baslik_satiri=True, genislikler=genislikler)
         return self
@@ -820,39 +823,65 @@ class YSBelge:
         eski = self.terim_cevir
         self.terim_cevir = False
         try:
-            self.tablo(["Terim", "Tanım"], [list(x) for x in satirlar], genislikler=[5.0, 11.4])
+            self.tablo([self._e("Terim"), self._e("Tanım")], [list(x) for x in satirlar], genislikler=[5.0, 11.4])
         finally:
             self.terim_cevir = eski
         return self
 
+    def _onay_alanlari(self) -> list:
+        k = self.k
+        alanlar = [("Hazırlayan", k.hazirlayan), ("Kontrol Eden", k.kontrol_eden),
+                   ("Onaylayan", k.onaylayan), ("Onay Gerekçesi", k.onay_gerekcesi)]
+        return [(self._e(a), b) for a, b in alanlar if b]
+
     def onay_blogu(self) -> "YSBelge":
-        self._sabit_baslik("Hazırlayan / Kontrol Eden / Onaylayan")
+        """Belge sonunda unvan tablosu. Imza alani yoktur; onay kaniti YS-FR-05'tedir."""
+        k = self.k
+        self.doc.add_paragraph("", style=self._s("YS Govde"))
+        self.tablo([self._e(x) for x in ("Hazırlayan", "Kontrol Eden", "Onaylayan")],
+                   [[k.hazirlayan, k.kontrol_eden, k.onaylayan]])
+        if k.onay_gerekcesi:
+            self.p(f"{self._e('Onay Gerekçesi')}: {k.onay_gerekcesi}", stil="YS Not")
+        return self
+
+    def onay_satiri(self) -> "YSBelge":
+        """Talimat: sahip, saklama ve onay bilgisi belge sonunda tek satir."""
+        k = self.k
+        alanlar = [(self._e(a), b) for a, b in (("Sahip", k.sahip_rol), ("Saklama", k.saklama_suresi)) if b]
+        satir = " | ".join(f"{a}: {b}" for a, b in alanlar + self._onay_alanlari())
+        return self.p(satir, stil="YS Not") if satir else self
+
+    def bilgi_tablosu(self, satirlar: Sequence[Sequence[str]]) -> "YSBelge":
+        """Basliksiz 'etiket | deger | etiket | deger' tablosu; 2 ogeli satirda deger tam genisliktir."""
         self._tablo_oncesi()
-        t = self.doc.add_table(rows=4, cols=4)
+        t = self.doc.add_table(rows=len(satirlar), cols=4)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        basliklar = ["", "Hazırlayan", "Kontrol Eden", "Onaylayan"]
-        satirlar = [
-            ["İmza", "", "", ""],
-            ["Ad Soyad / Unvan", self.k.hazirlayan, self.k.kontrol_eden, self.k.onaylayan],
-            ["Tarih", self.k.tarih, self.k.tarih, self.k.tarih],
-        ]
-        for i, b in enumerate(basliklar):
-            c = t.cell(0, i)
-            c.paragraphs[0].style = self.doc.styles[self._s("YS Tablo Basligi")]
-            c.paragraphs[0].add_run(b)
-            _shade(c, self.tema["ana_renk"])
-        for r, satir in enumerate(satirlar, start=1):
-            for i, deger in enumerate(satir):
-                c = t.cell(r, i)
+        _tablo_bicim(t, baslik_satiri=False, genislikler=[2.6, 5.8, 2.6, 5.8])
+        for satir, hucreler in zip(satirlar, (r.cells for r in t.rows)):
+            if len(satir) == 2:
+                hucreler = [hucreler[0], hucreler[1].merge(hucreler[3])]
+            for i, (c, metin) in enumerate(zip(hucreler, satir)):
                 c.paragraphs[0].style = self.doc.styles[self._s("YS Tablo Govde")]
-                run = c.paragraphs[0].add_run(str(deger))
-                if i == 0:
-                    run.bold = True
-            if satir[0] == "İmza":
-                t.rows[r].height = Cm(1.6)
-                t.rows[r].height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+                r = c.paragraphs[0].add_run(self._t(metin))
+                if i % 2 == 0:
+                    r.bold = True
+                    r.font.color.rgb = _hex(self.tema["ana_renk"])
+                    _shade(c, self.tema["zemin"])
         _kenarlik(t, self.tema["acik_gri"])
-        _tablo_bicim(t, baslik_satiri=True, genislikler=[3.6, 4.4, 4.4, 4.4])
+        return self
+
+    def kopru(self, metin: str, hedef: str | None) -> "YSBelge":
+        """Liste ogesi; hedef (goreli dosya yolu) varsa tiklanabilir kopru olur."""
+        p = self.doc.add_paragraph(style="List Bullet")
+        r = p.add_run(metin)
+        if hedef:
+            h = OxmlElement("w:hyperlink")
+            h.set(qn("r:id"), self.doc.part.relate_to(quote(hedef.replace(os.sep, "/")), RT.HYPERLINK,
+                                                      is_external=True))
+            r.font.underline = True
+            r.font.color.rgb = _hex(self.tema["vurgu_renk"])
+            r._r.addprevious(h)
+            h.append(r._r)
         return self
 
     def sayfa_sonu(self) -> "YSBelge":
@@ -865,6 +894,15 @@ class YSBelge:
         return yol
 
 
+def _maddeleri_grupla(maddeler: Sequence[str]) -> str:
+    """["ISO 9001:2026 — 4.1", "ISO 9001:2026 — 4.2"] -> "ISO 9001:2026 — 4.1, 4.2"; standart basina bir satir."""
+    gruplar: dict[str, list[str]] = {}
+    for m in map(str, maddeler):
+        std, _, no = m.rpartition(" — ")
+        gruplar.setdefault(std, []).append(no)
+    return "\n".join((f"{std} — " if std else "") + ", ".join(n) for std, n in gruplar.items())
+
+
 # ------------------------------------------------------------------ kalip
 def _sayfa_tahmini(bolumler: Sequence[tuple]) -> float:
     """Govde uzunlugu tahmini: (paragraf + liste ogesi + tablo satiri) / 45."""
@@ -872,7 +910,7 @@ def _sayfa_tahmini(bolumler: Sequence[tuple]) -> float:
     for tip, veri in bolumler:
         if tip == "tablo":
             satir += len(veri[1]) + 1
-        elif tip in ("madde", "numara", "tanimlar"):
+        elif tip in ("madde", "numara", "tanimlar", "koprular"):
             satir += len(veri)
         elif tip != "sayfa":
             satir += 1
@@ -884,29 +922,27 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
     """Kapak + revizyon + icindekiler + bolumler + onay iskeletini tek cagriyla kurar.
 
     bolumler: [("h1"|"h2"|"h3"|"p"|"madde"|"numara"|"tablo"|"tanimlar"|"not"|
-                "doldurulacak"|"sayfa", veri), ...]
-    saha=True: talimat/form kipi (profil="saha") — kapaksız, onay şeridi altbilgide.
+                "doldurulacak"|"koprular"|"sayfa", veri), ...]
+    koprular verisi: [(metin, goreli dosya yolu | None), ...]
+    saha=True: talimat/form kipi — kapaksız; onay talimatta son satırda, formda yazmaz.
     profil=...: iskeletler.json profili; verilmezse profil_sec(kimlik) (tür kodundan).
     tablo verisi: (basliklar, satirlar) veya (basliklar, satirlar, genislikler)
     """
     if kw.pop("saha", False) and profil is None:
-        # Talimat ve form: sahaya asılır / elde doldurulur; kapak, içindekiler ve
-        # gövdede onay bloğu yok, onay şeridi altbilgide.
-        profil = "saha"
+        # Talimat ve form: sahaya asılır / elde doldurulur; kapak ve içindekiler yok.
+        profil = "talimat" if kimlik.tur_kodu == "TL" else "saha"
     d = YSBelge(kimlik, profil=profil or profil_sec(kimlik), **kw)
     ayar = d.profil_ayar
     if kimlik.yol_gosterici and not ayar["kapak"]:
-        d.not_kutusu(YOL_GOSTERICI_NOTU)
+        d.not_kutusu(d._e(YOL_GOSTERICI_NOTU))
     if ayar["kapak"]:
         d.kapak().revizyon_tablosu()
         asgari = ayar["icindekiler_min_sayfa"]
         if asgari and math.ceil(_sayfa_tahmini(bolumler)) >= asgari:
             d.icindekiler()
-        else:
-            d.sayfa_sonu()
     if d.kontrol_gerekli and not ayar["kapak"]:
         d.kontrol_tablosu()
-    elif ayar["onay"] == "son_blok":
+    elif d.profil == "tek_sayfa":
         d.metaveri_seridi()
     for tip, veri in bolumler:
         if tip == "h1":
@@ -929,21 +965,136 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
             d.tablo(*veri)
         elif tip == "tanimlar":
             d.tanimlar(veri)
+        elif tip == "koprular":
+            for metin, hedef in veri:
+                d.kopru(metin, hedef)
         elif tip == "sayfa":
             d.sayfa_sonu()
-    if ayar["onay"] == "altbilgi_serit" and not d.serit_var:
-        # Sablon altbilgisi serit uretmeyi engelledi: tek onay blogu govde sonuna duser.
-        satir = d.sahip_saklama_satiri()
-        if satir:
-            d.p(satir, stil="YS Not")
+    return _onay_ekle(d)
+
+
+def _onay_ekle(d: YSBelge) -> YSBelge:
+    """Onay bilgisi tek yerdedir: kapakta, sonda tabloda veya sonda tek satirda; formda yoktur."""
+    if d.profil_ayar["onay"] == "son_blok":
         d.onay_blogu()
-    elif ayar["onay"] in ("kontrol_tablosu", "son_blok"):
-        d.onay_blogu()
+    elif d.profil_ayar["onay"] == "son_satir":
+        d.onay_satiri()
     return d
 
 
+# ------------------------------------------------------------- surec karti
+_AZAMI_YATAY_ADIM = 5
+
+
+def _adimlar(d: YSBelge, adimlar: Sequence[dict]) -> None:
+    """5 adima kadar yatay akis; daha fazlasi sutunlari okunmaz yapacagi icin liste tablosu."""
+    if len(adimlar) > _AZAMI_YATAY_ADIM:
+        d.tablo([d._e(x) for x in ("No", "Adım", "Yapan rol", "İş")],
+                [[i, a["ad"], a["kim"], a["is"]] for i, a in enumerate(adimlar, 1)],
+                genislikler=[1.0, 3.6, 4.2, 8.0])
+        return
+    son = len(adimlar) - 1
+    d.tablo([f"{i + 1}  {a['ad']}" + ("  ►" if i < son else "") for i, a in enumerate(adimlar)],
+            [[a["is"] for a in adimlar], [a["kim"] for a in adimlar]])
+    t = d.doc.tables[-1]
+    _shade(t.cell(0, son), d.tema["vurgu_renk"])
+    for c in t.rows[2].cells:
+        c.paragraphs[0].runs[0].bold = True
+
+
+def surec_karti(surec: dict, kimlik: Kimlik, surec_adlari: dict | None = None,
+                baglantilar: dict | None = None, **kw) -> YSBelge:
+    """Surec tanimindan (surec.py) surec karti (YS-SK) kurar.
+
+    surec_adlari: {"SR-05": "Satış"} onceki/sonraki surec adlari.
+    baglantilar: {"YS-FR-06": "../04/YS-FR-06 ….xlsx"} karta gore dosya yolu; yoksa duz metin.
+    """
+    hatalar = surec_tanimi.surec_dogrula(surec)
+    if hatalar:
+        raise ValueError("\n".join(hatalar))
+    d = YSBelge(kimlik, profil="surec_karti", **kw)
+    if not d.birebir:
+        for ad in ("YS Tablo Govde", "YS Tablo Basligi"):
+            d.doc.styles[ad].font.size = Pt(9)
+            d.doc.styles[ad].paragraph_format.line_spacing = 1.0
+        if not d.sablon_kullanildi:
+            h = d.doc.styles["Heading 1"]
+            h.font.size = Pt(12)
+            h.paragraph_format.space_before, h.paragraph_format.space_after = Pt(8), Pt(3)
+    e, dil, s = d._e, d.dil, surec
+    adlar = surec_adlari or {}
+
+    def v(alan: str) -> str:
+        return ys_dil.deger(s.get(alan) or "Yok", dil)
+
+    def kucuk(metin: str) -> str:
+        return tr_lower(metin) if dil == "tr" else ys_dil.deger(metin, dil).lower()
+
+    def komsu(alan: str) -> str:
+        return ", ".join(f"{x} {adlar.get(x, '')}".strip() for x in s.get(alan) or []) or e("Yok")
+
+    def olcu(kpi: dict, alan: str) -> str:
+        birim = ys_dil.deger(kpi["birim"], dil)
+        return surec_tanimi.hedef_metni({**kpi, "birim": birim}, alan, dil)
+
+    def baslangic(kpi: dict) -> str:
+        if kpi.get("baslangic") is None:
+            return f"{e('[DOLDURULACAK]')[:-1]}: {e('ilk ölçüm')}]"
+        return olcu(kpi, "baslangic").lstrip("≥≤ ")
+
+    basliklar = iter(enumerate(_iskeletler()["SK"]["bolumler"], 1))
+
+    def baslik() -> None:
+        i, ad = next(basliklar)
+        d.h1(f"{i}. {e(ad)}")
+
+    if d.kontrol_gerekli:
+        d.kontrol_tablosu()
+    baslik()
+    d.bilgi_tablosu([
+        [e("Amaç"), s["amac"]],
+        [e("Süreç"), f"{s['no']} {s['ad']} ({kucuk(s['tur'])})", e("Süreç sahibi"), s["sahip_rol"]],
+        [e("Birim"), v("birim"), e("Lokasyon"), v("lokasyon")],
+        [e("Başlangıç"), s["baslangic"], e("Bitiş"), s["bitis"]],
+        [e("Önceki süreç"), komsu("onceki"), e("Sonraki süreç"), komsu("sonraki")]])
+    baslik()
+    _adimlar(d, s["adimlar"])
+    bosluk = d.doc.add_paragraph()      # iki tablo arasinda ince bosluk
+    bosluk.paragraph_format.space_after = Pt(0)
+    bosluk.paragraph_format.line_spacing = Pt(6)
+    d.bilgi_tablosu([
+        [e("Girdi"), s["girdiler"], e("Çıktı"), s["ciktilar"]],
+        [e("Süreç müşterisi"), v("musteri"), e("Sistemler"), v("kaynak")],
+        [e("Yetkinlik"), v("yetkinlik"), e("Dış kaynak"), v("dis_kaynak")]])
+    baslik()
+    d.tablo([e("Standart"), e("Madde / kontrol"), e("Bu süreçte nasıl karşılanıyor")],
+            [[surec_tanimi.standart_adi(x["std"]), ", ".join(x["maddeler"]), x["nasil"]] for x in s["standart"]],
+            genislikler=[3.4, 3.4, 10.0])
+    baslik()
+    d.tablo([e(x) for x in ("Tür", "Ne olabilir", "Kontrol noktası", "Kabul ölçütü")],
+            [[ys_dil.deger(x["tur"], dil), x["ne"], x["kontrol"], x["olcut"]] for x in s["riskler"]],
+            genislikler=[1.9, 5.3, 5.1, 4.5])
+    baslik()
+    d.tablo([e(x) for x in ("Gösterge", "Formül", "Başlangıç değeri", "Hedef", "Uyarı sınırı",
+                            "Sıklık, kaynak, sorumlu", "Madde")],
+            [[f"{k['no']} {k['ad']} ({kucuk(k['tur'])})", k["formul"], baslangic(k),
+              olcu(k, "hedef") + ("" if k.get("hedef_onay") else f" ({e('öneri')})"), olcu(k, "uyari"),
+              f"{ys_dil.deger(k['siklik'], dil)}, {k['kaynak']}, {k['sorumlu']}",
+              surec_tanimi.madde_metni(k["madde"])] for k in s["kpi"]],
+            genislikler=[3.1, 3.1, 2.7, 1.8, 1.6, 2.6, 1.9])
+    baslik()
+    d.tablo([e("Kayıt"), e("Yeri"), e("Saklama Süresi")],
+            [[x["kayit"], x["yer"], x["saklama"]] for x in s["kanitlar"]], genislikler=[7.4, 6.4, 3.0])
+    baslik()
+    for x in s.get("ilgili") or []:
+        d.kopru(f"{x['kod']} {x['ad']}", (baglantilar or {}).get(x["kod"]))
+    if not s.get("ilgili"):
+        d.p(e("Yok"))
+    return _onay_ekle(d)
+
+
 if __name__ == "__main__":
-    k = Kimlik(kurulus="ORNEK A.S.", ad="Bilgi Guvenligi Politikasi", kod="BGYS-PL-01",
+    k = Kimlik(kurulus="ORNEK A.S.", ad="Bilgi Guvenligi Politikasi", kod="YS-BG-PL-01",
                sistem="Bilgi Guvenligi Yonetim Sistemi", standart="TS EN ISO/IEC 27001:2022",
                tarih="2026-08-11", hazirlayan="BGYS Yoneticisi",
                kontrol_eden="Kalite Yoneticisi", onaylayan="Genel Mudur")
