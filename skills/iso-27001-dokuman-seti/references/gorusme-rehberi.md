@@ -14,6 +14,7 @@
   - Sektörel zorunluluk
 - 4. Soru sorma — ne zaman sorMA
 - 5. Üretim öncesi teyit (K2 kapısı)
+- 6. Risk teyidi — süreç sahibine ne sorulur?
 
 Bu skill'in en kolay hata yapacağı yer burasıdır. İki uçtan da kaçınmak gerekir:
 
@@ -87,7 +88,7 @@ Kullanıcı risk envanterini, varlık listesini veya kayıtları "sen doldur" di
 
 ### Sektörel zorunluluk
 Finans, sağlık, kamu, telekom, enerji, kritik altyapı → ek mevzuat katmanı ve `firma.regule: true` (Kurumsal kademe) demektir.
-→ Tabi olunan düzenleyici kurumları teyit et; bunlar `BGYS-LS-03` yasal yükümlülük matrisine ve ölçek hesabına işlenir.
+→ Tabi olunan düzenleyici kurumları teyit et; bunlar `YS-BG-LS-03` yasal yükümlülük matrisine ve ölçek hesabına işlenir.
 
 **Soru sorma biçimi:** Tek seferde en fazla 2–3 net karar sorusu, her birinde önerilen seçenekle.
 
@@ -97,7 +98,7 @@ Finans, sağlık, kamu, telekom, enerji, kritik altyapı → ek mevzuat katmanı
 
 Bunları sorma; standart kuralı uygula veya açıklamasını yazarak `[DOLDURULACAK]` bırak:
 
-- Standart `YS-` / `BGYS-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
+- Standart `YS-` / `YS-BG-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
 - İlk yayın revizyon numarası (`00`) ve taslak durumu (`Taslak`)
 - İdeal şablon sayfa kenar boşlukları, yazı tipi ve bölüm sırası (`scripts/iskeletler.json`)
 - Standart madde başlıkları ve prosedürlerin genel akış iskeleti
@@ -114,7 +115,7 @@ K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve ku
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
 Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ 3 kodsuz yol gösterici + OKUBENI.md)
-Kodlama        : Ortak Annex SL -> YS-XX-NN | 27001'e özgü -> BGYS-XX-NN
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 27001'e özgü -> YS-BG-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]
 Hariç tutmalar : [yok / onay bekleyen Ek A kodları ve gerekçeleri]
 Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
@@ -122,3 +123,15 @@ Teslim klasörü : [hedef klasör yolu]
 ```
 
 Kullanıcı onayladıktan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` ve planlanan tüm `dokumanlar` kalemleri `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json` ile kapı geçirilir.
+
+---
+
+## 6. Risk teyidi — süreç sahibine ne sorulur?
+
+Süreç sahibine boş risk formu gönderilmez. Önce adaylar çıkarılır, sonra sahibine kısa bir liste sorulur.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır. Bir turda en çok 15 aday sorulur; fazlası süreçlere bölünür ve sonraki tura kalır.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur. Sahibinden puan istenmez.
+3. `Yok` yanıtının nedeni, `Farklı` yanıtının doğrusu yazılır. "Bizde olmaz" tek başına neden değildir; olmasını engelleyen önlem sorulur.
+4. Yanıtlar tarihiyle `00_HAFIZA/risk_adaylari.json` dosyasına işlenir. Kişi adı yazılmaz, unvan yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar risk formuna geçer. Puanı risk sahibiyle birlikte danışman verir.

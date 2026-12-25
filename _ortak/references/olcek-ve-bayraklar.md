@@ -12,7 +12,7 @@
 
 ## 1. Üç Ölçek Kademesi ve Hesaplama Kuralı
 
-Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden birine yerleştirilir; hesaplama tek kaynağı `scripts/hafiza.py` içindeki `olcek_hesapla()` işlevidir (`python scripts/hafiza.py olcek <profil>`).
+Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden birine yerleştirilir; kademe yalnız ayrıntı düzeyini ve rol birleşmesini etkiler, süreç sayısını ve madde karşılığını belirlemez (`references/surec-temelli-yapi.md`). Hesaplama tek kaynağı `scripts/hafiza.py` içindeki `olcek_hesapla()` işlevidir (`python scripts/hafiza.py olcek <profil>`).
 
 | Kademe (`olcek`) | Otomatik Kural (`proje_profili.json`) | Doküman Mimarisi Etkisi |
 |---|---|---|
@@ -39,9 +39,9 @@ Her standardın `references/dokuman-listesi.md` tablosundaki dokümanlar üç ba
 Mikro kuruluşta kurumsal boyutlu bir klasör şişirmek "yaşamayan sistem" bulgusu üretir. Şu kurallar uygulanır:
 
 1. **`İ` dokümanlarının birleştirilmesi:** `İ` bayraklı konular ayrı dosyalar halinde üretilmez; ilgili `Z` prosedürünün veya El Kitabının alt bölümü olarak birleştirilir ya da firmanın yapmadığı bir faaliyetse kapsam dışı bırakılır (ör. dış kaynak yazılım geliştirme yoksa ayrı Güvenli Yazılım Geliştirme Prosedürü üretilmez).
-2. **Sadeleşme = sayı azalması, kalite düşüşü değil:** Üretilen her `Z` ve `M` dokümanı kurumsal bir firmadaki kadar özgül, ölçülebilir ve eksiksiz yazılır.
+2. **Sadeleşme kalite düşüşü değildir:** Üretilen her `Z` ve `M` dokümanı kurumsal bir firmadaki kadar özgül, ölçülebilir ve eksiksiz yazılır.
 3. **Görevler ayrılığı çakışması:** 10–15 kişilik bir firmada aynı kişi birden fazla rol taşıyabilir (ör. Teknoloji Direktörü aynı zamanda sistem yöneticisidir). Bu durumda **hayali kurul veya birim uydurulmaz** (ör. "Değişiklik Kurulu", "7/24 SOC" yazılmaz). Çakışan roller El Kitabında veya ilgili prosedürde açık bir **Telafi Edici Kontrol Tablosu** ile tanımlanır (ör. kendi birimini denetleyememe kuralı için çapraz birim iç tetkikçisi veya dış kaynak iç tetkikçi kullanımı).
-4. **`Z`/`M` belgelerin `B→` ile birleştirilmesi:** Doküman listesinde Mikro hücresi açıkça `B→<KOD>` olan `Z` veya `M` belge, ayrı dosya yerine ev sahibi dokümanın ayrı alt bölümü (Excel kayıtlarda ayrı sekme) olarak yazılabilir. Gereklilik çıkarılmaz: içerik ve kayıt eksiksiz korunur, belgenin kodu madde matrisinde (`Madde-Kanıt Matrisi`) izlenir. İstisna: skill'in `SKILL.md` veya referansı ayrı kayıt şart koşuyorsa listede Mikro hücresi `✓` olur ve belge Mikro'da da ayrı kalır (ör. `20000-1`'de Değişiklik 8.5.1 ve Sürüm 8.5.3 kayıtları).
+4. **`Z`/`M` belgelerin `B→` ile birleştirilmesi:** Doküman listesinde Mikro hücresi açıkça `B→<KOD>` olan `Z` veya `M` belge, ayrı dosya yerine ev sahibi dokümanın ayrı alt bölümü (Excel kayıtlarda ayrı sekme) olarak yazılabilir. Gereklilik çıkarılmaz: içerik ve kayıt eksiksiz korunur, belgenin yeri `YS-LS-03 Madde Karşılama Matrisi`nde izlenir. İstisna: skill'in `SKILL.md` veya referansı ayrı kayıt şart koşuyorsa listede Mikro hücresi `✓` olur ve belge Mikro'da da ayrı kalır (ör. `20000-1`'de Değişiklik 8.5.1 ve Sürüm 8.5.3 kayıtları).
 
 ## 4. Derinlik = Firmaya Özgüllük Kuralı
 

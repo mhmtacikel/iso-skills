@@ -33,8 +33,8 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 - [ ] Standardın zorunlu kıldığı tüm dokümante bilgi kalemleri (`references/madde-4-10.md`) üretilen bir dosyaya karşılık geliyor.
 - [ ] `00_HAFIZA/proje_profili.json` içindeki `dokumanlar` listesi, klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
-- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Denetim-Soru-Bankasi.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
-- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamı üretilen bir dokümana veya kullanıcı onaylı `YZYS-LS-01` hariç tutma gerekçesine bağlanmış (karşılanmamış gereklilik `OKUBENI.md`'ye yazılarak geçilemez).
+- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Denetim-Soru-Bankasi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
+- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamı üretilen bir dokümana veya kullanıcı onaylı `YS-YZ-LS-01` hariç tutma gerekçesine bağlanmış (karşılanmamış gereklilik `OKUBENI.md`'ye yazılarak geçilemez).
 - [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları `00_HAFIZA/tarama.json` çıktısıyla birebir uyumlu.
 
 ### A2 — 42001'e Özgü Zorunlu Kontroller
@@ -74,14 +74,14 @@ Bunlar diğer yönetim sistemi standartlarında karşılığı olmayan, atlanır
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `YZYS-PL-00`, `YS-EK-01`, `YZYS-PL-01` ve `YZYS-LS-01` Bildirge içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-YZ-PL-00`, `YS-EK-01`, `YS-YZ-PL-01` ve `YS-YZ-LS-01` Bildirge içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
-- [ ] Çapraz referans verilen tüm `YS-` / `YZYS-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
+- [ ] Çapraz referans verilen tüm `YS-` / `YS-YZ-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1 zinciri), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Envanter (`YZYS-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Bildirge (`YZYS-LS-01`) çift zinciri kapalı.
+- [ ] Envanter (`YS-YZ-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Bildirge (`YS-YZ-LS-01`) çift zinciri kapalı.
 - [ ] Madde 4–10'dan hariç tutma yok; varsa Ek A hariç tutmaları kullanıcı onaylı ve operasyonel gerekçeli.
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm hedefler ve eşikler sayısal.
 
@@ -117,7 +117,7 @@ Elle sayım veya geçici `grep` komutları yerine standart v3 kapı zincirini ç
 python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --json <proje_klasoru>/00_HAFIZA/tarama.json --md <proje_klasoru>/00_HAFIZA/tarama.md
 
 # 2) (Eklenti + pyyaml varsa) Envanter çift zincir ve fark kontrolü
-python scripts/envanter_senkron.py zincir --xlsx "<set_klasoru>/03_Envanterler_ve_Degerlendirmeler/YZYS-LS-04 YZ Sistem Envanteri.xlsx" --yaml <ai-systems.yaml>
+python scripts/envanter_senkron.py zincir --xlsx "<set_klasoru>/03_Envanterler_ve_Degerlendirmeler/YS-YZ-LS-04 YZ Sistem Envanteri.xlsx" --yaml <ai-systems.yaml>
 
 # 3) Bağımsız denetim paketini hazırla (references/denetci-rehberi.md akışını izle)
 python scripts/denetim_paketi.py hazirla <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
@@ -149,8 +149,8 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 ## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, YZ politikası, rol atamaları ve 6.1.1 risk/etki kriterlerinin üst yönetim onayı | YZYS-PL-00, YZYS-PL-01, YS-LS-02 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Gerçek YZ sistem envanteri, risk ve etki değerlendirmeleri, veri kökeni, okuryazarlık, iç tetkik, YGG | YZYS-LS-04, YZYS-FR-03, YZYS-FR-04, YS-FR-02, YS-FR-03 | YZYS Sorumlusu | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, YZ politikası, rol atamaları ve 6.1.1 risk/etki kriterlerinin üst yönetim onayı | YS-YZ-PL-00, YS-YZ-PL-01, YS-LS-02 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Gerçek YZ sistem envanteri, risk ve etki değerlendirmeleri, veri kökeni, okuryazarlık, iç tetkik, YGG | YS-YZ-LS-04, YS-YZ-FR-03, YS-YZ-FR-04, YS-FR-02, YS-FR-03 | YZYS Sorumlusu | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |
@@ -158,7 +158,7 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 
 ## 4. Doğrulanması gereken [ÖRNEK] satırlar ve hukuk teyidi / devirleri
 - [ÖRNEK etiketli satırların dosya bazında listesi]
-- Hukuki sınıflandırma / teyit bekleyenler: AB YZ Yasası rolü ve risk seviyesi, KVKK dayanağı, `[teyit]`/`[teyit-madde]` etiketli satırlar (`YZYS-LS-10`) ve varsa bekleyen eklenti komutları.
+- Hukuki sınıflandırma / teyit bekleyenler: AB YZ Yasası rolü ve risk seviyesi, KVKK dayanağı, `[teyit]`/`[teyit-madde]` etiketli satırlar (`YS-YZ-LS-10`) ve varsa bekleyen eklenti komutları.
 
 ## 5. Birleştirilen veya üretilmeyen dokümanlar
 [Ölçek kademesine göre B-> hedefleri ve kapsam dışı Ek A kontrol gerekçeleri]

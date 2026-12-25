@@ -1,0 +1,366 @@
+{
+ "std": "iso-10002",
+ "surum": "2018",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "5.1", "5.2", "5.3", "5.4.1", "5.4.2", "5.4.3", "6.1", "6.2", "6.3", "8.5", "8.6", "8.7"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["8.6"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["8.7"]
+    }
+   ]
+  },
+  {
+   "ad": "Şikâyet Alma ve Kayıt",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Şikâyeti her kanaldan kolayca almak ve aynı gün kaydetmek.",
+   "maddeler": ["4.4", "4.5", "4.8", "7.1", "7.2", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Sözlü şikâyetin kaydedilmemesi",
+     "kontrol": "Temas noktalarında tek kayıt formu",
+     "olcut": "Kayıtsız şikâyet bulgusu: 0"
+    }
+   ],
+   "kanitlar": ["Şikâyet kaydı", "Alındı bildirimi"],
+   "kpi": [
+    {
+     "ad": "Alındı bildirimi süresi",
+     "tur": "İş sonucu",
+     "formul": "Şikâyetten alındı bildirimine geçen ortalama süre",
+     "birim": "saat",
+     "yon": "Düşük iyi",
+     "hedef": 24,
+     "uyari": 36,
+     "siklik": "Aylık",
+     "madde": ["7.4", "8.4"]
+    },
+    {
+     "ad": "Aynı gün kaydedilen şikâyet",
+     "tur": "Kontrol",
+     "formul": "Aynı gün kaydedilen / alınan şikâyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["7.2", "8.4"]
+    }
+   ]
+  },
+  {
+   "ad": "Önceliklendirme ve İzleme",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Şikâyeti ciddiyetine göre sıralamak ve kapanana kadar izlemek.",
+   "maddeler": ["4.6", "4.15", "7.3", "7.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Güvenlik içeren şikâyetin sırada beklemesi",
+     "kontrol": "İlk değerlendirmede zorunlu güvenlik sorusu",
+     "olcut": "1 saatte yükseltme"
+    }
+   ],
+   "kanitlar": ["Öncelik kaydı", "İzleme listesi"],
+   "kpi": [
+    {
+     "ad": "Terminini aşan açık şikâyet",
+     "tur": "İş sonucu",
+     "formul": "Ay sonunda termini geçmiş şikâyet sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 2,
+     "siklik": "Aylık",
+     "madde": ["4.15", "8.4"]
+    },
+    {
+     "ad": "Süresinde önceliklendirilen şikâyet",
+     "tur": "Kontrol",
+     "formul": "1 iş gününde önceliklendirilen / alınan şikâyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["7.5", "8.4"]
+    }
+   ]
+  },
+  {
+   "ad": "İnceleme ve Çözüm",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Şikâyetin nedenini tarafsız incelemek ve uygun çözümü bulmak.",
+   "maddeler": ["4.7", "4.9", "4.11", "7.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Şikâyet edilen kişinin kendi şikâyetini incelemesi",
+     "kontrol": "İnceleyen ataması sırasında çıkar çatışması kontrolü",
+     "olcut": "Çakışan atama: 0"
+    }
+   ],
+   "kanitlar": ["İnceleme raporu", "Çözüm kararı"],
+   "kpi": [
+    {
+     "ad": "Ortalama çözüm süresi",
+     "tur": "İş sonucu",
+     "formul": "Kayıttan çözüme geçen ortalama süre",
+     "birim": "gün",
+     "yon": "Düşük iyi",
+     "hedef": 10,
+     "uyari": 15,
+     "siklik": "Aylık",
+     "madde": ["7.6", "8.4"]
+    },
+    {
+     "ad": "Nedeni kayıtlı şikâyet",
+     "tur": "Kontrol",
+     "formul": "Nedeni yazılı / incelenen şikâyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["7.6", "8.4"]
+    }
+   ]
+  },
+  {
+   "ad": "Yanıt ve Kapanış",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Kararı açık bir dille bildirmek ve şikâyeti mutabakatla kapatmak.",
+   "maddeler": ["4.10", "7.7", "7.8", "7.9"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Şikâyetin müşteri bilgilendirilmeden kapatılması",
+     "kontrol": "Kapanış için bildirim kaydı şartı",
+     "olcut": "Bildirimsiz kapanış: 0"
+    }
+   ],
+   "kanitlar": ["Yanıt yazısı", "Kapanış kaydı"],
+   "kpi": [
+    {
+     "ad": "Yeniden açılan şikâyet",
+     "tur": "İş sonucu",
+     "formul": "Yeniden açılan / kapatılan şikâyet × 100",
+     "birim": "%",
+     "yon": "Düşük iyi",
+     "hedef": 5,
+     "uyari": 8,
+     "siklik": "Aylık",
+     "madde": ["7.9", "8.4"]
+    },
+    {
+     "ad": "Bildirimi kayıtlı kapanış",
+     "tur": "Kontrol",
+     "formul": "Bildirim kaydı olan / kapatılan şikâyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["7.8", "8.4"]
+    }
+   ]
+  },
+  {
+   "ad": "Dış Çözüm ve Üst Makam",
+   "tur": "Destek süreci",
+   "ne_zaman": "Tüketiciye veya kamu denetimine tabi hizmet veriliyorsa",
+   "amac": "Kuruluş içinde çözülemeyen şikâyeti dış yola doğru aktarmak.",
+   "maddeler": ["4.12", "7.8", "7.9"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Başvuru yolunun müşteriye söylenmemesi",
+     "kontrol": "Ret yanıtında dış başvuru bilgisi",
+     "olcut": "Bilgisi olmayan ret yanıtı: 0"
+    }
+   ],
+   "kanitlar": ["Üst makam yazışması", "Dış çözüm sonucu"],
+   "kpi": [
+    {
+     "ad": "Dış mercide kaybedilen şikâyet",
+     "tur": "İş sonucu",
+     "formul": "Kuruluş aleyhine sonuçlanan dosya sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 1,
+     "uyari": 3,
+     "siklik": "6 aylık",
+     "madde": ["8.2"]
+    },
+    {
+     "ad": "Süresinde yanıtlanan resmî yazı",
+     "tur": "Kontrol",
+     "formul": "Verilen sürede yanıtlanan / gelen yazı × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["4.15", "8.4"]
+    }
+   ]
+  },
+  {
+   "ad": "Şikâyet Analizi ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Şikâyet verisinden tekrarlayan nedeni bulmak ve kaldırmak.",
+   "maddeler": ["4.13", "8.1", "8.2", "8.4", "8.7"],
+   "riskler": [
+    {
+     "tur": "Fırsat",
+     "ne": "Şikâyet eğiliminden ürün iyileştirme",
+     "kontrol": "Üç ayda bir neden analizi",
+     "olcut": "Dönem başına en az 1 iyileştirme"
+    }
+   ],
+   "kanitlar": ["Analiz raporu", "İyileştirme faaliyeti kaydı"],
+   "kpi": [
+    {
+     "ad": "Tekrarlayan şikâyet",
+     "tur": "İş sonucu",
+     "formul": "Aynı nedenle yinelenen / toplam şikâyet × 100",
+     "birim": "%",
+     "yon": "Düşük iyi",
+     "hedef": 10,
+     "uyari": 15,
+     "siklik": "3 aylık",
+     "madde": ["8.2", "8.7"]
+    },
+    {
+     "ad": "Termininde biten iyileştirme",
+     "tur": "Kontrol",
+     "formul": "Termininde biten / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["8.7"]
+    }
+   ]
+  },
+  {
+   "ad": "Memnuniyet Ölçümü",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Şikâyet edenin süreçten memnuniyetini ölçmek.",
+   "maddeler": ["4.11", "8.3"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yalnız memnun müşterinin yanıt vermesi",
+     "kontrol": "Kapanan her şikâyete aynı anket",
+     "olcut": "Yanıt oranı en az %25"
+    }
+   ],
+   "kanitlar": ["Anket sonucu", "Değerlendirme raporu"],
+   "kpi": [
+    {
+     "ad": "Süreç memnuniyeti",
+     "tur": "İş sonucu",
+     "formul": "Kapanış anketi puanlarının ortalaması (1–5)",
+     "birim": "puan",
+     "yon": "Yüksek iyi",
+     "hedef": 4,
+     "uyari": 3.6,
+     "siklik": "3 aylık",
+     "madde": ["8.3"]
+    },
+    {
+     "ad": "Anket gönderilen kapanış",
+     "tur": "Kontrol",
+     "formul": "Anket gönderilen / kapatılan şikâyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.3"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["4.14", "5.4.4", "5.4.5", "6.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["4.14"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["4.14"]
+    }
+   ]
+  }
+ ]
+}

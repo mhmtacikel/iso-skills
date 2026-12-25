@@ -20,4 +20,4 @@ Her değişiklik talebi test ortamında doğrulanır ve Teknoloji Direktörü on
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası

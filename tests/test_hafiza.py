@@ -562,7 +562,7 @@ def test_proje_koku_ve_profil_yolu_coz(tmp_path: Path, monkeypatch):
 
     assert profil_yolu_coz(None, proje) is None
     assert profil_yolu_coz("   ", proje) is None
-    assert hafiza.DOKUMAN_TURLERI == ("PL", "EK", "PR", "PN", "TL", "FR", "LS")
+    assert hafiza.DOKUMAN_TURLERI == ("PL", "EK", "PR", "PN", "TL", "FR", "LS", "SK", "SN")
 
 
 # ------------------------------- 3.1.0: ISO 14001 çevre alt sınırı (olcek)
@@ -597,3 +597,14 @@ def test_cevre_alanlari_gecersiz_deger_reddedilir():
     assert "atik_isleme_lisansi" in hatalar
     with pytest.raises(ValueError):
         olcek_hesapla(p)
+
+
+def test_belge_dizini_ayni_setteki_dosyayi_secer(tmp_path):
+    """Eski surum klasoru de projedeyse kopru, ciktiyla ayni setteki dosyaya gider."""
+    for s in ("Set_Rev01", "Set_Rev02"):
+        (tmp_path / s / "02_Prosedurler").mkdir(parents=True)
+        (tmp_path / s / "02_Prosedurler" / "YS-PR-01 Risk.docx").write_bytes(b"x")
+    for s in ("Set_Rev01", "Set_Rev02"):
+        cikti = tmp_path / s / "07_Denetim_Hazirlik"
+        assert s in hafiza.belge_dizini(tmp_path, yakin=cikti)["YS-PR-01"]
+    assert "Set_Rev01" in hafiza.belge_dizini(tmp_path)["YS-PR-01"]

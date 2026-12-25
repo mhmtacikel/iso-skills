@@ -53,13 +53,21 @@ Her boyutta aşağıdaki ikili maddeler denetlenir; her öğe `asama2` listesine
 | Boyut | İkili Kontrol Maddeleri (`E` / `H`) |
 |---|---|
 | **1. Madde izlenebilirliği** | (a) Her standart maddesi ve kontrolü ilgili doküman, prosedür ve kayıt formuna çift yönlü bağlı. (b) Risk envanteri ile Uygulanabilirlik Bildirgesi / risk işleme aksiyonları arasında kopukluk yok. |
-| **2. Firma özgüllüğü** | (a) Anlatı bölümleri profildeki somut rol, sistem, lokasyon ve sektör bilgilerine dayanıyor; firma adı çıkarıldığında başka firmaya uymuyor. (b) Tutarlılık taramasındaki `17 Jenerik bolum` uyarıları incelenmiş ve gerçekçi biçimde giderilmiş. |
+| **2. Firma özgüllüğü** | (a) Anlatı bölümleri profildeki somut rol, sistem, lokasyon ve sektör bilgilerine dayanıyor; firma adı çıkarıldığında başka firmaya uymuyor. (b) Tutarlılık taramasındaki `17 Jenerik bolum` ve `25 Firmaya ozgu olmayan risk` uyarıları incelenmiş ve gerçekçi biçimde giderilmiş. (c) `23 Kirik kayit numarasi` yok; `24 Riske baglanmayan kayit` satırlarına risk veya gerekçe yazılmış. |
 | **3. İç tutarlılık** | (a) Kuruluş unvanı, rol adları, yayın/revizyon tarihleri ve sıklık ifadeleri set genelinde çelişmiyor. (b) Çapraz referans verilen tüm doküman kodları sette mevcut ve doğru dokümanı gösteriyor. |
-| **4. Ölçülebilirlik ve terim** | (a) Ölçülemez ifade (`düzenli olarak`, `gerektiğinde`, `en kısa sürede` vb.) yok; süreçler sayısal hedef ve periyoda bağlı. (b) Türkçe büyük harf (K1), Türkçe terim (K3), güncel standart sürümü ve yürürlükteki mevzuat atfı doğru. |
+| **4. Ölçülebilirlik ve terim** | (a) Ölçülemez ifade (`düzenli olarak`, `gerektiğinde`, `en kısa sürede` vb.) yok; süreçler sayısal hedef ve periyoda bağlı. (b) Türkçe büyük harf (K1), Türkçe terim (K3), güncel standart sürümü ve yürürlükteki mevzuat atfı doğru. (c) Konuyu bilmeyen biri her belgeden seçilen iki paragrafı okuyunca ne yapacağını anlıyor (`yazim-dili.md` §5). (ç) `27 Kalip ifade` uyarıları okunmuş ve düzeltilmiş. |
 | **5. Uygulanabilirlik ve ölçek** | (a) Doküman sayısı, onay kademeleri ve süreç akışı profildeki ölçekle (`mikro`/`kobi`/`kurumsal`) orantılı; firmada olmayan kurul/birim/yazılım varsayılmamış. (b) Küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu tanımlanmış. |
 | **6. Dürüstlük** | (a) Gerçekleşmemiş faaliyetin kaydı uydurulmamış; örnek satırlar `[ÖRNEK]`, müşteri boşlukları açıklamalı `[DOLDURULACAK]` ile işaretlenmiş. (b) `OKUBENI.md` içinde Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken gerçek kanıtlar sorumlu ve terminle açıkça verilmiş. |
 
-Aşama 2'de herhangi bir boyutta `"H"` varsa denetçi bulguyu somut dosya ve bölüm adıyla `not` alanına yazar; giderilmesi gereken içerik veya kalite açığı kaldığı sürece kararı `"KALDI"` verir.
+Aşama 2'de `"H"` alan her boyutun bulguları `bulgular` listesine numara, önem ve konu (dosya ve bölüm adıyla) olarak yazılır:
+
+| Önem | Ne zaman | Karara etkisi |
+|---|---|---|
+| `yuksek` | Standart şartı karşılanmıyor, belge yanlış iş yaptırıyor, kişiye veya müşteriye zarar verebilir ya da belgelendirme denetiminde uygunsuzluk yazılır | Bir tane bile varsa karar `"KALDI"` |
+| `orta` | Şart karşılanıyor, ama belge okuyanı şaşırtıyor veya iki yerde ayrıntı farklı | Karar `"GECTI"` olabilir; düzeltilip düzeltilmeyeceğine danışman karar verir |
+| `dusuk` | Yazım, görünüm veya küçük iyileştirme | Karar `"GECTI"` olabilir |
+
+Denetçi kararsız kaldığı bulguya `yuksek` yazar. Önem, K4'ü geçmek için düşürülmez; önemi değiştiren kişi nedenini `konu` alanına ekler. K4 geçince açık bulgular ekrana yazılır ve danışmana tek tek sorulur.
 
 ## 3. Sert Ret Listesi
 
@@ -105,6 +113,7 @@ Denetçi sonucu UTF-8 JSON olarak `<set_klasoru>/_denetim/DENETIM_SONUCU.json` y
 | `sert_ret` | `list[str]` | Boş liste (`[]`) olmalı |
 | `asama1` | `list[{"madde": str, "sonuc": "E"|"H", "not": str}]` | En az 1 öğe; hiç `"H"` olmamalı |
 | `asama2` | `list[{"madde": str, "sonuc": "E"|"H", "not": str}]` | En az 1 öğe; her öğede geçerli `madde` ve `sonuc` (`"E"`/`"H"`) |
+| `bulgular` | `list[{"no": str, "onem": "yuksek"|"orta"|"dusuk", "konu": str}]` | `yuksek` olmamalı. Aşama 2'de `"H"` varsa zorunlu; açık bulgu yoksa `[]` |
 
 ### Geçerli `DENETIM_SONUCU.json` Örneği
 
@@ -114,16 +123,17 @@ Denetçi sonucu UTF-8 JSON olarak `<set_klasoru>/_denetim/DENETIM_SONUCU.json` y
   "denetci": "alt-ajan",
   "tarih": "2026-12-05",
   "sert_ret": [],
+  "bulgular": [],
   "asama1": [
     {
       "madde": "ISO/IEC 27001:2022 Madde 4.3 — Kapsam tutarlılığı",
       "sonuc": "E",
-      "not": "Profildeki kapsam metni YS-EK-01, BGYS-PL-01 ve BGYS-LS-02 içinde birebir aynı."
+      "not": "Profildeki kapsam metni YS-EK-01, YS-BG-PL-01 ve YS-BG-LS-02 içinde birebir aynı."
     },
     {
       "madde": "ISO/IEC 27001:2022 Madde 6.1.3 — Uygulanabilirlik Bildirgesi ve risk izlenebilirliği",
       "sonuc": "E",
-      "not": "BGYS-LS-02 (93 kontrol) ile BGYS-FR-03 risk envanteri çift yönlü eşleşiyor."
+      "not": "YS-BG-LS-02 (93 kontrol) ile YS-BG-FR-03 risk envanteri çift yönlü eşleşiyor."
     }
   ],
   "asama2": [

@@ -32,15 +32,15 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 - [ ] Seçilen sürümün (`references/surum-2019.md` veya `references/surum-2025.md`) zorunlu kıldığı tüm dokümante bilgi kalemleri üretilen bir dosyaya karşılık geliyor.
 - [ ] `00_HAFIZA/proje_profili.json` içindeki `dokumanlar` listesi, klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
-- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Envanter Zincir Kontrolu.xlsx`, `Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, varsa boşluk raporu / revizyon rehberleri) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
+- [ ] `07_Denetim_Hazirlik` yol göstericileri (`Envanter Zincir Kontrolu.xlsx`, `Öz Değerlendirme.xlsx`, varsa boşluk raporu / revizyon rehberleri) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
 - [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları `00_HAFIZA/tarama.json` çıktısıyla birebir uyumlu.
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `KVYS-PL-00`, `YS-EK-01`, `KVYS-PL-01` ve Uygulanabilirlik Bildirgesi içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Uygulanabilirlik Bildirgesi içinde **kelimesi kelimesine aynı**.
 - [ ] Seçilen sürümün (2019 vs 2025) kontrol numaralandırması tüm sette tutarlı; iki sürümün numaraları (`A.7.x` vs `A.1.x`) karıştırılmamış (`references/kontroller.md`).
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
-- [ ] Çapraz referans verilen tüm `YS-` / `KVYS-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
+- [ ] Çapraz referans verilen tüm `YS-` / `YS-KV-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik
 
@@ -71,7 +71,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### G — 27701 ve KVKK Zincir Kontrolleri
 
-- [ ] `KVYS-LS-01` Kişisel Veri İşleme Envanteri VERBİS alan yapısına hizalı ve her işleme faaliyeti için **tekil** veri sorumlusu/işleyen rolü, KVKK m.5/m.6 hukuki sebebi, dayanaklı saklama süresi (kesinleşmemişlerde `[Hukuk Müşavirliğince teyit edilecek]`) ve aydınlatma referansı bağlı.
+- [ ] `YS-KV-LS-01` Kişisel Veri İşleme Envanteri VERBİS alan yapısına hizalı ve her işleme faaliyeti için **tekil** veri sorumlusu/işleyen rolü, KVKK m.5/m.6 hukuki sebebi, dayanaklı saklama süresi (kesinleşmemişlerde `[Hukuk Müşavirliğince teyit edilecek]`) ve aydınlatma referansı bağlı.
 - [ ] Aydınlatma metni (KVKK m.10) ile açık rıza (KVKK m.5/1) ayrı belge ve ayrı kayıt olarak kurgulanmış; tek kutucukta birleştirilmemiş.
 - [ ] Risk değerlendirmesi **hem kuruluşa hem ilgili kişiye** yönelik riski ayrı değerlendiriyor; ilgili kişiler ve Kurum ilgili taraf listesinde yer alıyor.
 - [ ] Gizlilik Etki Değerlendirmesi tetikleyici eşiği somut kriterlerle yazılı (özel nitelikli veri, büyük ölçekli işleme, sistematik izleme, otomatik karar, yeni teknoloji, çocuk verisi).
@@ -118,8 +118,8 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 ## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, politika ve irtibat kişisi/komite atamalarının üst yönetim onayı | KVYS-PL-00, KVYS-PL-01, YS-EK-01 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Gerçek veri işleme envanteri, VERBİS uyumu, risk/etki kaydı, iç tetkik, YGG, farkındalık kayıtları | KVYS-LS-01, KVYS-FR-05, YS-FR-02, YS-FR-03 | KVYS Sorumlusu | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, politika ve irtibat kişisi/komite atamalarının üst yönetim onayı | YS-KV-PL-00, YS-KV-PL-01, YS-EK-01 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Gerçek veri işleme envanteri, VERBİS uyumu, risk/etki kaydı, iç tetkik, YGG, farkındalık kayıtları | YS-KV-LS-01, YS-KV-FR-05, YS-FR-02, YS-FR-03 | KVYS Sorumlusu | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

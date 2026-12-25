@@ -65,7 +65,7 @@ adımlar hukuk birimine devredilir:
 | Eklenti adımı | Eklentisiz karşılığı |
 |---|---|
 | `use-case-triage` | YZ Kullanım Onay Kaydı'na talep satırı; YZ politikasındaki yasaklı kullanımlarla karşılaştır; karar sahibi ve tarih yaz |
-| `ai-inventory add/classify` | YZYS-LS-04'e satırı doğrudan gir; AB YZ Yasası rolü/seviyesi sütununa `[Hukuk teyidi]` |
+| `ai-inventory add/classify` | YS-YZ-LS-04'e satırı doğrudan gir; AB YZ Yasası rolü/seviyesi sütununa `[Hukuk teyidi]` |
 | `envanter_senkron.py aktar` | Atla (YAML yok) |
 | `aia-generation` | Yalnız FR-04 YZ Sistemi Etki Değerlendirmesi; hukuki AIA gerekip gerekmediğini hukuka sor |
 | `vendor-ai-review` | LS-06 satırı + sözleşmenin YZ maddeleri (veriyle eğitim, saklama, veri yeri, model değişikliği bildirimi) için hukuk incelemesi talebi |

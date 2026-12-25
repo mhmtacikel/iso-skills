@@ -44,7 +44,12 @@ olduğu için ek GitHub kimlik bilgisi gerekmez.
 **claude.ai / Cowork:** Releases sayfasındaki son sürümün zip dosyalarını
 Ayarlar → Skills'ten yükleyin, eski sürümleri kaldırın.
 
-**Gereksinim:** `pip install python-docx openpyxl` (`pyyaml` yalnız 42001
+**3.x'ten geçiş:** 4.0 doküman kodlarını ve risk formlarını değiştirdi. Eski bir
+projeye devam etmeden önce `DEGISIKLIKLER.md` içindeki "3.x'ten 4.0'a geçiş"
+bölümünü okuyun.
+
+**Gereksinim:** `pip install python-docx openpyxl`. El kitabı (PowerPoint) için
+`python-pptx==1.0.2`, logodan renk için `Pillow` (`pyyaml` yalnız 42001
 eklenti bağlantısı için isteğe bağlıdır). Geliştirme ve test araçları için:
 `pip install -r requirements-dev.txt`.
 

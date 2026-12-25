@@ -21,11 +21,14 @@ Cikis kodlari:
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
 import sys
 from typing import Any
+
+import ys_kimlik  # noqa: E402
 
 SEMA_SURUM = "1"
 GECERLI_OLCEKLER = ("mikro", "kobi", "kurumsal")
@@ -35,15 +38,65 @@ GECERLI_CEVRE_IZIN = ("Ek-1", "Ek-2", "Yok")
 GECERLI_CED = ("ÇED Olumlu", "ÇED Gerekli Değildir", "Yok")
 
 SISTEM_ONEK_DESENI = r"[A-ZÇĞİÖŞÜ]{2,5}"
-DOKUMAN_TURLERI = ("PL", "EK", "PR", "PN", "TL", "FR", "LS")
-DOKUMAN_KOD_PARCA = (
-    rf"(?:YS|{SISTEM_ONEK_DESENI})-"
-    rf"(?:{'|'.join(DOKUMAN_TURLERI)})-\d{{2,3}}(?:-\d{{2}})?"
-)
+EL_KITABI_KODU = "YS-EK-01"        # PowerPoint: ys_pptx.py basar, render.py yalniz dogrular
+DOKUMAN_TURLERI = ("PL", "EK", "PR", "PN", "TL", "FR", "LS", "SK", "SN")
+# Standarda ozel dokuman kodu: YS-[KISALTMA]-[TUR]-[NO] (or. YS-BG-PR-09)
+STANDART_KISALTMA = {
+    "BG": "iso-27001",
+    "KV": "iso-27701",
+    "KY": "iso-9001",
+    "ÇY": "iso-14001",
+    "İG": "iso-45001",
+    "İS": "iso-22301",
+    "HY": "iso-20000-1",
+    "YZ": "iso-42001",
+    "MM": "iso-10002",
+}
+KISALTMA_SISTEMI = {
+    "BG": "BGYS",
+    "KV": "KVYS",
+    "KY": "KYS",
+    "ÇY": "ÇYS",
+    "İG": "İSGYS",
+    "İS": "İSYS",
+    "HY": "HYYS",
+    "YZ": "YZYS",
+    "MM": "MMYS",
+}
+
+
+def _kod_parcasi(ayrac: str) -> str:
+    a = re.escape(ayrac)
+    return (
+        rf"(?:YS{a}(?:{'|'.join(STANDART_KISALTMA)})|{SISTEM_ONEK_DESENI}){a}"
+        rf"(?:{'|'.join(DOKUMAN_TURLERI)}){a}\d{{2,3}}(?:{a}\d{{2}})?"
+    )
+
+
+# Tire asil bicimdir; noktali bicim (YS.KV.PR.03) yalniz okunur.
+DOKUMAN_KOD_PARCA = rf"(?:{_kod_parcasi('-')}|(?<!\.){_kod_parcasi('.')})"
 DOKUMAN_KOD_RE = re.compile(rf"^{DOKUMAN_KOD_PARCA}$")
 DOKUMAN_KOD_METIN_RE = re.compile(
     rf"(?<![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])({DOKUMAN_KOD_PARCA})(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
 )
+
+
+def kod_coz(kod: Any) -> dict[str, str] | None:
+    """Dokuman kodunu parcalarina ayirir; tanimiyorsa None.
+
+    'YS-BG-PR-09' -> onek YS, kisaltma BG, tur PR, no 09, alt ''.
+    """
+    if not isinstance(kod, str) or not DOKUMAN_KOD_RE.fullmatch(kod.strip()):
+        return None
+    onek, *kalan = re.split(r"[-.]", kod.strip())
+    kisaltma = kalan.pop(0) if kalan[0] not in DOKUMAN_TURLERI else ""
+    tur, no, *alt = kalan
+    return {"onek": onek, "kisaltma": kisaltma, "tur": tur, "no": no,
+            "alt": alt[0] if alt else ""}
+
+
+SUREC_TURLERI = ("Yönetim süreci", "Ana süreç", "Destek süreci")
+SUREC_NO_RE = re.compile(r"SR-\d{2}")
 
 KISI_ONEKLERI = ("bay ", "bayan ", "sn. ", "sayın ")
 
@@ -72,6 +125,11 @@ UNVAN_ANAHTAR_KELIMELER = frozenset({
     "asistan", "asistanı",
     "operatör", "operatörü",
     "teknisyen", "teknisyeni",
+    # Ingilizce setlerdeki unvanlar
+    "manager", "director", "lead", "leader", "head", "officer", "owner", "auditor", "administrator", "engineer",
+    "specialist", "analyst", "coordinator", "supervisor", "representative", "president", "chief", "executive",
+    "member", "team", "board", "committee", "assistant", "operator", "technician", "consultant", "developer",
+    "trainer", "employees", "staff", "physician", "expert",
 })
 
 
@@ -95,7 +153,8 @@ def _kisi_adi_mi(unvan: str) -> bool:
     kelimeler = normal.split(" ")
     if len(kelimeler) in (2, 3) and all(k and k[0].isupper() for k in kelimeler):
         temiz = [_tr_lower(k.strip(".,;:()/-")) for k in kelimeler]
-        if not any(k in UNVAN_ANAHTAR_KELIMELER for k in temiz):
+        if not UNVAN_ANAHTAR_KELIMELER.intersection(temiz) and not UNVAN_ANAHTAR_KELIMELER.intersection(
+                k.lower() for k in kelimeler):
             return True
     return False
 
@@ -106,6 +165,31 @@ def proje_koku(profil_yolu: str | os.PathLike[str]) -> str:
     if _tr_lower(os.path.basename(ust)) in ("00_hafıza", "00_hafiza"):
         ust = os.path.dirname(ust)
     return ust
+
+
+def belge_dizini(kok: str | os.PathLike[str], dil: str = "tr",
+                 yakin: str | os.PathLike[str] | None = None) -> dict[str, str]:
+    """Proje klasorundeki kodlu belgeler: {kod: dosya yolu}. Dosya adi 'KOD Ad.uzanti' bicimindedir.
+
+    yakin: cikti klasoru. Ayni kod birden cok klasordeyse (Rev01, Rev02) buna en yakin dosya secilir.
+    """
+    def uzaklik(yol: str) -> int:
+        a, b = (os.path.normcase(os.path.abspath(x)).split(os.sep) for x in (os.path.dirname(yol), yakin or kok))
+        ortak = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        return len(a) + len(b) - 2 * ortak
+
+    dizin: dict[str, str] = {}
+    for klasor, altlar, dosyalar in os.walk(os.fspath(kok)):
+        altlar[:] = sorted(a for a in altlar if a not in ("00_HAFIZA", "_to_delete") and not a.startswith("."))
+        for ad in sorted(dosyalar):
+            m = DOKUMAN_KOD_METIN_RE.match(ad)
+            if (m and ad.lower().endswith((".docx", ".xlsx", ".xlsm", ".pptx", ".pdf"))
+                    and ad[m.end():].lstrip().startswith("EN ") == (dil == "en")):
+                yol = os.path.join(klasor, ad)
+                eski = dizin.get(m.group(0))
+                if eski is None or (yakin is not None and uzaklik(yol) < uzaklik(eski)):
+                    dizin[m.group(0)] = yol
+    return dizin
 
 
 def profil_yolu_coz(
@@ -207,6 +291,103 @@ def profil_oku(yol: str | os.PathLike[str]) -> dict[str, Any]:
     if not isinstance(veri, dict):
         raise ValueError("Profil JSON kökü nesne (dict) olmalı")
     return veri
+
+
+def _surec_dizini_hatalari(surecler: Any) -> list[str]:
+    if not isinstance(surecler, list):
+        return ["surecler: liste olmalı"]
+    hatalar: list[str] = []
+    gorulen: set[str] = set()
+    for i, s in enumerate(surecler):
+        if not isinstance(s, dict):
+            hatalar.append(f"surecler[{i}]: nesne (dict) olmalı")
+            continue
+        no = s.get("no")
+        if not isinstance(no, str) or not SUREC_NO_RE.fullmatch(no):
+            hatalar.append(f"surecler[{i}].no: 'SR-06' biçiminde olmalı")
+        for alan in ("ad", "sahip_rol"):
+            if not isinstance(s.get(alan), str) or not s[alan].strip():
+                hatalar.append(f"surecler[{i}].{alan}: zorunlu alan eksik")
+        if s.get("tur") not in SUREC_TURLERI:
+            hatalar.append(f"surecler[{i}].tur: {', '.join(SUREC_TURLERI)} değerlerinden biri olmalı")
+        cozum = kod_coz(s.get("kart"))
+        if not cozum or cozum["tur"] != "SK":
+            hatalar.append(f"surecler[{i}].kart: süreç kartı kodu olmalı (ör. YS-SK-06)")
+        for deger in (no, s.get("kart")):
+            if isinstance(deger, str):
+                if deger in gorulen:
+                    hatalar.append(f"surecler[{i}]: {deger} yineleniyor")
+                gorulen.add(deger)
+    return hatalar
+
+
+_MADDE_ATIF_RE = re.compile(r"iso-[0-9-]+:\S.*")
+_MADDE_KAYDI_METIN = ("madde", "sorumlu", "haric_gerekce", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
+
+
+def _madde_listesi_mi(deger: Any) -> bool:
+    return isinstance(deger, list) and all(isinstance(x, str) and _MADDE_ATIF_RE.fullmatch(x) for x in deger)
+
+
+def _madde_kaydi_hatalari(kayitlar: Any) -> list[str]:
+    """Istege bagli madde_kaydi[]: madde basina sorumlu, kanit, haric gerekcesi, dokuman bolumu."""
+    if not isinstance(kayitlar, list):
+        return ["madde_kaydi: liste olmalı"]
+    hatalar: list[str] = []
+    for i, k in enumerate(kayitlar):
+        yer = f"madde_kaydi[{i}]"
+        if not isinstance(k, dict):
+            hatalar.append(f"{yer}: nesne (dict) olmalı")
+            continue
+        hatalar += [f"{yer}.{a}: tanınmayan alan" for a in k if a not in (*_MADDE_KAYDI_METIN, "yer")]
+        hatalar += [f"{yer}.{a}: metin (str) olmalı" for a in _MADDE_KAYDI_METIN if not isinstance(k.get(a, ""), str)]
+        if not _madde_listesi_mi([k.get("madde")]):
+            hatalar.append(f"{yer}.madde: 'iso-…:madde' biçiminde olmalı (ör. iso-27001:9.2)")
+        if k.get("kanit_tarihi"):
+            try:
+                datetime.date.fromisoformat(str(k["kanit_tarihi"]))
+            except ValueError:
+                hatalar.append(f"{yer}.kanit_tarihi: YYYY-AA-GG biçiminde tarih olmalı")
+        if isinstance(k.get("sorumlu"), str) and _kisi_adi_mi(k["sorumlu"]):
+            hatalar.append(f"{yer}.sorumlu: kişi adı yazılmaz, unvan yazın")
+        yerler = k.get("yer", [])
+        if not isinstance(yerler, list) or not all(
+                isinstance(y, dict) and kod_coz(y.get("kod")) and isinstance(y.get("bolum", ""), str) for y in yerler):
+            hatalar.append(f"{yer}.yer: geçerli 'kod' ve isteğe bağlı 'bolum' içeren liste olmalı")
+    return hatalar
+
+
+_EK_ONLEM_ZORUNLU = ("std", "ad", "gerekce", "sorumlu")
+_EK_ONLEM_METIN = (*_EK_ONLEM_ZORUNLU, "risk", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
+_BILDIRGELI = ("iso-27001", "iso-27701", "iso-42001")
+
+
+def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
+    """Istege bagli ek_onlemler[]: Ek A'da karsiligi olmayan, risk islemede secilen onlemler."""
+    if not isinstance(kayitlar, list):
+        return ["ek_onlemler: liste olmalı"]
+    hatalar: list[str] = []
+    for i, k in enumerate(kayitlar):
+        yer = f"ek_onlemler[{i}]"
+        if not isinstance(k, dict):
+            hatalar.append(f"{yer}: nesne (dict) olmalı")
+            continue
+        hatalar += [f"{yer}.{a}: tanınmayan alan" for a in k if a not in (*_EK_ONLEM_METIN, "dokuman")]
+        hatalar += [f"{yer}.{a}: metin (str) olmalı" for a in _EK_ONLEM_METIN if not isinstance(k.get(a, ""), str)]
+        hatalar += [f"{yer}.{a}: zorunlu alan eksik" for a in _EK_ONLEM_ZORUNLU if not k.get(a)]
+        if k.get("std") and k["std"] not in _BILDIRGELI:
+            hatalar.append(f"{yer}.std: Uygulanabilirlik Bildirgesi olan bir standart olmalı ({', '.join(_BILDIRGELI)})")
+        if k.get("kanit_tarihi"):
+            try:
+                datetime.date.fromisoformat(str(k["kanit_tarihi"]))
+            except ValueError:
+                hatalar.append(f"{yer}.kanit_tarihi: YYYY-AA-GG biçiminde tarih olmalı")
+        if isinstance(k.get("sorumlu"), str) and _kisi_adi_mi(k["sorumlu"]):
+            hatalar.append(f"{yer}.sorumlu: kişi adı yazılmaz, unvan yazın")
+        d = k.get("dokuman")
+        if not isinstance(d, list) or not d or not all(isinstance(x, str) and kod_coz(x) for x in d):
+            hatalar.append(f"{yer}.dokuman: en az 1 geçerli doküman kodu olmalı")
+    return hatalar
 
 
 def profil_dogrula(p: dict[str, Any]) -> list[str]:
@@ -311,8 +492,9 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
         if not isinstance(kapsam, dict):
             hatalar.append("kapsam: nesne (dict) olmalı")
         else:
-            if "metin" in kapsam and not isinstance(kapsam["metin"], str):
-                hatalar.append("kapsam.metin: metin (str) olmalı")
+            for alan in ("metin", "metin_en"):
+                if alan in kapsam and not isinstance(kapsam[alan], str):
+                    hatalar.append(f"kapsam.{alan}: metin (str) olmalı")
             if "onay_tarihi" in kapsam and kapsam["onay_tarihi"] is not None and not isinstance(kapsam["onay_tarihi"], str):
                 hatalar.append("kapsam.onay_tarihi: metin (str) veya null olmalı")
 
@@ -328,6 +510,8 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                 hatalar.append("kurumsal_kimlik.logo_yok_onayi: mantıksal (bool) olmalı")
             if "sablon" in kk and kk["sablon"] is not None and not isinstance(kk["sablon"], str):
                 hatalar.append("kurumsal_kimlik.sablon: metin (str) veya null olmalı")
+            if kk.get("palet") is not None:
+                hatalar += ys_kimlik.palet_hatalari(kk["palet"])
             if "sablon_modu" in kk:
                 mod = kk["sablon_modu"]
                 if not isinstance(mod, str) or mod not in GECERLI_SABLON_MODLARI:
@@ -382,6 +566,32 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
                 for alan in ("kod", "ad", "tur", "rev", "durum"):
                     if alan in dok and not isinstance(dok[alan], str):
                         hatalar.append(f"dokumanlar[{i}].{alan}: metin (str) olmalı")
+                if "maddeler" in dok and not _madde_listesi_mi(dok["maddeler"]):
+                    hatalar.append(f"dokumanlar[{i}].maddeler: 'iso-…:madde' listesi olmalı (ör. iso-27001:5.1)")
+
+    if "madde_kaydi" in p:
+        hatalar += _madde_kaydi_hatalari(p["madde_kaydi"])
+    if "ek_onlemler" in p:
+        hatalar += _ek_onlem_hatalari(p["ek_onlemler"])
+
+    # surecler (istege bagli dizin; ayrinti 00_HAFIZA/surecler/SR-NN.json)
+    if "surecler" in p:
+        hatalar += _surec_dizini_hatalari(p["surecler"])
+
+    # dil (istege bagli)
+    for alan in ("dil", "esas_dil"):
+        if alan in p and p[alan] not in ("tr", "en"):
+            hatalar.append(f"{alan}: 'tr' veya 'en' olmalı")
+    if "yayin_tarihi" in p:      # istege bagli; tarama "gecmis kayit" kuralini bu gune gore uygular
+        try:
+            datetime.date.fromisoformat(p["yayin_tarihi"])
+        except (TypeError, ValueError):
+            hatalar.append("yayin_tarihi: YYYY-AA-GG biçiminde tarih olmalı")
+
+    if "dil_istisnalari" in p:
+        ist = p["dil_istisnalari"]
+        if not isinstance(ist, list) or not all(isinstance(x, str) for x in ist):
+            hatalar.append("dil_istisnalari: metin listesi olmalı")
 
     # onaylar
     if "onaylar" in p:
@@ -528,6 +738,30 @@ def profil_kapsam_metni(p: dict[str, Any] | None) -> str:
     if isinstance(metin, str) and metin.strip():
         return metin
     return ""
+
+
+def planli_mi(p: dict[str, Any] | None, kod: str) -> bool:
+    """Dokuman planinda bu kod var mi (noktali eski yazim dahil)."""
+    plan = p.get("dokumanlar") if isinstance(p, dict) else None
+    return any(str(d.get("kod", "")).replace(".", "-") == kod for d in plan or [] if isinstance(d, dict))
+
+
+def uretec_ek_bilgi(p: dict[str, Any] | None,
+                    profil_yolu: str | os.PathLike[str] | None) -> dict[str, Any]:
+    """Kayit ureteclerine profilden gecen ek bilgi: kapsam, dil, palet, logo, surecler icin kok."""
+    if not isinstance(p, dict) or not profil_yolu:
+        return {}
+    kok = proje_koku(profil_yolu)
+    kk = p.get("kurumsal_kimlik") if isinstance(p.get("kurumsal_kimlik"), dict) else {}
+    kapsam = p.get("kapsam") if isinstance(p.get("kapsam"), dict) else {}
+    dil = p.get("dil") or "tr"
+    logo = profil_yolu_coz(kk.get("logo"), kok)
+    ek = {"dil": dil, "palet": ys_kimlik.profil_paleti(p), "profil": p, "proje_koku": kok,
+          "logo": logo if logo and os.path.isfile(logo) else None}
+    metin = profil_kapsam_metni(p) if dil == "tr" else kapsam.get("metin_en")
+    if dil != "tr" and not metin and profil_kapsam_metni(p):
+        raise ValueError("kapsam.metin_en: İngilizce üretim için kapsamın İngilizcesi profilde olmalı")
+    return {**ek, "kapsam": metin} if metin else ek
 
 
 def uretec_kimligi(

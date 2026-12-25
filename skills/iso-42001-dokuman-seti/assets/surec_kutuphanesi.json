@@ -1,0 +1,406 @@
+{
+ "std": "iso-42001",
+ "surum": "2023",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1.1", "6.2", "6.3", "7.1", "7.5", "9.1", "9.2", "9.3", "10.1", "10.2", "A.2.2", "A.2.3", "A.2.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.2"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ Sistemi Envanteri ve Kaynaklar",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Kullanılan ve geliştirilen YZ sistemlerini amacı ve kaynaklarıyla kaydetmek.",
+   "maddeler": ["4.3", "A.4.2", "A.4.3", "A.4.4", "A.4.5", "A.4.6", "A.9.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Onaysız YZ aracının kullanılması",
+     "kontrol": "Araç talep formu ve üç ayda bir tarama",
+     "olcut": "Onaysız araç: 0"
+    }
+   ],
+   "kanitlar": ["YZ sistemi envanteri", "Kaynak kaydı"],
+   "kpi": [
+    {
+     "ad": "Envanter doğruluğu",
+     "tur": "İş sonucu",
+     "formul": "Kullanımı doğrulanan / örneklenen sistem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["A.4.2", "9.1"]
+    },
+    {
+     "ad": "Amacı ve sahibi yazılı sistem",
+     "tur": "Kontrol",
+     "formul": "Amacı ve sahibi tanımlı / toplam sistem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["A.9.4", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ Risk ve Etki Değerlendirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "YZ sisteminin kişilere, topluma ve kuruluşa etkisini kullanımdan önce değerlendirmek.",
+   "maddeler": ["6.1.2", "6.1.3", "6.1.4", "8.2", "8.3", "8.4", "A.5.2", "A.5.3", "A.5.4", "A.5.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Amacı değişen sistemin yeniden değerlendirilmemesi",
+     "kontrol": "Amaç veya veri değişince yeni değerlendirme",
+     "olcut": "Değerlendirmesi eski sistem: 0"
+    }
+   ],
+   "kanitlar": ["Risk değerlendirmesi", "Etki değerlendirme raporu", "Risk işleme planı"],
+   "kpi": [
+    {
+     "ad": "Kabul düzeyine inen yüksek risk",
+     "tur": "İş sonucu",
+     "formul": "Kabul düzeyine inen / yüksek risk × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["8.3", "9.1"]
+    },
+    {
+     "ad": "Kullanımdan önce değerlendirilen sistem",
+     "tur": "Kontrol",
+     "formul": "Önceden değerlendirilen / devreye alınan sistem × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["8.4", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Veri Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "YZ sistemi kuruluşun verisiyle eğitiliyor, ayarlanıyor veya besleniyorsa",
+   "amac": "Verinin kaynağını, kalitesini ve hazırlığını kayıt altında tutmak.",
+   "maddeler": ["A.7.2", "A.7.3", "A.7.4", "A.7.5", "A.7.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Temsil gücü düşük veriyle yanlı sonuç",
+     "kontrol": "Kullanım öncesi kalite ve yanlılık kontrolü",
+     "olcut": "Kontrolsüz veri seti: 0"
+    }
+   ],
+   "kanitlar": ["Veri kaynağı ve köken kaydı", "Veri kalite kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Kalite ölçütünü karşılayan veri seti",
+     "tur": "İş sonucu",
+     "formul": "Ölçütü karşılayan / kullanılan veri seti × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["A.7.4", "9.1"]
+    },
+    {
+     "ad": "Kökeni kayıtlı veri seti",
+     "tur": "Kontrol",
+     "formul": "Köken kaydı olan / kullanılan veri seti × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["A.7.5", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ Geliştirme ve Doğrulama",
+   "tur": "Ana süreç",
+   "ne_zaman": "YZ sistemi geliştiriliyor veya uyarlanıyorsa",
+   "amac": "YZ sistemini tanımlı gereksinime göre geliştirmek ve doğrulamak.",
+   "maddeler": ["A.6.1.2", "A.6.1.3", "A.6.2.2", "A.6.2.3", "A.6.2.4", "A.6.2.7"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Doğrulanmamış modelin canlıya alınması",
+     "kontrol": "Yayın kapısında kabul ölçütü kontrolü",
+     "olcut": "Ölçütsüz yayın: 0"
+    }
+   ],
+   "kanitlar": ["Gereksinim belgesi", "Doğrulama raporu", "Teknik dokümantasyon"],
+   "kpi": [
+    {
+     "ad": "Kabul ölçütünü ilk seferde geçen sürüm",
+     "tur": "İş sonucu",
+     "formul": "İlk doğrulamada geçen / doğrulanan sürüm × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["A.6.2.4", "9.1"]
+    },
+    {
+     "ad": "Doğrulama kaydı tam sürüm",
+     "tur": "Kontrol",
+     "formul": "Doğrulama kaydı tam / yayımlanan sürüm × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["A.6.2.4", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ İşletimi ve İzleme",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Çalışan YZ sisteminin performansını izlemek ve sapmayı erken görmek.",
+   "maddeler": ["8.1", "A.6.2.5", "A.6.2.6", "A.6.2.8"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Model performansının fark edilmeden düşmesi",
+     "kontrol": "Aylık performans ölçümü ve uyarı sınırı",
+     "olcut": "Sınır aşımına 2 iş gününde müdahale"
+    }
+   ],
+   "kanitlar": ["Devreye alma onayı", "İzleme raporu", "Olay günlüğü"],
+   "kpi": [
+    {
+     "ad": "Performans sınırını aşan sistem",
+     "tur": "İş sonucu",
+     "formul": "Ay içinde en az bir kez performans sınırının dışına çıkan sistem sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "Aylık",
+     "madde": ["A.6.2.6", "9.1"]
+    },
+    {
+     "ad": "İzleme planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan izleme × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["A.6.2.6", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Gözetimi ve Sorumlu Kullanım",
+   "tur": "Ana süreç",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Kullanıcıların YZ çıktısını amacı içinde ve insan kontrolüyle kullanmasını sağlamak.",
+   "maddeler": ["7.3", "A.3.2", "A.9.2", "A.9.3", "A.9.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Çıktının kontrol edilmeden karara dönüşmesi",
+     "kontrol": "Yüksek etkili kararda ikinci kişi onayı",
+     "olcut": "Onaysız karar: 0"
+    }
+   ],
+   "kanitlar": ["Kullanım kuralları", "İnsan onayı kaydı", "Eğitim kaydı"],
+   "kpi": [
+    {
+     "ad": "Gözetimde düzeltilen hatalı çıktı",
+     "tur": "İş sonucu",
+     "formul": "Kullanımdan önce düzeltilen / bulunan hatalı çıktı × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["A.9.2", "9.1"]
+    },
+    {
+     "ad": "İnsan onayı kayıtlı karar",
+     "tur": "Kontrol",
+     "formul": "Onay kaydı olan / yüksek etkili karar × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["A.9.2", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ Tedarikçi ve Müşteri İlişkileri",
+   "tur": "Destek süreci",
+   "ne_zaman": "YZ hizmeti dışarıdan alınıyor veya müşteriye sunuluyorsa",
+   "amac": "Sorumlulukları tedarikçi, kuruluş ve müşteri arasında açıkça paylaştırmak.",
+   "maddeler": ["A.8.2", "A.10.2", "A.10.3", "A.10.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tedarikçi model değişikliğinin bildirilmemesi",
+     "kontrol": "Sözleşmede değişiklik bildirimi şartı",
+     "olcut": "Bildirimsiz değişiklik: 0"
+    }
+   ],
+   "kanitlar": ["Sorumluluk paylaşım tablosu", "Tedarikçi değerlendirme kaydı", "Kullanıcı bilgilendirmesi"],
+   "kpi": [
+    {
+     "ad": "Tedarikçi kaynaklı YZ sorunu",
+     "tur": "İş sonucu",
+     "formul": "Kayda alınan sorun sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 2,
+     "uyari": 4,
+     "siklik": "3 aylık",
+     "madde": ["A.10.3", "9.1"]
+    },
+    {
+     "ad": "Sorumluluğu yazılı YZ sözleşmesi",
+     "tur": "Kontrol",
+     "formul": "Sorumluluk maddesi olan / YZ sözleşmesi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["A.10.2", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "YZ Olay ve Bildirim",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "YZ kaynaklı zararı ve endişeyi kaydetmek, çözmek ve taraflara iletmek.",
+   "maddeler": ["10.2", "A.3.3", "A.8.3", "A.8.4", "A.8.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Endişenin çekinildiği için bildirilmemesi",
+     "kontrol": "Gizli bildirim seçeneği",
+     "olcut": "2 iş gününde ilk yanıt"
+    }
+   ],
+   "kanitlar": ["YZ olay kaydı", "Bildirim yazısı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Olay çözüm süresi",
+     "tur": "İş sonucu",
+     "formul": "Bildirimden çözüme geçen ortalama süre",
+     "birim": "gün",
+     "yon": "Düşük iyi",
+     "hedef": 5,
+     "uyari": 8,
+     "siklik": "Aylık",
+     "madde": ["A.8.4", "9.1"]
+    },
+    {
+     "ad": "Süresinde yanıtlanan endişe",
+     "tur": "Kontrol",
+     "formul": "2 iş gününde yanıtlanan / alınan endişe × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["A.3.3", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

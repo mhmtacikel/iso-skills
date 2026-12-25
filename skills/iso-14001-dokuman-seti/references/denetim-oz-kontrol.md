@@ -52,30 +52,30 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `ÇYS-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
-      `ÇYS-PL-01` içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-ÇY-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
+      `YS-ÇY-PL-01` içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı.
-- [ ] Önemlilik yöntemi ve eşiği `ÇYS-PR-03` ile `ÇYS-LS-01` Yöntem sayfasında aynı
+- [ ] Önemlilik yöntemi ve eşiği `YS-ÇY-PR-03` ile `YS-ÇY-LS-01` Yöntem sayfasında aynı
       (`puanlama` eşik 24 **veya** `filtre` beş soru).
-- [ ] Ölçüm periyotları `ÇYS-PN-03`, `ÇYS-LS-04` ve izin şartları (`ÇYS-LS-05`) arasında
-      çelişmiyor; çapraz referans verilen tüm `YS-` / `ÇYS-` kodları sette mevcut.
+- [ ] Ölçüm periyotları `YS-ÇY-PN-03`, `YS-ÇY-LS-04` ve izin şartları (`YS-ÇY-LS-05`) arasında
+      çelişmiyor; çapraz referans verilen tüm `YS-` / `YS-ÇY-` kodları sette mevcut.
 - [ ] Standart sürümü (2015 + Amd 1:2024 veya 2026) tüm kimlik bloklarında ve Excel
       şeritlerinde aynı.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler, kayıtlar ve saklama süreleri tanımlı.
-- [ ] Zincir kapalı: önemli boyut (`ÇYS-LS-01`) → operasyonel kontrol/talimat
-      (`ÇYS-PR-07`, `ÇYS-TL-*`) → izleme (`ÇYS-PN-03`) → amaç (`ÇYS-PN-02`) veya
-      risk/fırsat (`ÇYS-LS-02`) → eğitim (`YS-FR-01`).
-- [ ] Uygunluk yükümlülüğü (`ÇYS-LS-04`) → uygunluk değerlendirmesi sonucu → "Uygun
+- [ ] Zincir kapalı: önemli boyut (`YS-ÇY-LS-01`) → operasyonel kontrol/talimat
+      (`YS-ÇY-PR-07`, `YS-ÇY-TL-*`) → izleme (`YS-ÇY-PN-03`) → amaç (`YS-FR-06`) veya
+      risk/fırsat (`YS-ÇY-LS-02`) → eğitim (`YS-FR-01`).
+- [ ] Uygunluk yükümlülüğü (`YS-ÇY-LS-04`) → uygunluk değerlendirmesi sonucu → "Uygun
       Değil" satırında DÖF (`YS-FR-04`) numarası.
 - [ ] 8 yasak ölçülemez ifade sıfır (`references/kaynak-yazimi.md` §4).
 
 ### D — Biçim ve Görsel Kabuk
 
 - [ ] Her anlatı dokümanı `ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline
-      uygun (`ÇYS-PL-01` `tek_sayfa`, `TL` ve saha formları `saha`).
+      uygun (`YS-ÇY-PL-01` `tek_sayfa`, `TL` ve saha formları `saha`).
 - [ ] Logo veya onaylı logosuz antet doğru; şablon modu (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf ve TS terminolojisi (çevre boyutu, uygunluk yükümlülükleri,
       yaşam döngüsü, kirliliğin önlenmesi) eksiksiz.
@@ -104,7 +104,7 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 
 ### G — ÇYS ve Çevre Mevzuatına Özgü Kontroller
 
-- [ ] Politika (`ÇYS-PL-01`) 5.2'nin taahhütlerini içeriyor: **çevrenin korunması**
+- [ ] Politika (`YS-ÇY-PL-01`) 5.2'nin taahhütlerini içeriyor: **çevrenin korunması**
       (kirliliğin önlenmesi dahil), **uygunluk yükümlülükleri**, **sürekli iyileştirme**
       ve amaçlar için çerçeve; kuruluşun faaliyetine özgü.
 - [ ] Boyut tablosu yaşam döngüsü bakış açısını taşıyor (hammadde, tasarım, taşıma,
@@ -112,14 +112,14 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
       (dolaylı) boyutlar var; önemlilik **formül** veya filtre ile, elle yazılmamış.
 - [ ] Uygunluk değerlendirmesi (9.1.2) uygunluk yükümlülükleri listesinden ayrı bir
       faaliyet olarak sıklık, yöntem ve sonuçla kurulmuş.
-- [ ] 8.1 dış kaynaklı proseslerin kontrol türü ve kapsamı tanımlı (`ÇYS-PR-10`).
+- [ ] 8.1 dış kaynaklı proseslerin kontrol türü ve kapsamı tanımlı (`YS-ÇY-PR-10`).
 - [ ] 7.4 dış iletişim: mevzuat bildirimleri (atık beyanı, ölçüm sonuçları, kaza
-      bildirimi) ve ilgili taraf şikâyetleri kayıt altında (`ÇYS-LS-11`).
+      bildirimi) ve ilgili taraf şikâyetleri kayıt altında (`YS-ÇY-LS-11`).
 - [ ] Mevzuat künyelerinde uydurma Resmî Gazete tarih/sayısı yok; teyit edilemeyenler
       `[TEYİT]` etiketli; `14001:2004` atfı **0** (Bloker); 2026 madde numaraları
       teyitsizse etiketli (`references/gecis-2026.md` §2).
 - [ ] Çevre izni / ÇED / atık lisansı bilgisi ile ölçek kademesi tutarlı; izin bitiş
-      tarihleri `ÇYS-LS-05`'te ve uyarı formülü çalışıyor.
+      tarihleri `YS-ÇY-LS-05`'te ve uyarı formülü çalışıyor.
 
 ---
 
@@ -155,8 +155,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ## 2. Aşama 1 ve Aşama 2 öncesi kuruluşun üretmesi gereken kanıtlar
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, Çevre Politikası, boyut değerlendirmesi ve uygunluk yükümlülükleri listesinin üst yönetim onayı | ÇYS-PL-00, ÇYS-PL-01, ÇYS-LS-01, ÇYS-LS-04 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Uygunluk değerlendirmesi, ölçüm raporları, atık kayıtları, çevresel acil durum tatbikatı, eğitimler, iç tetkik, YGG | ÇYS-LS-04, ÇYS-PN-03, ÇYS-LS-06, ÇYS-FR-03, YS-FR-01, YS-FR-02, YS-FR-03 | [ÇYS sorumlusu unvanı] | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, Çevre Politikası, boyut değerlendirmesi ve uygunluk yükümlülükleri listesinin üst yönetim onayı | YS-ÇY-PL-00, YS-ÇY-PL-01, YS-ÇY-LS-01, YS-ÇY-LS-04 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Uygunluk değerlendirmesi, ölçüm raporları, atık kayıtları, çevresel acil durum tatbikatı, eğitimler, iç tetkik, YGG | YS-ÇY-LS-04, YS-ÇY-PN-03, YS-ÇY-LS-06, YS-ÇY-FR-03, YS-FR-01, YS-FR-02, YS-FR-03 | [ÇYS sorumlusu unvanı] | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

@@ -2,7 +2,7 @@
 name: iso-42001-dokuman-seti
 description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "3.2.0"
+  surum: "4.0.0"
 ---
 
 # ISO/IEC 42001:2023 Yapay Zekâ Yönetim Sistemi Doküman Seti Üretimi
@@ -13,6 +13,16 @@ Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendi
 
 ## Çalışma akışı
 
+### Süreç temelli yapı (bütün adımlarda geçerli)
+
+Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, süreçlerin ve bütün madde/kontrollerin karşılanmasıdır. Adım 1'den önce `references/surec-temelli-yapi.md` dosyasını oku.
+
+- **Adım 1:** Süreçleri `assets/surec_kutuphanesi.json` adaylarından ve firmanın gerçek işinden çıkar; `00_HAFIZA/surecler/SR-NN.json` dosyalarına yaz (örnek `scripts/surec.ornek.json`) ve profildeki `surecler[]` dizinine ekle. Logodan paleti `scripts/ys_kimlik.py` ile çıkar, önizlemeyi kullanıcıya onaylat. Doküman dilini sor (`dil`: `tr` veya `en`).
+- **Adım 2:** Karşılığı planla belli olmayan maddeleri ve hariç tutma gerekçelerini profildeki `madde_kaydi[]` listesine yaz. Sahipsiz veya KPI'sız süreç ya da karşılıksız madde/kontrol varsa K2 geçmez.
+- **Riskler:** `references/risk-cercevesi.md` §3 sırasını izle. Aday riskleri firma verisinden, `references/risk-sorulari.md` sorularından ve bağlantılı, tarihli sektör araştırmasından çıkar; `00_HAFIZA/risk_adaylari.json` dosyasına yaz (örnek `scripts/risk_adaylari.ornek.json`). `python scripts/risk_aday.py liste --proje <proje_klasoru> --rol "<süreç sahibi unvanı>"` ile en çok 15 satırlık teyit listesini bas ve sahibine sor. Teyitsiz aday risk formuna geçmez; geçerse K3 uyarır.
+- **Adım 3:** Süreç kartlarını (`YS-SK-NN`) `scripts/render.py --surec` ile, `YS-FR-06 Hedef ve KPI Takibi` dosyasını `scripts/kpi_takip.py` ile bas.
+- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Matrisi`ni `scripts/madde_matrisi.py` ile, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. Aynı komut, kapsamda Ek A kontrolü olan standart (27001, 27701, 42001) varsa `YS-SN-01 Kontroller Eki`ni de açar. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır.
+
 ### 1 — Proje profili, eklenti kontrolü ve kuruluşu tanıma (`K1`)
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` açılış anketini ve kapsamdaki YZ sistemleri için aynı dosyadaki **§1b sistem bazlı derin anketi** sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
@@ -21,7 +31,7 @@ Hedef dosya sayısı değil, kuruluşu gerçekçi biçimde anlatan ve belgelendi
    - **42001 YZ rolü (`sağlayıcı / üretici / müşteri / ortak`, sistem bazında):** `references/roller-ve-yetkinlik.md` §1; AB YZ Yasası rolü (`provider`/`deployer`) ayrı bir eksendir, otomatik çevrilmez.
    - **Somut YZ sistem envanteri:** `ai-systems.yaml` varsa başlangıç noktasıdır; yoksa her üçüncü taraf büyük dil modeli, gömülü YZ yazılımı ve kurum içi model ayrı ayrı listelenir.
    - **Kişi etkisi, karar özerkliği ve veri kaynakları:** Kişiler hakkında karar (işe alım, kredi, sağlık vb.), kişisel/özel nitelikli/telifli veri (Ek A.7 ve 27701 kesişimi).
-   - **AB bağlantısı ve regüle sektör:** AB'de sunum veya AB'deki kişileri etkileyen çıktı → `YZYS-LS-10` Yasal Uyum Matrisi (`references/mevzuat-kesisimi.md`) ve `firma.regule` ölçek hesabı.
+   - **AB bağlantısı ve regüle sektör:** AB'de sunum veya AB'deki kişileri etkileyen çıktı → `YS-YZ-LS-10` Yasal Uyum Matrisi (`references/mevzuat-kesisimi.md`) ve `firma.regule` ölçek hesabı.
    - **Roller (yalnız unvan):** Kuruluşta fiilen bulunan unvanlar (`scripts/hafiza.py` kişi adını reddeder).
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
 4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"`) ve K1 kapısını geçir:
@@ -44,8 +54,8 @@ python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/hafiza.py olcek <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
-2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini birebir seç ve **kesin** Word + Excel dosya sayısını çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
-3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 42001'e özgü dokümanlar **`YZYS-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne (`YS-FR-05`) girmez.
+2. `references/dokuman-listesi.md` tablosundan hesaplanan kademe sütunundaki (`Mikro` / `KOBİ` / `Kurumsal`) `✓` kalemlerini başlangıç önerisi olarak al, firmanın süreçlerine göre `references/surec-temelli-yapi.md` §5 kuralıyla kesinleştir ve **kesin** listeyi çıkar (tahmini aralık verme). `mikro` kademede `İ` başlıkları `B→<KOD>` hedeflerinde birleştirilir; küçük ekipte görevler ayrılığı çakışması varsa Telafi Edici Kontrol Tablosu planlanır.
+3. **Kodlama (`references/ideal-sablon.md` §4):** Ortak Annex SL dokümanları tek standartlı kurulumda bile **`YS-`**, 42001'e özgü dokümanlar **`YS-YZ-`** ön ekiyle kodlanır. `07_Denetim_Hazirlik` yol göstericileri kodsuzdur ve Doküman Ana Listesi'ne (`YS-FR-05`) girmez.
 4. **Sertifika kapsam beyanını** hazırla: tüzel unvan + lokasyon + **42001 YZ rolü** (`sağlayıcı/üretici/müşteri/ortak`) + kapsanan YZ sistemleri ve faaliyetler + Uygulanabilirlik Bildirgesi revizyonu. **Madde 4–10 hariç tutulamaz**; Ek A (38 kontrol) hariç tutma adayları yalnız kullanıcıyla doğrulanmış somut gerekçeyle önerilir.
 5. Tek ekranlık planı (birebir kapsam beyanı, 42001 YZ rolü ve sistem listesi, ölçek, kesin kodlu doküman listesi ve sayısı, kodsuz yol göstericiler, onaylı unvanlar, varsa hariç tutmalar, logo/şablon durumu, teslim klasörü) kullanıcıya sun ve **yazılı onay al**.
 6. Onay gelince `00_HAFIZA/proje_profili.json` dosyasına `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` (`YYYY-AA-GG`), `dokumanlar`, `roller` ve `sistemler` alanlarını yaz ve K2'yi çalıştır:
@@ -76,15 +86,15 @@ python scripts/kayitlar_42001.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 ```
 
    - Betik anahtarları: `envanter, soa, risk, etki, veri, hedef, saglayici, olay, endise, dof, zincir, politika, dokuman, yetkinlik, soru_bankasi, yasal, raci`.
-   - `assets/annex_a_42001.json` 38 kontrolü Bildirge `YZYS-LS-01`'e besler; `soru_bankasi` kodsuz `Denetim-Soru-Bankasi.xlsx` (`assets/denetim_sorulari_42001.json` — 208 soru / 65 bölüm) olarak `07_Denetim_Hazirlik/` hedefine basılır; `zincir` anahtarı kodlu `YZYS-FR-15` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir). Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03`, `YZYS-FR-07/09/10/11` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_42001.py` dışındaki Excel kayıtlar (`YS-FR-02`, `YZYS-PN-03`, `YZYS-LS-02`, `YZYS-FR-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Kontrol-Kanıt Matrisi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
-   - **`scripts/envanter_senkron.py` (isteğe bağlı — `pyyaml` gerekir):** `ai-governance-legal` eklentisinin `ai-systems.yaml` dosyası varsa `aktar` (hukuki alanları YAML→`YZYS-LS-04` aktarır, 42001 alanlarını korur), `fark` (`--yaml --xlsx`), `oneri` (`--xlsx --cikti`, `ai-systems.yaml`'a dokunmaz) ve `zincir` (`--xlsx --yaml`) alt komutlarıyla çalıştır. Eklenti yoksa veya `pyyaml` kurulu değilse bu adım atlanır; çift zincir kontrolü öz kontrolle yapılır.
+   - `assets/annex_a_42001.json` 38 kontrolü Bildirge `YS-YZ-LS-01`'e besler; `soru_bankasi` kodsuz `Denetim-Soru-Bankasi.xlsx` (`assets/denetim_sorulari_42001.json` — 208 soru / 65 bölüm) olarak `07_Denetim_Hazirlik/` hedefine basılır; `zincir` anahtarı kodlu `YS-YZ-FR-15` ürettiği için `07_Denetim_Hazirlik/` içine konmaz (K2 blokeridir). Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03`, `YS-YZ-FR-07/09/10/11` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_42001.py` dışındaki Excel kayıtlar (`YS-FR-02`, `YS-YZ-PN-03`, `YS-YZ-LS-02`, `YS-YZ-FR-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
+   - **`scripts/envanter_senkron.py` (isteğe bağlı — `pyyaml` gerekir):** `ai-governance-legal` eklentisinin `ai-systems.yaml` dosyası varsa `aktar` (hukuki alanları YAML→`YS-YZ-LS-04` aktarır, 42001 alanlarını korur), `fark` (`--yaml --xlsx`), `oneri` (`--xlsx --cikti`, `ai-systems.yaml`'a dokunmaz) ve `zincir` (`--xlsx --yaml`) alt komutlarıyla çalıştır. Eklenti yoksa veya `pyyaml` kurulu değilse bu adım atlanır; çift zincir kontrolü öz kontrolle yapılır.
 
 4. **42001 çift zinciri, yasal sınır, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - **İki ayrı değerlendirme ve Amd 1:2024:** Risk (6.1.2/6.1.3) ve YZ Sistemi Etki Değerlendirmesi (6.1.4/8.4 — A.5.3 7 kalem, A.5.4 8 alan, A.5.5 4 alan; `references/etki-degerlendirmesi.md` ve `references/42005-hizalama.md`) ayrı doküman/kayıt olarak üretilir; 6.1.1 kriteri ikisini de kapsar. İklim değişikliği 4.1/4.2 + A.4.5 + A.5.5 üçlü zinciriyle gerekçeli işlenir.
    - **42001'e özgü zorunlu içerik:** Envanterde üç kullanım sütunu ayrı (*amaçlanan / öngörülebilir amaç dışı / yasak*), iki rol sütunu ayrı (42001 vs AB YZ Yasası), kullanıcı grubu ≠ etkilenen kişi grubu; A.3.3 5 unsurlu endişe bildirimi; A.6.2.6 YZ güvenlik tehditleri (veri zehirlenmesi, model çalma, tersine çevirme), A.6.2.7 muhatap bazlı model kartı, A.6.2.8 olay günlükleri; A.7.5 veri kökeni; dakika hassasiyetli olay-bildirim zinciri ve kişi grubu × sistem YZ okuryazarlığı (`references/olay-bildirim-ve-okuryazarlik.md`).
    - **Yasal sınır ve iki katman kuralı:** **42001 tek başına hiçbir yasal uyumu sağlamaz.** Hukuki sınıflandırma (AB YZ Yasası rolü/risk seviyesi, KVKK dayanağı) bu skill'de yapılmaz — eklenti varsa ilgili komuta açıkça devredilir, yoksa `[Hukuk teyidi]` ile hukuk birimine bırakılır. Eklentinin gizli hukuki notları ("PRIVILEGED") YZYS kaydına kopyalanmaz; yalnız sonuç + tarih + karar veren + referans girer (`references/eklenti-entegrasyonu.md` §4). Her mevzuat atfı `[yerleşik]` / `[teyit]` / `[teyit-madde]` etiketlidir; madde, yürürlük tarihi veya ceza tutarı uydurulmaz.
-   - **Özgüllük ve kayıt dürüstlüğü:** `kapsam.metin` `YZYS-PL-00`, `YS-EK-01`, `YZYS-PL-01` ve Bildirge'de birebir aynıdır; her `##` bölümünde onaylı unvan/sistem/lokasyon geçer; 8 ölçülemez ifade yasaktır; K1/K3 Türkçe terimleri (Yapay Zekâ Yönetim Sistemi, YZ Sistemi Etki Değerlendirmesi, Uygulanabilirlik Bildirgesi, yanlılık, veri kökeni, insan gözetimi) korunur. Model performans metrikleri, yanlılık test sonuçları ve gerçekleşmemiş faaliyet kayıtları asla uydurulmaz; en fazla 1–2 `[ÖRNEK]`; `[TEYİT GEREKLİ]` teslimde 0; bilinmeyenler açıklamalı `[DOLDURULACAK]` bırakılır.
+   - **Özgüllük ve kayıt dürüstlüğü:** `kapsam.metin` `YS-YZ-PL-00`, `YS-EK-01`, `YS-YZ-PL-01` ve Bildirge'de birebir aynıdır; her `##` bölümünde onaylı unvan/sistem/lokasyon geçer; 8 ölçülemez ifade yasaktır; K1/K3 Türkçe terimleri (Yapay Zekâ Yönetim Sistemi, YZ Sistemi Etki Değerlendirmesi, Uygulanabilirlik Bildirgesi, yanlılık, veri kökeni, insan gözetimi) korunur. Model performans metrikleri, yanlılık test sonuçları ve gerçekleşmemiş faaliyet kayıtları asla uydurulmaz; en fazla 1–2 `[ÖRNEK]`; `[TEYİT GEREKLİ]` teslimde 0; bilinmeyenler açıklamalı `[DOLDURULACAK]` bırakılır.
 
 ### 4 — Tutarlılık taraması, bağımsız denetim ve teslim (`K4`)
 
@@ -95,7 +105,7 @@ python scripts/tutarlilik_tarama.py <set_klasoru> --profil <proje_klasoru>/00_HA
 ```
 
    - Çıkış kodu `2` ise tüm blokerleri kaynaklardan düzelt, yeniden bas ve taramayı yinele (**bloker = 0 şarttır**; sözlük/profil kuralı silinmez). `17 Jenerik bolum` uyarılarını gözden geçir ve özgülleştir.
-2. `references/denetim-oz-kontrol.md` (§A2 42001 zorunlu kontrolleri ve eklenti varsa §A3 dahil) ile son kontrolü yap; 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün tamamının doküman veya `YZYS-LS-01` hariç tutma referanslı olduğunu doğrula ve `<proje_klasoru>/00_HAFIZA/tarama.json` sayımlarıyla `<set_klasoru>/OKUBENI.md` teslim notunu denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
+2. `references/denetim-oz-kontrol.md` (§A2 42001 zorunlu kontrolleri ve eklenti varsa §A3 dahil) ile son kontrolü yap; 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün tamamının doküman veya `YS-YZ-LS-01` hariç tutma referanslı olduğunu doğrula ve `<proje_klasoru>/00_HAFIZA/tarama.json` sayımlarıyla `<set_klasoru>/OKUBENI.md` teslim notunu denetim öncesi taslak olarak yaz (Bölüm 6'da bağımsız denetim / K4 durumu `"Bekliyor"` olur; henüz çalışmamış K4 için `"GEÇTİ"` yazılmaz).
 3. **Bağımsız denetim (`references/denetci-rehberi.md`):** Denetim paketini hazırla:
 
 ```bash
@@ -152,9 +162,10 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış anketi, §1b sistem bazlı derin anket ve baskı yönetimi |
+| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, denetim sunumu, renk ve dil |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
-| `references/dokuman-listesi.md` | Adım 2 — kademe sütunlarına göre kesin kodlu liste ve dosya sayıları |
-| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YZYS-` kodlama, tür profilleri, `karma`/`birebir` şablon |
+| `references/dokuman-listesi.md` | Adım 2 — kodlu başlangıç listesi ve süreç temelli ortak dokümanlar |
+| `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-YZ-` kodlama, tür profilleri, `karma`/`birebir` şablon |
 | `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
 | `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) gereklilik ve kanıt eşlemesi |
 | `references/annex-a-kontroller.md` | Adım 3 — 38 Ek A kontrolü (`assets/annex_a_42001.json`) ve doküman eşlemesi |

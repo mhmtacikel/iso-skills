@@ -23,8 +23,11 @@ from docx import Document
 KOK = Path(__file__).resolve().parent.parent
 TARAMA_BETIGI = KOK / "_ortak" / "scripts" / "tutarlilik_tarama.py"
 
+sys.path.insert(0, str(TARAMA_BETIGI.parent))
+import hafiza  # noqa: E402
+
 KOD_RE = re.compile(
-    r"^((?:YS|[A-ZÇĞİÖŞÜ]{2,5})-(?:PL|EK|PR|PN|TL|FR|LS)-\d{2,3}(?:-\d{2})?)"
+    rf"^({hafiza.DOKUMAN_KOD_PARCA})"
     r"(?![0-9A-Za-zÇĞİÖŞÜçğıöşü_-])"
 )
 BASLIK1_STILLERI = {"Heading 1", "YS Baslik 1", "YS Başlık 1"}

@@ -1,0 +1,128 @@
+# Süreç Temelli Yapı
+
+## İçindekiler
+
+- 1. İlke ve ölçüt
+- 2. Süreçleri çıkarmak
+- 3. Süreç dosyası ve süreç kartı
+- 4. KPI kuralları
+- 5. Ayrı doküman mı, bölüm mü
+- 6. Madde ve kontrol karşılığı
+- 7. Üretim komutları
+- 8. Renk, dil ve görsel
+
+---
+
+## 1. İlke ve ölçüt
+
+Set, firmanın süreçleri üzerine kurulur. Süreç bir kez `00_HAFIZA/surecler/SR-NN.json` dosyasında tanımlanır; süreç kartı, KPI takibi, madde matrisi ve el kitabının madde slaytları bu dosyadan üretilir. Aynı bilgi ikinci kez elle yazılmaz.
+
+Doküman sayısı hedef değildir. Set şu üç koşulda yeterlidir:
+
+1. Firmanın gerçekten yürüttüğü her sürecin sahibi, kartı ve göstergesi var.
+2. Standardın her maddesinin ve uygulanabilir her kontrolünün karşılığı belli (`YS-LS-03`'te "Karşılıksız" satır yok).
+3. Her doküman onu kullanan bir role hizmet ediyor.
+
+Çalışan sayısı ayrıntı düzeyini ve rol birleşmesini etkiler; süreç sayısını belirlemez. On kişilik bir firmanın on beş süreci olabilir.
+
+## 2. Süreçleri çıkarmak
+
+1. `assets/surec_kutuphanesi.json` dosyasını oku. Aday süreç, risk, kanıt ve KPI önerileri içerir. `ne_zaman` alanı firmaya uymayan adayı ele.
+2. Firmanın işini müşteri talebinden teslim sonrasına kadar izle. Kütüphanede olmayan süreci ekle; süreç adını firmanın kullandığı adla yaz.
+3. Dış kaynaklı süreç listede kalır; `dis_kaynak` alanına kimin yaptığı ve nasıl kontrol edildiği yazılır.
+4. Birden çok standartta aynı iş tek süreçtir. Standart başına ayrı süreç açılmaz; `standart[]` listesine satır eklenir.
+
+Kütüphanedeki metin öneridir. Olduğu gibi kopyalanan kart jenerik kalır ve bağımsız denetimde özgüllük bulgusu alır.
+
+## 3. Süreç dosyası ve süreç kartı
+
+Örnek ve alan listesi: `scripts/surec.ornek.json`. Profildeki `surecler[]` yalnız dizindir: `no`, `ad`, `tur` (Yönetim süreci, Ana süreç, Destek süreci), `sahip_rol`, `kart`.
+
+Kart (`YS-SK-NN`) sekiz bölümdür: kimlik, akış, standart karşılığı, risk ve kontrol, ölçüm, kanıt, ilgili dokümanlar, onay. Süreç sahibi unvandır, kişi adı yazılmaz.
+
+`kanitlar[]` satırına isteğe bağlı `maddeler` listesi eklenir: `"maddeler": ["iso-9001:8.6"]`. El kitabı kaydın adını ve yerini yalnız bu maddelerin slaytında gösterir. Liste yoksa slayt okuru süreç kartına yönlendirir.
+
+## 4. KPI kuralları
+
+- Süreç başına 2–4 KPI. En az biri `İş sonucu`, en az biri `Kontrol` türündedir.
+- Her KPI'da formül, birim, hedef, uyarı sınırı, sıklık, veri kaynağı, sorumlu ve madde bağı bulunur.
+- Hedefi skill önerir, süreç sahibi onaylar. Onaya kadar `hedef_onay: false` kalır ve belgelerde "öneri" yazar.
+- Ölçülmemiş başlangıç değeri `null` kalır. Tahmini değer yazılmaz.
+- Aynı gösterge birden çok standardın işini ölçüyorsa `madde[]` listesine her standardın maddesi yazılır. Örnek: üç risk formunu birlikte izleyen gösterge `iso-27001:8.3`, `iso-27701:8.3` ve `iso-42001:8.3` maddelerine bağlanır.
+- Sayısı az olan işte yüzde kullanılmaz. İki yapay zekâ sistemi olan firmada tek hata sonucu %50'ye düşürür; hatalı sistem sayısı izlenir.
+- Bütün hedefler tek dosyadadır: `YS-FR-06 Hedef ve KPI Takibi`. Standart başına ayrı hedef dosyası açılmaz.
+- Boş ay sıfır sayılmaz; durumu "Ölçüm yok" görünür.
+
+## 5. Ayrı doküman mı, bölüm mü
+
+| Durum | Karar |
+|---|---|
+| Sahibi, akışı veya kullanan birimi farklı | Ayrı doküman |
+| Üçü de aynı | Var olan dokümanda bölüm |
+| Standart veya mevzuat ayrı kayıt istiyor | Ayrı kayıt |
+
+`references/dokuman-listesi.md` (27701'de sürüm dosyası) tablolarındaki `✓` ve `B→` işaretleri başlangıç önerisidir. Bu kurala göre değişen satırın gerekçesi planda yazılır. Bayrağı `Z` veya geçerli `M` olan içerik hiçbir durumda çıkarılmaz.
+
+## 6. Madde ve kontrol karşılığı
+
+`YS-LS-03 Madde Karşılama Matrisi` bütün standartlarda üretilir. 27001, 27701 ve 42001'de Uygulanabilirlik Bildirgesi ayrıca hazırlanır. Matris; süreçlerin `standart[]` alanından, `dokumanlar[]` planından ve profildeki `madde_kaydi[]` listesinden kurulur.
+
+```json
+"dokumanlar": [{"kod": "YS-PR-10", "ad": "Tedarikçi Yönetimi", "maddeler": ["iso-27001:A.5.19"]}],
+"madde_kaydi": [
+  {"madde": "iso-27001:9.2", "sorumlu": "Yönetim Temsilcisi", "kanit": "İç tetkik raporu", "kanit_tarihi": "2026-11-02"},
+  {"madde": "iso-27001:A.7.9", "haric_gerekce": "Kuruluş dışına cihaz çıkarılmıyor."},
+  {"madde": "iso-27001:7.4", "yer": [{"kod": "YS-EK-01", "bolum": "İletişim"}]}
+]
+```
+
+| Durum | Koşul |
+|---|---|
+| Uygulanıyor | Karşılığı ve geçmiş tarihli gerçek kanıtı var, eksik yazılmamış |
+| Kısmen | Kanıt var; tarihi veya bir bölümü eksik |
+| Planlandı | Süreç veya doküman belli, kanıt yok |
+| Karşılıksız | Süreç de doküman da yok; K2 ve K4 geçmez |
+| Uygulanamaz | Gerekçeyle hariç tutuldu |
+
+- Yalnız ek kontrolleri ve ISO 9001'in 7.1.x ile 8.x şartları hariç tutulabilir. Diğer 4–10 maddeleri hariç tutulamaz.
+- `kanit` alanına yalnız var olan kayıt yazılır. Boş form kanıt değildir.
+- `beklenen_kanit` alanına firmanın gerçekten tuttuğu kaydın adı yazılır. Matris, bildirge ve el kitabı genel örnek yerine bu metni gösterir. Örnek: ofiste kamera yoksa A.7.4 için "Kartlı giriş kaydı, aylık ofis kontrol kaydı". Alan durumu değiştirmez; kayıt oluşunca `kanit` alanı doldurulur.
+- Risk işlemede Ek A'da karşılığı olmayan bir önlem seçildiyse profildeki `ek_onlemler[]` listesine yazılır. Önlem; bildirgeye, matrise ve Kontroller Eki'ne `Diğer-1`, `Diğer-2` numarasıyla girer. Zorunlu alanlar: `std`, `ad`, `gerekce`, `dokuman[]`, `sorumlu`. İsteğe bağlı alanlar: `risk`, `kanit`, `kanit_tarihi`, `eksik`, `beklenen_kanit`.
+- `yer` alanında verilen bölüm K4'te belgede gerçekten aranır.
+
+### Yayın tarihi
+
+Tarama, `[ÖRNEK]` etiketi olmayan ve yayın tarihinden eski tarihli kayıtları durdurur. Profilde tarih yoksa bugünü esas alır. Set birkaç gün sonra yeniden taranacaksa profile ilk yayının tarihi yazılır: `"yayin_tarihi": "2026-12-24"`. Bu alan geçmişte yapılmamış bir işi yapılmış gibi göstermek için kullanılmaz.
+
+## 7. Üretim komutları
+
+Sıra önemlidir: matris ve el kitabı, üretilmiş belgelere köprü kurduğu için en son çalışır.
+
+```bash
+python scripts/surec.py proje <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/render.py --surec <proje_klasoru>/00_HAFIZA/surecler/SR-01.json --cikti <set_klasoru>/06_Surec_Kartlari --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/kpi_takip.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler
+python scripts/madde_matrisi.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/07_Denetim_Hazirlik
+python scripts/ys_pptx.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/00_Kapsam_ve_El_Kitabi
+```
+
+`kpi_takip.py` ölçümleri çıktı klasöründeki dosyadan korur. Set yeni bir revizyon klasörüne üretiliyorsa önce eski `YS-FR-06` dosyasını o klasöre kopyala; yoksa ölçümler eski klasörde kalır.
+
+`--surec` birden çok dosya alır. `YS-LS-03` kodlu dokümandır; `07_Denetim_Hazirlik` klasöründe dursa da `YS-FR-05`'e girer. Süreç kartlarının el kitabına ve matrise köprü kurabilmesi için bu iki dosya kartlardan önce bir kez, en sonda bir kez daha basılır.
+
+### El Kitabı (`YS-EK-01`) ve Kontroller Eki (`YS-SN-01`)
+
+İki dosya da PowerPoint'tir ve aynı komutla basılır. Ayrı bir Word el kitabı veya denetim sunumu hazırlanmaz.
+
+- **El Kitabı** şu sırayla gider: kuruluş ve bağlamı, ilgili taraflar, kapsam ve hariç tutmalar, süreç haritası, görev ve iletişim, 4'ten 10'a maddeler, ilgili dokümanlar, doküman bilgisi.
+- **Metin** `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.json` ve `.md` dosyalarına yazılır; `render.py` bu çifti doğrular ama Word basmaz. Her `##` ve `###` başlığı ayrı slayt olur. Rol, ilgili taraf ve kuruluş bilgisi gibi karşılaştırılan bilgiler tabloyla, kısa kurallar listeyle yazılır.
+- **Madde slaytları** süreçlerden ve profilden gelir, elle yazılmaz. Üzerindeki doküman adına tıklayınca belge açılır.
+- **Kontroller Eki** 27001, 27701 ve 42001'in Ek A kontrollerini gösterir; el kitabının içindekiler slaydından açılır. Kapsamda bu standartlardan hiçbiri yoksa üretilmez ve doküman planına yazılmaz.
+
+10002 kendi madde yapısıyla gider. Entegre sette aynı madde tek slayttır ve her standardın kendi numarasını taşır.
+
+## 8. Renk, dil ve görsel
+
+- **Renk:** `python scripts/ys_kimlik.py <logo.png> --onizleme palet.png` ile paleti çıkar, görüntüyü kullanıcıya göster. Onay gelince aynı komutu `--profil <profil> --onayla YYYY-AA-GG` ile çalıştır. Onaysız palet kullanılmaz; varsayılan renkler kalır. `birebir` şablonda palet uygulanmaz.
+- **Dil:** `"dil": "en"` bütün seti İngilizce üretir (en-GB). Kodlar değişmez, dosya adına `EN` eklenir. Firma verisi (süreç, rol, kapsam) de İngilizce yazılır; kapsam `kapsam.metin_en` alanına konur. Türkçe kalan özel ad ve mevzuat adları `dil_istisnalari` listesine yazılır; bunların dışındaki Türkçe kelime blokerdir.
+- **Görsel:** Süreç haritası ve bölüm görselleri firmanın süreçlerinden ve paletinden çizilir. İsteğe bağlı kapak görseli için `ys_pptx.py ... --tarif gorsel_tarifi.md` bir tarif yazar. Tarifte firma, müşteri ve kişi adı kalmadığını kontrol et; dış araca göndermeden önce kullanıcıya sor. Üretilen görsel ancak `kurumsal_kimlik.sunum_gorseli.onay_tarihi` yazılınca sunuma girer.

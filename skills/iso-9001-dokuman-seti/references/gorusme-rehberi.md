@@ -7,6 +7,7 @@
 - 3. Karmaşık durumlar — soru sormadan ilerleme
 - 4. Soru sorma — ne zaman sorMA
 - 5. Üretim öncesi teyit (K2 kapısı)
+- 6. Risk teyidi — süreç sahibine ne sorulur?
 
 İki uçtan da kaçın:
 
@@ -29,9 +30,9 @@ sorma, teyit et.
 | 1 | Tam ticari unvan, faaliyet alanı ve NACE kodu? | `firma.unvan`, `firma.nace` | **Zorunlu** |
 | 2 | Kapsam: hangi saha/lokasyonlar, hangi **ürün ve hizmet türleri**? Uzaktan çalışma var mı? | 4.3 kapsam beyanı (ürün ve hizmet türleri yazılır) | **Zorunlu** — sorulmadan K2 geçilmez |
 | 3 | Kapsam içi çalışan sayısı, vardiya ve düzenlenmiş sektör durumu (ör. tıbbi cihaz, savunma, kamu ihalesi, BDDK/BTK/EPDK lisansı)? | `scripts/hafiza.py olcek` | **Zorunlu** |
-| 4 | **Tasarım ve geliştirme** yapıyor musunuz (ürün, hizmet, yazılım, fikstür/kalıp, reçete)? Müşteri tasarımıyla mı çalışıyorsunuz? | 8.3 uygulanabilirliği; `KYS-PR-04`, `KYS-LS-05` | **Zorunlu** — tahmin etme |
+| 4 | **Tasarım ve geliştirme** yapıyor musunuz (ürün, hizmet, yazılım, fikstür/kalıp, reçete)? Müşteri tasarımıyla mı çalışıyorsunuz? | 8.3 uygulanabilirliği; `YS-KY-PR-04`, `YS-KY-LS-05` | **Zorunlu** — tahmin etme |
 | 5 | Ürün/hizmet profili: fiziksel ürün mü, hizmet mi, ikisi mi? **Fasona/taşerona verilen süreç** (ısıl işlem, kaplama, kalibrasyon, kurulum, kargo, çağrı merkezi)? **Özel proses** (sonradan doğrulanamayan: kaynak, ısıl işlem, sterilizasyon, kaplama, yazılım dağıtımı)? | Koşullu talimat ve form seçimi; 8.4 kontrol türü | Teyit et; bilinmeyenler `[DOLDURULACAK]` |
-| 6 | Ürün uygunluğunu ölçüm cihazı, mastar veya test yazılımıyla mı doğruluyorsunuz? **Müşteri veya tedarikçi mülkü** (kalıp, malzeme, tesis, fikri mülkiyet, kişisel veri) kullanıyor musunuz? Proje bazlı iş (müşteri kalite planı isteyen) var mı? | 7.1.5, 8.5.3, `KYS-PN-06` | Teyit et |
+| 6 | Ürün uygunluğunu ölçüm cihazı, mastar veya test yazılımıyla mı doğruluyorsunuz? **Müşteri veya tedarikçi mülkü** (kalıp, malzeme, tesis, fikri mülkiyet, kişisel veri) kullanıyor musunuz? Proje bazlı iş (müşteri kalite planı isteyen) var mı? | 7.1.5, 8.5.3, `YS-KY-PN-06` | Teyit et |
 | 7 | Hedef sürüm: ilk belgelendirme mi, 2015 sertifikası var mı? Belgelendirme kuruluşu ve hedef denetim tarihi? | `standartlar[].surum` (`references/gecis-2015-2026.md` §1) | Varsayılan `2026`; planda açıkça yaz |
 | 8 | KYS rolleri: KYS'den sorumlu unvan, süreç sahipleri, kalite kontrol/güvence birimi var mı, iç tetkikçi kim olacak? | `roller[]`, 5.3; tarafsızlık | Unvanlar teyit edilir; kişi adı alınmaz |
 | 9 | Logo (PNG/JPEG) ve kurumsal Word şablonu var mı? | K1 logo kuralı | **Logo mutlaka sorulur**; yoksa açık "logo yok" onayı |
@@ -46,7 +47,7 @@ Profil kaydı:
 Geçerli `surum` değerleri: `"2026"` veya `"2015"`. Tasarım, fiziksel ürün, hizmet, özel
 proses, ölçüm cihazı, mülkiyet ve proje bazlı iş kararları `dokumanlar` listesine
 yansır; ayrı profil alanı gerekmez. Uygulanamaz ilan edilen şartlar ve gerekçeleri
-`kapsam.metin`e değil `KYS-PL-00`'a yazılır.
+`kapsam.metin`e değil `YS-KY-PL-00`'a yazılır.
 
 ---
 
@@ -57,10 +58,10 @@ yansır; ayrı profil alanı gerekmez. Uygulanamaz ilan edilen şartlar ve gerek
 | Logo (her projede) | PNG veya JPEG logo | Açık logosuz devam onayı (`logo_yok_onayi: true`); sormadan `true` yapma |
 | Kurumsal şablon var | `.docx` / `.dotx` (`scripts/sablon_analiz.py`) + `karma`/`birebir` | İdeal şablon |
 | Süreç bilgisi | Organizasyon şeması, mevcut süreç listesi veya iş akışları | Ürün/hizmet akışından süreç listesi önerilir, kullanıcıya teyit ettirilir |
-| Müşteri şartları | Örnek sipariş/sözleşme, müşteri kalite el kitabı veya tedarikçi şartnamesi | `KYS-LS-04` ve `KYS-PR-03` genel kurgu; müşteriye özgü şartlar `[DOLDURULACAK]` |
-| Ölçüm kaynakları | Cihaz listesi ve son kalibrasyon sertifikası tarihleri | `KYS-LS-07` satırları boş; gerçek tarih uydurulmaz |
-| Tedarikçi listesi | Kritik tedarikçi ve fasoncu adları ve tedarik türü | `KYS-LS-06` tek `[ÖRNEK]` satırla |
-| Göstergeler | Mevcut performans göstergeleri ve son 12 ay değerleri | `KYS-PN-03` gösterge tanımları; değerler boş |
+| Müşteri şartları | Örnek sipariş/sözleşme, müşteri kalite el kitabı veya tedarikçi şartnamesi | `YS-KY-LS-04` ve `YS-KY-PR-03` genel kurgu; müşteriye özgü şartlar `[DOLDURULACAK]` |
+| Ölçüm kaynakları | Cihaz listesi ve son kalibrasyon sertifikası tarihleri | `YS-KY-LS-07` satırları boş; gerçek tarih uydurulmaz |
+| Tedarikçi listesi | Kritik tedarikçi ve fasoncu adları ve tedarik türü | `YS-KY-LS-06` tek `[ÖRNEK]` satırla |
+| Göstergeler | Mevcut performans göstergeleri ve son 12 ay değerleri | `YS-FR-06` gösterge tanımları; değerler boş |
 
 ---
 
@@ -85,7 +86,7 @@ fasoncudan istenir.
 
 ### "Hizmet şirketiyiz, ölçüm cihazımız yok"
 7.1.5 yalnız cihaz değildir: memnuniyet anketi, hizmet kalite ölçütü, test yazılımı da
-izleme kaynağıdır (Ek A.7.1.5). `KYS-PR-08` ve `KYS-LS-07` cihaz yoksa üretilmez; 7.1.5.1
+izleme kaynağıdır (Ek A.7.1.5). `YS-KY-PR-08` ve `YS-KY-LS-07` cihaz yoksa üretilmez; 7.1.5.1
 amaca uygunluk kanıtı `YS-PR-06` içinde yazılır. 7.1.5.2 gerekçeli uygulanamaz olabilir.
 
 ### Sektörel KYS standardı sinyali
@@ -97,9 +98,9 @@ alt kümesi değildir — o durumda bu seti önermeden önce kullanıcıyla netl
 ### Entegre sistem sinyali
 14001/45001/27001/10002 birlikte kurulacaksa `iso-entegre-yonetim-sistemi` skill'ine
 geçmeyi öner; ortak dokümanlar zaten `YS-` kodludur. ISO 10002 kapsamdaysa şikâyet
-yönetimi `MMYS-` dokümanlarında yürür; `KYS-LS-11` yalnız geri bildirim ve memnuniyet
-ölçümü için kullanılır. Memnuniyet ölçümü tek prosedürdür: `MMYS-PR-06`, `KYS-PR-11`'e
-birleştirilir (10002 8.3 şikâyetçi memnuniyeti ayrı bölüm; `MMYS-LS-07` ayrı kayıt).
+yönetimi `YS-MM-` dokümanlarında yürür; `YS-KY-LS-11` yalnız geri bildirim ve memnuniyet
+ölçümü için kullanılır. Memnuniyet ölçümü tek prosedürdür: `YS-MM-PR-06`, `YS-KY-PR-11`'e
+birleştirilir (10002 8.3 şikâyetçi memnuniyeti ayrı bölüm; `YS-MM-LS-07` ayrı kayıt).
 
 ### Gerçek veri talebi
 "Kalibrasyon tarihlerini / tedarikçi puanlarını / memnuniyet sonuçlarını sen doldur" →
@@ -112,7 +113,7 @@ tarihli üretilmez; gösterim satırı en fazla 1–2 ve `[ÖRNEK]` etiketli.
 
 ## 4. Soru sorma — ne zaman sorMA
 
-- Standart `YS-` / `KYS-` numaralandırması (kuruluşun özel kuralı yoksa)
+- Standart `YS-` / `YS-KY-` numaralandırması (kuruluşun özel kuralı yoksa)
 - İlk yayın revizyonu (`00`) ve `Taslak` durumu
 - İdeal şablon düzeni ve bölüm sırası (`scripts/iskeletler.json`)
 - Standart madde başlıkları ve TS terminolojisi
@@ -131,7 +132,7 @@ Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi: ürün ve hizmet türleri
 Uygulanamaz    : [8.3 / 7.1.5.2 / 8.5.3 ... + tek cümle gerekçe] veya "Yok"
 Koşullu seçim  : tasarım [E/H] · fiziksel ürün [E/H] · hizmet [E/H] · özel proses [E/H] · ölçüm cihazı [E/H] · mülkiyet [E/H] · proje bazlı [E/H]
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ kodsuz yol göstericiler + OKUBENI.md)
-Kodlama        : Ortak Annex SL -> YS-XX-NN | 9001'e özgü -> KYS-XX-NN (veya firma kuralı)
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 9001'e özgü -> YS-KY-XX-NN (veya firma kuralı)
 Onaylı roller  : [yalnız unvanlar]
 Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
 Teslim klasörü : [hedef klasör yolu]
@@ -142,3 +143,15 @@ Onaydan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan`, `dokumanlar`
 alanları `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve
 `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json`
 ile kapı geçirilir.
+
+---
+
+## 6. Risk teyidi — süreç sahibine ne sorulur?
+
+Süreç sahibine boş risk formu gönderilmez. Önce adaylar çıkarılır, sonra sahibine kısa bir liste sorulur.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır. Bir turda en çok 15 aday sorulur; fazlası süreçlere bölünür ve sonraki tura kalır.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur. Sahibinden puan istenmez.
+3. `Yok` yanıtının nedeni, `Farklı` yanıtının doğrusu yazılır. "Bizde olmaz" tek başına neden değildir; olmasını engelleyen önlem sorulur.
+4. Yanıtlar tarihiyle `00_HAFIZA/risk_adaylari.json` dosyasına işlenir. Kişi adı yazılmaz, unvan yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar risk formuna geçer. Puanı risk sahibiyle birlikte danışman verir.

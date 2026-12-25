@@ -1,7 +1,7 @@
 {
   "kimlik": {
     "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-    "kod": "BGYS-PR-03",
+    "kod": "YS-BG-PR-03",
     "ad": "Bilgi Güvenliği Olay Yönetimi",
     "sistem": "BGYS",
     "standart": "ISO/IEC 27001:2022",
@@ -88,13 +88,13 @@
   ],
   "kayitlar": [
     {
-      "kod": "BGYS-FR-12",
+      "kod": "YS-BG-FR-12",
       "ad": "Bilgi Güvenliği Olay Bildirim ve Takip Formu",
       "saklama_suresi": "5 yıl",
       "sorumlu_rol": "Bilgi Güvenliği Sorumlusu"
     },
     {
-      "kod": "BGYS-FR-13",
+      "kod": "YS-BG-FR-13",
       "ad": "Olay Sonrası Kök Neden ve Ders Çıkarma Raporu",
       "saklama_suresi": "5 yıl",
       "sorumlu_rol": "Teknoloji Direktörü"
@@ -107,12 +107,12 @@
     }
   ],
   "ilgili_dokumanlar": [
-    "BGYS-PL-01",
-    "BGYS-PR-01",
-    "BGYS-PR-05",
-    "BGYS-PN-02",
-    "BGYS-FR-12",
-    "BGYS-FR-13"
+    "YS-BG-PL-01",
+    "YS-BG-PR-01",
+    "YS-BG-PR-05",
+    "YS-BG-PN-02",
+    "YS-BG-FR-12",
+    "YS-BG-FR-13"
   ],
   "tablolar": {
     "tanimlar": {

@@ -8,14 +8,14 @@ takibi gibi kayitlar Word tablosunda yasamaz - filtrelenmesi, siralanmasi ve
 guncellenmesi gerekir. Denetci de bu kayitlarda "canli" izler arar: bos birakilmis
 sutun, hicbir zaman guncellenmemis tarih, formulsuz risk skoru bulgu uretir.
 
-Bu motor: kimlik sayfasi (Bilgi), stilli baslik satiri, dondurulmus bolme,
+Bu motor: kimlik sayfasi (Bilgi), 4. satirda stilli baslik, A4 yazdirma duzeni,
 otomatik filtre, acilir liste (veri dogrulama), kosullu bicimlendirme ve
 formul destegi verir.
 
 Kullanim:
     from ys_xlsx import YSKayit, SUTUN
 
-    k = YSKayit("ACME A.S.", "Bilgi Guvenligi Risk Envanteri", "BGYS-FR-03",
+    k = YSKayit("ACME A.S.", "Bilgi Guvenligi Risk Envanteri", "YS-BG-FR-03",
                 standart="TS EN ISO/IEC 27001:2022", revizyon="00", tarih="2026-08-11")
     k.bilgi_sayfasi()
     k.sayfa("Risk Envanteri",
@@ -26,71 +26,239 @@ Kullanim:
             listeler={"Olasilik": [1,2,3,4,5], "Isleme Secenegi": ["Azalt","Kabul et","Aktar","Kacin"]},
             formuller={"Risk Skoru": "=E{r}*F{r}"},
             isi_haritasi=["Risk Skoru"])
-    k.kaydet("/cikti/BGYS-FR-03.xlsx")
+    k.kaydet("/cikti/YS-BG-FR-03.xlsx")
 """
 
 from __future__ import annotations
 
-MOTOR_SURUM = "3.2.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "4.0.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 
-import re as _re
-
-
-def sayfa_adi(ad: str) -> str:
-    """Excel sayfa adi kurali: ters bolu, / ? * [ ] : yasak, en fazla 31 karakter.
-    'Tedarikçi / Alt Yüklenici' -> 'Tedarikçi - Alt Yüklenici'."""
-    return _re.sub(r"\s*[\/?*\[\]:]\s*", " - ", str(ad)).strip()[:31]
-
+import copy
+import functools
+import json
 import os
 import re
-from typing import Sequence
+import sys
+from typing import Any, Sequence
 
 from openpyxl import Workbook
 from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.hyperlink import Hyperlink
 
-ANA = "1F4E79"
-VURGU = "2E74B5"
-ACIK = "F2F6FA"
-CIZGI = "BFBFBF"
+import hafiza
+import ys_dil
 
-_ince = Side(style="thin", color=CIZGI)
-KENAR = Border(left=_ince, right=_ince, top=_ince, bottom=_ince)
+BASLIK_SATIRI = 4        # 1: sayfa adi, 2: kurulus ve dokuman kimligi, 3: bos
+ILK_VERI = BASLIK_SATIRI + 1
+VARSAYILAN_PALET = {"ana": "1F4E79", "vurgu": "2E74B5", "zemin": "F2F6FA", "cizgi": "BFBFBF"}
+YESIL, SARI, KIRMIZI, GRI = "C6EFCE", "FFEB9C", "FFC7CE", "D9D9D9"
+DURUM_RENKLERI = {
+    "Kapalı": YESIL, "Tamamlandı": YESIL, "Uygun": YESIL, "Aktif": YESIL, "Hedefte": YESIL,
+    "Uygulanıyor": YESIL, "Uygulandı": YESIL, "Kısmen": SARI, "Karşılıksız": KIRMIZI, "Uygulanamaz": GRI,
+    "Devam": SARI, "Kısmen Uygun": SARI, "Pilot": SARI, "Uyarı": SARI,
+    "Açık": KIRMIZI, "Gecikti": KIRMIZI, "Uygun Değil": KIRMIZI, "Hedef dışı": KIRMIZI,
+    "Emekli": GRI,
+}
+_SON_KURAL_SATIRI = 500   # liste ve renk kurallari kullanicinin ekleyecegi satirlari da kapsar
+_CEVIRI_YOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "ceviri_en.json")
+_ORTAK_CEVIRI_YOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ceviri_ortak_en.json")
+_DEGISKEN_RE = re.compile(hafiza.DOKUMAN_KOD_METIN_RE.pattern + r"|\d(?:[\d.,:/]*\d)?")
+_SAYFA_ATIF_RE = re.compile(r"'([^']+)'!|\b([^\W\d]\w*)!")
+
+
+def sayfa_adi(ad: str) -> str:
+    """Excel sayfa adi kurali: ters bolu, / ? * [ ] : yasak, en fazla 31 karakter.
+    'Tedarikçi / Alt Yüklenici' -> 'Tedarikçi - Alt Yüklenici'."""
+    return re.sub(r"\s*[\/?*\[\]:]\s*", " - ", str(ad)).strip()[:31]
+
+
+@functools.lru_cache(maxsize=None)
+def _ceviri_oku(yol: str) -> dict[str, str]:
+    if not os.path.isfile(yol):
+        return {}
+    with open(yol, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def ceviri_anahtari(metin: str) -> tuple[str, list[str]]:
+    """Dokuman kodu ve sayilari {0}, {1} ... yapar: 'Madde 7.2' -> ('Madde {0}', ['7.2'])."""
+    degerler: list[str] = []
+
+    def koy(m: re.Match[str]) -> str:
+        degerler.append(m.group(0))
+        return "{%d}" % (len(degerler) - 1)
+
+    return _DEGISKEN_RE.sub(koy, metin), degerler
+
+
+class Cevirmen:
+    """Sabit Excel metinlerini Ingilizceye cevirir; karsiligi olmayanlari `eksik`te toplar.
+
+    Sozluk sirasi: verilen/skill sozlugu (assets/ceviri_en.json), ortak sozluk, dil.json.
+    Turkcede metin aynen doner.
+    """
+
+    def __init__(self, dil: str = "tr", ceviri: dict[str, str] | None = None):
+        ys_dil._dil_kontrol(dil)
+        self.dil = dil
+        self.eksik: dict[str, None] = {}
+        self.sozlukler = [ceviri if ceviri is not None else _ceviri_oku(_CEVIRI_YOL),
+                          _ceviri_oku(_ORTAK_CEVIRI_YOL), ys_dil._sozluk()] if dil != "tr" else []
+
+    def __call__(self, metin: Any) -> Any:
+        if self.dil == "tr" or not isinstance(metin, str) or not metin.strip():
+            return metin
+        if metin.startswith("="):
+            return self.formul(metin)
+        anahtar, degerler = ceviri_anahtari(metin)
+        for s in self.sozlukler:
+            if metin in s:
+                return s[metin]
+            if anahtar in s:
+                return re.sub(r"\{(\d+)\}", lambda m: degerler[int(m.group(1))], s[anahtar])
+        kalan = re.sub(r"\{\d+\}|\b(?:TS|EN|ISO|IEC|Amd)\b", "", anahtar)   # standart numarasi her dilde aynidir
+        if re.search(r"[^\W\d_]{2}", kalan):
+            self.eksik[metin] = None
+        return metin
+
+    def sayfa(self, ad: str) -> str:
+        return sayfa_adi(self(ad))
+
+    def formul(self, f: str) -> str:
+        """Formuldeki sayfa atiflarini ve tirnakli metinleri cevirir."""
+        if self.dil == "tr":
+            return f
+
+        def sayfa(m: re.Match[str]) -> str:
+            ad = self.sayfa(m.group(1) or m.group(2))
+            return f"{ad}!" if re.fullmatch(r"[A-Za-z]\w*", ad) else f"'{ad}'!"
+
+        parcalar = re.split(r'("(?:[^"]|"")*")', f)
+        return "".join('"' + self(p[1:-1]) + '"' if i % 2 else _SAYFA_ATIF_RE.sub(sayfa, p)
+                       for i, p in enumerate(parcalar))
+
+
+def dosya_adi(ad: str, dil: str = "tr", ceviri: dict[str, str] | None = None) -> str:
+    """'KOD Ad.xlsx' -> Ingilizcede 'KOD EN Name.xlsx'. Karsiligi yoksa ValueError."""
+    if dil == "tr":
+        return ad
+    kok, uzanti = os.path.splitext(ad)
+    m = hafiza.DOKUMAN_KOD_METIN_RE.match(kok)
+    kod, isim = (m.group(0) + " ", kok[m.end():].strip()) if m else ("", kok)
+    c = Cevirmen(dil, ceviri)
+    yeni = c(isim)
+    if c.eksik:
+        raise ValueError(f"İngilizce karşılığı olmayan dosya adı: {isim}")
+    return re.sub(r'[<>:"/\\|?*]', "-", f"{kod}{dil.upper()} {yeni}") + uzanti
+
+
+def _ortak_standart(profil: dict[str, Any] | None) -> str:
+    """Birden cok standartli projede ortak kayitlarin tasidigi standart satiri; tek standartta bos."""
+    stdlar = [x for x in (profil or {}).get("standartlar") or [] if isinstance(x, dict) and x.get("kod")]
+    if len(stdlar) < 2:
+        return ""
+    import surec
+    return ", ".join(f"{surec.standart_adi(x['kod'])}:{str(x.get('surum') or '').split('+')[0].strip()}".rstrip(":")
+                     for x in stdlar)
+
+
+def kayit_ek(bilgi: dict[str, Any]) -> dict[str, Any]:
+    """Ureteclerin YSKayit'a gecirdigi gorunum ve dil ayarlari (hafiza.uretec_ek_bilgi'den)."""
+    return {"dil": bilgi.get("dil", "tr"), "palet": bilgi.get("palet"), "logo": bilgi.get("logo"),
+            "kontrol_eden": bilgi.get("kontrol_eden", ""),
+            "ortak_standart": _ortak_standart(bilgi.get("profil"))}
+
+
+def guvenli_uret(fn, bilgi: dict[str, Any], yol: str, **ek) -> None:
+    """Ureteci calistirir; beklenen hatayi (eksik ceviri, gecersiz surec ...) 2 koduyla bildirir."""
+    try:
+        print(" ->", fn(bilgi, yol, **ek))
+    except (OSError, ValueError) as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+def satir_sayisi(metin: Any, genislik: float) -> int:
+    """Metnin verilen sutun genisliginde (karakter) kac satira bolunecegi; sozcukler bolunmez."""
+    satir, dolu = 1, 0
+    for sozcuk in str(metin or "").split():
+        if dolu and dolu + 1 + len(sozcuk) > genislik:
+            satir, dolu = satir + 1, len(sozcuk)
+        else:
+            dolu += len(sozcuk) + bool(dolu)
+    return satir
 
 
 class YSKayit:
+    """Kayit dosyasi. dil="en" ise butun sabit metinler cevrilir; karsiligi olmayan metin varsa
+    kaydet() dosya yazmadan ValueError verir. palet: ys_kimlik.profil_paleti ciktisi."""
+
     def __init__(self, kurulus: str, ad: str, kod: str, standart: str = "",
                  sistem: str = "", revizyon: str = "00", tarih: str = "",
                  gizlilik: str = "İç Kullanım", hazirlayan: str = "", onaylayan: str = "",
                  sahip_rol: str = "", saklama_suresi: str = "", durum: str = "Taslak",
-                 kapsam: str = ""):
-        self.meta = dict(kurulus=kurulus, ad=ad, kod=kod, standart=standart, sistem=sistem,
-                         revizyon=revizyon, tarih=tarih, gizlilik=gizlilik,
-                         hazirlayan=hazirlayan, onaylayan=onaylayan,
-                         sahip_rol=sahip_rol, saklama_suresi=saklama_suresi, durum=durum,
-                         kapsam=kapsam)
+                 kapsam: str = "", kontrol_eden: str = "", dil: str = "tr",
+                 palet: dict[str, str] | None = None, logo: str | None = None,
+                 ceviri: dict[str, str] | None = None, ortak_standart: str = ""):
+        self.c = Cevirmen(dil, ceviri)
+        self.dil = dil
+        cozum = hafiza.kod_coz(kod)
+        if ortak_standart and cozum and cozum["onek"] == "YS" and not cozum["kisaltma"]:
+            standart, sistem = "", "Entegre Yönetim Sistemi"
+        self.meta = dict(kurulus=kurulus, ad=self.c(ad), kod=kod, standart=self.c(standart) or ortak_standart,
+                         sistem=self.c(sistem), revizyon=revizyon, tarih=tarih,
+                         gizlilik=self.c(gizlilik), hazirlayan=hazirlayan, onaylayan=onaylayan,
+                         kontrol_eden=kontrol_eden, sahip_rol=sahip_rol,
+                         saklama_suresi=saklama_suresi, durum=self.c(durum), kapsam=kapsam)
+        self.palet = {**VARSAYILAN_PALET, **(palet or {})}
+        self.logo = logo
+        self.sutunlar: dict[str, dict[str, int]] = {}   # {Turkce sayfa adi: {baslik: sutun no}}
+        self._sayfalar: dict[str, Any] = {}
+        self._listeler = None                           # uzun secenek listeleri sayfasi
         self.wb = Workbook()
         self.wb.remove(self.wb.active)
+        ozellik = self.wb.properties
+        ozellik.title, ozellik.creator = self.meta["ad"], kurulus
+        ozellik.language = ys_dil.BELGE_DILI[dil]
+        ince = Side(style="thin", color=self.palet["cizgi"])
+        self._kenar = Border(left=ince, right=ince, top=ince, bottom=ince)
+        self._ana_dolgu = PatternFill("solid", fgColor=self.palet["ana"])
+        self._zemin = PatternFill("solid", fgColor=self.palet["zemin"])
+
+    def _yazdirma(self, ws, yatay: bool = True) -> None:
+        ws.page_setup.orientation = "landscape" if yatay else "portrait"
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+        ws.page_margins.left = ws.page_margins.right = 0.5
+        ws.page_margins.top, ws.page_margins.bottom = 0.6, 0.7
+        gizlilik = self.meta["gizlilik"].replace("&", "&&")
+        ws.oddFooter.left.text = (f"{self.c('Gizlilik')}: {gizlilik} | "
+                                  f"{self.c('Basılı kopya kontrolsüzdür')}")
+        ws.oddFooter.right.text = f"{self.c('Sayfa')} &P / &N"
+        ws.oddFooter.left.size = ws.oddFooter.right.size = 8
 
     # ------------------------------------------------------------------ bilgi
     def bilgi_sayfasi(self, aciklama: str = "", kullanim_notu: str = "") -> "YSKayit":
         """Her kaydin kimlik kartI. Dokuman kontrolu (7.5.3) icin gerekli."""
-        ws = self.wb.create_sheet("Bilgi", 0)
+        ws = self.wb.create_sheet(self.c.sayfa("Bilgi"), 0)
         ws.sheet_view.showGridLines = False
-        m = self.meta
+        m, ana = self.meta, self.palet["ana"]
         ws["B2"] = m["kurulus"]
-        ws["B2"].font = Font(size=14, bold=True, color=ANA)
+        ws["B2"].font = Font(size=14, bold=True, color=ana)
         ws["B3"] = m["ad"]
-        ws["B3"].font = Font(size=18, bold=True, color=ANA)
+        ws["B3"].font = Font(size=18, bold=True, color=ana)
         if m["standart"]:
             ws["B4"] = m["standart"]
             ws["B4"].font = Font(size=11, color="595959")
+        self._logo_ekle(ws)
 
+        yol_gosterici = m["kod"] in ("", "Yol Gösterici")
         alanlar = [
-            (("Doküman Türü", "Yol Gösterici") if m["kod"] in ("", "Yol Gösterici")
-             else ("Doküman No", m["kod"])),
+            ("Doküman Türü", self.c("Yol Gösterici")) if yol_gosterici else ("Doküman No", m["kod"]),
             ("Yönetim Sistemi", m["sistem"]),
             ("Revizyon No", m["revizyon"]),
             ("Yayın / Revizyon Tarihi", m["tarih"]),
@@ -99,6 +267,7 @@ class YSKayit:
             ("Sahip (Rol)", m["sahip_rol"]),
             ("Saklama Süresi", m["saklama_suresi"]),
             ("Hazırlayan", m["hazirlayan"]),
+            ("Kontrol Eden", m["kontrol_eden"]),
             ("Onaylayan", m["onaylayan"]),
         ]
         if m["kapsam"]:
@@ -106,35 +275,87 @@ class YSKayit:
             alanlar.append(("Kapsam", m["kapsam"]))
         r = 6
         for etiket, deger in alanlar:
-            ws.cell(r, 2, etiket).font = Font(bold=True, size=10)
-            ws.cell(r, 2).fill = PatternFill("solid", fgColor=ACIK)
-            ws.cell(r, 2).border = KENAR
+            ws.cell(r, 2, self.c(etiket)).font = Font(bold=True, size=10)
+            ws.cell(r, 2).fill = self._zemin
+            ws.cell(r, 2).border = self._kenar
             ws.cell(r, 3, deger or "").font = Font(size=10)
-            ws.cell(r, 3).border = KENAR
+            ws.cell(r, 3).border = self._kenar
             if etiket == "Kapsam":
                 ws.cell(r, 3).alignment = Alignment(wrap_text=True, vertical="top")
                 ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=7)
                 ws.row_dimensions[r].height = 60
             r += 1
 
-        if aciklama:
-            r += 1
-            ws.cell(r, 2, "Amaç").font = Font(bold=True, size=10, color=ANA)
-            ws.cell(r + 1, 2, aciklama).alignment = Alignment(wrap_text=True, vertical="top")
-            ws.merge_cells(start_row=r + 1, start_column=2, end_row=r + 4, end_column=7)
-            r += 6
-        if kullanim_notu:
-            ws.cell(r, 2, "Kullanım / Güncelleme").font = Font(bold=True, size=10, color=ANA)
-            ws.cell(r + 1, 2, kullanim_notu).alignment = Alignment(wrap_text=True, vertical="top")
-            ws.merge_cells(start_row=r + 1, start_column=2, end_row=r + 4, end_column=7)
+        for baslik, metin in (("Amaç", aciklama), ("Kullanım / Güncelleme", kullanim_notu)):
+            if metin:
+                r += 1
+                ws.cell(r, 2, self.c(baslik)).font = Font(bold=True, size=10, color=ana)
+                ws.cell(r + 1, 2, self.c(metin)).alignment = Alignment(wrap_text=True, vertical="top")
+                ws.merge_cells(start_row=r + 1, start_column=2, end_row=r + 4, end_column=7)
+                r += 5
 
         ws.column_dimensions["A"].width = 2
         ws.column_dimensions["B"].width = 28
         for c in "CDEFG":
             ws.column_dimensions[c].width = 20
+        self._yazdirma(ws, yatay=False)
+        self._bilgi, self._bilgi_son = ws, r
         return self
 
+    def _logo_ekle(self, ws) -> None:
+        """Logo Bilgi sayfasinin sag ustune gelir. Pillow yoksa logosuz devam edilir."""
+        if not self.logo:
+            return
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            return
+        from openpyxl.drawing.image import Image
+        resim = Image(self.logo)
+        oran = min(170 / resim.width, 60 / resim.height, 1)
+        resim.width, resim.height = resim.width * oran, resim.height * oran
+        ws.add_image(resim, "F1")
+
+    def _sayfa_kopruleri(self) -> None:
+        ws = getattr(self, "_bilgi", None)
+        if ws is None or not self._sayfalar:
+            return
+        r = self._bilgi_son + 1
+        ws.cell(r, 2, self.c("Sayfalar")).font = Font(bold=True, size=10, color=self.palet["ana"])
+        for i, hedef in enumerate(self._sayfalar.values(), start=r + 1):
+            c = ws.cell(i, 2, hedef.title)
+            c.hyperlink = Hyperlink(ref=c.coordinate, location=f"'{hedef.title}'!A1")
+            c.font = Font(size=10, underline="single", color=self.palet["vurgu"])
+
     # ------------------------------------------------------------------ sayfa
+    def _sayfa_ac(self, ad: str, basliklar: Sequence[str]):
+        """Kimlik satirlari ve 4. satirda baslik; Turkce adla kaydeder."""
+        baslik = self.c.sayfa(ad)
+        if baslik.lower() in {x.lower() for x in self.wb.sheetnames}:
+            raise ValueError(f"{ad}: başka bir sayfa aynı İngilizce adı taşıyor veya sayfa yinelenmiş ({baslik})")
+        ws = self.wb.create_sheet(baslik)
+        anahtar = sayfa_adi(ad)
+        self._sayfalar[anahtar] = ws
+        self.sutunlar[anahtar] = {b: i for i, b in enumerate(basliklar, start=1)}
+        m = self.meta
+        ws["A1"] = ws.title
+        ws["A1"].font = Font(size=14, bold=True, color=self.palet["ana"])
+        ws["A2"] = " | ".join(x for x in (m["kurulus"], f"{self.c(m['kod'])} {m['ad']}".strip(),
+                                          f"{self.c('Rev.')} {m['revizyon']}", m["gizlilik"]) if x)
+        ws["A2"].font = Font(size=9, color="595959")
+        for i, b in enumerate(basliklar, start=1):
+            c = ws.cell(BASLIK_SATIRI, i, self.c(b))
+            c.font = Font(bold=True, color="FFFFFF", size=10)
+            c.fill = self._ana_dolgu
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            c.border = self._kenar
+        ws.row_dimensions[BASLIK_SATIRI].height = 32
+        ws.freeze_panes = f"A{ILK_VERI}"
+        ws.print_title_rows = f"{BASLIK_SATIRI}:{BASLIK_SATIRI}"
+        ws.sheet_view.zoomScale = 100
+        self._yazdirma(ws)
+        return ws
+
     def sayfa(self, ad: str, basliklar: Sequence[str], satirlar: Sequence[Sequence] = (),
               genislikler: Sequence[float] | None = None,
               listeler: dict | None = None,
@@ -148,154 +369,193 @@ class YSKayit:
         formuller  : {"Sutun adi": "=[Olasilik]{r}*[Etki]{r}"}
                      {r} satir numarasi, [Baslik Adi] o sutunun harfi ile degisir.
                      Harf yerine baslik adi kullanmak, sutun sirasi degisince
-                     formulun bozulmasini onler.
+                     formulun bozulmasini onler. Baska sayfadaki sabit aralik icin
+                     ILK_VERI kullanin (veri 5. satirda baslar).
         isi_haritasi: sayisal sutunlarda yesil-sari-kirmizi renk skalasi
         durum_sutunu: "Acik/Kapali/Devam" tarzi sutuna renk kodu
         bos_satir  : kullanicinin dolduracagi bos satir sayisi
         notlar     : {"Sutun adi": "hucre aciklamasi"}
         """
-        ws = self.wb.create_sheet(sayfa_adi(ad))
-        idx = {b: i + 1 for i, b in enumerate(basliklar)}
+        ws = self._sayfa_ac(ad, basliklar)
+        idx = self.sutunlar[sayfa_adi(ad)]
+        n = len(basliklar)
+        toplam = list(satirlar) + [[""] * n for _ in range(bos_satir)]
 
-        for i, b in enumerate(basliklar, start=1):
-            c = ws.cell(1, i, b)
-            c.font = Font(bold=True, color="FFFFFF", size=10)
-            c.fill = PatternFill("solid", fgColor=ANA)
-            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            c.border = KENAR
-        ws.row_dimensions[1].height = 32
+        bicimler = []       # tek/cift satir bicimi bir kez kurulur, hucrelere kopyalanir
+        for dolgu in (self._zemin, None):
+            c = ws.cell(ILK_VERI, 1)
+            c.border, c.font = self._kenar, Font(size=9.5)
+            c.alignment = Alignment(vertical="top", wrap_text=True)
+            c.fill = dolgu or PatternFill()
+            bicimler.append(copy.copy(c._style))
+        for ri, satir in enumerate(toplam, start=ILK_VERI):
+            for ci in range(1, n + 1):
+                c = ws.cell(ri, ci, self.c(satir[ci - 1]) if ci - 1 < len(satir) else "")
+                c._style = copy.copy(bicimler[(ri - ILK_VERI + 1) % 2])
+        son = max(ILK_VERI, ILK_VERI + len(toplam) - 1)
 
-        toplam = list(satirlar) + [[""] * len(basliklar) for _ in range(bos_satir)]
-        for ri, satir in enumerate(toplam, start=2):
-            for ci in range(1, len(basliklar) + 1):
-                deger = satir[ci - 1] if ci - 1 < len(satir) else ""
-                c = ws.cell(ri, ci, deger)
-                c.border = KENAR
-                c.alignment = Alignment(vertical="top", wrap_text=True)
-                c.font = Font(size=9.5)
-                if ri % 2 == 1:
-                    c.fill = PatternFill("solid", fgColor=ACIK)
-
-        son = max(2, len(toplam) + 1)
-
-        if formuller:
+        for sutun, kalip in (formuller or {}).items():
             # Formullerde sutun harfi yerine BASLIK ADI kullanilabilir: [Risk Skoru]{r}
             # Boylece sutun sirasi degistiginde formul bozulmaz - elle harf saymak
             # bu dosyalarda en sik yapilan hatadir.
-            def _cevir(kalip: str) -> str:
-                def repl(m):
-                    ad = m.group(1)
-                    if ad not in idx:
-                        raise KeyError(f"Formulde bilinmeyen sutun: {ad}")
-                    return get_column_letter(idx[ad])
-                return re.sub(r"\[([^\]]+)\]", repl, kalip)
-
-            for sutun, kalip in formuller.items():
-                if sutun not in idx:
-                    continue
-                ci = idx[sutun]
-                cevrilmis = _cevir(kalip)
-                for ri in range(2, son + 1):
-                    ws.cell(ri, ci).value = cevrilmis.format(r=ri)
-
-        if listeler:
-            for sutun, secenekler in listeler.items():
-                if sutun not in idx:
-                    continue
-                harf = get_column_letter(idx[sutun])
-                dv = DataValidation(
-                    type="list",
-                    formula1='"' + ",".join(str(s) for s in secenekler) + '"',
-                    allow_blank=True, showDropDown=False)
-                dv.error = "Lütfen listeden bir değer seçin."
-                dv.errorTitle = "Geçersiz değer"
-                ws.add_data_validation(dv)
-                dv.add(f"{harf}2:{harf}{max(son, 500)}")
-
-        for sutun in isi_haritasi:
             if sutun not in idx:
                 continue
-            harf = get_column_letter(idx[sutun])
-            ws.conditional_formatting.add(
-                f"{harf}2:{harf}{max(son, 500)}",
-                ColorScaleRule(start_type="min", start_color="63BE7B",
-                               mid_type="percentile", mid_value=50, mid_color="FFEB84",
-                               end_type="max", end_color="F8696B"))
 
-        if durum_sutunu and durum_sutunu in idx:
-            harf = get_column_letter(idx[durum_sutunu])
-            alan = f"{harf}2:{harf}{max(son, 500)}"
-            for kelime, renk in (("Kapalı", "C6EFCE"), ("Tamamlandı", "C6EFCE"),
-                                 ("Uygun", "C6EFCE"), ("Devam", "FFEB9C"),
-                                 ("Kısmen Uygun", "FFEB9C"), ("Açık", "FFC7CE"),
-                                 ("Aktif", "C6EFCE"), ("Pilot", "FFEB9C"),
-                                 ("Emekli", "D9D9D9"),
-                                 ("Gecikti", "FFC7CE"), ("Uygun Değil", "FFC7CE")):
-                ws.conditional_formatting.add(alan, CellIsRule(
-                    operator="equal", formula=[f'"{kelime}"'],
-                    fill=PatternFill("solid", fgColor=renk)))
+            def harf_koy(m: re.Match[str]) -> str:
+                if m.group(1) not in idx:
+                    raise KeyError(f"Formulde bilinmeyen sutun: {m.group(1)}")
+                return get_column_letter(idx[m.group(1)])
+
+            cevrilmis = self.c.formul(re.sub(r"\[([^\]]+)\]", harf_koy, kalip))
+            for ri in range(ILK_VERI, son + 1):
+                ws.cell(ri, idx[sutun]).value = cevrilmis.format(r=ri)
+
+        def aralik(sutun: str) -> str:
+            harf = get_column_letter(idx[sutun])
+            return f"{harf}{ILK_VERI}:{harf}{max(son, _SON_KURAL_SATIRI)}"
+
+        for sutun, secenekler in (listeler or {}).items():
+            if sutun not in idx:
+                continue
+            metinler = [str(self.c(x)) for x in secenekler]
+            if self.dil != "tr" and len(set(metinler)) < len(metinler):
+                raise ValueError(f"{ad} / {sutun}: farklı seçenekler aynı İngilizce karşılığa düşüyor: {metinler}")
+            metin = ",".join(metinler)
+            uzun = len(metin) > 255 or metin.count(",") >= len(metinler)
+            dv = DataValidation(type="list", formula1=self._liste_araligi(sutun, metinler) if uzun else f'"{metin}"',
+                                allow_blank=True, showDropDown=False)
+            dv.error = self.c("Lütfen listeden bir değer seçin.")
+            dv.errorTitle = self.c("Geçersiz değer")
+            ws.add_data_validation(dv)
+            dv.add(aralik(sutun))
+
+        for sutun in isi_haritasi:
+            if sutun in idx:
+                ws.conditional_formatting.add(
+                    aralik(sutun),
+                    ColorScaleRule(start_type="min", start_color="63BE7B",
+                                   mid_type="percentile", mid_value=50, mid_color="FFEB84",
+                                   end_type="max", end_color="F8696B"))
+
+        if durum_sutunu in idx:
+            for kelime, renk in DURUM_RENKLERI.items():
+                ws.conditional_formatting.add(aralik(durum_sutunu), CellIsRule(
+                    operator="equal", formula=[f'"{self.c(kelime)}"'],
+                    fill=PatternFill("solid", fgColor=renk, bgColor=renk)))
 
         if notlar:
             from openpyxl.comments import Comment
             for sutun, metin in notlar.items():
                 if sutun in idx:
-                    ws.cell(1, idx[sutun]).comment = Comment(metin, "Yönetim Sistemi")
+                    metin = self.c(metin)
+                    ws.cell(BASLIK_SATIRI, idx[sutun]).comment = Comment(
+                        metin, self.c("Yönetim Sistemi"), width=300,
+                        height=max(60, 20 * (len(metin) // 38 + 2)))   # uzun aciklama kesilmesin
 
-        if genislikler:
-            for i, g in enumerate(genislikler[:len(basliklar)], start=1):
+        for i, b in enumerate(basliklar, start=1):
+            g = genislikler[i - 1] if genislikler and i <= len(genislikler) else (
+                None if genislikler else max(12, min(40, len(b) + 6)))
+            if g:
                 ws.column_dimensions[get_column_letter(i)].width = g
-        else:
-            for i, b in enumerate(basliklar, start=1):
-                ws.column_dimensions[get_column_letter(i)].width = max(12, min(40, len(b) + 6))
+        self._baslik_yuksekligi(ws, n)
+        ws.auto_filter.ref = f"A{BASLIK_SATIRI}:{get_column_letter(n)}{son}"
+        return self
 
-        ws.freeze_panes = "A2"
-        ws.auto_filter.ref = f"A1:{get_column_letter(len(basliklar))}{max(son, 2)}"
-        ws.sheet_view.zoomScale = 100
+    def _baslik_yuksekligi(self, ws, n: int) -> None:
+        """Dar sutunda uc satira inen baslik kirpilmasin."""
+        en_cok = max((satir_sayisi(ws.cell(BASLIK_SATIRI, i).value, (ws.column_dimensions[get_column_letter(i)].width or 10) - 2)
+                      for i in range(1, n + 1)), default=1)
+        ws.row_dimensions[BASLIK_SATIRI].height = max(32, 14 * en_cok + 4)
+
+    def _liste_araligi(self, sutun: str, metinler: Sequence[str]) -> str:
+        """Hucreye sigmayan (255 karakter) veya virgul iceren secenekleri 'Listeler' sayfasina yazar."""
+        if self._listeler is None:
+            self._listeler = self.wb.create_sheet(self.c.sayfa("Listeler"))
+            self._listeler.sheet_state = "hidden"      # acilir liste calisir, sayfa basilmaz
+        ws = self._listeler
+        i = ws.max_column + 1 if ws["A1"].value else 1
+        harf = get_column_letter(i)
+        ws.cell(1, i, self.c(sutun)).font = Font(bold=True, size=10, color=self.palet["ana"])
+        for r, m in enumerate(metinler, start=2):
+            ws.cell(r, i, m).alignment = Alignment(wrap_text=True, vertical="top")
+        ws.column_dimensions[harf].width = 48
+        return f"'{ws.title}'!${harf}$2:${harf}${len(metinler) + 1}"
+
+    def sayfa_al(self, ad: str) -> tuple[Any, dict[str, int]]:
+        """Turkce sayfa adindan (calisma sayfasi, {baslik: sutun no})."""
+        return self._sayfalar[sayfa_adi(ad)], self.sutunlar[sayfa_adi(ad)]
+
+    def baski_alani(self, sayfa: str, son_sutun: str) -> None:
+        """Yalniz ilk sutundan son_sutun'a kadar basilir; sagdaki alanlar dosyada kalir."""
+        ws, idx = self.sayfa_al(sayfa)
+        ws.print_area = f"A1:{get_column_letter(idx[son_sutun])}{ws.max_row}"
+
+    def hucre(self, sayfa: str, sira: int, sutun: str, deger: Any) -> None:
+        """Veri satirina (0'dan baslar) cevrilmeden deger yazar."""
+        anahtar = sayfa_adi(sayfa)
+        self._sayfalar[anahtar].cell(ILK_VERI + sira, self.sutunlar[anahtar][sutun]).value = deger
+
+    def degerleri_yaz(self, sayfa: str, satirlar: Sequence[Sequence]) -> "YSKayit":
+        """Firma verisini (surec adi, rol, olcum) cevirmeden, bicimi hazir satirlara yazar."""
+        basliklar = list(self.sutunlar[sayfa_adi(sayfa)])
+        for i, satir in enumerate(satirlar):
+            for sutun, deger in zip(basliklar, satir):
+                self.hucre(sayfa, i, sutun, deger)
+        return self
+
+    def tarih_bicimi(self, sayfa: str, sutunlar: Sequence[str]) -> "YSKayit":
+        """Formulle hesaplanan tarih sutunlari seri sayi yerine GG.AA.YYYY gorunsun."""
+        ws, idx = self._sayfalar[sayfa_adi(sayfa)], self.sutunlar[sayfa_adi(sayfa)]
+        for s in sutunlar:
+            if s in idx:
+                for r in range(ILK_VERI, ws.max_row + 1):
+                    ws.cell(r, idx[s]).number_format = "DD.MM.YYYY"
         return self
 
     def ozet_sayfasi(self, ad: str, kaynak_sayfa: str, sutun: str,
                      basliklar: Sequence[str]) -> "YSKayit":
         """Basit sayim ozeti - denetimde 'bu kayittan ne cikiyor' sorusunun cevabi."""
-        ws = self.wb.create_sheet(sayfa_adi(ad))
-        kaynak_sayfa = sayfa_adi(kaynak_sayfa)
-        kws = self.wb[kaynak_sayfa]
-        idx = {c.value: c.column for c in kws[1] if c.value}
-        if sutun not in idx:
+        kaynak = sayfa_adi(kaynak_sayfa)
+        if sutun not in self.sutunlar[kaynak]:
             return self
-        harf = get_column_letter(idx[sutun])
-        ws.cell(1, 1, sutun).font = Font(bold=True, color="FFFFFF")
-        ws.cell(1, 1).fill = PatternFill("solid", fgColor=ANA)
-        ws.cell(1, 2, "Adet").font = Font(bold=True, color="FFFFFF")
-        ws.cell(1, 2).fill = PatternFill("solid", fgColor=ANA)
-        for i, b in enumerate(basliklar, start=2):
-            ws.cell(i, 1, b)
-            ws.cell(i, 2, f"=COUNTIF('{kaynak_sayfa}'!{harf}:{harf},A{i})")
+        harf = get_column_letter(self.sutunlar[kaynak][sutun])
+        ws = self._sayfa_ac(ad, [sutun, "Adet"])
+        kaynak_adi = self._sayfalar[kaynak].title
+        for i, b in enumerate(basliklar, start=ILK_VERI):
+            ws.cell(i, 1, self.c(b)).border = self._kenar
+            ws.cell(i, 2, f"=COUNTIF('{kaynak_adi}'!${harf}${ILK_VERI}:${harf}${_SON_KURAL_SATIRI},A{i})"
+                    ).border = self._kenar
         ws.column_dimensions["A"].width = 28
         ws.column_dimensions["B"].width = 10
         return self
 
     def kaydet(self, yol: str) -> str:
+        """Dosyayi yazar. Eksik ceviri varsa yazmaz. Yazma yarida kalirsa eski dosya bozulmaz."""
+        self._sayfa_kopruleri()
+        if self._listeler is not None:
+            self.wb.move_sheet(self._listeler, len(self.wb.sheetnames))
+        if self.c.eksik:
+            raise ValueError(f"{self.meta['kod']}: İngilizce karşılığı olmayan {len(self.c.eksik)} metin:\n"
+                             + "\n".join(self.c.eksik))
         os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
-        self.wb.save(yol)
+        gecici = f"{yol}.yaziliyor"
+        try:
+            self.wb.save(gecici)
+            os.replace(gecici, yol)
+        finally:
+            if os.path.exists(gecici):
+                os.remove(gecici)
         return yol
 
 
 if __name__ == "__main__":
-    k = YSKayit("ORNEK A.S.", "Bilgi Guvenligi Risk Envanteri", "BGYS-FR-03",
-                standart="TS EN ISO/IEC 27001:2022", sistem="BGYS", tarih="2026-08-11")
-    k.bilgi_sayfasi(aciklama="ISO/IEC 27001 Madde 6.1.2 ve 8.2 kapsaminda risk kaydi.",
-                    kullanim_notu="Yilda en az bir kez ve onemli degisiklik sonrasi guncellenir.")
-    k.sayfa("Risk Envanteri",
-            ["Risk No", "Varlik", "Tehdit", "Aciklik", "Olasilik", "Etki", "Risk Skoru",
-             "Risk Sahibi", "Isleme Secenegi", "Ilgili Kontroller", "Artik Risk", "Durum"],
-            [["R-001", "Musteri veritabani", "Yetkisiz erisim", "Zayif parola politikasi",
-              4, 5, "", "BT Muduru", "Azalt", "A.5.15, A.5.17, A.8.5", 6, "Devam"]],
-            genislikler=[9, 22, 24, 26, 10, 8, 11, 18, 16, 26, 11, 12],
-            listeler={"Olasilik": [1, 2, 3, 4, 5], "Etki": [1, 2, 3, 4, 5],
-                      "Isleme Secenegi": ["Azalt", "Kabul et", "Aktar", "Kacin"],
-                      "Durum": ["Acik", "Devam", "Kapali"]},
-            formuller={"Risk Skoru": '=IF(AND([Olasilik]{r}<>"",[Etki]{r}<>""),[Olasilik]{r}*[Etki]{r},"")'},
+    import tempfile
+    k = YSKayit("ÖRNEK A.Ş.", "Risk Envanteri", "YS-BG-FR-03", tarih="2026-08-11")
+    k.bilgi_sayfasi(aciklama="Madde 6.1.2 ve 8.2 kapsamında risk kaydı.")
+    k.sayfa("Risk Envanteri", ["Risk No", "Olasılık", "Etki", "Risk Skoru", "Durum"],
+            [["R-001", 4, 5, "", "Devam"]],
+            listeler={"Durum": ["Açık", "Devam", "Kapalı"]},
+            formuller={"Risk Skoru": '=IF([Etki]{r}="","",[Olasılık]{r}*[Etki]{r})'},
             isi_haritasi=["Risk Skoru"], durum_sutunu="Durum", bos_satir=30)
-    k.ozet_sayfasi("Ozet", "Risk Envanteri", "Durum", ["Acik", "Devam", "Kapali"])
-    import os, tempfile
+    k.ozet_sayfasi("Özet", "Risk Envanteri", "Durum", ["Açık", "Devam", "Kapalı"])
     print(k.kaydet(os.path.join(tempfile.gettempdir(), "ornek_risk.xlsx")))

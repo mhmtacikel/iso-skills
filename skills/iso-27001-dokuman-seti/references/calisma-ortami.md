@@ -63,7 +63,7 @@ Tek gerçek kaynak depo köküdür; yerel skill kopyaları elle düzenlenmez.
 ## 4. Betik Çalıştırma ve Taşınabilirlik Kuralları
 
 - **Python komutu:** Windows'ta `py` (PATH tanımlıysa `python`), Linux/macOS'ta `python3` veya `python`.
-- **Bağımlılık sınırı:** Çalışma zamanı bağımlılığı yalnızca `python-docx` ve `openpyxl` paketleridir; ek paket kurulmaz.
+- **Bağımlılık sınırı:** Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl` paketleridir. El Kitabı ve Kontroller Eki `python-pptx==1.0.2`, logodan renk çıkarma `Pillow` ister. `python-pptx` yoksa el kitabı üretilemez; diğer Word ve Excel dosyaları üretilir. Kurulum için kullanıcıdan onay al.
 - **Çıkış kodları:** Deterministik kapı ve doğrulama betikleri (`kapi.py`, `belge_dogrula.py`, `render.py`, `tutarlilik_tarama.py`, `hafiza.py`, `denetim_paketi.py`) şu kodlarla döner: `0` geçti, `2` bloker/kapı reddi, `1` kullanım hatası.
 - **Kodlama ve yollar:** Tüm metin/JSON/Markdown dosyaları UTF-8 yazılır; Türkçe karakterli (`İ, ş, ğ, ü, ö, ç`) dosya ve klasör yolları Windows ve Linux'ta desteklenir.
 - **Oturumlar arası devir:** Proje durumu konuşma geçmişinde değil `00_HAFIZA/proje_profili.json` ve kaynak dosyalarında yaşar; Claude Code ile başlanan proje aynı klasörden agy veya Copilot CLI ile kaldığı yerden sürdürülebilir.

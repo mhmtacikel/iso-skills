@@ -37,14 +37,14 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `HYYS-PL-00`, `YS-EK-01`, `HYYS-PL-01` ve `HYYS-PN-01` içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-HY-PL-00`, `YS-EK-01`, `YS-HY-PL-01` ve `YS-HY-PN-01` içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant veya kişi adı yok).
-- [ ] Çapraz referans verilen tüm `YS-` / `HYYS-` kodları sette mevcut; tarihler ve raporlama sıklıkları çelişmiyor.
+- [ ] Çapraz referans verilen tüm `YS-` / `YS-HY-` kodları sette mevcut; tarihler ve raporlama sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik ve Hizmet Zinciri
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Hizmet zinciri kapalı: `HYYS-LS-01` (katalog) → `HYYS-LS-04` (5 bileşenli anlaşma hedefi) → `HYYS-LS-08` (iç/dış anlaşma hizalaması) → ölçüm kaynağı → `HYYS-FR-06` (hizmet raporu).
+- [ ] Hizmet zinciri kapalı: `YS-HY-LS-01` (katalog) → `YS-HY-LS-04` (5 bileşenli anlaşma hedefi) → `YS-HY-LS-08` (iç/dış anlaşma hizalaması) → ölçüm kaynağı → `YS-HY-FR-06` (hizmet raporu).
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm hedefler ve eşikler sayısal.
 
 ### D — Biçim ve Görsel Kabuk
@@ -69,9 +69,9 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### G — 20000-1'e Özgü Kontroller
 
-- [ ] Olay/Talep (`HYYS-PR-01`) ve Problem (`HYYS-PR-03`) ayrı süreçler ve ayrı kayıt tipleri olarak korunmuş.
+- [ ] Olay/Talep (`YS-HY-PR-01`) ve Problem (`YS-HY-PR-03`) ayrı süreçler ve ayrı kayıt tipleri olarak korunmuş.
 - [ ] Değişiklik (`8.5.1`, acil değişiklik dahil) ile Sürüm/Dağıtım (`8.5.3`) ayrımı net; Yeni/değişen hizmet geçişi (`8.5.2`) mevcut.
-- [ ] Konfigürasyon Yönetim Veri Tabanı (`HYYS-LS-03`, `8.2.6`) "son doğrulama tarihi" ve "doğrulayan" sütunlarını içeriyor.
+- [ ] Konfigürasyon Yönetim Veri Tabanı (`YS-HY-LS-03`, `8.2.6`) "son doğrulama tarihi" ve "doğrulayan" sütunlarını içeriyor.
 - [ ] Müşteri hizmet düzeyi hedefleri ile tedarikçi/iç birim hedefleri arasında süre çelişkisi yok (`SLA-OLA-UC-Hizalama.xlsx`); `8.2.3` dış proses yönetişimi yazılı.
 
 ---
@@ -109,8 +109,8 @@ Bağımsız denetim yöntemi için `references/denetci-rehberi.md`, alt ajansız
 ## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, Hizmet Yönetim Planı, politika ve katalog onayı | HYYS-PL-00, HYYS-PN-01, HYYS-PL-01, HYYS-LS-01 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | İmzalı anlaşmalar, hizmet raporları, olay/problem/değişiklik kayıtları, CMDB doğrulaması, iç tetkik, YGG | HYYS-LS-04, HYYS-LS-03, HYYS-FR-06, YS-FR-02, YS-FR-03 | Hizmet Yönetimi Yöneticisi | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, Hizmet Yönetim Planı, politika ve katalog onayı | YS-HY-PL-00, YS-HY-PN-01, YS-HY-PL-01, YS-HY-LS-01 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | İmzalı anlaşmalar, hizmet raporları, olay/problem/değişiklik kayıtları, CMDB doğrulaması, iç tetkik, YGG | YS-HY-LS-04, YS-HY-LS-03, YS-HY-FR-06, YS-FR-02, YS-FR-03 | Hizmet Yönetimi Yöneticisi | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

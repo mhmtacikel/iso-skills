@@ -26,7 +26,7 @@ Olay müdahale sürecinde görev alan roller ve sorumlulukları aşağıdaki tab
 
 Herhangi bir güvenlik zafiyeti, olağandışı sistem davranışı veya veri ihlali şüphesi fark eden çalışan, olayı 15 dakika içinde kurumsal destek portalı veya acil güvenlik hattı üzerinden Destek Masası Sorumlusu'na bildirir.
 
-1. Destek Masası Sorumlusu, bildirimi BGYS-FR-12 Bilgi Güvenliği Olay Bildirim ve Takip Formu kaydına işler ve vaka numarası üretir.
+1. Destek Masası Sorumlusu, bildirimi YS-BG-FR-12 Bilgi Güvenliği Olay Bildirim ve Takip Formu kaydına işler ve vaka numarası üretir.
 2. Bilgi Güvenliği Sorumlusu, ilk değerlendirmeyi yaparak olayı aşağıdaki öncelik matrisine göre sınıflandırır.
 3. Kritik (Ö1) ve Yüksek (Ö2) sınıfındaki olaylarda Teknoloji Direktörü en geç 30 dakika içinde bilgilendirilir.
 
@@ -50,7 +50,7 @@ Kişisel veri ihlali tespit edildiğinde Hukuk Danışmanı 48 saat içinde bild
 
 ### Olay Sonrası Değerlendirme ve Ölçütler
 
-Kritik (Ö1) ve Yüksek (Ö2) olayların kapanmasını izleyen 5 iş günü içinde Bilgi Güvenliği Sorumlusu liderliğinde değerlendirme toplantısı yapılır ve BGYS-FR-13 Olay Sonrası Kök Neden ve Ders Çıkarma Raporu hazırlanır. Çıkarılan düzeltici faaliyetler risk değerlendirme kaydına işlenir.
+Kritik (Ö1) ve Yüksek (Ö2) olayların kapanmasını izleyen 5 iş günü içinde Bilgi Güvenliği Sorumlusu liderliğinde değerlendirme toplantısı yapılır ve YS-BG-FR-13 Olay Sonrası Kök Neden ve Ders Çıkarma Raporu hazırlanır. Çıkarılan düzeltici faaliyetler risk değerlendirme kaydına işlenir.
 
 {{tablo:olcutler}}
 
@@ -62,9 +62,9 @@ Bu prosedürün uygulanması sırasında üretilen kayıtlar aşağıdaki tablod
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
-- BGYS-PR-01 — Doküman Kontrol Prosedürü
-- BGYS-PR-05 — Risk Değerlendirme ve İşleme Prosedürü
-- BGYS-PN-02 — İş Sürekliliği ve Olağanüstü Durum Planı
-- BGYS-FR-12 — Bilgi Güvenliği Olay Bildirim ve Takip Formu
-- BGYS-FR-13 — Olay Sonrası Kök Neden ve Ders Çıkarma Raporu
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PR-01 — Doküman Kontrol Prosedürü
+- YS-BG-PR-05 — Risk Değerlendirme ve İşleme Prosedürü
+- YS-BG-PN-02 — İş Sürekliliği ve Olağanüstü Durum Planı
+- YS-BG-FR-12 — Bilgi Güvenliği Olay Bildirim ve Takip Formu
+- YS-BG-FR-13 — Olay Sonrası Kök Neden ve Ders Çıkarma Raporu

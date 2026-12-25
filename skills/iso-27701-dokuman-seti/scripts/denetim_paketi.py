@@ -30,6 +30,8 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza  # noqa: E402
+import madde_matrisi  # noqa: E402
+import surec  # noqa: E402
 import tutarlilik_tarama  # noqa: E402
 
 DENETIM_KLASORU = "_denetim"
@@ -45,16 +47,17 @@ _SONUC_ORNEGI = {
     "denetci": "alt-ajan",
     "tarih": "2026-12-05",
     "sert_ret": [],
+    "bulgular": [],
     "asama1": [
         {
             "madde": "ISO/IEC 27001:2022 madde 5.2 — Politika",
             "sonuc": "E",
-            "not": "BGYS-PL-01 karşılıyor",
+            "not": "YS-BG-PL-01 karşılıyor",
         },
         {
             "madde": "ISO/IEC 27001:2022 madde 6.1.3 — Uygulanabilirlik Bildirgesi",
             "sonuc": "E",
-            "not": "BGYS-LS-02 sette mevcut",
+            "not": "YS-BG-LS-02 sette mevcut",
         },
     ],
     "asama2": [
@@ -157,6 +160,22 @@ def _profil_ozeti(profil: dict[str, Any]) -> list[str]:
     return satirlar
 
 
+def _madde_ozeti(profil: dict[str, Any], proje_koku: str) -> list[str]:
+    """Standart basina madde durumu sayilari ve karsiliksiz maddeler."""
+    s = ["", "**Madde karşılama özeti (`YS-LS-03` ile aynı kaynak):**", ""]
+    if not profil.get("surecler"):
+        return [*s, "Süreç kaydı yok; madde karşılaması otomatik denetlenmedi."]
+    try:
+        matris = madde_matrisi.matris_kur(profil, surec.surecleri_yukle(proje_koku, profil))
+    except ValueError as exc:
+        return [*s, "Matris kurulamadı:", *(f"- {x}" for x in str(exc).splitlines())]
+    s += ["| Standart | " + " | ".join(madde_matrisi.DURUMLAR) + " |", "|---" * (len(madde_matrisi.DURUMLAR) + 1) + "|"]
+    for std in dict.fromkeys(x["standart"] for x in matris):
+        durumlar = [x["durum"] for x in matris if x["standart"] == std]
+        s.append(f"| {std} | " + " | ".join(str(durumlar.count(d)) for d in madde_matrisi.DURUMLAR) + " |")
+    return [*s, "", *(f"- {x}" for x in madde_matrisi.karsiliksizlar(matris))]
+
+
 def _tarama_ozeti(sonuc: dict[str, Any]) -> list[str]:
     bloker = sonuc.get("bloker", {})
     uyari = sonuc.get("uyari", {})
@@ -212,6 +231,7 @@ def istek_metni(
     profil: dict[str, Any],
     sonuc: dict[str, Any],
     dosyalar: list[str],
+    proje_koku: str = ".",
 ) -> str:
     ad = os.path.basename(os.path.abspath(set_klasoru))
     s: list[str] = [
@@ -257,13 +277,14 @@ def istek_metni(
         "7. **Çözümlenmemiş şablon yer tutucusu:** Üretilen dosyada kalan `{{...}}`, `<...>` veya açıklamasız çıplak `[DOLDURULACAK]` etiketleri sert rettir. Buna karşılık `OKUBENI.md` içinde izlenen açıklamalı `[DOLDURULACAK] <ne istendiği>` ve `[DOLDURULACAK: <ne istendiği>]` müşteri boşlukları sert ret değildir.",
         "",
         "**Karar kuralı:** Aşama 1'de tek bir `H` varsa veya `sert_ret` boş değilse karar "
-        "`GECTI` olamaz. Aşama 2'de herhangi bir boyutta giderilmesi gereken `H` bulgusu "
-        "varsa karar `KALDI` verilir.",
+        "`GECTI` olamaz. Aşama 2'deki her `H` için bulgular önemiyle `bulgular` listesine yazılır; "
+        "`yuksek` bulgu varsa karar `KALDI` olur, `orta` ve `dusuk` bulgular danışman kararına bırakılır.",
         "",
         "## 2. Profil özeti",
         "",
     ]
     s.extend(_profil_ozeti(profil))
+    s.extend(_madde_ozeti(profil, proje_koku))
     s.extend([
         "",
         f"## 3. Set dosya listesi ({len(dosyalar)} dosya)",
@@ -290,6 +311,7 @@ def istek_metni(
         "- `asama1`: liste (`GECTI` için en az 1 öğe); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}`",
         "- `asama2`: liste (`GECTI` için en az 1 öğe; altı ikili boyut); her öğe `{\"madde\", \"sonuc\": \"E\"|\"H\", \"not\"}` (Likert/puan alanı kullanılmaz)",
         "- `sert_ret`: metin listesi (yoksa `[]`)",
+        "- `bulgular`: liste (yoksa `[]`); her öğe `{\"no\", \"onem\": \"yuksek\"|\"orta\"|\"dusuk\", \"konu\"}`",
         "- `tarih`: zorunlu denetim tarihi (`YYYY-AA-GG`)",
         "",
         "Örnek:",
@@ -329,7 +351,7 @@ def hazirla(set_klasoru: str | os.PathLike[str], profil_yolu: str | os.PathLike[
     sonuc = tutarlilik_tarama.tara(klasor, sozluk)
     dosyalar = _dosya_listesi(klasor)
 
-    metin = istek_metni(klasor, profil, sonuc, dosyalar)
+    metin = istek_metni(klasor, profil, sonuc, dosyalar, hafiza.proje_koku(profil_yolu))
 
     hedef_klasor = os.path.join(klasor, DENETIM_KLASORU)
     os.makedirs(hedef_klasor, exist_ok=True)

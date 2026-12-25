@@ -69,10 +69,11 @@ süre yerine "bildirim süresi: hukuk biriminden teyit alınacak" yazılır.
 
 ### 1c. Olay kaydına eklenecek alanlar
 
-YZYS-FR-12 olay kaydında bu alanlar bulunmalı (betik sürümü bunları üretmiyorsa ekle):
+YS-YZ-FR-12 olay kaydında bu alanlar bulunmalı (betik sürümü bunları üretmiyorsa ekle):
 
 - Tespit zamanı (tarih + saat:dakika) — bildirim süreleri buradan başlar
-- İlgili YZ sistemi (Sistem No — envanterle eşleşir)
+- İlgili YZ sistemi (YZ No — envanterle eşleşir)
+- Etkilediği Risk No (`YS-YZ-FR-03`); olay kapanırken bu risk yeniden puanlanır
 - Kişisel veri etkilendi mi (Evet/Hayır/Belirsiz) → KVKK kolu tetikleyicisi
 - AB YZ Yasası risk seviyesi (envanterden; boşsa "sınıflandırılmamış" — bu
   kendi başına bir bulgudur)
@@ -114,7 +115,7 @@ YS-FR-01 matrisinde bu sütunlar bulunmalı (betik sürümü bunları üretmiyor
 - **Kişi grubu** — YZ sistemi kullanıcısı / sistem sahibi / geliştirici /
   insan gözetimi yapan / üst yönetim / kendi adına çalışan dış kişi
   (yüklenici, danışman)
-- **İlgili YZ sistemleri** (Sistem No)
+- **İlgili YZ sistemleri** (YZ No)
 - **Rol bazlı okuryazarlık hedefi** — ör. gözetim yapan için "çıktıyı
   sorgulama, otomasyon yanlılığını tanıma, müdahale eşiğini bilme"
 - **Bağlam faktörleri** — kişinin teknik bilgisi, deneyimi, eğitimi ve

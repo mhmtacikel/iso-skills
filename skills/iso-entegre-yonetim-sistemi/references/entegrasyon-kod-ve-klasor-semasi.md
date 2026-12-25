@@ -22,7 +22,7 @@ için `references/olcek-ve-bayraklar.md` dosyasını esas al.
 | Önek | Ne zaman kullanılır |
 |---|---|
 | `YS-` | Katman 1 dokümanları (bkz. `annex-sl-cekirdek-haritasi.md`) — tek veya çoklu standartta ortak Annex SL Madde 4–10 dokümanları |
-| `KYS-` / `BGYS-` / `İSYS-` / `HYYS-` / `KVYS-` / `YZYS-` / `İSGYS-` / `ÇYS-` / `MMYS-` | Katman 3 dokümanları ve standarda özgü politikalar — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
+| `YS-KY-` / `YS-BG-` / `YS-İS-` / `YS-HY-` / `YS-KV-` / `YS-YZ-` / `YS-İG-` / `YS-ÇY-` / `YS-MM-` | Katman 3 dokümanları ve standarda özgü politikalar — yalnızca o standarda özgü, kendi Ek A/teknik alanından doğan doküman |
 | Standarda özgü önek + `YS-` çapraz referansı | Katman 2 dokümanları — çerçeve `YS-PR-01` ile, standarda özgü kayıt seti kendi önekiyle, ikisi birbirine "İlgili dokümanlar" bölümünden bağlanır |
 
 Kullanıcının kendi kurumsal kodlama kuralı varsa (görüşmede sorulur, bkz.
@@ -41,7 +41,7 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 │   └── YS-EK-01 El Kitabı
 ├── 01_Politikalar/
 │   ├── YS-PL-01 Ana Politika (taahhüt, ilkeler — tüm standartlara atıfla)
-│   └── [standarda özgü politikalar kendi önekiyle, örn. BGYS-PL-02 Erişim Kontrol Politikası]
+│   └── [standarda özgü politikalar kendi önekiyle, örn. YS-BG-PL-02 Erişim Kontrol Politikası]
 ├── 02_Prosedurler/
 │   ├── YS-PR-01 Genel Risk ve Fırsat Yönetimi Çerçevesi
 │   ├── YS-PR-02 Değişiklik Yönetimi (YS düzeyinde)
@@ -62,15 +62,17 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 │   ├── YS-FR-03 YGG Tutanağı Formu
 │   ├── YS-FR-04 DÖF Takip Formu
 │   ├── YS-FR-05 Doküman Ana Listesi (tüm setin tek listesi, "ilgili standart" sütunuyla filtrelenir)
-│   ├── YS-FR-06 Hedef ve Performans Göstergeleri (standarda özgü göstergeler ayrı satır)
+│   ├── YS-FR-06 Hedef ve KPI Takibi (bütün standartların hedefleri)
 │   └── [standarda özgü form/liste kendi önekiyle — SoA, BIA, DPIA, hizmet kataloğu, YZ sistem envanteri…]
 ├── 05_Planlar/
 │   ├── YS-PN-01 Farkındalık ve Eğitim Planı (Mikro'da YS-FR-01 ile birleşir)
 │   ├── YS-PN-02 İletişim Planı (Mikro'da YS-EK-01 ile birleşir)
 │   ├── YS-PN-03 Yıllık İç Tetkik Programı (tek program, "hangi standart(lar)" sütunu)
 │   └── [standarda özgü planlar — süreklilik/tatbikat planı, risk işleme planı…]
+├── 06_Surec_Kartlari/
+│   └── YS-SK-NN Süreç Kartı (süreç başına bir kart)
 ├── 07_Denetim_Hazirlik/
-│   ├── Birleşik Kanıt Matrisi (yol gösterici, kodsuz) (gereklilik → standart(lar) → doküman → kanıt → sorumlu)
+│   ├── YS-LS-03 Madde Karşılama Matrisi (madde → standart → süreç → doküman → kanıt → durum)
 │   └── Öz Değerlendirme (yol gösterici, kodsuz) (ortak geçiş + her standardın kendine özgü geçişi)
 └── OKUBENI.md
 ```

@@ -16,7 +16,7 @@ import hafiza
 import tutarlilik_tarama as tt
 import ys_xlsx
 from conftest import KOK
-from ys_xlsx import YSKayit
+from ys_xlsx import BASLIK_SATIRI, ILK_VERI, YSKayit
 
 SKILLS_DIR = KOK / "skills"
 
@@ -119,7 +119,7 @@ def test_ys_kayit_bilgi_sayfasi_kimlik_seridi(tmp_path: Path):
     k = YSKayit(
         kurulus="KuzeyBulut A.Ş.",
         ad="Bilgi Güvenliği Risk Envanteri",
-        kod="BGYS-FR-03",
+        kod="YS-BG-FR-03",
         standart="ISO/IEC 27001:2022",
         sistem="BGYS",
         tarih="2026-12-05",
@@ -139,7 +139,7 @@ def test_ys_kayit_bilgi_sayfasi_kimlik_seridi(tmp_path: Path):
 
     # Varsayilan/bos degerlerde de satirlar gorunmeli
     yol_bos = tmp_path / "bos.xlsx"
-    k2 = YSKayit(kurulus="KuzeyBulut A.Ş.", ad="Boş Kayıt", kod="BGYS-FR-99")
+    k2 = YSKayit(kurulus="KuzeyBulut A.Ş.", ad="Boş Kayıt", kod="YS-BG-FR-99")
     k2.bilgi_sayfasi().kaydet(str(yol_bos))
 
     _, alanlar_bos = _bilgi_alanlari(yol_bos)
@@ -225,7 +225,7 @@ def test_mikro_profilde_27001_sade_otomatik(tmp_path: Path):
     assert r_kobi.returncode == 0, r_kobi.stderr
 
     def _soa_metni(klasor: Path) -> str:
-        wb = load_workbook(str(klasor / "BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx"), data_only=True)
+        wb = load_workbook(str(klasor / "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx"), data_only=True)
         try:
             ws = wb["SoA"]
             return "\n".join(
@@ -234,9 +234,10 @@ def test_mikro_profilde_27001_sade_otomatik(tmp_path: Path):
         finally:
             wb.close()
 
-    # SADE_ESLEME: BGYS-PL-05 -> BGYS-PL-02 (mikro'da otomatik uygulanir, kobi'de uygulanmaz)
-    assert "BGYS-PL-05" not in _soa_metni(out_mikro)
-    assert "BGYS-PL-05" in _soa_metni(out_kobi)
+    # SADE_ESLEME: YS-BG-PL-05 -> YS-BG-PL-02 (mikro'da otomatik uygulanir, kobi'de uygulanmaz)
+    assert "YS-BG-PL-05" not in _soa_metni(out_mikro)
+    assert "İşletim Talimatları" not in _soa_metni(out_mikro)      # kod El Kitabi'na donunce eski ad yaninda kalmaz
+    assert "YS-BG-PL-05" in _soa_metni(out_kobi)
 
 
 def test_mikro_profilde_45001_sade_otomatik(tmp_path: Path):
@@ -258,7 +259,7 @@ def test_mikro_profilde_45001_sade_otomatik(tmp_path: Path):
     # SADE_DISI (degisiklik LS-09, katilim LS-11, kimyasal LS-13, ekipman LS-14) mikro'da atlanir
     assert len(kobi_dosyalar) == 18
     assert len(mikro_dosyalar) == 14
-    for sade_disi_kod in ("İSGYS-LS-09", "İSGYS-LS-11", "İSGYS-LS-13", "İSGYS-LS-14"):
+    for sade_disi_kod in ("YS-İG-LS-09", "YS-İG-LS-11", "YS-İG-LS-13", "YS-İG-LS-14"):
         assert any(ad.startswith(sade_disi_kod) for ad in kobi_dosyalar)
         assert not any(ad.startswith(sade_disi_kod) for ad in mikro_dosyalar)
 
@@ -282,7 +283,6 @@ def test_bozuk_profil_hata_cikis_1(tmp_path: Path):
     assert r.returncode == 1
     assert "HATA:" in r.stderr
     assert "Traceback" not in r.stderr
-
 
 
 # ------------------------------------------ Fix-1: kimlik cozumleme (hafiza)
@@ -323,12 +323,12 @@ def test_bozuk_profil_alti_uretecte_hata_cikis_1(skill: str, dosya: str, hangi: 
 def test_ys_kayit_kapsam_satiri_yalniz_doluysa_yazilir(tmp_path: Path):
     kapsam = "Bulut yazılım geliştirme\nve işletim  hizmetleri."
     dolu = tmp_path / "dolu.xlsx"
-    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="BGYS-LS-02", kapsam=kapsam).bilgi_sayfasi().kaydet(str(dolu))
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-BG-LS-02", kapsam=kapsam).bilgi_sayfasi().kaydet(str(dolu))
     _, alanlar = _bilgi_alanlari(dolu)
     assert alanlar["Kapsam"] == kapsam  # birebir
 
     bos = tmp_path / "bos.xlsx"
-    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="BGYS-LS-02").bilgi_sayfasi().kaydet(str(bos))
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-BG-LS-02").bilgi_sayfasi().kaydet(str(bos))
     _, alanlar_bos = _bilgi_alanlari(bos)
     assert "Kapsam" not in alanlar_bos
 
@@ -385,7 +385,7 @@ def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
 
 # ------------------------- W1: motor surumu, 22301 İSYS-, 6 uretec x tarama
 def test_ys_xlsx_motor_surum_v3():
-    assert ys_xlsx.MOTOR_SURUM == "3.2.0"
+    assert ys_xlsx.MOTOR_SURUM == "4.0.0"
 
 
 def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):
@@ -397,7 +397,27 @@ def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):
     xlsxler = sorted(cikti.glob("*.xlsx"))
     assert len(xlsxler) == 11
     assert not any(p.name.startswith("ISYS-") for p in xlsxler)
-    assert sum(1 for p in xlsxler if p.name.startswith("İSYS-")) == 8
+    assert sum(1 for p in xlsxler if p.name.startswith("YS-İS-")) == 7
+    assert any(p.name.startswith("YS-FR-06 ") for p in xlsxler)
+
+
+# Excel satır içi listede virgül ayırıcıdır; virgüllü seçenek birden çok seçeneğe bölünür.
+_LISTE_DENETCISI = """
+import runpy, sys
+sys.path.insert(0, sys.argv[1])
+import ys_xlsx
+asil = ys_xlsx.YSKayit.sayfa
+def sayfa(self, ad, *a, **k):
+    for sutun, secenekler in (k.get("listeler") or (a[3] if len(a) > 3 else None) or {}).items():
+        for s in secenekler:
+            if "," in str(s):
+                print(f"VIRGULLU|{ad}|{sutun}|{s}")
+    return asil(self, ad, *a, **k)
+ys_xlsx.YSKayit.sayfa = sayfa
+betik = sys.argv[2]
+sys.argv = sys.argv[2:]
+runpy.run_path(betik, run_name="__main__")
+"""
 
 
 TUM_URETEC_TARAMA = [
@@ -436,13 +456,14 @@ def test_alti_uretec_tam_cikti_taramada_sifir_bloker(
     )
     cikti = tmp_path / f"set_{skill}"
 
-    r = _calistir(
-        _betik_yolu(skill, dosya),
-        "--profil", str(profil_yol),
-        "--cikti", str(cikti),
-        "--tarih", "2026-12-05",
+    betik = _betik_yolu(skill, dosya)
+    r = subprocess.run(
+        [sys.executable, "-X", "utf8", "-c", _LISTE_DENETCISI, str(betik.parent), str(betik),
+         "--profil", str(profil_yol), "--cikti", str(cikti), "--tarih", "2026-12-05"],
+        capture_output=True, text=True, encoding="utf-8",
     )
     assert r.returncode == 0, f"{dosya} hata verdi:\nSTDOUT:\n{r.stdout}\nSTDERR:\n{r.stderr}"
+    assert [x for x in r.stdout.splitlines() if x.startswith("VIRGULLU|")] == []
 
     xlsxler = sorted(cikti.glob("*.xlsx"))
     assert len(xlsxler) >= 8
@@ -498,8 +519,8 @@ def _formul_hucreleri(xlsx_yol: Path, sayfa: str, baslik: str) -> list[str]:
     wb = load_workbook(str(xlsx_yol))
     try:
         ws = wb[sayfa]
-        idx = {c.value: c.column for c in ws[1]}
-        return [str(ws.cell(r, idx[baslik]).value or "") for r in range(2, 6)]
+        idx = {c.value: c.column for c in ws[BASLIK_SATIRI]}
+        return [str(ws.cell(r, idx[baslik]).value or "") for r in range(ILK_VERI, ILK_VERI + 4)]
     finally:
         wb.close()
 
@@ -511,11 +532,11 @@ def test_kayitlar_14001_puanlama_ve_filtre_yontemi(tmp_path: Path):
         r = _calistir(betik, "--kurulus", "ÖRNEK Metal A.Ş.", "--cikti", str(cikti),
                       "--yontem", yontem, "--hangi", "boyut")
         assert r.returncode == 0, r.stderr
-        xlsx = next(cikti.glob("ÇYS-LS-01 *.xlsx"))
+        xlsx = next(cikti.glob("YS-ÇY-LS-01 *.xlsx"))
         wb = load_workbook(str(xlsx))
         try:
             ws = wb["Çevre Boyutları"]
-            basliklar = [c.value for c in ws[1]]
+            basliklar = [c.value for c in ws[BASLIK_SATIRI]]
         finally:
             wb.close()
         hucreler = _formul_hucreleri(xlsx, "Çevre Boyutları", "Önemli mi?")
@@ -545,8 +566,8 @@ def test_kayitlar_14001_mikro_sade_disi(tmp_path: Path):
                   "--hangi", "boyut,degisiklik,tedarikci")
     assert r.returncode == 0, r.stderr
     adlar = {p.name for p in cikti.glob("*.xlsx")}
-    assert any(a.startswith("ÇYS-LS-01 ") for a in adlar)
-    assert not any(a.startswith(("ÇYS-LS-10 ", "ÇYS-LS-12 ")) for a in adlar)
+    assert any(a.startswith("YS-ÇY-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("YS-ÇY-LS-10 ", "YS-ÇY-LS-12 ")) for a in adlar)
 
 
 def test_kayitlar_10002_kod_modulu_yalniz_secilince(tmp_path: Path):
@@ -556,7 +577,7 @@ def test_kayitlar_10002_kod_modulu_yalniz_secilince(tmp_path: Path):
     varsayilan = tmp_path / "varsayilan"
     r = _calistir(betik, "--profil", str(profil), "--cikti", str(varsayilan))
     assert r.returncode == 0, r.stderr
-    assert not any(p.name.startswith("MMYS-LS-08 ") for p in varsayilan.glob("*.xlsx"))
+    assert not any(p.name.startswith("YS-MM-LS-08 ") for p in varsayilan.glob("*.xlsx"))
 
     p = hafiza.profil_oku(str(profil))
     p["standartlar"].append({"kod": "iso-10001", "surum": "2018", "durum": "planlandi"})
@@ -564,7 +585,7 @@ def test_kayitlar_10002_kod_modulu_yalniz_secilince(tmp_path: Path):
     modul = tmp_path / "modul"
     r = _calistir(betik, "--profil", str(profil), "--cikti", str(modul))
     assert r.returncode == 0, r.stderr
-    kod_dosyasi = next(modul.glob("MMYS-LS-08 *.xlsx"))
+    kod_dosyasi = next(modul.glob("YS-MM-LS-08 *.xlsx"))
     assert "10001:2018" in _bilgi_standart(kod_dosyasi)
 
 
@@ -575,8 +596,8 @@ def test_kayitlar_10002_mikro_sade_disi(tmp_path: Path):
     r = _calistir(betik, "--profil", str(mikro), "--cikti", str(cikti), "--hangi", "sikayet,kanal,yetki")
     assert r.returncode == 0, r.stderr
     adlar = {p.name for p in cikti.glob("*.xlsx")}
-    assert any(a.startswith("MMYS-LS-01 ") for a in adlar)
-    assert not any(a.startswith(("MMYS-LS-02 ", "MMYS-LS-03 ")) for a in adlar)
+    assert any(a.startswith("YS-MM-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("YS-MM-LS-02 ", "YS-MM-LS-03 ")) for a in adlar)
 
 
 def test_kayitlar_10002_sikayet_listesi_kisisel_veri_sutunu_yok_ve_formullu(tmp_path: Path):
@@ -584,14 +605,14 @@ def test_kayitlar_10002_sikayet_listesi_kisisel_veri_sutunu_yok_ve_formullu(tmp_
     cikti = tmp_path / "out"
     r = _calistir(betik, "--kurulus", "ÖRNEK Perakende A.Ş.", "--cikti", str(cikti), "--hangi", "sikayet")
     assert r.returncode == 0, r.stderr
-    xlsx = next(cikti.glob("MMYS-LS-01 *.xlsx"))
+    xlsx = next(cikti.glob("YS-MM-LS-01 *.xlsx"))
     wb = load_workbook(str(xlsx))
     try:
         assert {"Şikâyetler", "Öncelik Kuralları"} <= set(wb.sheetnames)
-        basliklar = " ".join(str(c.value) for c in wb["Şikâyetler"][1]).lower()
+        basliklar = " ".join(str(c.value) for c in wb["Şikâyetler"][BASLIK_SATIRI]).lower()
         for yasak in ("ad soyad", "ad-soyad", "tckn", "telefon", "e-posta", "adres"):
             assert yasak not in basliklar
-        kurallar = [[c.value for c in satir] for satir in wb["Öncelik Kuralları"].iter_rows(min_row=2, max_row=5)]
+        kurallar = [[c.value for c in satir] for satir in wb["Öncelik Kuralları"].iter_rows(min_row=ILK_VERI, max_row=ILK_VERI + 3)]
         assert [s[0] for s in kurallar] == ["Acil", "Yüksek", "Orta", "Düşük"]
     finally:
         wb.close()
@@ -605,7 +626,7 @@ def _sayfa_ilk_sutun(xlsx_yol: Path, sayfa: str) -> list[str]:
     wb = load_workbook(str(xlsx_yol))
     try:
         ws = wb[sayfa]
-        return [str(r[0].value or "") for r in ws.iter_rows(min_row=2) if r[0].value]
+        return [str(r[0].value or "") for r in ws.iter_rows(min_row=ILK_VERI) if r[0].value]
     finally:
         wb.close()
 
@@ -629,7 +650,7 @@ def test_kayitlar_9001_risk_ve_firsat_ayri_sayfalar(tmp_path: Path):
     cikti = tmp_path / "out"
     r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti), "--hangi", "riskfirsat")
     assert r.returncode == 0, r.stderr
-    xlsx = next(cikti.glob("KYS-LS-02 *.xlsx"))
+    xlsx = next(cikti.glob("YS-KY-LS-02 *.xlsx"))
     wb = load_workbook(str(xlsx))
     try:
         assert {"Riskler", "Fırsatlar", "Yöntem"} <= set(wb.sheetnames)
@@ -645,7 +666,7 @@ def test_kayitlar_9001_tetkik_programi_surume_gore(tmp_path: Path):
         r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti),
                       "--surum", surum, "--hangi", "tetkik")
         assert r.returncode == 0, r.stderr
-        satirlar[surum] = _sayfa_ilk_sutun(next(cikti.glob("KYS-PN-05 *.xlsx")), "Program")
+        satirlar[surum] = _sayfa_ilk_sutun(next(cikti.glob("YS-KY-PN-05 *.xlsx")), "Program")
     assert "10.3 Sürekli iyileştirme" in satirlar["2015"]
     assert "6.1.3 Fırsatlar" in satirlar["2026"]
     assert "10.1 Sürekli iyileştirme" in satirlar["2026"]
@@ -658,8 +679,8 @@ def test_kayitlar_9001_mikro_sade_disi(tmp_path: Path):
     r = _calistir(betik, "--profil", str(mikro), "--cikti", str(cikti), "--hangi", "surec,altyapi,bilgi")
     assert r.returncode == 0, r.stderr
     adlar = {p.name for p in cikti.glob("*.xlsx")}
-    assert any(a.startswith("KYS-LS-01 ") for a in adlar)
-    assert not any(a.startswith(("KYS-LS-08 ", "KYS-LS-09 ")) for a in adlar)
+    assert any(a.startswith("YS-KY-LS-01 ") for a in adlar)
+    assert not any(a.startswith(("YS-KY-LS-08 ", "YS-KY-LS-09 ")) for a in adlar)
 
 
 def test_kayitlar_9001_tedarikci_agirliklari_ve_formuller(tmp_path: Path):
@@ -667,49 +688,19 @@ def test_kayitlar_9001_tedarikci_agirliklari_ve_formuller(tmp_path: Path):
     cikti = tmp_path / "out"
     r = _calistir(betik, "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(cikti), "--hangi", "tedarikci,kalibrasyon")
     assert r.returncode == 0, r.stderr
-    tedarikci = next(cikti.glob("KYS-LS-06 *.xlsx"))
+    tedarikci = next(cikti.glob("YS-KY-LS-06 *.xlsx"))
     wb = load_workbook(str(tedarikci))
     try:
         ws = wb["Kriterler"]
-        agirliklar = [ws.cell(r, 2).value for r in range(2, 9)]
+        agirliklar = [ws.cell(r, 2).value for r in range(ILK_VERI, ILK_VERI + 7)]
         assert sum(int(a) for a in agirliklar) == 100
     finally:
         wb.close()
-    kalibrasyon = next(cikti.glob("KYS-LS-07 *.xlsx"))
+    kalibrasyon = next(cikti.glob("YS-KY-LS-07 *.xlsx"))
     assert all("EDATE(" in h for h in _formul_hucreleri(kalibrasyon, "Ölçüm Kaynakları", "Sonraki Kalibrasyon"))
 
 
-# ------------------------------------------ açılır listeler ve mevzuat adları
-_LISTE_DENETCISI = """
-import runpy, sys
-sys.path.insert(0, sys.argv[1])
-import ys_xlsx
-asil = ys_xlsx.YSKayit.sayfa
-def sayfa(self, ad, *a, **k):
-    for sutun, secenekler in (k.get("listeler") or (a[3] if len(a) > 3 else None) or {}).items():
-        for s in secenekler:
-            if "," in str(s):
-                print(f"VIRGULLU|{ad}|{sutun}|{s}")
-    return asil(self, ad, *a, **k)
-ys_xlsx.YSKayit.sayfa = sayfa
-betik = sys.argv[2]
-sys.argv = sys.argv[2:]
-runpy.run_path(betik, run_name="__main__")
-"""
-
-
-@pytest.mark.parametrize(("skill", "dosya", "_hangi"), URETECLER)
-def test_acilir_liste_secenekleri_virgul_icermez(skill: str, dosya: str, _hangi: str, tmp_path: Path):
-    """Excel satır içi listede virgül ayırıcıdır; virgüllü seçenek birden çok seçeneğe bölünür."""
-    betik = _betik_yolu(skill, dosya)
-    r = subprocess.run(
-        [sys.executable, "-X", "utf8", "-c", _LISTE_DENETCISI, str(betik.parent), str(betik),
-         "--kurulus", "ÖRNEK Makine A.Ş.", "--cikti", str(tmp_path / "out")],
-        capture_output=True, text=True, encoding="utf-8",
-    )
-    assert r.returncode == 0, r.stderr
-    assert list((tmp_path / "out").glob("*.xlsx"))
-    assert [s for s in r.stdout.splitlines() if s.startswith("VIRGULLU|")] == []
+# ------------------------------------------ mevzuat adları
 
 
 def test_kayitlar_14001_atik_yonetmelikleri_guncel_ad(tmp_path: Path):
@@ -725,3 +716,74 @@ def test_kayitlar_14001_atik_yonetmelikleri_guncel_ad(tmp_path: Path):
     assert "Atık Yağların Kontrolü Yönetmeliği" not in adlar
     assert "Atık Elektrikli ve Elektronik Eşyaların Yönetimi Hakkında Yönetmelik" in adlar
     assert "Atık Elektrikli ve Elektronik Eşyaların Kontrolü Yönetmeliği" not in adlar
+
+
+def test_hedef_her_uretecte_ortak_kpi_dosyasidir(tmp_path: Path):
+    """Bütün standartların hedefleri tek dosyada: aynı ad, aynı kod, süreçler proje klasöründen."""
+    import json
+    profil = _profil_yaz(tmp_path / "00_HAFIZA" / "proje_profili.json", standart="iso-9001", surum="2026")
+    p = json.loads(profil.read_text(encoding="utf-8"))
+    ornek = KOK / "_ortak" / "scripts" / "surec.ornek.json"
+    surec = json.loads(ornek.read_text(encoding="utf-8"))
+    p["surecler"] = [{a: surec.get(a) for a in ("no", "ad", "tur", "sahip_rol", "kart")}]
+    hafiza.profil_yaz(profil, p)
+    klasor = tmp_path / "00_HAFIZA" / "surecler"
+    klasor.mkdir()
+    (klasor / "SR-06.json").write_text(ornek.read_text(encoding="utf-8"), encoding="utf-8")
+    cikti = tmp_path / "out"
+    for skill, dosya in (("iso-9001-dokuman-seti", "kayitlar_9001.py"), ("iso-27001-dokuman-seti", "kayitlar_27001.py")):
+        r = _calistir(_betik_yolu(skill, dosya), "--profil", str(profil), "--cikti", str(cikti),
+                      "--hangi", "hedef", "--tarih", "2026-12-05")
+        assert r.returncode == 0, r.stderr
+    assert [x.name for x in cikti.iterdir()] == ["YS-FR-06 Hedef ve KPI Takibi.xlsx"]
+    assert _sayfa_ilk_sutun(next(cikti.iterdir()), "Tanımlar")[0] == "KPI-06-1"
+
+
+INGILIZCE_KIPLER = {
+    "kayitlar_9001.py": [["--surum", "2015"], ["--surum", "2026"]],
+    "kayitlar_14001.py": [["--yontem", "puanlama"], ["--yontem", "filtre"]],
+    "kayitlar_45001.py": [["--yontem", "l-matris"], ["--yontem", "fine-kinney"]],
+    "kayitlar_10002.py": [["--kod-modulu"]],
+    "kayitlar_27701.py": [["--rol", x] for x in ("sorumlu", "isleyen", "her-ikisi")],
+}
+
+
+@pytest.mark.parametrize("calisan", [12, 45])          # mikro firmada kodlar ayrica cevrilir (SADE_ESLEME)
+@pytest.mark.parametrize(("skill", "dosya", "kip"), [
+    (skill, dosya, kip) for skill, dosya, _ in URETECLER for kip in INGILIZCE_KIPLER.get(dosya, [[]])])
+def test_ingilizce_tam_uretim_turkce_birakmaz(skill: str, dosya: str, kip: list[str], calisan: int, tmp_path: Path):
+    """Eksik çeviri üretimi durdurur; üretilen sette Türkçe kalıntı bloker olur."""
+    import json
+    standart = skill.removesuffix("-dokuman-seti")
+    profil = _profil_yaz(tmp_path / "00_HAFIZA" / "proje_profili.json", standart=standart,
+                         surum="2022", kapsam="Bulut hizmetleri.", calisan_sayisi=calisan)
+    p = json.loads(profil.read_text(encoding="utf-8"))
+    p["dil"], p["kapsam"]["metin_en"] = "en", "Cloud software development and operation services."
+    hafiza.profil_yaz(profil, p)
+    cikti = tmp_path / "out"
+    r = _calistir(_betik_yolu(skill, dosya), "--profil", str(profil), "--cikti", str(cikti),
+                  "--tarih", "2026-12-05", *kip)
+    assert r.returncode == 0, r.stderr[-3000:]
+    adlar = [x.name for x in cikti.glob("*.xlsx")]
+    assert len(adlar) >= 8 and all(" EN " in x or x.startswith("EN ") for x in adlar), adlar
+    sonuc = tt.tara(str(cikti), tt.profilden_sozluk(hafiza.profil_oku(str(profil))))
+    kalinti = {k: v for k, v in sonuc["bloker"].items() if k != "6 Kirik dokuman kodu atfi"}
+    assert kalinti == {}
+
+
+@pytest.mark.parametrize("std,hangi,sayfa,sutunlar", [
+    ("9001", "serbest", "Serbest Bırakma", ["Serbest Bırakan (ad ve görev)"]),
+    ("9001", "degisiklik", "Değişiklikler", ["Onaylayan (rol)", "Uygulayan (ad ve görev)"]),
+    ("20000", "degisiklik", "Değişiklikler", ["Onay Mercii", "Uygulayan (ad ve görev)"]),
+    ("14001", "degisiklik", "Değişiklikler", ["Uygulayan (ad ve görev)"]),
+    ("27701", "basvuru", "Başvurular", ["Adına İşlenen Veri Sorumlusu", "Veri Sorumlusuna İletim Tarihi"]),
+])
+def test_kaydi_yapan_kisi_ve_iletim_tarihi_gorunur(tmp_path: Path, monkeypatch, std, hangi, sayfa, sutunlar):
+    klasor = "20000-1" if std == "20000" else std
+    monkeypatch.syspath_prepend(str(KOK / "skills" / f"iso-{klasor}-dokuman-seti" / "scripts"))
+    m = __import__(f"kayitlar_{std}")
+    yol = str(tmp_path / "x.xlsx")
+
+    getattr(m, hangi)({"kurulus": "KuzeyBulut", "tarih": "2026-12-24"}, yol)
+    metin = {h for r in load_workbook(yol)[sayfa].iter_rows(values_only=True) for h in r if isinstance(h, str)}
+    assert set(sutunlar) <= metin

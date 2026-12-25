@@ -15,10 +15,10 @@ kurar; kuruluşa özgü satırları sen doldurursun.
 Kullanım:
     python3 kayitlar_9001.py --kurulus "ÖRNEK MAKİNE A.Ş." --cikti "<klasör>" \\
         --tarih 2026-12-23 --hazirlayan "Kalite Yöneticisi" --onaylayan "Genel Müdür" \\
-        [--surum 2015|2026] [--onek KYS] [--hangi surec,riskfirsat,...] [--sade] \\
+        [--surum 2015|2026] [--onek YS-KY] [--hangi surec,riskfirsat,...] [--sade] \\
         [--profil <proje_profili.json>]
 
-Varsayılan kod öneki "KYS" (iso-*-dokuman-seti ailesi: [SİSTEM]-[TİP]-[SIRA]; PN=plan, LS=liste).
+Varsayılan kod öneki "YS-KY" (iso-*-dokuman-seti ailesi: YS-[KISALTMA]-[TÜR]-[NO]; PN=plan, LS=liste).
 Ortak Annex SL kayıtları (baglam -> YS-LS-01, egitim -> YS-FR-01, dof -> YS-FR-04,
 dokuman -> YS-FR-05) varsayılan önekte "YS-" koduyla üretilir. Kuruluşun kendi kodlama
 kuralı varsa --onek veya --kodlar ile JSON verip kodları ezebilirsin:
@@ -40,7 +40,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDARTLAR = {
     "2015": "TS EN ISO 9001:2015 (+ Amd 1:2024)",
@@ -67,14 +69,13 @@ KAYITLAR = {
     "baglam":      ("LS", "15", "İç-Dış Hususlar ve İlgili Taraflar Listesi"),
     "dof":         ("LS", "16", "Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi"),
     "dokuman":     ("LS", "17", "Doküman Ana Listesi"),
-    "hedef":       ("PN", "01", "Kalite Hedefleri ve Eylem Planı"),
+    "hedef":      ("FR", "06", kpi_takip.AD),
     "kontrol":     ("PN", "02", "Kontrol Planı ve Özel Proses Validasyon Takibi"),
-    "izleme":      ("PN", "03", "Performans İzleme, Ölçme ve Analiz Planı"),
     "egitim":      ("PN", "04", "Yıllık Eğitim Planı ve Yetkinlik Matrisi"),
     "tetkik":      ("PN", "05", "İç Tetkik Programı"),
 }
 
-# Ortak Annex SL kayıtları varsayılan önekte ("KYS") ideal-sablon.md §4 gereği
+# Ortak Annex SL kayıtları varsayılan önekte ("YS-KY") ideal-sablon.md §4 gereği
 # YS- koduyla üretilir; kuruluş özel --onek veya --kodlar verirse onlar uygulanır.
 ORTAK_KODLAR = {
     "baglam":  "YS-LS-01",
@@ -86,10 +87,12 @@ ORTAK_KODLAR = {
 # Mikro (sade) kademede birleştirilen kayıtlar başka bir dosyanın sayfası olur.
 SADE_DISI = {"altyapi", "bilgi"}
 
-VARSAYILAN_ONEK = "KYS"
+VARSAYILAN_ONEK = "YS-KY"
 
 
 def _kod(bilgi, anahtar):
+    if anahtar == "hedef":     # bütün standartların hedefleri tek dosyadadır
+        return kpi_takip.KOD
     ozel = bilgi.get("kodlar", {})
     if anahtar in ozel:
         return ozel[anahtar]
@@ -111,11 +114,12 @@ def _kayit(bilgi, anahtar):
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
                    durum=bilgi.get("durum", "Taslak"),
-                   kapsam=bilgi.get("kapsam", ""))
+                   kapsam=bilgi.get("kapsam", ""),
+                   **kayit_ek(bilgi))
 
 
 def _dosya(bilgi, anahtar, cikti):
-    return os.path.join(cikti, f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx")
+    return os.path.join(cikti, dosya_adi(f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx", bilgi.get("dil", "tr")))
 
 
 def _m(bilgi, m2026, m2015):
@@ -123,14 +127,9 @@ def _m(bilgi, m2026, m2015):
     return m2015 if bilgi.get("surum") == "2015" else m2026
 
 
-def _tarih_bicimi(k, sayfa, sutunlar, son=500):
+def _tarih_bicimi(k, sayfa, sutunlar):
     """Formülle hesaplanan tarih sütunları seri sayı yerine GG.AA.YYYY görünsün."""
-    ws = k.wb[sayfa]
-    idx = {c.value: c.column for c in ws[1] if c.value}
-    for s in sutunlar:
-        if s in idx:
-            for r in range(2, son + 1):
-                ws.cell(r, idx[s]).number_format = "DD.MM.YYYY"
+    k.tarih_bicimi(sayfa, sutunlar)
 
 
 EVET_HAYIR = ["Evet", "Hayır"]
@@ -156,7 +155,7 @@ def surec(bilgi, yol):
             "Çıktı Alıcısı", "Kaynaklar (personel, altyapı, bilgi)", "Kriterler ve Yöntemler",
             "Performans Göstergesi", "Hedef Değer", "İlgili Risk / Fırsat No", "Dokümante Bilgi",
             "Dış Kaynaklı mı?", "Son Gözden Geçirme", "Durum"],
-            [["P-01", "ÖRNEK — Satış ve sözleşme yönetimi", "Ana süreç", "Satış Müdürü",
+            [["SR-01", "ÖRNEK — Satış ve sözleşme yönetimi", "Ana süreç", "Satış Müdürü",
               "Müşteri şartlarını taahhütten önce netleştirmek", "Müşteri talebi", "Onaylı sipariş",
               "Talep, şartname, fiyat listesi", "Müşteri", "Onaylı sipariş, sözleşme gözden geçirme kaydı",
               "Planlama süreci", "", "", "Teklif dönüş süresi (iş günü)", "", "", "", "Hayır", "", "Açık"]],
@@ -167,7 +166,7 @@ def surec(bilgi, yol):
                     "Dış Kaynaklı mı?": "Evet ise süreç 8.4 kapsamında kontrol edilir; sorumluluk kuruluşta kalır."})
     k.sayfa("Etkileşim Matrisi", ["Çıktıyı Veren Süreç No", "Aktarılan Çıktı", "Alan Süreç No",
             "Arayüz Kontrolü (kabul kriteri)", "Arayüz Sorumlusu (rol)"],
-            [["P-01", "ÖRNEK — Onaylı sipariş ve teknik şartlar", "P-03", "Sipariş formunda zorunlu alanlar tam",
+            [["SR-01", "ÖRNEK — Onaylı sipariş ve teknik şartlar", "SR-03", "Sipariş formunda zorunlu alanlar tam",
               "Planlama Şefi"]], bos_satir=40)
     k.ozet_sayfasi("Özet", "Süreçler", "Süreç Türü", ["Yönetim süreci", "Ana süreç", "Destek süreci"])
     return k.kaydet(yol)
@@ -198,44 +197,44 @@ def riskfirsat(bilgi, yol):
                        "bildirimi ve tetkik bulguları. Her aksiyonun hangi sürece entegre edildiği ve etkinliğinin "
                        "nasıl değerlendirileceği yazılır (" + m_risk + " b). Yönetimin gözden geçirmesinden "
                        "önce ve en az 6 ayda bir gözden geçirilir. Formal risk yönetimi yöntemi zorunlu değildir "
-                       "(Ek A.6.1.2); bu kitaptaki 5×5 ölçek kuruluşun seçtiği yöntemdir."))
-    k.sayfa("Riskler", ["Risk No", "Tespit Tarihi", "Kaynak", "İlgili Süreç No", "Risk Tanımı",
+                       "(Ek A.6.1.2); kuruluşun seçtiği 5×5 ölçek Yöntem sayfasındadır."))
+    k.sayfa("Riskler", ["Risk No", "Tespit Tarihi", "Kaynak", "Süreç No", "Risk Tanımı",
             "Uygunluk veya Müşteri Memnuniyetine Etkisi", "Mevcut Kontroller", "Olasılık (1-5)",
             "Etki (1-5)", "Skor", "Öncelik", "Ele Alma Seçeneği", "Aksiyon", "Entegre Edildiği Süreç",
-            "Sorumlu", "Termin", "Etkinlik Değerlendirme Yöntemi", "Etkinlik Sonucu", "Durum"],
-            [["R-01", "", "Kesinti senaryosu", "P-03", "ÖRNEK — Tek kaynaklı kritik hammaddenin tedarik "
+            "Sorumlu", "Termin", "Etkinlik Değerlendirme Yöntemi", "Etkinlik Sonucu", "Kabul Gerekçesi",
+            "Kabul Eden (rol)", "Kabul Tarihi", "Durum"],
+            [["R-01", "", "Kesinti senaryosu", "SR-03", "ÖRNEK — Tek kaynaklı kritik hammaddenin tedarik "
               "edilememesi", "Teslim termini kaçar, sipariş iptal riski", "Emniyet stoku 2 hafta", 3, 4]
-             + [""] * 10],
+             + [""] * 13],
             listeler={"Kaynak": KAYNAK_RF, "Olasılık (1-5)": OLCEK_5, "Etki (1-5)": OLCEK_5,
                       "Ele Alma Seçeneği": RISK_SECENEK,
                       "Etkinlik Sonucu": ["Etkin", "Kısmen etkin", "Etkin değil", "Bekliyor"],
                       "Durum": DURUM},
             formuller={"Skor": '=IF(OR([Olasılık (1-5)]{r}="",[Etki (1-5)]{r}=""),"",[Olasılık (1-5)]{r}*[Etki (1-5)]{r})',
-                       "Öncelik": '=IF([Skor]{r}="","",IF([Skor]{r}>=15,"Yüksek",IF([Skor]{r}>=8,"Orta","Düşük")))'},
+                       "Öncelik": ys_risk.oncelik_formulu("Skor", ["Olasılık (1-5)", "Etki (1-5)"])},
             isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40,
             notlar={"Uygunluk veya Müşteri Memnuniyetine Etkisi":
                     "Kesinti sırasında ve sonrasında uygun ürün ve hizmet sağlama yeteneğine ilişkin riskler "
                     "dahil (2026 " + m_risk + " Not 1).",
-                    "Öncelik": "Formül: Skor >=15 Yüksek, 8–14 Orta, <=7 Düşük. Yüksek riskte aksiyon zorunludur; "
-                               "Düşük riskte bilinçli kabul gerekçesi yazılır."})
-    k.sayfa("Fırsatlar", ["Fırsat No", "Tespit Tarihi", "Kaynak", "İlgili Süreç No", "Fırsat Tanımı",
+                    "Öncelik": "Formül. Eşikler Yöntem sayfasındadır. Yüksek riskte aksiyon yazılır.",
+                    "Kabul Gerekçesi": "Riskin neden kabul edildiği yazılır. Yüksek kalan veya etkisi 5 olan riskte "
+                                       "boş bırakılmaz."})
+    k.sayfa("Fırsatlar", ["Fırsat No", "Tespit Tarihi", "Kaynak", "Süreç No", "Fırsat Tanımı",
             "Beklenen Fayda", "Fayda (1-5)", "Uygulanabilirlik (1-5)", "Skor", "Öncelik", "Fırsat Türü",
             "Aksiyon", "Entegre Edildiği Süreç", "Sorumlu", "Termin", "Etkinlik Değerlendirme Yöntemi",
             "Etkinlik Sonucu", "Durum"],
-            [["F-01", "", "4.2 İlgili taraf şartı", "P-01", "ÖRNEK — Müşterilerin çevrim içi sipariş takibi "
+            [["F-01", "", "4.2 İlgili taraf şartı", "SR-01", "ÖRNEK — Müşterilerin çevrim içi sipariş takibi "
               "talebi", "Bilgi talebi çağrılarında azalma, memnuniyet artışı", 4, 3] + [""] * 10],
             listeler={"Kaynak": KAYNAK_RF, "Fayda (1-5)": OLCEK_5, "Uygulanabilirlik (1-5)": OLCEK_5,
                       "Fırsat Türü": FIRSAT_TUR,
                       "Etkinlik Sonucu": ["Etkin", "Kısmen etkin", "Etkin değil", "Bekliyor"],
                       "Durum": DURUM},
             formuller={"Skor": '=IF(OR([Fayda (1-5)]{r}="",[Uygulanabilirlik (1-5)]{r}=""),"",[Fayda (1-5)]{r}*[Uygulanabilirlik (1-5)]{r})',
-                       "Öncelik": '=IF([Skor]{r}="","",IF([Skor]{r}>=15,"Yüksek",IF([Skor]{r}>=8,"Orta","Düşük")))'},
+                       "Öncelik": ys_risk.oncelik_formulu("Skor", ["Fayda (1-5)", "Uygulanabilirlik (1-5)"])},
             isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=30,
             notlar={"Fırsat Türü": "Yeni uygulamalar, yeni ürün veya hizmet, yeni ortaklıklar, gelişen "
                                    "teknolojiler, girişimler ve müşteri ihtiyaçlarına yanıt (" + m_firsat + ")."})
-    k.sayfa("Yöntem", ["Parametre", "Değer", "Tanım"], [
-        ["Olasılık", 1, "5 yılda bir veya daha seyrek"], ["Olasılık", 2, "Yılda bir"],
-        ["Olasılık", 3, "Yılda birkaç kez"], ["Olasılık", 4, "Ayda bir"], ["Olasılık", 5, "Haftada bir veya daha sık"],
+    ys_risk.yontem_sayfasi(k, [
         ["Etki", 1, "Müşteriye yansımaz, iç düzeltmeyle giderilir"],
         ["Etki", 2, "Tek siparişte gecikme veya yeniden işleme"],
         ["Etki", 3, "Birden çok müşteride şikâyet veya uygun olmayan teslimat"],
@@ -243,7 +242,9 @@ def riskfirsat(bilgi, yol):
         ["Etki", 5, "Ürün güvenliği sorunu, geri çağırma, belgenin askıya alınması"],
         ["Fayda", "1–5", "Müşteri memnuniyeti ve uygunluğa katkının büyüklüğü"],
         ["Uygulanabilirlik", "1–5", "Kaynak, yetkinlik ve süre açısından gerçekleştirilebilirlik"],
-        ["Öncelik", ">=15 / 8–14 / <=7", "Yüksek / Orta / Düşük"]], genislikler=[18, 18, 80])
+        ["Öncelik", "15 ve üstü", "Yüksek: aksiyon, sorumlu ve termin yazılır"],
+        ["Öncelik", "8 ile 14 arası", "Orta: aksiyon planlanır veya neden beklendiği yazılır"],
+        ["Öncelik", "7 ve altı", "Düşük: izlenir"]])
     return k.kaydet(yol)
 
 
@@ -357,7 +358,7 @@ def musteri(bilgi, yol):
     k.sayfa("Gözden Geçirme", ["Kayıt No", "Tarih", "Müşteri (kurum / segment)", "Teklif / Sipariş / Sözleşme No",
             "Ürün / Hizmet"] + sorular + ["Taahhüde Uygun mu?", "Yazılı Şart Yoksa Teyit Yöntemi",
             "Gözden Geçiren (rol)", "Karar", "Not"],
-            [["SG-01", "", "ÖRNEK — Kurumsal müşteri (otomotiv yan sanayi)", "", "Flanşlı mil"]
+            [["SZ-01", "", "ÖRNEK — Kurumsal müşteri (otomotiv yan sanayi)", "", "Flanşlı mil"]
              + [""] * 10],
             listeler={**{s: ["Evet", "Hayır", "Uygulanamaz"] for s in sorular},
                       "Karar": ["Kabul", "Revize teklif", "Ret"],
@@ -433,7 +434,7 @@ def tedarikci(bilgi, yol):
               ["Uygunsuzluğa yanıt ve düzeltici faaliyet", 10], ["Tedarikçinin kendi kontrollerinin etkinliği", 10],
               ["Yetkinlik, belge ve nitelikler", 10], ["İletişim ve yanıt süresi", 10],
               ["Ticari şartlar", 5]]
-    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", "=SUM(B2:B8)"]],
+    k.sayfa("Kriterler", ["Kriter", "Ağırlık (%)"], kriter + [["TOPLAM (100 olmalı)", f"=SUM(B{ILK_VERI}:B{ILK_VERI + 6})"]],
             genislikler=[60, 14])
     k.sayfa("Onaylı Tedarikçiler", ["Tedarikçi No", "Firma", "Tedarik Türü", "Ürün / Hizmet / Proses",
             "Kritiklik", "Tedarikçiye Uygulanan Kontrol", "Çıktıya Uygulanan Doğrulama",
@@ -453,7 +454,7 @@ def tedarikci(bilgi, yol):
             ["Ağırlıklı Puan", "Sonuç", "Gerekli Aksiyon", "Takip Tarihi"], [],
             listeler={c[0]: [0, 1, 2, 3, 4, 5] for c in kriter},
             formuller={"Ağırlıklı Puan": "=IF(COUNT(D{r}:J{r})<7,\"\",(" + "+".join(
-                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=2)) + ")/5)",
+                f"{h}{{r}}*Kriterler!$B${i}" for i, h in enumerate("DEFGHIJ", start=ILK_VERI)) + ")/5)",
                        "Sonuç": '=IF([Ağırlıklı Puan]{r}="","",IF([Ağırlıklı Puan]{r}>=70,"Onaylı",IF([Ağırlıklı Puan]{r}>=50,"Şartlı","Red")))'},
             bos_satir=40,
             notlar={"Ağırlıklı Puan": "Her kriter 0–5 puan; ağırlıklarla 0–100 ölçeğine çevrilir. "
@@ -686,9 +687,9 @@ def serbest(bilgi, yol):
                        "kalır. Hizmetlerde teslim tutanağı veya hizmet kabul formu kanıt olarak gösterilir."))
     k.sayfa("Serbest Bırakma", ["Kayıt No", "Tarih", "Ürün / Hizmet", "Parti / Sipariş / İş No",
             "Planlanan Kontroller Tamamlandı mı?", "Kabul Kriterine Uygunluk Kanıtı", "Sonuç",
-            "Serbest Bırakan (rol)", "Erken Serbest Bırakma mı?", "Erken Serbest Bırakma Onayı (yetkili / müşteri)",
+            "Serbest Bırakan (ad ve görev)", "Erken Serbest Bırakma mı?", "Erken Serbest Bırakma Onayı (yetkili / müşteri)",
             "Sevke Uygun mu?", "Not"],
-            [["SB-01", "", "ÖRNEK — Flanşlı mil", "", "Evet", "Final kontrol raporu", "Uygun", "Kalite Teknisyeni",
+            [["SB-01", "", "ÖRNEK — Flanşlı mil", "", "Evet", "Final kontrol raporu", "Uygun", "[Ad Soyad], Kalite Teknisyeni",
               "Hayır", "", "", ""]],
             listeler={"Planlanan Kontroller Tamamlandı mı?": EVET_HAYIR, "Sonuç": ["Uygun", "Uygun Değil", "Şartlı"],
                       "Erken Serbest Bırakma mı?": EVET_HAYIR},
@@ -717,14 +718,17 @@ def degisiklik(bilgi, yol):
     k.sayfa("Değişiklikler", ["Değişiklik No", "Talep Tarihi", "Talep Eden (rol)", "Değişiklik Düzeyi", "Tanım",
             "Amaç ve Olası Sonuçlar", "KYS Bütünlüğüne Etkisi", "Kaynak ve Bilgi Uygunluğu",
             "Sorumluluk ve Yetki Değişikliği", "İletişim Planı", "Etkinlik İzleme ve Değerlendirme Yöntemi",
-            "Onaylayan (rol)", "Onay Tarihi", "Uygulama Tarihi", "Sonuçların Gözden Geçirilmesi", "Durum"], [],
+            "Geri Dönüş Planı", "Etki Değerlendirmesi No", "Onaylayan (rol)", "Onay Tarihi", "Uygulayan (ad ve görev)", "Uygulama Tarihi",
+            "Sonuçların Gözden Geçirilmesi", "Durum"], [],
             listeler={"Değişiklik Düzeyi": ["KYS değişikliği", "Planlı operasyon değişikliği",
                                             "Tasarım değişikliği", "Üretim veya hizmet sunumu değişikliği",
                                             "Planlanmamış değişiklik"],
                       "Durum": DURUM},
             durum_sutunu="Durum", bos_satir=50,
             notlar={"Değişiklik Düzeyi": "Planlanmamış değişiklikte sonuçlar gözden geçirilir ve olumsuz etkiyi "
-                                         "azaltma aksiyonu yazılır (8.1)."})
+                                         "azaltma aksiyonu yazılır (8.1).",
+                    "Etki Değerlendirmesi No": "Değişiklik kişisel veriyi veya bir yapay zekâ sistemini etkiliyorsa "
+                                               "ilgili değerlendirmenin numarası yazılır; etkilemiyorsa 'Yok' yazılır."})
     return k.kaydet(yol)
 
 
@@ -760,37 +764,12 @@ def dokuman(bilgi, yol):
     k = _kayit(bilgi, "dokuman")
     k.bilgi_sayfasi(aciklama=("Madde 7.5: iç ve dış kaynaklı dokümante bilginin ana listesi (dış kaynaklı: "
                               "müşteri teknik resim ve şartnameleri, standartlar, mevzuat, tedarikçi sertifikaları)."),
-                    kullanim_notu="Yol gösterici (kodsuz) dosyalar bu listeye girmez — bilinçli tercihtir.")
+                    kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
             [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat / Müşteri Şartnamesi", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
-    return k.kaydet(yol)
-
-
-# ---------------------------------------------------------------- hedef
-def hedef(bilgi, yol):
-    k = _kayit(bilgi, "hedef")
-    k.bilgi_sayfasi(
-        aciklama=("Madde 6.2.1–6.2.2: ilgili fonksiyon, düzey ve süreçlerde kalite politikasıyla tutarlı, "
-                  "ölçülebilir, uygulanabilir şartları dikkate alan, izlenen, duyurulan, güncellenen ve ürün ve "
-                  "hizmet uygunluğu ile müşteri memnuniyetiyle ilgili kalite hedefleri; ne yapılacağı, kaynak, "
-                  "sorumlu, termin ve sonuçların nasıl değerlendirileceği."),
-        kullanim_notu="Gerçekleşen sütunu 'İzleme Sıklığı'na göre güncellenir; 'İlerleme %' formüldür.")
-    k.sayfa("Hedefler", ["No", "Düzey", "Fonksiyon / Süreç", "İlgili Politika Taahhüdü", "Kalite Hedefi",
-            "Gösterge", "Birim", "Başlangıç Değeri", "Hedef Değer", "Gerçekleşen", "İlerleme %",
-            "Ne Yapılacak", "Kaynak", "Sorumlu", "Termin", "Değerlendirme Yöntemi", "İzleme Sıklığı",
-            "Duyurulduğu Kanal", "Durum"],
-            [["KH-01", "Operasyonel", "Satış ve sevkiyat", "Müşteri şartlarını karşılama",
-              "ÖRNEK — Termininde teslim oranını artırmak", "Termininde teslim edilen sipariş / toplam sipariş",
-              "%", "", "", "", "", "", "", "", "", "Aylık performans göstergesi raporu", "Aylık", "Bölüm panosu", "Açık"]],
-            listeler={"Düzey": ["Stratejik", "Taktik", "Operasyonel"], "Durum": DURUM,
-                      "İzleme Sıklığı": ["Aylık", "3 aylık", "6 aylık", "Yıllık"]},
-            formuller={"İlerleme %": '=IF(OR([Başlangıç Değeri]{r}="",[Hedef Değer]{r}="",[Gerçekleşen]{r}="",'
-                                     '[Hedef Değer]{r}=[Başlangıç Değeri]{r}),"",'
-                                     'ROUND(([Gerçekleşen]{r}-[Başlangıç Değeri]{r})/([Hedef Değer]{r}-[Başlangıç Değeri]{r})*100,0))'},
-            isi_haritasi=["İlerleme %"], durum_sutunu="Durum", bos_satir=25)
     return k.kaydet(yol)
 
 
@@ -827,54 +806,6 @@ def kontrol(bilgi, yol):
     return k.kaydet(yol)
 
 
-# ---------------------------------------------------------------- izleme
-def izleme(bilgi, yol):
-    k = _kayit(bilgi, "izleme")
-    k.bilgi_sayfasi(
-        aciklama=("Madde 9.1.1 (neyin, hangi yöntemle, ne zaman izlenip ölçüleceği ve ne zaman analiz edileceği; "
-                  "sonuç kanıtı saklanır) ve 9.1.3 (analiz ve değerlendirme). "
-                  + _m(bilgi, "ISO 9001:2026 9.1.3'te risk aksiyonlarının ve fırsat aksiyonlarının etkinliği ayrı "
-                       "değerlendirilir.", "ISO 9001:2015 9.1.3'te risk ve fırsat aksiyonlarının etkinliği tek "
-                       "kalemdir.")),
-        kullanim_notu=("Her gösterge bir sürece ve gerekiyorsa kalite hedefine bağlanır. 'Yıllık Ortalama' ve "
-                       "'Hedefe Ulaşıldı mı?' formüldür. Analiz sonuçları yönetimin gözden geçirmesine girdi olur."))
-    k.sayfa("Gösterge Planı", ["No", "Süreç", "Ne İzlenir / Ölçülür", "Gösterge ve Formülü", "Yön", "Yöntem",
-            "Veri Kaynağı", "Ölçüm Sıklığı", "Analiz Sıklığı", "Hedef", "Aksiyon Eşiği", "Sorumlu (rol)",
-            "Raporlandığı Yer"],
-            [["G-01", "ÖRNEK — Sevkiyat", "Teslim performansı", "Termininde teslim edilen sipariş / toplam sipariş × 100",
-              "Büyük daha iyi", "ERP sevk raporu", "ERP", "Aylık", "3 aylık", "", "", "Lojistik Şefi",
-              "Yönetimin gözden geçirmesi"]],
-            listeler={"Yön": ["Büyük daha iyi", "Küçük daha iyi"],
-                      "Ölçüm Sıklığı": ["Günlük", "Haftalık", "Aylık", "3 aylık", "Yıllık"],
-                      "Analiz Sıklığı": ["Aylık", "3 aylık", "6 aylık", "Yıllık"]}, bos_satir=30)
-    k.sayfa("Aylık Sonuçlar", ["Gösterge No", "Yıl"] + AYLAR + ["Yıllık Ortalama", "Hedef", "Yön",
-            "Hedefe Ulaşıldı mı?"], [],
-            listeler={"Yön": ["Büyük daha iyi", "Küçük daha iyi"]},
-            formuller={"Yıllık Ortalama": '=IF(COUNT([Oca]{r}:[Ara]{r})=0,"",ROUND(AVERAGE([Oca]{r}:[Ara]{r}),2))',
-                       "Hedefe Ulaşıldı mı?": '=IF(OR([Yıllık Ortalama]{r}="",[Hedef]{r}="",[Yön]{r}=""),"",'
-                                              'IF([Yön]{r}="Büyük daha iyi",IF([Yıllık Ortalama]{r}>=[Hedef]{r},"Evet","Hayır"),'
-                                              'IF([Yıllık Ortalama]{r}<=[Hedef]{r},"Evet","Hayır")))'},
-            bos_satir=30)
-    if bilgi.get("surum") == "2015":
-        konular = ["a) Ürün ve hizmet uygunluğu", "b) Müşteri memnuniyeti düzeyi",
-                   "c) KYS performansı ve etkinliği", "d) Planlamanın etkin uygulanması",
-                   "e) Risk ve fırsat aksiyonlarının etkinliği", "f) Dış tedarikçi performansı",
-                   "g) KYS'de iyileştirme ihtiyacı"]
-    else:
-        konular = ["a) Ürün ve hizmet uygunluğu", "b) Müşteri memnuniyeti",
-                   "c) KYS performansı ve etkinliği", "d) Planlama uygulamasının etkinliği",
-                   "e) Risk aksiyonlarının etkinliği", "f) Fırsat aksiyonlarının etkinliği",
-                   "g) Dış tedarikçi performansı", "h) KYS'de iyileştirme ihtiyacı"]
-    k.sayfa("Analiz ve Değerlendirme", ["Konu (9.1.3)", "Veri Kaynağı", "Analiz Yöntemi", "Dönem", "Sonuç",
-            "Yönetimin Gözden Geçirmesine Aktarıldı mı?"],
-            [[kn, "", "", "", "", ""] for kn in konular],
-            listeler={"Analiz Yöntemi": ["Trend analizi", "Pareto", "Kontrol grafiği", "Karşılaştırma (hedef)",
-                                         "Nitel değerlendirme"],
-                      "Yönetimin Gözden Geçirmesine Aktarıldı mı?": EVET_HAYIR},
-            genislikler=[44, 30, 22, 14, 50, 22])
-    return k.kaydet(yol)
-
-
 # ---------------------------------------------------------------- egitim
 def egitim(bilgi, yol):
     k = _kayit(bilgi, "egitim")
@@ -902,6 +833,13 @@ def egitim(bilgi, yol):
     k.sayfa("Yıllık Plan", ["Eğitim Konusu", "Hedef Grup (rol)", "Eğitimci", "Süre (saat)"] + AYLAR +
             ["Durum"], [], listeler={**{a: ["P", "G", ""] for a in AYLAR},
                                      "Durum": ["Planlandı", "Tamamlandı", "Ertelendi"]}, bos_satir=25)
+    k.sayfa("Yetkinlik Değerlendirmesi", ["Kişi (unvan)", "Rol / Görev", "Gereken Yetkinlik", "Mevcut Yetkinlik",
+            "Kanıt ve Yeri", "Sonuç", "Eksikse Yapılacak", "Değerlendiren", "Değerlendirme Tarihi",
+            "Sonraki Değerlendirme"], [], genislikler=[24, 24, 36, 36, 32, 18, 34, 24, 16, 16],
+            listeler={"Sonuç": ["Yeterli", "Kısmen", "Yetersiz", "Değerlendirilmedi"]}, durum_sutunu="Sonuç",
+            bos_satir=25, notlar={
+                "Kanıt ve Yeri": "Diploma, sertifika, iş geçmişi veya gözlem kaydının saklandığı yer yazılır.",
+                "Mevcut Yetkinlik": "Kişinin öğrenimi, deneyimi ve belgeleri yazılır; belge görülmeden 'Yeterli' seçilmez."})
     return k.kaydet(yol)
 
 
@@ -945,8 +883,8 @@ def tetkik(bilgi, yol):
 URETICI = {"surec": surec, "riskfirsat": riskfirsat, "yasal": yasal, "musteri": musteri, "tasarim": tasarim,
            "tedarikci": tedarikci, "kalibrasyon": kalibrasyon, "altyapi": altyapi, "bilgi": bilgi_envanteri,
            "mulkiyet": mulkiyet, "memnuniyet": memnuniyet, "uygunsuz": uygunsuz, "serbest": serbest,
-           "degisiklik": degisiklik, "baglam": baglam, "dof": dof, "dokuman": dokuman, "hedef": hedef,
-           "kontrol": kontrol, "izleme": izleme, "egitim": egitim, "tetkik": tetkik}
+           "degisiklik": degisiklik, "baglam": baglam, "dof": dof, "dokuman": dokuman, "hedef": kpi_takip.uretec,
+           "kontrol": kontrol, "egitim": egitim, "tetkik": tetkik}
 
 
 def _utf8_konsol() -> None:
@@ -1003,17 +941,21 @@ def main():
         raise SystemExit(1)
 
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
-                 onek=a.onek, kodlar=kodlar, surum=surum, standart=STANDARTLAR[surum],
-                 kapsam=hafiza.profil_kapsam_metni(profil))
+                 onek=a.onek, kodlar=kodlar, surum=surum, standart=STANDARTLAR[surum])
     secim = [x.strip() for x in a.hangi.split(",") if x.strip()] or list(URETICI)
     if sade:
-        secim = [x for x in secim if x not in SADE_DISI]
+        secim = [x for x in secim if x not in SADE_DISI or hafiza.planli_mi(profil, _kod(bilgi, x))]
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:
             print(f"  ! bilinmeyen: {anahtar}")
             continue
-        print(URETICI[anahtar](bilgi, _dosya(bilgi, anahtar, a.cikti)))
+        guvenli_uret(URETICI[anahtar], bilgi, _dosya(bilgi, anahtar, a.cikti))
 
 
 if __name__ == "__main__":

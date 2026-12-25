@@ -71,7 +71,7 @@ sütunlar:
 
 | Sütun | VERBİS karşılığı | Not |
 |---|---|---|
-| İşleme Faaliyeti No | — | İç referans; diğer dokümanlar buna atıf verir |
+| İF No | — | İç referans; diğer dokümanlar buna atıf verir |
 | Süreç / Faaliyet Adı | Veri işleme amacı | İş dilinde, somut |
 | Kuruluşun Rolü | — | Veri sorumlusu / veri işleyen (faaliyet bazında **tekil**) |
 | Veri Kategorisi | Kişisel veri kategorisi | Kimlik, iletişim, özlük, finans, işlem güvenliği… |
@@ -80,7 +80,9 @@ sütunlar:
 | İşleme Amacı | Veri işleme amaçları | Her amaç ayrı satır veya ayrı hücre |
 | Hukuki Sebep | — | KVKK m.5/2 bendi veya m.6/3 veya açık rıza |
 | Toplama Yöntemi | — | Form, sistem, çağrı merkezi, kamera, üçüncü taraf |
-| Aktarılan Taraflar | Alıcı / alıcı grupları | Yurt içi |
+| Alıcı Grubu | Alıcı / alıcı grupları | VERBİS'teki grup adıyla |
+| Aktarılan Taraflar | — | Yurt içi alıcının adı |
+| Adına İşlenen Veri Sorumlusu | — | Rol veri işleyen ise müşteri veya müşteri grubu |
 | Yurt Dışına Aktarım | Yabancı ülkelere aktarım | Ülke + m.9 dayanağı |
 | Saklama Süresi | Azami saklama süresi | Sayı + birim |
 | Saklama Dayanağı | — | Mevzuat maddesi / zamanaşımı / sözleşme |
@@ -89,8 +91,9 @@ sütunlar:
 | Alınan İdari Tedbirler | Veri güvenliği tedbirleri | Eğitim, taahhütname, politika |
 | İlgili Aydınlatma Metni | — | Doküman referansı |
 | Rıza Gerekiyor mu | — | Evet/Hayır + gerekçe |
-| DPIA Gerekli mi / No | — | Eşik kriterine göre |
-| Sistem / Ortam | — | Hangi uygulama, sunucu, fiziksel arşiv |
+| DPIA Gerekli mi / ED No | — | Eşik kriterine göre |
+| VG No | — | 27001 envanterindeki varlık grubu; 27001 yoksa uygulama, sunucu veya arşiv adı |
+| Süreç No | — | Süreç kartı numarası (`SR-NN`) |
 | Veri Sahibi (birim) | — | Süreç sahibi birim |
 | Son Güncelleme | — | Envanterin canlı olduğunun kanıtı |
 
@@ -124,8 +127,8 @@ açık rıza veriyorum" tek kutucuğu. Bu, aydınlatmayı rızaya bağlar ve rı
 kayıt altına alınır). Açık rıza yalnızca rıza gerektiren işlemeler için, her
 amaç ayrı ayrı işaretlenebilir biçimde alınır.
 
-Üretilecek dosyalar bu ayrımı taşımalı: `KVYS-FR-01 Aydınlatma Metni` ve
-`KVYS-FR-02 Açık Rıza Metni` **ayrı dosyalardır**.
+Üretilecek dosyalar bu ayrımı taşımalı: `YS-KV-FR-01 Aydınlatma Metni` ve
+`YS-KV-FR-02 Açık Rıza Metni` **ayrı dosyalardır**.
 
 ### Aydınlatma metni içerik kontrol listesi
 

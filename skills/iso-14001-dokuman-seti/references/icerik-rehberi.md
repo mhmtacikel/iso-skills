@@ -9,7 +9,7 @@ olması gerekenler** var.
 
 1. Kapsam ve El Kitabı
 2. Çevre Politikası
-3. Prosedürler (`YS-PR-*` ve `ÇYS-PR-*`)
+3. Prosedürler (`YS-PR-*` ve `YS-ÇY-PR-*`)
 4. Planlar (Acil Durum, Sıfır Atık)
 5. Talimatlar
 6. Formlar
@@ -18,7 +18,7 @@ olması gerekenler** var.
 
 ---
 
-## 1. Kapsam (ÇYS-PL-00) ve El Kitabı (YS-EK-01)
+## 1. Kapsam (YS-ÇY-PL-00) ve El Kitabı (YS-EK-01)
 
 Kapsam beyanı kalıbı (sertifikaya yazılacak cümle):
 
@@ -43,7 +43,7 @@ eşleme tablosu**, rol-sorumluluk tablosu (üst yönetim, ÇYS sorumlusu, çevre
 veya çevre danışmanlık firması, bölüm sorumluları, atık sahası sorumlusu, çalışanlar,
 taşeronlar), doküman listesine atıf. Standardı yeniden anlatmaz.
 
-## 2. Çevre Politikası (ÇYS-PL-01)
+## 2. Çevre Politikası (YS-ÇY-PL-01)
 
 Bir sayfa, panoya asılabilir (`tek_sayfa`). 5.2'nin istediği:
 
@@ -71,16 +71,16 @@ ve "Ölçüm ve izleme" bölümü bulunur.
 iklim, hava kalitesi, su kaynakları, biyoçeşitlilik, arazi kullanımı); ilgili taraf →
 ihtiyaç ve beklenti → uygunluk yükümlülüğü mü (4.2 c) → nasıl karşılanıyor; iklim
 kararı; risk/fırsatların boyut, uygunluk yükümlülüğü ve 4.1–4.2 kaynağına göre
-ayrılması (6.1.1); `ÇYS-LS-02`'ye aktarım.
+ayrılması (6.1.1); `YS-ÇY-LS-02`'ye aktarım.
 
-**ÇYS-PR-03 Çevre Boyutları:** `cevre-boyutlari.md`'nin tamamı burada yaşar:
+**YS-ÇY-PR-03 Çevre Boyutları:** `cevre-boyutlari.md`'nin tamamı burada yaşar:
 kapsam (kontrol edilen + etki edilen), yaşam döngüsü bakış açısı, normal/anormal/acil
 koşullar, kategoriler, seçilen yöntem (`puanlama` eşik 24 **veya** `filtre` beş soru —
-`ÇYS-LS-01` Yöntem sayfasıyla birebir), önemlilik kuralları, gözden geçirme
+`YS-ÇY-LS-01` Yöntem sayfasıyla birebir), önemlilik kuralları, gözden geçirme
 tetikleyicileri (yeni ürün, proses, hammadde, tesis, mevzuat, olay, şikâyet) ve
 sonuçların iletilmesi (6.1.2 son paragraf).
 
-**ÇYS-PR-04 Uygunluk Yükümlülükleri:** kaynak (mevzuat.gov.tr, Resmî Gazete takibi,
+**YS-ÇY-PR-04 Uygunluk Yükümlülükleri:** kaynak (mevzuat.gov.tr, Resmî Gazete takibi,
 OSB yönetmeliği, izin şartları, müşteri şartları, gönüllü taahhütler), takip sıklığı,
 değişiklik → etki analizi → doküman revizyonu → bilgilendirme; **uygunluk
 değerlendirmesi** (9.1.2): sıklık (yılda en az bir + izin/ölçüm/denetim sonrası),
@@ -91,16 +91,16 @@ Uygunluk durumu bilgisi ve anlayışının sürdürülmesi (9.1.2 c) için YGG'y
 Dış iletişimde uygunluk yükümlülüklerinin gerektirdiği bildirimler (atık beyanı,
 emisyon/atıksu ölçüm sonuçlarının bildirimi, çevre kazası bildirimi — süreleri
 `[TEYİT]` ile), ilgili taraf şikâyetlerine yanıt süresi sayıyla. Bilginin güvenilir
-ve ÇYS'de üretilen bilgiyle tutarlı olması (7.4.1). Kayıt: `ÇYS-LS-11`.
+ve ÇYS'de üretilen bilgiyle tutarlı olması (7.4.1). Kayıt: `YS-ÇY-LS-11`.
 
-**ÇYS-PR-07 Operasyonel Planlama ve Yaşam Döngüsü:** önemli boyutlara bağlanan
+**YS-ÇY-PR-07 Operasyonel Planlama ve Yaşam Döngüsü:** önemli boyutlara bağlanan
 operasyonel kontrol tablosu (boyut → kontrol → talimat → izleme → sorumlu);
 8.1 a–d yaşam döngüsü: tasarım/geliştirmede çevre şartları, satın almada şartlar,
 dış tedarikçilere (yükleniciler dahil) iletilen şartlar, taşıma, kullanım, ömür
 sonu ve nihai bertaraf hakkında bilgi verilmesi ihtiyacı. Mikro'da değişiklik ve
 satın alma bölümleri burada birleşir (`B→`).
 
-**ÇYS-PR-08 Atık Yönetimi:** atık türleri ve kodları envanterine (`ÇYS-LS-06`)
+**YS-ÇY-PR-08 Atık Yönetimi:** atık türleri ve kodları envanterine (`YS-ÇY-LS-06`)
 atıf; kaynağında ayrıştırma, geçici depolama alanı şartları, etiketleme, lisanslı
 taşıyıcı/işleyici seçimi ve lisans geçerlilik kontrolü, Mobil Atık Takip Formu,
 yıllık atık beyanı, atık yönetim planı (gerektiriyorsa), sıfır atık belgesi ilişkisi.
@@ -108,36 +108,36 @@ Atık hiyerarşisi (önleme → azaltma → yeniden kullanım → geri dönüş�
 bertaraf) karar kuralı olarak yazılır. Sayısal süreler ve miktar eşikleri
 `mevzuat-kesisimi.md` teyit listesinden.
 
-**ÇYS-PR-09 Kimyasal Yönetimi:** satın alma öncesi GBF incelemesi, envanter
-(`ÇYS-LS-08`), depolama uyumluluğu, sekonder koruma (tava/set hacmi), etiketleme,
+**YS-ÇY-PR-09 Kimyasal Yönetimi:** satın alma öncesi GBF incelemesi, envanter
+(`YS-ÇY-LS-08`), depolama uyumluluğu, sekonder koruma (tava/set hacmi), etiketleme,
 dökülme kiti yerleri, atık kimyasal ve boş ambalajın atık akışına geçişi.
 
-**ÇYS-PR-10 Satın Alma ve Dış Kaynak:** 8.1'in istediği **kontrol türü ve kapsamı**
+**YS-ÇY-PR-10 Satın Alma ve Dış Kaynak:** 8.1'in istediği **kontrol türü ve kapsamı**
 tablosu: dış kaynaklı proses | çevresel risk | kontrol türü (sözleşme şartı, taahhüt
 formu, saha denetimi, belge kontrolü) | sıklık | kayıt. Tedarikçi değerlendirme
-(`ÇYS-LS-10`) ve taşeron bilgilendirme (`ÇYS-FR-05`).
+(`YS-ÇY-LS-10`) ve taşeron bilgilendirme (`YS-ÇY-FR-05`).
 
 **YS-PR-02 Değişiklik Yönetimi:** planlı değişiklik (yeni ekipman, proses, hammadde,
 yerleşim, mevzuat) → boyut/uygunluk etkisi → izin ihtiyacı (ÇED/çevre izni
-değişikliği) → onay → kayıt (`ÇYS-LS-12`, `ÇYS-FR-04`); planlanmamış değişikliğin
+değişikliği) → onay → kayıt (`YS-ÇY-LS-12`, `YS-ÇY-FR-04`); planlanmamış değişikliğin
 sonuçlarının gözden geçirilmesi. 2026 geçişinde 6.3 ile eşlenir (`gecis-2026.md`).
 Diğer setlerde olduğu gibi ortak `YS-` dokümanıdır; 9001, 45001 veya 27001 ile entegre
 sette tek `YS-PR-02` yazılır ve çevre adımları (boyut/uygunluk etkisi, izin ihtiyacı)
 onun çevre bölümü olur.
 
-**ÇYS-PR-12 Acil Duruma Hazırlık:** senaryo listesi (`ÇYS-LS-09`: döküntü, yangın
+**YS-ÇY-PR-12 Acil Duruma Hazırlık:** senaryo listesi (`YS-ÇY-LS-09`: döküntü, yangın
 söndürme suyu, arıtma arızası, baca filtre arızası, sızıntı, sel/aşırı hava —
 iklim bağlantısı), önleyici/azaltıcı önlemler, müdahale ekipmanı, ilgili taraflara
 bilgi ve eğitim, **periyodik test/tatbikat** (sayı ve sıklık), olay sonrası gözden
 geçirme (8.2 a–f).
 
-**ÇYS-PR-13 Enerji, Su ve Sera Gazı:** tüketim izleme (`ÇYS-LS-07`), yoğunluk
+**YS-ÇY-PR-13 Enerji, Su ve Sera Gazı:** tüketim izleme (`YS-ÇY-LS-07`), yoğunluk
 göstergeleri (birim ürün başına kWh, m³), hedeflere bağlantı, sera gazı envanteri
 kapsamı (Kapsam 1–2; 7552 / SKDM / Sera Gazı İzleme yükümlülüğü varsa `[TEYİT]`).
 
 **YS-PR-06 İzleme ve Ölçme:** ne izlenir (önemli boyutlar, uygunluk yükümlülükleri,
 operasyonel kontroller, amaçlar), yöntem, ölçüm laboratuvarının yetkinliği (yetkili/
-akredite laboratuvar), sıklık (`ÇYS-PN-03`), kalibrasyon, sonuçların değerlendirilmesi
+akredite laboratuvar), sıklık (`YS-ÇY-PN-03`), kalibrasyon, sonuçların değerlendirilmesi
 ve iletilmesi (9.1.1).
 
 **YS-PR-07 İç Tetkik / YS-PR-08 YGG / YS-PR-09 DÖF:** ortak Annex SL içeriği;
@@ -149,12 +149,12 @@ olayı (döküntü, limit aşımı) ve sonuçlarının hafifletilmesi (10.2 a 2)
 
 ## 4. Planlar
 
-**ÇYS-PN-01 Çevresel Acil Durum Planı:** senaryo başına: tetikleyici, ilk müdahale
+**YS-ÇY-PN-01 Çevresel Acil Durum Planı:** senaryo başına: tetikleyici, ilk müdahale
 adımları (rol bazında), ekipman ve yeri, haberleşme ağacı (rol + dahili hat), dış
 bildirim (itfaiye, il müdürlüğü, OSB — `[TEYİT]` süreleri), müdahale sonrası atık
 yönetimi, tatbikat programı. 45001 ile entegre ise İSG Acil Durum Planı'nın çevre eki.
 
-**ÇYS-PN-06 Sıfır Atık Yönetim Planı:** sıfır atık sorumlusu (unvan), toplama
+**YS-ÇY-PN-06 Sıfır Atık Yönetim Planı:** sıfır atık sorumlusu (unvan), toplama
 ekipmanı yerleşimi, ayrıştırma kategorileri, eğitim, Sıfır Atık Bilgi Sistemi
 bildirimleri, belge seviyesi hedefi. Yalnız yükümlü veya gönüllü kapsamdaysa.
 
@@ -162,29 +162,32 @@ bildirimleri, belge seviyesi hedefi. Yalnız yükümlü veya gönüllü kapsamda
 
 Saha dilinde, tek sayfa, numaralı adımlar; her talimat: amaç (1 cümle), uygulama
 yeri (bina/alan adı), adımlar, **yapılmaması gerekenler**, acil durumda ne yapılır,
-sorumlu rol. Ör. `ÇYS-TL-01`: atık sahası haritası, renk/etiket kodları, kapasite
-doluluğunda kime haber verilir. `ÇYS-TL-04`: günlük pH/debi kontrolü, kimyasal dozaj,
+sorumlu rol. Ör. `YS-ÇY-TL-01`: atık sahası haritası, renk/etiket kodları, kapasite
+doluluğunda kime haber verilir. `YS-ÇY-TL-04`: günlük pH/debi kontrolü, kimyasal dozaj,
 arıza halinde deşarjı durdurma yetkisi.
 
 ## 6. Formlar
 
 Boş ama tesise kurgulanmış: alan adları, rol unvanları ve seçenek listeleri
-profilden. `ÇYS-FR-01` olay formu: olay tipi, yer, tahmini miktar, ortam (toprak/
-su/hava), ilk müdahale, dış bildirim yapıldı mı, kök neden, DÖF no. `ÇYS-FR-03`
+profilden. `YS-ÇY-FR-01` olay formu: olay tipi, yer, tahmini miktar, ortam (toprak/
+su/hava), ilk müdahale, dış bildirim yapıldı mı, kök neden, DÖF no. `YS-ÇY-FR-03`
 tatbikat raporu: senaryo, katılımcı sayısı, süre ölçümleri, ekipman yeterliliği,
 iyileştirme maddeleri.
 
 ## 7. Excel kayıtlarının içerik çıtası
 
-- `ÇYS-LS-01` boyut tablosu: her önemli boyut bir operasyonel kontrole, amaca veya
+- `Süreç No`: `YS-ÇY-LS-01` ve `YS-ÇY-LS-02`'de her satır bir süreç kartına bağlanır (SR-01).
+- Onay: önemsiz boyutu süreç sahibi, önemli boyutun kontrolünü süreç sahibi ile üst yönetim
+  birlikte onaylar (`YS-ÇY-LS-01` Yöntem sayfası, `YS-ÇY-PR-03`).
+- `YS-ÇY-LS-01` boyut tablosu: her önemli boyut bir operasyonel kontrole, amaca veya
   izleme satırına bağlanır (`Bağlı Kontrol / Doküman` sütunu boş kalmaz).
-- `ÇYS-LS-04` yasal liste: mevzuat adı + ilgili madde + yükümlülük + uygunluk kanıtı;
+- `YS-ÇY-LS-04` yasal liste: mevzuat adı + ilgili madde + yükümlülük + uygunluk kanıtı;
   RG tarih/sayı yalnız teyitli ise, değilse `[TEYİT]`.
-- `ÇYS-LS-05` izinler: belge no, veriliş/bitiş tarihi gerçek değilse `[DOLDURULACAK]`;
+- `YS-ÇY-LS-05` izinler: belge no, veriliş/bitiş tarihi gerçek değilse `[DOLDURULACAK]`;
   Kalan Gün formülü bozulmaz.
-- `ÇYS-LS-06` atık envanteri: atık kodu (yıldızlı = tehlikeli), kaynak süreç,
+- `YS-ÇY-LS-06` atık envanteri: atık kodu (yıldızlı = tehlikeli), kaynak süreç,
   depolama yeri, lisanslı firma, aylık miktar. Miktarlar kullanıcı verisinden.
-- `ÇYS-PN-02` amaçlar: SMART; önemli boyut veya risk/fırsata bağlı; gösterge, başlangıç
+- `YS-FR-06` amaçlar: SMART; önemli boyut veya risk/fırsata bağlı; gösterge, başlangıç
   değeri, hedef değer, termin, kaynak, sorumlu, değerlendirme yöntemi (6.2.2 a–e).
 
 ## 8. Yazım: ölçülebilir çevre dili
@@ -192,9 +195,9 @@ iyileştirme maddeleri.
 | Yasak / zayıf | Doğru |
 |---|---|
 | "Atıklar uygun şekilde bertaraf edilir." | "Tehlikeli atıklar geçici depolama alanında en fazla [DOLDURULACAK: mevzuat süresi, TEYİT] gün tutulur ve lisanslı firmaya Mobil Atık Takip Formu ile teslim edilir." |
-| "Çevreye duyarlı davranılır." | "Kompresör hattında kaçak kontrolü ayda bir yapılır; sonuç `ÇYS-FR-02`'ye işlenir." |
-| "Gerekli ölçümler yapılır." | "Baca gazı emisyon ölçümü çevre izni şartındaki periyotta yetkili laboratuvara yaptırılır (`ÇYS-PN-03`)." |
-| "Sürekli iyileştirme hedeflenir." | "2027 sonuna kadar birim ürün başına elektrik tüketimi 2026 değerine göre %5 azaltılır (`ÇYS-PN-02`)." |
+| "Çevreye duyarlı davranılır." | "Kompresör hattında kaçak kontrolü ayda bir yapılır; sonuç `YS-ÇY-FR-02`'ye işlenir." |
+| "Gerekli ölçümler yapılır." | "Baca gazı emisyon ölçümü çevre izni şartındaki periyotta yetkili laboratuvara yaptırılır (`YS-ÇY-PN-03`)." |
+| "Sürekli iyileştirme hedeflenir." | "2027 sonuna kadar birim ürün başına elektrik tüketimi 2026 değerine göre %5 azaltılır (`YS-FR-06`)." |
 
 İngilizce terimler yalnız `Tanımlar` tablosunda parantez içinde; gövdede TS
 terminolojisi: çevre boyutu, çevresel etki, uygunluk yükümlülükleri, yaşam döngüsü,

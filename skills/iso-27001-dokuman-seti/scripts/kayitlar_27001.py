@@ -15,7 +15,7 @@ Kullanim:
 
 Ya da Python'dan:
     from kayitlar_27001 import soa, risk_envanteri
-    soa(bilgi, "/yol/BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    soa(bilgi, "/yol/YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
         uygulanmayan={"7.9": "Kuruluş dışına cihaz çıkarılmamaktadır. İlgili risk "
                              "A.8.1 uç nokta kontrolleriyle karşılanmaktadır."},
         risk_eslesme={"5.15": "R-003, R-012"},
@@ -38,7 +38,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import madde_matrisi  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
 ANNEX = os.path.join(BURASI, "..", "assets", "annex_a_93.json")
@@ -56,7 +59,8 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
                    durum=bilgi.get("durum", "Taslak"),
-                   kapsam=bilgi.get("kapsam", ""))
+                   kapsam=bilgi.get("kapsam", ""),
+                   **kayit_ek(bilgi))
 
 
 def _annex() -> list:
@@ -71,38 +75,38 @@ def _annex() -> list:
 # "var olmayan dokumana atif" bulgusu uretir.
 SADE_ESLEME = {
     # 00 — Baglam ve Ilgili Taraflar
-    "BGYS-FR-01": "YS-EK-01",
+    "YS-BG-FR-01": "YS-EK-01",
     "YS-LS-01": "YS-EK-01",
     # 01 — Politikalar (PL -> PL)
-    "BGYS-PL-02": "BGYS-PL-01", "BGYS-PL-03": "BGYS-PL-01",
-    "BGYS-PL-04": "BGYS-PL-01", "BGYS-PL-05": "BGYS-PL-01",
-    "BGYS-PL-06": "BGYS-PL-01", "BGYS-PL-08": "BGYS-PL-01",
-    "BGYS-PL-09": "BGYS-PL-01", "BGYS-PL-10": "BGYS-PL-01",
-    "BGYS-PL-11": "BGYS-PL-01", "BGYS-PL-12": "BGYS-PL-01",
-    "BGYS-PL-13": "BGYS-PL-01", "BGYS-PL-14": "BGYS-PL-01",
-    "BGYS-PL-15": "BGYS-PL-01",
+    "YS-BG-PL-02": "YS-BG-PL-01", "YS-BG-PL-03": "YS-BG-PL-01",
+    "YS-BG-PL-04": "YS-BG-PL-01", "YS-BG-PL-05": "YS-BG-PL-01",
+    "YS-BG-PL-06": "YS-BG-PL-01", "YS-BG-PL-08": "YS-BG-PL-01",
+    "YS-BG-PL-09": "YS-BG-PL-01", "YS-BG-PL-10": "YS-BG-PL-01",
+    "YS-BG-PL-11": "YS-BG-PL-01", "YS-BG-PL-12": "YS-BG-PL-01",
+    "YS-BG-PL-13": "YS-BG-PL-01", "YS-BG-PL-14": "YS-BG-PL-01",
+    "YS-BG-PL-15": "YS-BG-PL-01",
     # 02 — Prosedurler (PR -> kapakli PR/EK)
-    "BGYS-PR-04": "YS-EK-01",   "BGYS-PR-05": "YS-EK-01",
-    "BGYS-PR-06": "YS-EK-01",   "BGYS-PR-07": "YS-PR-05",
-    "BGYS-PR-08": "YS-EK-01",   "BGYS-PR-11": "YS-PR-05",
-    "BGYS-PR-12": "YS-EK-01",   "BGYS-PR-13": "YS-PR-07",
-    "BGYS-PR-14": "BGYS-PR-09", "BGYS-PR-15": "BGYS-PR-19",
-    "BGYS-PR-16": "BGYS-PR-19", "BGYS-PR-17": "BGYS-PR-19",
-    "BGYS-PR-18": "BGYS-PR-19", "BGYS-PR-20": "YS-EK-01",
+    "YS-BG-PR-04": "YS-EK-01",   "YS-BG-PR-05": "YS-EK-01",
+    "YS-BG-PR-06": "YS-EK-01",   "YS-BG-PR-07": "YS-PR-05",
+    "YS-BG-PR-08": "YS-EK-01",   "YS-BG-PR-11": "YS-PR-05",
+    "YS-BG-PR-12": "YS-EK-01",   "YS-BG-PR-13": "YS-PR-07",
+    "YS-BG-PR-14": "YS-BG-PR-09", "YS-BG-PR-15": "YS-BG-PR-19",
+    "YS-BG-PR-16": "YS-BG-PR-19", "YS-BG-PR-17": "YS-BG-PR-19",
+    "YS-BG-PR-18": "YS-BG-PR-19", "YS-BG-PR-20": "YS-EK-01",
     "YS-PR-02": "YS-EK-01",     "YS-PR-08": "YS-PR-07",
     # 03 — Talimatlar (TL -> kapakli PR/EK)
-    "BGYS-TL-01": "YS-PR-05",   "BGYS-TL-02": "BGYS-PR-09",
-    "BGYS-TL-03": "YS-EK-01",   "BGYS-TL-04": "YS-EK-01",
-    "BGYS-TL-xx": "YS-EK-01",
+    "YS-BG-TL-01": "YS-PR-05",   "YS-BG-TL-02": "YS-BG-PR-09",
+    "YS-BG-TL-03": "YS-EK-01",   "YS-BG-TL-04": "YS-EK-01",
+    "YS-BG-TL-xx İşletim Talimatları": "YS-EK-01", "YS-BG-TL-xx": "YS-EK-01",
     # 04 — Formlar ve Listeler
-    "BGYS-LS-01": "BGYS-FR-03", "BGYS-LS-05": "BGYS-FR-03",
-    "BGYS-FR-05": "YS-FR-01",   "BGYS-FR-07": "YS-FR-01",
-    "BGYS-FR-08": "BGYS-FR-09", "BGYS-FR-10": "BGYS-FR-09",
-    "BGYS-FR-11": "YS-FR-04",   "BGYS-FR-14": "YS-FR-05",
+    "YS-BG-LS-05": "YS-BG-FR-03",
+    "YS-BG-FR-05": "YS-FR-01",   "YS-BG-FR-07": "YS-FR-01",
+    "YS-BG-FR-08": "YS-BG-FR-09", "YS-BG-FR-10": "YS-BG-FR-09",
+    "YS-BG-FR-11": "YS-FR-04",   "YS-BG-FR-14": "YS-FR-05",
     # 05 — Planlar
-    "BGYS-PN-01": "BGYS-FR-03", "BGYS-PN-02": "YS-FR-01",
-    "BGYS-PN-04": "BGYS-PR-09", "BGYS-PN-05": "BGYS-FR-04",
-    "BGYS-PN-06": "YS-EK-01",
+    "YS-BG-PN-01": "YS-BG-FR-03", "YS-BG-PN-02": "YS-FR-01",
+    "YS-BG-PN-04": "YS-BG-PR-09", "YS-BG-PN-05": "YS-FR-06",
+    "YS-BG-PN-06": "YS-EK-01",
 }
 
 
@@ -124,7 +128,7 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
     risk_eslesme  : {"5.15": "R-003, R-012"}           -> İlgili Risk No sütunu
     gerekce       : {"5.15": "R-003 ve KVKK m.12 ..."} -> Dahil Etme Gerekçesi
     sorumlu       : {"5.15": "BT Müdürü"}              -> Sorumlu sütunu
-    dokuman_ezme  : {"5.15": "BGYS-PL-02 §4"}          -> Uygulayan Doküman
+    dokuman_ezme  : {"5.15": "YS-BG-PL-02 §4"}          -> Uygulayan Doküman
     sade          : True ise dokuman kodlari sade set karsiliklarina cevrilir
 
     Gerekce sutunu bilerek BOS BIRAKILMAZ ama jenerik de doldurulmaz:
@@ -133,7 +137,8 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
     gerekce denetimde bulgu uretir. Bos gorunen alan, yanlis dolu alandan
     daha durusttur ve kapatilmasi gerektigi belli olur.
     """
-    uygulanmayan = uygulanmayan or {}
+    haric_kaydi = madde_matrisi.haricler(bilgi.get("profil"), "iso-27001")
+    uygulanmayan = {**{n.removeprefix("A."): g for n, g in haric_kaydi.items()}, **(uygulanmayan or {})}
     risk_eslesme = risk_eslesme or {}
     gerekce = gerekce or {}
     sorumlu = sorumlu or {}
@@ -141,13 +146,18 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
     basliklar = ["Kontrol No", "Kontrol Başlığı", "Uygulanabilir (E/H)",
                  "Dahil Etme Gerekçesi", "İlgili Risk No", "Uygulama Durumu",
                  "Uygulayan Doküman", "Sorumlu", "Doğrulama / Kanıt",
-                 "Hariç Tutma Gerekçesi", "Son Gözden Geçirme"]
+                 "Hariç Tutma Gerekçesi", "Son Gözden Geçirme", "Kontrol Kaynağı"]
     satirlar = []
+    proje = madde_matrisi.bildirge_bilgisi(bilgi, "iso-27001")
     for no, baslik, dokuman, kanit in _annex():
         haric = uygulanmayan.get(no)
-        dok = dokuman_ezme.get(no, dokuman)
-        if sade:
-            dok = sade_kod(dok)
+        kayit = proje.get(f"A.{no}", {})
+        if no in dokuman_ezme:
+            dok = dokuman_ezme[no]
+        elif proje:
+            dok = kayit["dokuman"]
+        else:
+            dok = sade_kod(dokuman) if sade else dokuman
         if haric:
             g = ""
         elif no in gerekce:
@@ -159,12 +169,14 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
         satirlar.append([
             f"A.{no}", baslik, "H" if haric else "E", g,
             risk_eslesme.get(no, ""),
-            "" if haric else "Planlandı",
+            "" if haric else kayit.get("durum", "Planlandı"),
             "" if haric else dok,
-            sorumlu.get(no, ""), "" if haric else kanit,
-            haric or "", bilgi.get("tarih", ""),
+            sorumlu.get(no) or kayit.get("sorumlu", ""), "" if haric else kayit.get("kanit") or kayit.get("beklenen") or kanit,
+            haric or "", bilgi.get("tarih", ""), "Ek A",
         ])
-    k = _kayit(bilgi, "Uygulanabilirlik Bildirgesi (SoA)", bilgi.get("kod_soa", "BGYS-LS-02"))
+    satirlar += [[x["madde"], x["ad"], "E", x["gerekce"], x["risk"], x["durum"], x["dokuman"], x["sorumlu"], x["kanit"], "",
+                  bilgi.get("tarih", ""), "Diğer"] for x in madde_matrisi.bildirge_ekleri(bilgi, "iso-27001")]
+    k = _kayit(bilgi, "Uygulanabilirlik Bildirgesi (SoA)", bilgi.get("kod_soa", "YS-BG-LS-02"))
     k.bilgi_sayfasi(
         aciklama=("ISO/IEC 27001:2022 Madde 6.1.3 d) gereği hazırlanan Uygulanabilirlik "
                   "Bildirgesi. Ek A'daki 93 kontrolün tamamı listelenmiştir; hariç "
@@ -173,125 +185,93 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
                        "geçirilir. Belgelendirme kuruluşuna sunulan sertifika kapsamı "
                        "bu bildirgenin revizyon numarasına atıf yapar."))
     k.sayfa("SoA", basliklar, satirlar,
-            genislikler=[11, 42, 13, 30, 14, 15, 34, 16, 40, 34, 15],
-            listeler={"Uygulanabilir (E/H)": ["E", "H"],
+            genislikler=[11, 42, 13, 30, 14, 15, 34, 16, 40, 34, 15, 12], bos_satir=10,
+            listeler={"Kontrol Kaynağı": ["Ek A", "Diğer"],
+                      "Uygulanabilir (E/H)": ["E", "H"],
                       "Uygulama Durumu": ["Planlandı", "Uygulanıyor", "Uygulandı",
                                           "Kısmen", "Uygulanmıyor"]},
             durum_sutunu="Uygulama Durumu",
-            notlar={"Dahil Etme Gerekçesi":
+            notlar={"İlgili Risk No": "Kontrol birden çok riski karşılıyorsa numaralar virgülle ayrılır.",
+                    "Kontrol Kaynağı": "Ek A dışından seçilen kontrol (sözleşme, mevzuat, 27701 veya 42001) Diğer olarak "
+                                       "listenin sonuna eklenir. Madde Karşılama Matrisi'nde de aynı numarayla görünür.",
+                    "Dahil Etme Gerekçesi":
                     "Neden gerekli: risk değerlendirmesi / yasal gereklilik / sözleşme / iyi uygulama",
                     "Hariç Tutma Gerekçesi":
-                    "Boş bırakılamaz — 'Uygulanabilir' H ise gerekçe zorunludur."})
+                    "Kontrol uygulanmıyorsa ('Uygulanabilir' sütunu H) nedeni yazılır."})
     k.ozet_sayfasi("Özet", "SoA", "Uygulama Durumu",
                    ["Planlandı", "Uygulanıyor", "Uygulandı", "Kısmen", "Uygulanmıyor"])
     return k.kaydet(cikti)
 
 
 # ------------------------------------------------------------------- riskler
-def risk_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) -> str:
-    basliklar = ["Risk No", "Varlık / Süreç", "Varlık Sahibi", "Tehdit", "Açıklık",
-                 "Mevcut Kontroller", "Olasılık (1-5)", "Etki (1-5)", "Risk Skoru",
-                 "Risk Seviyesi", "Risk Sahibi", "İşleme Seçeneği",
-                 "Planlanan Kontroller (Ek A)", "Aksiyon Sorumlusu", "Termin",
-                 "Artık Olasılık", "Artık Etki", "Artık Risk", "Risk Sahibi Onayı",
-                 "Değerlendirme Tarihi", "Sonraki Gözden Geçirme", "Durum"]
+def risk_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
+    """ornek_satirlar: {baslik: deger} sozlukleri."""
     k = _kayit(bilgi, "Bilgi Güvenliği Risk Envanteri ve Risk İşleme Planı",
-               bilgi.get("kod_risk", "BGYS-FR-03"))
+               bilgi.get("kod_risk", "YS-BG-FR-03"))
     k.bilgi_sayfasi(
         aciklama=("Madde 6.1.2 (risk değerlendirmesi), 6.1.3 (risk işleme), 8.2 ve 8.3 "
-                  "kapsamındaki ana kayıt. Risk kriterleri YS-PR-01 Risk Yönetimi "
-                  "Prosedürü'nde tanımlıdır."),
-        kullanim_notu=("Yılda en az bir kez, ayrıca önemli değişiklik ve ciddi ihlal "
-                       "olayı sonrasında güncellenir. 'Risk Sahibi Onayı' sütunu "
-                       "6.1.3 f) gereğidir ve boş bırakılamaz."))
-    k.sayfa("Risk Envanteri", basliklar, ornek_satirlar or [],
-            genislikler=[9, 26, 16, 26, 26, 30, 12, 11, 11, 13, 16, 14, 28, 16, 12,
-                         13, 12, 11, 16, 15, 16, 11],
-            listeler={"Olasılık (1-5)": [1, 2, 3, 4, 5], "Etki (1-5)": [1, 2, 3, 4, 5],
-                      "Artık Olasılık": [1, 2, 3, 4, 5], "Artık Etki": [1, 2, 3, 4, 5],
-                      "İşleme Seçeneği": ["Azalt", "Kabul et", "Aktar", "Kaçın"],
-                      "Risk Sahibi Onayı": ["Onaylandı", "Beklemede", "Reddedildi"],
-                      "Durum": ["Açık", "Devam", "Kapalı"]},
-            formuller={
-                "Risk Skoru": '=IF(AND([Olasılık (1-5)]{r}<>"",[Etki (1-5)]{r}<>""),'
-                              '[Olasılık (1-5)]{r}*[Etki (1-5)]{r},"")',
-                "Risk Seviyesi": '=IF([Risk Skoru]{r}="","",IF([Risk Skoru]{r}>=15,"Yüksek",'
-                                 'IF([Risk Skoru]{r}>=8,"Orta","Düşük")))',
-                "Artık Risk": '=IF(AND([Artık Olasılık]{r}<>"",[Artık Etki]{r}<>""),'
-                              '[Artık Olasılık]{r}*[Artık Etki]{r},"")'},
-            isi_haritasi=["Risk Skoru", "Artık Risk"], durum_sutunu="Durum",
-            bos_satir=60,
-            notlar={"Risk Skoru": "Otomatik: Olasılık × Etki",
-                    "Risk Seviyesi": "≥15 Yüksek, 8–14 Orta, <8 Düşük (YS-PR-01'e göre ayarlanır)",
-                    "Risk Sahibi Onayı": "Madde 6.1.3 f) — risk sahibi işleme planını onaylar ve artık riski kabul eder."})
-    k.sayfa("Risk Kriterleri",
-            ["Parametre", "Değer / Tanım", "Açıklama"],
-            [["Olasılık 1", "Çok düşük", "5 yılda birden az beklenir"],
-             ["Olasılık 2", "Düşük", "2-5 yılda bir beklenir"],
-             ["Olasılık 3", "Orta", "Yılda bir beklenir"],
-             ["Olasılık 4", "Yüksek", "Çeyrekte bir beklenir"],
-             ["Olasılık 5", "Çok yüksek", "Ayda bir veya daha sık beklenir"],
-             ["Etki 1", "Önemsiz", "Operasyon etkilenmez, maddi kayıp yok"],
-             ["Etki 2", "Düşük", "Kısa süreli aksama, sınırlı maddi kayıp"],
-             ["Etki 3", "Orta", "Hizmet aksaması, müşteri şikâyeti, orta düzey kayıp"],
-             ["Etki 4", "Yüksek", "Yasal yaptırım riski, ciddi itibar kaybı"],
-             ["Etki 5", "Kritik", "Faaliyetin durması, ağır yaptırım, ciddi veri ihlali"],
-             ["Risk kabul eşiği", "[DOLDURULACAK]", "Bu skorun altındaki riskler kabul edilir"],
-             ["Değerlendirme sıklığı", "Yılda 1 kez", "Ayrıca önemli değişiklik ve ihlal sonrası"]],
-            genislikler=[22, 24, 56])
-    k.ozet_sayfasi("Özet", "Risk Envanteri", "Risk Seviyesi", ["Yüksek", "Orta", "Düşük"])
+                  "kapsamındaki ana kayıt. Ortak kurallar YS-PR-01'de, etki ölçütleri ve hesap "
+                  "bilgi güvenliği risk değerlendirme yöntemindedir."),
+        kullanim_notu=("Yılda en az bir kez, ayrıca önemli değişiklik ve ciddi ihlal olayı sonrasında "
+                       "güncellenir. Soldaki sütunlar basılır; ayrıntı sütunları sağda ve Risk Kartı "
+                       "sayfasındadır. Plan onayı ile artık risk kabulü 6.1.3 f) gereği ayrı ayrı tarihlenir."))
+    etkiler = {"Kuruluşa Etki": ys_risk.ETKI_KURULUS}
+    kisisel = "[Kişisel Veri]{r}=\"Evet\""
+    ek: dict = {}
+    if ys_risk.standart_var(bilgi, "iso-27701"):
+        # Kisiye etki 27701 formundadir; burada yalniz o satira atif istenir.
+        ek = {"uyarilar": [(f'AND({kisisel},[İlgili Risk No]{{r}}="")', "27701 formundaki risk numarası yok.")]}
+    else:
+        etkiler["Kişiye Etki"] = ys_risk.ETKI_KISI
+        ek = {"zorunlu": {"Kişiye Etki": kisisel}}
+    ys_risk.risk_sayfasi(
+        k, "Risk Envanteri", etkiler, satirlar=ornek_satirlar or [],
+        orta=[("G / B / E", 8, ["G", "B", "E", "G B", "G E", "B E", "G B E"])],
+        sag=[("Kişisel Veri", 10, ys_risk.EVET_HAYIR)], kontrol="Planlanan Kontroller (Ek A)",
+        notlar={"G / B / E": "Riskin etkilediği özellik: gizlilik, bütünlük, erişilebilirlik.",
+                "Kişisel Veri": "Evet ise kişiye etki de değerlendirilir. 27701 kapsamdaysa bu değerlendirme 27701 "
+                                "risk formundadır ve İlgili Risk No yazılır."}, **ek)
     return k.kaydet(cikti)
 
 
 # ------------------------------------------------------------------ varliklar
-def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) -> str:
-    k = _kayit(bilgi, "Bilgi Varlıkları Envanteri", bilgi.get("kod_varlik", "BGYS-LS-01"))
+def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
+    k = _kayit(bilgi, "Bilgi Varlıkları Envanteri", bilgi.get("kod_varlik", "YS-BG-LS-01"))
     k.bilgi_sayfasi(
-        aciklama="Ek A.5.9 gereği bilgi ve ilgili varlıkların envanteri; sahipleri dahil.",
-        kullanim_notu="Yeni varlık edinildiğinde eklenir, altı ayda bir gözden geçirilir.")
-    k.sayfa("Varlık Envanteri",
-            ["Varlık No", "Varlık Adı", "Varlık Tipi", "Açıklama", "Lokasyon / Ortam",
-             "Varlık Sahibi", "Sorumlu Birim", "Gizlilik", "Bütünlük", "Erişilebilirlik",
-             "Sınıflandırma", "Kişisel Veri İçeriyor mu", "Yasal Dayanak",
-             "Saklama Süresi", "İlgili Riskler", "Son Güncelleme"],
-            ornek_satirlar or [],
-            genislikler=[10, 28, 16, 34, 22, 18, 18, 11, 11, 15, 15, 20, 22, 14, 16, 15],
-            listeler={"Varlık Tipi": ["Bilgi/Veri", "Yazılım", "Donanım", "Hizmet",
-                                       "Personel", "Fiziksel ortam", "Bulut hizmeti",
-                                       "Maddi olmayan"],
-                      "Gizlilik": [1, 2, 3], "Bütünlük": [1, 2, 3], "Erişilebilirlik": [1, 2, 3],
+        aciklama=("Ek A.5.9 gereği bilgi ve ilgili varlıkların envanteri; sahipleri dahil. Aynı risk ve aynı "
+                  "önlemi paylaşan varlıklar tek grup satırıdır; tek tek liste Ayrıntılı Liste Yeri sütunundaki "
+                  "kaynakta tutulur."),
+        kullanim_notu=("Yeni varlık edinildiğinde eklenir, altı ayda bir ayrıntılı listeyle karşılaştırılır. "
+                       "Riskler YS-BG-FR-03'te VG numarasıyla bu listeye bağlanır."))
+    gbe = ["Gizlilik", "Bütünlük", "Erişilebilirlik"]
+    sutunlar = [("VG No", 9), ("Ana Başlık", 15), ("Varlık Grubu", 30), ("Üye Sayısı", 8), ("Ayrıntılı Liste Yeri", 24),
+                ("Süreç No", 10), ("Varlık Sahibi", 17), ("Lokasyon / Ortam", 18), ("Barındırma", 14), ("Gizlilik", 9),
+                ("Bütünlük", 9), ("Erişilebilirlik", 13), ("Kritiklik", 10), ("Sınıflandırma", 13), ("Kişisel Veri", 12),
+                ("Dış Erişim", 10), ("Tedarikçi", 20), ("Son Karşılaştırma", 14), ("Risk Görülmedi Gerekçesi", 34)]
+    bas = [b for b, _ in sutunlar]
+    say = ",".join(f"[{x}]{{r}}" for x in gbe)
+    k.sayfa("Varlık Envanteri", bas, [[s.get(b, "") for b in bas] for s in ornek_satirlar or []],
+            genislikler=[g for _, g in sutunlar],
+            listeler={"Ana Başlık": ["Bilgi/Veri", "Yazılım", "Donanım", "Hizmet", "Personel", "Fiziksel ortam",
+                                     "Bulut hizmeti", "Maddi olmayan"],
+                      **{x: [1, 2, 3] for x in gbe}, "Dış Erişim": ys_risk.EVET_HAYIR,
+                      "Barındırma": ["Kendi sunucusu", "Bulut", "Tedarikçi", "Kâğıt"],
                       "Sınıflandırma": ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"],
-                      "Kişisel Veri İçeriyor mu": ["Evet", "Hayır", "Özel Nitelikli"]},
+                      "Kişisel Veri": ["Evet", "Hayır", "Özel Nitelikli"]},
+            formuller={"Kritiklik": f'=IF(COUNT({say})=0,"",IF(COUNT({say})<3,"EKSİK",'
+                                    f'CHOOSE(MAX({say}),"Düşük","Orta","Yüksek")))'},
             bos_satir=60,
-            notlar={"Sınıflandırma": "BGYS-PL-04 Bilgi Sınıflandırma Politikası'ndaki şemaya göre.",
-                    "Varlık Sahibi": "Unvan yazın, kişi adı değil — personel değişiminde envanter bozulmaz."})
-    k.ozet_sayfasi("Özet", "Varlık Envanteri", "Sınıflandırma",
-                   ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"])
-    return k.kaydet(cikti)
-
-
-# -------------------------------------------------------------------- hedefler
-def hedefler(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) -> str:
-    k = _kayit(bilgi, "Bilgi Güvenliği Hedefleri ve İzleme Tablosu",
-               bilgi.get("kod_hedef", "BGYS-FR-04"))
-    k.bilgi_sayfasi(
-        aciklama=("Madde 6.2 (hedefler) ve 9.1 (izleme, ölçme, analiz, değerlendirme) "
-                  "kapsamındaki kayıt."),
-        kullanim_notu=("Ölçüm sıklığı sütununa göre güncellenir; sonuçlar Yönetimin "
-                       "Gözden Geçirmesi girdisidir (9.3.2)."))
-    k.sayfa("Hedefler",
-            ["Hedef No", "Bilgi Güvenliği Hedefi", "Politika İlkesiyle İlişkisi",
-             "Gösterge (KPI)", "Ölçüm Yöntemi", "Başlangıç Değeri", "Hedef Değer",
-             "Ölçüm Sıklığı", "Sorumlu", "Gerekli Kaynak", "Termin",
-             "Q1", "Q2", "Q3", "Q4", "Yıl Sonu Durumu", "Değerlendirme", "Durum"],
-            ornek_satirlar or [],
-            genislikler=[10, 38, 26, 26, 26, 14, 12, 14, 18, 20, 12, 8, 8, 8, 8, 15, 34, 12],
-            listeler={"Ölçüm Sıklığı": ["Aylık", "Üç aylık", "Altı aylık", "Yıllık"],
-                      "Durum": ["Açık", "Devam", "Tamamlandı", "Gecikti"]},
-            durum_sutunu="Durum", bos_satir=20,
-            notlar={"Gösterge (KPI)": "Sayısal olmalı. 'Farkındalığı artırmak' hedef değildir; "
-                                       "'oltalama tatbikatı tıklama oranı ≤ %5' hedeftir.",
-                    "Başlangıç Değeri": "Mevcut durum ölçülmeden hedef konamaz."})
+            notlar={"Varlık Grubu": "Sahibi, yeri, sınıfı veya önlemi farklı olan varlık ayrı gruba bölünür.",
+                    "Ayrıntılı Liste Yeri": "Üyelerin tek tek göründüğü sistem veya dosya. Denetçi örneklemi buradan seçer.",
+                    "Son Karşılaştırma": "Ayrıntılı liste ile bu satırın en son karşılaştırıldığı tarih.",
+                    "Sınıflandırma": "YS-BG-PL-04 Bilgi Sınıflandırma Politikası'ndaki şemaya göre.",
+                    "Varlık Sahibi": "Kişi adı yerine unvan yazılır; böylece çalışan değiştiğinde liste geçerli "
+                                     "kalır.",
+                    "Risk Görülmedi Gerekçesi": "Gruba bağlı risk yoksa nedeni yazılır; ikisi birden boş kalmaz."})
+    ys_risk.sutun_bicimi(k, "Varlık Envanteri", ["Son Karşılaştırma"], ["Üye Sayısı", *gbe])
+    ys_risk.seviye_renklendir(k, "Varlık Envanteri", ["Kritiklik"])
+    k.baski_alani("Varlık Envanteri", "Kişisel Veri")
+    k.ozet_sayfasi("Özet", "Varlık Envanteri", "Kritiklik", ["Yüksek", "Orta", "Düşük", "EKSİK"])
     return k.kaydet(cikti)
 
 
@@ -339,8 +319,8 @@ def yetkinlik(bilgi: dict, cikti: str) -> str:
             listeler={"Mevcut Durum": ["Yeterli", "Kısmen", "Yetersiz"]},
             bos_satir=40,
             notlar={"Etkinlik Değerlendirmesi":
-                    "7.2 d) alınan faaliyetlerin etkinliğinin değerlendirilmesini ister — "
-                    "eğitim katılım kaydı tek başına yeterli değildir."})
+                    ("Eğitimin işe yarayıp yaramadığı nasıl anlaşıldı? Örnek: sınav, iş başında gözlem. Katılım "
+                    "listesi bunu göstermez (Madde 7.2).")})
     k.sayfa("Farkındalık Kayıtları",
             ["Tarih", "Faaliyet", "Konu", "Hedef Kitle", "Katılımcı Sayısı",
              "Katılım Oranı", "Ölçüm Yöntemi", "Sonuç", "Sorumlu", "Kanıt Dosyası"],
@@ -354,34 +334,35 @@ def dof(bilgi: dict, cikti: str) -> str:
                bilgi.get("kod_dof", "YS-FR-04"))
     k.bilgi_sayfasi(
         aciklama="Madde 10.2 kapsamındaki uygunsuzluk ve düzeltici faaliyet kaydı.",
-        kullanim_notu=("Kök neden analizi, benzer uygunsuzluk taraması ve etkinlik "
-                       "doğrulaması sütunları boş bırakılamaz — denetimde en sık "
-                       "eksik çıkan üç alandır."))
+        kullanim_notu=("Kök neden analizi, benzer uygunsuzluk taraması ve etkinlik doğrulaması sütunları her kayıtta "
+                       "doldurulur. Denetimlerde en çok bu üç alan eksik çıkar."))
     k.sayfa("DÖF Takip",
             ["DÖF No", "Tespit Tarihi", "Kaynak", "Uygunsuzluk Tanımı",
              "İlgili Madde/Kontrol", "Sınıf", "Acil Düzeltme (tepki)",
              "Kök Neden Analizi (yöntem + sonuç)", "Benzer Uygunsuzluk Taraması",
              "Düzeltici Faaliyet", "Sorumlu", "Termin", "Tamamlanma Tarihi",
              "Etkinlik Doğrulama Yöntemi", "Etkinlik Doğrulama Tarihi",
-             "Doğrulayan", "BGYS Değişikliği Gerekti mi", "Durum"],
-            [], genislikler=[10, 13, 20, 44, 20, 12, 34, 44, 30, 44, 16, 12, 15, 34, 17, 16, 22, 12],
+             "Doğrulayan", "BGYS Değişikliği Gerekti mi", "Durum", "Etkilediği Risk No"],
+            [], genislikler=[10, 13, 20, 44, 20, 12, 34, 44, 30, 44, 16, 12, 15, 34, 17, 16, 22, 12, 16],
             listeler={"Kaynak": ["İç tetkik", "Dış tetkik", "İhlal olayı", "Müşteri şikâyeti",
                                   "YGG", "İzleme/ölçme", "Çalışan bildirimi", "Diğer"],
                       "Sınıf": ["Majör", "Minör", "Gözlem"],
                       "BGYS Değişikliği Gerekti mi": ["Evet", "Hayır"],
                       "Durum": ["Açık", "Devam", "Kapalı"]},
             durum_sutunu="Durum", bos_satir=40,
-            notlar={"Kök Neden Analizi (yöntem + sonuç)":
+            notlar={"Etkilediği Risk No": "Olay veya uygunsuzluk hangi riski doğruladı ya da değiştirdi; risk formu da güncellenir.",
+                    "Kök Neden Analizi (yöntem + sonuç)":
                     "Yöntem adı geçmeli (5 Neden, balık kılçığı, hata ağacı) ve sonucu yazılmalı.",
                     "Etkinlik Doğrulama Tarihi":
-                    "Kapatma tarihinden SONRA ayrı bir kontrol olmalı; aynı gün doğrulama inandırıcı değildir."})
+                    ("Kapatmadan sonra yapılan ikinci kontrolün tarihi. Aynı gün yapılan kontrol, düzeltmenin işe "
+                    "yaradığını göstermez.")})
     k.ozet_sayfasi("Özet", "DÖF Takip", "Durum", ["Açık", "Devam", "Kapalı"])
     return k.kaydet(cikti)
 
 
 # ---------------------------------------------------------------------- tetkik
 def tetkik_programi(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yıllık İç Tetkik Programı", bilgi.get("kod_tetkik", "BGYS-PN-03"))
+    k = _kayit(bilgi, "Yıllık İç Tetkik Programı", bilgi.get("kod_tetkik", "YS-BG-PN-03"))
     k.bilgi_sayfasi(
         aciklama="Madde 9.2.2 gereği tetkik programı: sıklık, yöntem, sorumluluk, raporlama.",
         kullanim_notu=("Tetkikçinin kendi sorumluluk alanını tetkik etmemesi (tarafsızlık) "
@@ -405,19 +386,19 @@ def tetkik_programi(bilgi: dict, cikti: str) -> str:
             [[f"Ek A.{g}", "", "", "", "", ""] for g in ["5", "6", "7", "8"]],
             genislikler=[30, 8, 8, 8, 8, 40],
             notlar={"Standart Maddesi / Kontrol":
-                    "Tetkik programı bir yıl içinde tüm maddeleri kapsamalıdır — boş satır kalmamalı."})
+                    "Bir yıl içinde bütün maddeler tetkik edilir; her madde için satır doldurulur."})
     return k.kaydet(cikti)
 
 
 URETICILER = {
-    "soa": (soa, "BGYS-LS-02 Uygulanabilirlik Bildirgesi.xlsx"),
-    "risk": (risk_envanteri, "BGYS-FR-03 Risk Envanteri ve Risk Isleme Plani.xlsx"),
-    "varlik": (varlik_envanteri, "BGYS-LS-01 Varlik Envanteri.xlsx"),
-    "hedef": (hedefler, "BGYS-FR-04 Bilgi Guvenligi Hedefleri.xlsx"),
-    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
-    "tetkik": (tetkik_programi, "BGYS-PN-03 Yillik Ic Tetkik Programi.xlsx"),
+    "soa": (soa, "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx"),
+    "risk": (risk_envanteri, "YS-BG-FR-03 Risk Envanteri ve Risk İşleme Planı.xlsx"),
+    "varlik": (varlik_envanteri, "YS-BG-LS-01 Varlık Envanteri.xlsx"),
+    "hedef": (kpi_takip.uretec, f"{kpi_takip.KOD} {kpi_takip.AD}.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Doküman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Eğitim Matrisi.xlsx"),
+    "dof": (dof, "YS-FR-04 DÖF Takip Formu.xlsx"),
+    "tetkik": (tetkik_programi, "YS-BG-PN-03 Yıllık İç Tetkik Programı.xlsx"),
 }
 
 
@@ -461,9 +442,11 @@ def main() -> None:
 
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan, gizlilik=a.gizlilik)
-    kapsam = hafiza.profil_kapsam_metni(profil)
-    if kapsam:
-        bilgi["kapsam"] = kapsam
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for ad in [x.strip() for x in a.hangi.split(",") if x.strip()]:
         if ad not in URETICILER:
@@ -471,7 +454,7 @@ def main() -> None:
             continue
         fn, dosya = URETICILER[ad]
         ek = {"sade": True} if (ad == "soa" and sade) else {}
-        print(" ->", fn(bilgi, os.path.join(a.cikti, dosya), **ek))
+        guvenli_uret(fn, bilgi, os.path.join(a.cikti, dosya_adi(dosya, bilgi.get("dil", "tr"))), **ek)
 
 
 if __name__ == "__main__":

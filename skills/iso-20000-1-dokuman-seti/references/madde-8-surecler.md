@@ -11,7 +11,7 @@
 - 8.5.1 / 8.5.3 — Değişiklik ve Sürüm ayrımı
 - 8.5.2 Yeni veya değiştirilen hizmetlerin tasarımı ve geçişi
 - 8.2.6 Konfigürasyon yönetimi (CMDB)
-- 8.4.2 Hizmet raporlaması
+- 9.4 Hizmet raporlaması
 - 8.2.3 Diğer taraflarca işletilen prosesler
 
 Bu standardın ağırlık merkezi. Diğer Annex SL standartlarında Madde 8 birkaç
@@ -21,29 +21,30 @@ paragraftır; burada standardın yarısıdır ve denetimin de yarısıdır.
 
 | Madde | Süreç / Konu | Üretilecek doküman |
 |---|---|---|
-| 8.1 | İşletim planlama ve kontrol | HYYS-PR-00 |
-| 8.2.1 | Hizmet sunum modeli | YS-EK-01 §Hizmet Modeli |
-| 8.2.2 | Hizmet yaşam döngüsünün planlanması | HYYS-PN-01 Hizmet Yönetim Planı |
-| 8.2.3 | **Diğer taraflarca işletilen prosesler** | HYYS-PR-11 + HYYS-LS-05 |
-| 8.2.4 | **Hizmet kataloğu yönetimi** | HYYS-LS-01 Hizmet Kataloğu |
-| 8.2.5 | Varlık yönetimi | HYYS-LS-02 Hizmet Varlık Envanteri |
-| 8.2.6 | **Konfigürasyon yönetimi (CMDB)** | HYYS-PR-08 + HYYS-LS-03 |
-| 8.3.1 | İş ilişkileri yönetimi | HYYS-PR-10 |
-| 8.3.2 | Hizmet gereksinimleri yönetimi | HYYS-PR-10 §Gereksinim |
-| 8.3.3 | **Hizmet seviyesi yönetimi (SLA)** | HYYS-PR-02 + HYYS-LS-04 |
-| 8.3.4 | **Tedarikçi yönetimi** | HYYS-PR-11 |
-| 8.4.1 | Bütçeleme ve muhasebeleştirme | HYYS-PR-12 |
-| 8.4.2 | **Hizmet raporlaması** | HYYS-PR-13 + HYYS-FR-06 |
-| 8.4.3 | **Kapasite yönetimi** | HYYS-PR-06 |
-| 8.5.1 | **Değişiklik yönetimi** | HYYS-PR-04 |
-| 8.5.2 | **Yeni veya değiştirilen hizmetlerin tasarımı ve geçişi** | HYYS-PR-09 |
-| 8.5.3 | **Sürüm ve dağıtım yönetimi** | HYYS-PR-05 |
-| 8.6.1 | **Olay yönetimi** | HYYS-PR-01 |
-| 8.6.2 | **Hizmet talebi yönetimi** | HYYS-PR-01 §Talep (veya ayrı) |
-| 8.6.3 | **Problem yönetimi** | HYYS-PR-03 |
-| 8.7.1 | Hizmet erişilebilirliği yönetimi | HYYS-PR-07 |
-| 8.7.2 | Hizmet sürekliliği yönetimi | HYYS-PN-04 |
-| 8.7.3 | Bilgi güvenliği yönetimi | HYYS-PL-03 (veya 27001 setine atıf) |
+| 8.1 | İşletim planlama ve kontrol | YS-HY-PR-00 |
+| 8.2.1 | Hizmet sunumu | YS-EK-01 §Hizmet Modeli |
+| 8.2.2 | Hizmetlerin planlanması | YS-HY-PN-01 Hizmet Yönetim Planı |
+| 8.2.3 | **Diğer taraflarca işletilen prosesler** | YS-HY-PR-11 + YS-HY-LS-05 |
+| 8.2.4 | **Hizmet kataloğu yönetimi** | YS-HY-LS-01 Hizmet Kataloğu |
+| 8.2.5 | Varlık yönetimi | YS-HY-LS-02 Hizmet Varlık Envanteri |
+| 8.2.6 | **Konfigürasyon yönetimi (CMDB)** | YS-HY-PR-08 + YS-HY-LS-03 |
+| 8.3.1 | İlişki ve anlaşmalar: genel | YS-HY-PR-10, YS-HY-PR-11 |
+| 8.3.2 | İş ilişkileri yönetimi | YS-HY-PR-10 |
+| 8.3.3 | **Hizmet seviyesi yönetimi (SLA)** | YS-HY-PR-02 + YS-HY-LS-04 |
+| 8.3.4 | **Tedarikçi yönetimi** | YS-HY-PR-11 |
+| 8.4.1 | Bütçeleme ve muhasebeleştirme | YS-HY-PR-12 |
+| 8.4.2 | **Talep yönetimi** | YS-HY-PR-06 §Talep |
+| 8.4.3 | **Kapasite yönetimi** | YS-HY-PR-06 |
+| 8.5.1 | **Değişiklik yönetimi** | YS-HY-PR-04 |
+| 8.5.2 | **Yeni veya değiştirilen hizmetlerin tasarımı ve geçişi** | YS-HY-PR-09 |
+| 8.5.3 | **Sürüm ve dağıtım yönetimi** | YS-HY-PR-05 |
+| 8.6.1 | **Olay yönetimi** | YS-HY-PR-01 |
+| 8.6.2 | **Hizmet talebi yönetimi** | YS-HY-PR-01 §Talep (veya ayrı) |
+| 8.6.3 | **Problem yönetimi** | YS-HY-PR-03 |
+| 8.7.1 | Hizmet erişilebilirliği yönetimi | YS-HY-PR-07 |
+| 8.7.2 | Hizmet sürekliliği yönetimi | YS-HY-PN-04 |
+| 8.7.3 | Bilgi güvenliği yönetimi | YS-HY-PL-03 (veya 27001 setine atıf) |
+| 9.4 | **Hizmet raporlaması** | YS-HY-PR-13 + YS-HY-FR-06 |
 
 ---
 
@@ -51,7 +52,7 @@ paragraftır; burada standardın yarısıdır ve denetimin de yarısıdır.
 
 Katalog olmadan SLA yazılamaz. Her hizmet kaydı şunları içermeli:
 
-`Hizmet Kodu | Hizmet Adı | Kategori | Açıklama (müşterinin anlayacağı dilde) |
+`HZ No | Hizmet Adı | Süreç No | Kategori | Açıklama (müşterinin anlayacağı dilde) |
 Hedef Kullanıcı Grubu | Hizmet Sahibi | Teknik Sahip | Bağımlı KÖ'ler |
 Bağımlı Diğer Hizmetler | Tedarikçi Bağımlılığı | Hizmet Saatleri |
 Destek Saatleri | İlgili SLA | Kritiklik | Maliyet/Ücretlendirme |
@@ -172,7 +173,7 @@ Gereklilikler: KÖ tipi ve ilişkilerinin tanımlanması, KÖ'lerin kaydedilmesi
 değişikliklerin kontrol edilmesi, bilginin doğruluğunun **periyodik olarak
 doğrulanması** ve düzeltilmesi.
 
-CMDB kaydı: `KÖ No | KÖ Adı | Tip | Kategori | Sahip | Durum | Sürüm |
+CMDB kaydı: `KÖ No | KÖ Adı | Tanım | Tip | Kategori | Sahip | Durum | Sürüm |
 Lokasyon/Ortam | İlişkili Hizmet(ler) | Üst KÖ | Alt KÖ'ler | Bağımlılıklar |
 Tedarikçi | Garanti/Destek Bitiş | Son Değişiklik No | Son Doğrulama Tarihi |
 Doğrulayan`
@@ -183,7 +184,7 @@ bir, diğerleri yılda bir).
 
 ---
 
-## 8.4.2 Hizmet raporlaması
+## 9.4 Hizmet raporlaması
 
 Her rapor için tanımlanmalı: rapor adı, amacı, hedef kitlesi, içeriği, veri
 kaynağı, sıklığı, formatı, sorumlusu, dağıtım yolu.

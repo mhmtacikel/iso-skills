@@ -22,4 +22,4 @@ Bu prosedür üretim verilerinin günlük yedeklenmesi ve geri yükleme testleri
 
 ## İlgili Dokümanlar
 
-- BGYS-PL-01 — Bilgi Güvenliği Politikası
+- YS-BG-PL-01 — Bilgi Güvenliği Politikası

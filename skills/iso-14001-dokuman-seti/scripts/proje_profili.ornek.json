@@ -73,21 +73,21 @@
   ],
   "dokumanlar": [
     {
-      "kod": "BGYS-PL-01",
+      "kod": "YS-BG-PL-01",
       "ad": "Bilgi Güvenliği Politikası",
       "tur": "politika",
       "rev": "00",
       "durum": "planlandi"
     },
     {
-      "kod": "BGYS-PR-01",
+      "kod": "YS-BG-PR-01",
       "ad": "Doküman ve Kayıt Kontrol Prosedürü",
       "tur": "prosedur",
       "rev": "00",
       "durum": "planlandi"
     },
     {
-      "kod": "BGYS-PR-02",
+      "kod": "YS-BG-PR-02",
       "ad": "Risk Değerlendirme ve İşleme Prosedürü",
       "tur": "prosedur",
       "rev": "00",

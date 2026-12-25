@@ -14,6 +14,7 @@
   - Sektörel zorunluluk (BEKRA, patlayıcı ortam, 6331)
 - 4. Soru sorma — ne zaman sorMA
 - 5. Üretim öncesi teyit (K2 kapısı)
+- 6. Risk teyidi — süreç sahibine ne sorulur?
 
 Bu skill'in en kolay hata yapacağı yer burasıdır. İki uçtan da kaçınmak gerekir:
 
@@ -85,7 +86,7 @@ Kullanıcı risk değerlendirmesini veya eğitim/kaza kayıtlarını "sen doldur
 → Gerçekleşmemiş eğitim katılımı, tatbikat, kaza, iç tetkik veya YGG kaydı asla dolu/geçmiş tarihli üretilmez; gösterim satırı en fazla 1–2 adet ve açık **`[ÖRNEK]`** etiketlidir. Kaza/sağlık/engelli kayıtlarında tıbbi tanı veya sağlık raporu içeriği istenmez ve yazılmaz (KVKK m.6).
 
 ### Sektörel zorunluluk (BEKRA, patlayıcı ortam, 6331)
-Çok tehlikeli sınıf, BEKRA kapsamı, patlayıcı ortam (toz/gaz), maden, yapı işleri, sağlık kuruluşu → ek mevzuat katmanı ve zorunlu talimatlar (`İSGYS-TL-08`, `İSGYS-TL-14`, `İSGYS-TL-15`) devreye girer.
+Çok tehlikeli sınıf, BEKRA kapsamı, patlayıcı ortam (toz/gaz), maden, yapı işleri, sağlık kuruluşu → ek mevzuat katmanı ve zorunlu talimatlar (`YS-İG-TL-08`, `YS-İG-TL-14`, `YS-İG-TL-15`) devreye girer.
 
 **Soru sorma biçimi:** Tek seferde en fazla 2–3 net karar sorusu, her birinde önerilen seçenekle.
 
@@ -95,7 +96,7 @@ Kullanıcı risk değerlendirmesini veya eğitim/kaza kayıtlarını "sen doldur
 
 Bunları sorma; standart kuralı uygula veya açıklamasını yazarak `[DOLDURULACAK]` bırak:
 
-- Standart `YS-` / `İSGYS-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
+- Standart `YS-` / `YS-İG-` doküman kodu numaralandırması (kuruluşun özel kuralı yoksa)
 - İlk yayın revizyon numarası (`00`) ve taslak durumu (`Taslak`)
 - İdeal şablon sayfa düzeni, `saha` talimat/form kalıbı ve bölüm sırası (`scripts/iskeletler.json`)
 - Standart madde başlıkları ve 6331'in sabit yasal eşikleri (tehlike sınıfı biliniyorsa)
@@ -113,11 +114,23 @@ Tehlike / Ölçek: [NACE + Tehlike Sınıfı] -> [mikro | kobi | kurumsal] (hafi
 Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + lokasyonlar + yüklenici ilişkisi]"
 Risk yöntemi   : [5×5 L-matris (l-matris) | Fine-Kinney (fine-kinney)]
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ kodsuz yol göstericiler + OKUBENI.md)
-Talimat seçimi : [risk profiline göre seçilen İSGYS-TL-* listesi]
-Kodlama        : Ortak Annex SL -> YS-XX-NN | 45001'e özgü -> İSGYS-XX-NN (veya firma kuralı)
+Talimat seçimi : [risk profiline göre seçilen YS-İG-TL-* listesi]
+Kodlama        : Ortak Annex SL -> YS-XX-NN | 45001'e özgü -> YS-İG-XX-NN (veya firma kuralı)
 Onaylı roller  : [yalnız unvanlar — İGU, İH, Çalışan Temsilcisi, Destek Elemanı vb.]
 Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
 Teslim klasörü : [hedef klasör yolu]
 ```
 
 Kullanıcı onayladıktan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan` ve planlanan tüm `dokumanlar` kalemleri `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json` ile kapı geçirilir.
+
+---
+
+## 6. Risk teyidi — süreç sahibine ne sorulur?
+
+Süreç sahibine boş risk formu gönderilmez. Önce adaylar çıkarılır, sonra sahibine kısa bir liste sorulur.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır. Bir turda en çok 15 aday sorulur; fazlası süreçlere bölünür ve sonraki tura kalır.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur. Sahibinden puan istenmez.
+3. `Yok` yanıtının nedeni, `Farklı` yanıtının doğrusu yazılır. "Bizde olmaz" tek başına neden değildir; olmasını engelleyen önlem sorulur.
+4. Yanıtlar tarihiyle `00_HAFIZA/risk_adaylari.json` dosyasına işlenir. Kişi adı yazılmaz, unvan yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar risk formuna geçer. Puanı risk sahibiyle birlikte danışman verir.

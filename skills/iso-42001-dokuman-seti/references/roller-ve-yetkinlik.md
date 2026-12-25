@@ -38,7 +38,7 @@ kullanıcı) yetersizdir; denetçi bu altılıyı sorar:
 **Kullanım kuralı.** Son iki satır kuruluşun rolü değildir; ilgili taraf
 listesinde yer alır. İlk dördü kuruluşun rolüdür ve **sistem bazında** belirlenir.
 Aynı kuruluş bir sistemde üretici, başkasında müşteri olabilir. Envanterde
-(YZYS-LS-04) her sistem için ayrı rol sütunu bulunmalı.
+(YS-YZ-LS-04) her sistem için ayrı rol sütunu bulunmalı.
 
 **Kapsam beyanında rol.** Kapsam cümlesinde rol belirtmek denetçinin hangi
 gereklilikleri arayacağını netleştirir ve gereksiz tartışmayı önler. Yalnızca

@@ -49,7 +49,7 @@ kapsam tartışmasını kısaltır.
 
 | Alan | Değer |
 |---|---|
-| Faaliyet No / Faaliyet | F-07 / Müşteri sevkiyat emirlerinin işlenmesi ve araç ataması |
+| FA No / Faaliyet | FA-07 / Müşteri sevkiyat emirlerinin işlenmesi ve araç ataması |
 | Sahip Birim / Süreç Sahibi | Operasyon / Operasyon Müdürü |
 | Etki 0–4 sa | Düşük — bekleyen emirler manuel kuyruğa alınabilir |
 | Etki 4–24 sa | Yüksek — teslim taahhüdü (8 sa) ihlal edilir, ceza işler |
@@ -63,7 +63,7 @@ kapsam tartışmasını kısaltır.
 | Bağımlı sistemler | TMS (Taşıma Yönetim Sistemi), GPS takip, ERP-sipariş modülü |
 | Bağımlı veri | Aktif sipariş kuyruğu, araç/şoför müsaitlik tablosu |
 | Bağımlı tedarikçiler | TMS SaaS sağlayıcısı (XYZ Bilişim), GSM operatörü |
-| Bağımlı diğer faaliyetler | F-03 Sipariş kabul (RTO 4 sa — F-07'den kısa, tutarlı) |
+| Bağımlı diğer faaliyetler | FA-03 Sipariş kabul (RTO 4 sa — FA-07'den kısa, tutarlı) |
 | Zirve dönem | Ayın son 5 günü ve Kasım kampanya dönemi |
 | Mevcut kurtarma yeteneği | 14 saat (TMS sağlayıcısının SLA'sı) |
 | Boşluk | 6 saat — strateji gerekli (bkz. S-04) |
@@ -88,7 +88,7 @@ Son üç satır BIA'yı analiz olmaktan çıkarıp karar aracına dönüştürü
 > - Ana GSM/internet hattının kesilmesi ve yedek hattın da 30 dakika içinde
 >   devreye alınamaması
 >
-> Aktivasyon kararı, karar anından itibaren 15 dakika içinde İSYS-FR-08 Olay
+> Aktivasyon kararı, karar anından itibaren 15 dakika içinde YS-İS-FR-08 Olay
 > Kayıt Formu'na saat bilgisiyle işlenir.
 
 Yetkinin **yedeği** ve kararın **kayda geçme süresi** olmadan bu bölüm eksiktir.
@@ -104,7 +104,7 @@ Plan gövdesi anlatı değil, kontrol listesi olmalı. Kriz anında paragraf oku
 | ☐ | Adım | Sorumlu | Hedef süre | Tamamlanma saati |
 |---|---|---|---|---|
 | ☐ | Olayı doğrula, aktivasyon kriterini teyit et | Operasyon Müdürü | 0–10 dk | ______ |
-| ☐ | Kriz ekibini çağrı ağacıyla topla (İSYS-FR-09) | Operasyon Müdürü | 0–20 dk | ______ |
+| ☐ | Kriz ekibini çağrı ağacıyla topla (YS-İS-FR-09) | Operasyon Müdürü | 0–20 dk | ______ |
 | ☐ | Manuel sevkiyat kuyruğunu (Ek-3 formu) devreye al | Operasyon Uzmanı | 0–30 dk | ______ |
 | ☐ | TMS sağlayıcısına olay bildir, tahmini süre al | BT Sorumlusu | 0–30 dk | ______ |
 | ☐ | İlk müşteri bilgilendirmesini gönder (Şablon-1) | Müşteri İlişkileri | 30–60 dk | ______ |
@@ -144,7 +144,7 @@ ulaşılıp ulaşılmadığının kanıtı budur.
 
 | Kaynak başlığı | İnsan (personel, yetkinlik) |
 |---|---|
-| İlgili faaliyet | F-07 Sevkiyat emri işleme |
+| İlgili faaliyet | FA-07 Sevkiyat emri işleme |
 | Normal ihtiyaç | 4 Operasyon Uzmanı, 1 Filo Sorumlusu |
 | Kesinti sırasında ihtiyaç | En az 2 Operasyon Uzmanı (MBCO 150 sevkiyat için) + manuel süreç eğitimi almış olmalı |
 | Mevcut durum | 4 uzmandan yalnızca 1'i manuel süreç eğitimi almış |
@@ -159,7 +159,7 @@ ulaşılıp ulaşılmadığının kanıtı budur.
 **Zayıf:** "Tatbikat başarıyla tamamlandı."
 
 **Güçlü:**
-> **Doğrulanacak hedef:** F-07 faaliyetinin manuel süreçle 8 saatlik RTO içinde
+> **Doğrulanacak hedef:** FA-07 faaliyetinin manuel süreçle 8 saatlik RTO içinde
 > MBCO seviyesine (150 sevkiyat/gün) ulaşabildiğini doğrulamak.
 >
 > **Başarı kriteri:** (a) manuel kuyruk 30 dakika içinde devreye alınır;

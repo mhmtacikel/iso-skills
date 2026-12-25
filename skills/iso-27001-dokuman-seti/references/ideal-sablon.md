@@ -29,11 +29,11 @@ Firma şablonu verilmedikçe `ys_docx.py` şu sabit kabuğu uygular:
   - Orta (`8,6 cm`): Doküman adı.
   - Sağ (`4,8 cm`): Üst satır `Dok. No: <KOD>` (yol göstericide `Doküman Türü | Yol Gösterici`), alt satır `Rev. <REV> / <TARİH>`.
 - **Logo:** Yalnız PNG/JPEG kullanılır (SVG desteklenmez; motor `ValueError` verir). En-boy oranı korunarak kutuya sığdırılır (büyütülmez): antet en çok `2,8 × 1,3 cm`, kapak en çok `6,0 × 2,2 cm`. Erişilebilirlik için alternatif metin (`Kuruluş logosu`) yazılır.
-- **Altbilgi:** Solda `Gizlilik: <gizlilik> | Basılı kopya kontrolsüzdür`, sağda `Sayfa X / Y`. `saha` profilinde üstüne 3 sütunlu `Hazırlayan | Kontrol Eden | Onaylayan` şeridi ve `Sahip / Saklama` satırı eklenir.
-- **Kapak ve ilk sayfa:** `kapakli` profilde ilk sayfada antet/altbilgi gizlenir (`different_first_page_header_footer = True`). `tek_sayfa`, `saha` ve `yol_gosterici` profillerde ilk sayfada antet görünür.
+- **Altbilgi:** Solda `Gizlilik: <gizlilik> | Basılı kopya kontrolsüzdür`, sağda `Sayfa X / Y`. Onay bilgisi altbilgide yer almaz (§3).
+- **Kapak ve ilk sayfa:** `kapakli` profilde ilk sayfada antet/altbilgi gizlenir (`different_first_page_header_footer = True`). Diğer profillerde ilk sayfada antet görünür.
 - **Tipografi ve erişilebilirlik:**
   - Varsayılan yazı tipi `Calibri` (`10,5 pt`); Linux/LibreOffice ile PDF üretiminde metrik eşdeğer `Carlito` ikamesi uygulanır.
-  - Belge dili `tr-TR` (`w:lang` ve `core_properties.language`), belge özellikleri (`title`, `keywords`, `subject`, `author`) motor tarafından doldurulur.
+  - Belge dili `tr-TR`, İngilizce sette `en-GB` (`w:lang` ve `core_properties.language`), belge özellikleri (`title`, `keywords`, `subject`, `author`) motor tarafından doldurulur.
   - Bölüm başlıkları gerçek `Heading 1–3` stilleriyle yazılır. İçindekiler, Revizyon Geçmişi ve Onay başlıkları `YS Sabit Baslik` stilini kullanır (İçindekiler tablosuna kendi kendini eklemez).
   - Tüm veri tablolarında başlık satırı tekrarı (`w:tblHeader`), satır bölünme koruması (`w:cantSplit`) ve hücre dolgusu bulunur. `updateFields = true` ayarlanır.
 - **Tek onay bloğu kuralı:** Onay bloğu bir dokümanda yalnızca **tek yerde** bulunur; yeri profil tarafından belirlenir.
@@ -45,11 +45,12 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 | Tür (Kod) | Profil | Zorunlu Bölümler (`##` sırasıyla) | Olmayacaklar |
 |---|---|---|---|
 | Politika (`PL`) | `tek_sayfa` | `Amaç ve Kapsam` · `Taahhütler` · `Sorumluluklar ve Gözden Geçirme` | Kapak, içindekiler, tanımlar tablosu, uzun prosedür adımları |
-| El Kitabı / Kapsam (`EK`) | `kapakli` | `Kuruluş ve Bağlamı` · `Kapsam ve Hariç Tutmalar` · `Süreçler ve Etkileşimleri` · `Madde–Doküman Matrisi` · `İlgili Dokümanlar` | Prosedür metni tekrarı |
+| El Kitabı / Kapsam (`EK`) | `kapakli` | `Kuruluş ve Bağlamı` · `Kapsam ve Hariç Tutmalar` · `Süreçler ve Etkileşimleri` · `Madde–Doküman Matrisi` · `İlgili Dokümanlar` | Prosedür metni tekrarı. `YS-EK-01` El Kitabı PowerPoint olarak basılır (`ys_pptx.py`); aynı bölümler slayt olur |
 | Prosedür (`PR`) | `kapakli` | `Amaç` · `Kapsam` · `Tanımlar` · `Roller ve Sorumluluklar` · `Uygulama` · `Kayıtlar ve Saklama` · `İlgili Dokümanlar` | Standart metnini aktarmak; 3 sayfa veya daha kısaysa içindekiler |
 | Plan (`PN`) | `kapakli` | `Amaç ve Kapsam` · `Roller` · `Takvim ve Senaryolar` · `Kaynaklar` · `İzleme ve Güncelleme` · `İlgili Kayıtlar` | Uzun teorik anlatı |
-| Talimat (`TL`) | `saha` | `Amaç` · `Ön Koşullar ve KKD` · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
+| Talimat (`TL`) | `talimat` | `Amaç` · `Ön Koşullar ve KKD` · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
 | Form (`FR`) | `saha` | `Kayıt Üst Bilgisi` · `Veri Alanları` · `Sonuç ve Onay` | Amaç, kapsam, tanımlar bölümleri |
+| Süreç Kartı (`SK`) | `surec_karti` | `Kimlik` · `Akış` · `Standart karşılığı` · `Risk, fırsat ve kontrol` · `Ölçüm` · `Kanıt` · `İlgili dokümanlar` | Kapak, içindekiler; `SR-NN.json` dosyasından basılır, elle yazılmaz |
 | Liste / Envanter (`LS`) | `xlsx` (`ys_xlsx.py`) | Üst bilgi şeridi (kod, revizyon, sahip rol, gizlilik, saklama) + formüllü/filtreli ana tablo | Serbest uzun anlatı metni |
 | Yol gösterici (`tur="yol_gosterici"`) | `yol_gosterici` (kodsuz) | Amaç + kontrol listesi / hazırlık adımları | Doküman kodu, Geçerli Doküman Listesi kaydı, resmi onay bloğu; "yönetim sistemi dokümanı değildir" notu zorunludur |
 
@@ -59,14 +60,18 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 
 | Profil | Kapak | İçindekiler Eşiği | İlk Sayfa Antet | Onay Yerleşimi |
 |---|---|---|---|---|
-| `kapakli` | Var | ≥ 4 sayfa (`icindekiler_min_sayfa: 4`) | Yok | Kapak kontrol tablosu + belge sonu onay bloğu (`kontrol_tablosu`) |
-| `tek_sayfa` | Yok | Yok | Var | Başlık altında metaveri şeridi + belge sonu onay bloğu (`son_blok`) |
-| `saha` | Yok | Yok | Var | Altbilgide 3 sütunlu onay şeridi (`altbilgi_serit`) |
+| `kapakli` | Var | ≥ 4 sayfa (`icindekiler_min_sayfa: 4`) | Yok | Yalnız kapaktaki kontrol tablosu (`kapak`) |
+| `tek_sayfa` | Yok | Yok | Var | Başlık altında metaveri şeridi, belge sonunda küçük tablo (`son_blok`) |
+| `surec_karti` | Yok | Yok | Var | Belge sonunda küçük tablo (`son_blok`) |
+| `talimat` | Yok | Yok | Var | Belge sonunda tek satır (`son_satir`) |
+| `saha` | Yok | Yok | Var | Formda yazmaz; `YS-FR-05`'te tutulur |
 | `yol_gosterici` | Yok | Yok | Var | Yok (onaysız; uyarı kutusu otomatik eklenir) |
 
 ## 4. Kodlama ve Sürümleme Kuralı
 
-- **Biçim:** `[SİSTEM]-[TÜR]-[NO]` (ör. `YS-PR-01`, `BGYS-PR-09`). Sistem ön eki **2–5 büyük harf** (`[A-ZÇĞİÖŞÜ]{2,5}`) olmalıdır; aksi hâlde doğrulama ve tarama betikleri kodu atlayabilir. Ana prosedüre bağlı alt formlarda `[SİSTEM]-[TÜR]-[NO]-[ALT]` kullanılabilir (ör. `YS-FR-01-01`).
+- **Biçim:** Ortak doküman `YS-[TÜR]-[NO]` (ör. `YS-PR-01`), standarda özgü doküman `YS-[KISALTMA]-[TÜR]-[NO]` (ör. `YS-BG-PR-09`). Ana prosedüre bağlı alt formlarda sona `-[ALT]` eklenir (ör. `YS-FR-01-01`). Kısaltma kapalı listedir; listede olmayan kısaltmayı doğrulama ve tarama betikleri kod saymaz.
+- **Kod ile ad birlikte yazılır:** Atıflarda kodun yanına doküman adı eklenir (ör. `YS-KV-PR-03 İlgili Kişi Başvuruları Prosedürü`). `KY` ve `KV` kısaltmaları kolay karışır; ad bu hatayı görünür kılar.
+- **Eski kodlar:** 4.0 öncesi `[SİSTEM]-[TÜR]-[NO]` kodları ve noktalı `YS.KV.PR.03` biçimi mevcut müşteri setlerinde okunmaya devam eder; yeni üretimde kullanılmaz. Birden çok standarda hizmet eden doküman kısaltma almaz.
 - **Ortak Annex SL ön eki (`YS-`):** Madde 4–10'daki doğrudan birleşen ortak yönetim sistemi dokümanları **tek standartlı kurulumda bile `YS-`** ön ekiyle başlar; ileride ikinci bir ISO standardı eklendiğinde yeniden kodlama gerekmez. `YS-` kapsamındaki ortak Annex SL dokümanları şunlardır:
   - Bağlam ve İlgili Taraflar (4.1–4.2, iklim değişikliği dahil)
   - El Kitabı / Kapsam (4.4)
@@ -81,18 +86,20 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
   - Yönetim Gözden Geçirmesi (9.3)
   - Uygunsuzluk ve Düzeltici Faaliyet (10.1–10.2)
   Entegre Yönetim Sistemi skill'i kullanılıyorsa ayrıntılı katman ayrımı `references/annex-sl-cekirdek-haritasi.md` dosyasında (varsa) ayrıca yer alır. Yeni projelerde eski `EYS-` yerine de `YS-` kullanılır; mevcut müşteri setlerini koruyan `brownfield` çalışmalarda firmanın mevcut kodları değiştirilmez.
-- **Standarda özgü sistem ön ekleri:**
-  - `BGYS` — ISO/IEC 27001
-  - `HYYS` — ISO/IEC 20000-1
-  - `İSYS` — ISO 22301
-  - `KVYS` — ISO/IEC 27701
-  - `YZYS` — ISO/IEC 42001
-  - `İSGYS` — ISO 45001
-  - `ÇYS` — ISO 14001
-  - `MMYS` — ISO 10002 (Müşteri Memnuniyeti / Şikâyet Yönetimi; ISO 10001 davranış kodu modülü dahil)
-  - `KYS` — ISO 9001 (2026 esas, 2015 + Amd 1:2024 seçilebilir)
-  - İleride eklenecek standartlar (Faz 3): `ENYS` (50001).
-- **Tür kodları:** `PL` (Politika), `EK` (El Kitabı / Kapsam), `PR` (Prosedür), `PN` (Plan), `TL` (Talimat), `FR` (Form), `LS` (Liste/Envanter).
+- **Standarda özgü kısaltmalar:**
+
+  | Kısaltma | Standart | Sistem adı |
+  |---|---|---|
+  | `BG` | ISO/IEC 27001 | BGYS |
+  | `KV` | ISO/IEC 27701 | KVYS |
+  | `KY` | ISO 9001 (2026 esas, 2015 + Amd 1:2024 seçilebilir) | KYS |
+  | `ÇY` | ISO 14001 | ÇYS |
+  | `İG` | ISO 45001 | İSGYS |
+  | `İS` | ISO 22301 | İSYS |
+  | `HY` | ISO/IEC 20000-1 | HYYS |
+  | `YZ` | ISO/IEC 42001 | YZYS |
+  | `MM` | ISO 10002 (ISO 10001 davranış kodu modülü dahil) | MMYS |
+- **Tür kodları:** `PL` (Politika), `EK` (El Kitabı / Kapsam), `PR` (Prosedür), `PN` (Plan), `TL` (Talimat), `FR` (Form), `LS` (Liste/Envanter), `SK` (Süreç Kartı), `SN` (Sunum).
 - **Revizyon numarası:** İlk yayın `"00"`, sonraki revizyonlar `"01"`, `"02"`... Taslak aşamasındaki belgelerde `durum: "Taslak"` yazılır.
 - **Yol göstericiler (K2 kuralı):** Denetim hazırlık kılavuzları, boşluk raporları ve `OKUBENI.md` **kodsuz** üretilir; `Kimlik(tur="yol_gosterici")` kullanılır ve dosya adına kod konmaz.
 
@@ -103,7 +110,7 @@ Her kodlu dokümanın `Kimlik` nesnesinde (sözleşme JSON'undaki `kimlik` bloğ
 | Alan | Zorunluluk | Açıklama / Örnek Değer |
 |---|---|---|
 | `kurulus` | Zorunlu (`--profil` verilirse profilden gelir) | Tüzel kişi tam unvanı (`KuzeyBulut Yazılım Teknolojileri A.Ş.`) |
-| `kod` | Zorunlu (yol gösterici hariç) | `BGYS-PR-09` |
+| `kod` | Zorunlu (yol gösterici hariç) | `YS-BG-PR-09` |
 | `ad` | Zorunlu | `Bilgi Güvenliği Olay Yönetimi` |
 | `tarih` | Zorunlu | Yayın/revizyon tarihi, `YYYY-AA-GG` |
 | `sistem` | Önerilen (boşsa koddan çözülür) | `BGYS`, `YS`, `İSGYS` vb. |

@@ -16,7 +16,7 @@ ISO 9001 ayrı bir yasal şartlar listesi istemez; ancak 5.1.2 a (yasal ve düze
 şartların belirlenmesi ve tutarlı karşılanması), 8.2.2 a 1 (ürün ve hizmet şartlarında
 yasal şartlar), 8.3.3 c (tasarım girdisi), 8.5.5 a (teslim sonrası yükümlülük) ve Ek A.3
 (uygulanamazlık yasal yükümlülüğü etkileyemez) denetçiye "ürününüze hangi mevzuat
-uygulanıyor, nerede takip ediyorsunuz?" sorusunu sordurur. `KYS-LS-03` bu sorunun
+uygulanıyor, nerede takip ediyorsunuz?" sorusunu sordurur. `YS-KY-LS-03` bu sorunun
 cevabıdır; ISO 14001'deki uygunluk değerlendirmesi kadar ayrıntılı değildir, ama
 uygulanabilirlik kararı ve kontrol sıklığı yazılıdır.
 

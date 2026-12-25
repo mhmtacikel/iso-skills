@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ai-governance-legal envanteri (ai-systems.yaml) <-> YZYS-LS-04 YZ Sistem Envanteri (Excel)
+ai-governance-legal envanteri (ai-systems.yaml) <-> YS-YZ-LS-04 YZ Sistem Envanteri (Excel)
 iki yonlu eslestirme.
 
 Sahiplik kurali (iki yonlu senkronun temeli):
@@ -9,8 +9,10 @@ Sahiplik kurali (iki yonlu senkronun temeli):
     Excel'den YAML'a asla geri yazilmaz.
   * Excel 42001 alanlarinin sahibidir: amac disi kullanim, yasak kullanim, karar
     ozerkligi, etkilenen kisi grubu, risk/etki kayit no vb. Bu alanlar YAML'a
-    tasinmaz; Excel yeniden uretilirken MEVCUT Excel'den korunur.
-  * Ortak anahtar: YAML `id` (sys-NNN) == Excel "Sistem No".
+    tasinmaz; Excel yeniden uretilirken MEVCUT Excel'den korunur
+    (Sistem Bileşenleri sayfasi dahil).
+  * Ortak anahtar: YAML `id` (sys-NNN) == Excel "Eklenti Kaydı No". "YZ No" (YZ-01) korunur;
+    yeni sisteme siradaki numara verilir. Eski dosyada anahtar "Sistem No" sutunudur.
 
 Alt komutlar:
   aktar   YAML'i Excel'e aktarir. --mevcut verilirse 42001 alanlari oradan korunur.
@@ -23,7 +25,7 @@ Alt komutlar:
 
 Ornek:
   python3 envanter_senkron.py aktar --yaml ai-systems.yaml --kurulus "Ornek A.S." \
-      --cikti "03_Envanterler/YZYS-LS-04 YZ Sistem Envanteri.xlsx" --mevcut eski.xlsx
+      --cikti "03_Envanterler/YS-YZ-LS-04 YZ Sistem Envanteri.xlsx" --mevcut eski.xlsx
   python3 envanter_senkron.py fark --yaml ai-systems.yaml --xlsx envanter.xlsx --rapor fark.md
 """
 import argparse
@@ -39,41 +41,9 @@ import kayitlar_42001 as K  # noqa: E402
 
 SAYFA = "YZ Sistem Envanteri"
 
-# Envanter sutunlari. kayitlar_42001.py'nin eski surumlerinde ENVANTER_BASLIKLAR
-# olmadigi icin liste burada da tanimlidir; betik tek basina calisir.
-BASLIKLAR = getattr(K, "ENVANTER_BASLIKLAR", None) or [
-    "Sistem No", "Sistem Adı", "Sağlayıcı", "Kuruluşun YZ Rolü",
-    "Önemli Değişiklik Yapıldı mı?", "Model Tipi", "Teknik Yaklaşım",
-    "Uygulama Alanı", "Amaçlanan Kullanım", "Öngörülebilir Amaç Dışı Kullanım",
-    "Yasak Kullanım", "Kullanıcı Grubu", "Etkilenen Kişi Grubu", "Karar Özerkliği",
-    "İşlenen Veri Tipleri", "Kişisel Veri", "Özel Nitelikli Veri",
-    "Yaşam Döngüsü Aşaması", "Sistem Sahibi", "Teknik Sahip", "Kritiklik",
-    "Risk Kaydı No", "Etki Değerlendirmesi No", "AB Bağlantısı", "AB YZ Yasası Rolü",
-    "AB YZ Yasası Risk Seviyesi", "Yasal Uyum Matrisi Ref", "Devreye Alma Tarihi",
-    "Son Gözden Geçirme", "Sonraki Gözden Geçirme", "Durum"]
+BASLIKLAR = K.ENVANTER_BASLIKLAR
+ANAHTAR = "Eklenti Kaydı No"          # YAML id'si; "YZ No" kurulusun kendi numarasidir
 
-
-def _envanter_yaz(bilgi: dict, satirlar: list, cikti: str) -> str:
-    """kayitlar_42001'in surumunden bagimsiz envanter yazici."""
-    k = K._kayit(bilgi, "YZ Sistem Envanteri", bilgi.get("kod_env", "YZYS-LS-04"))
-    k.bilgi_sayfasi(
-        aciklama=("YZYS'nin merkez kaydı. Hem risk değerlendirmesinin hem etki "
-                  "değerlendirmesinin girdisidir. Hukuki sütunlar ai-governance-legal "
-                  "envanterinden (ai-systems.yaml) aktarılır."),
-        kullanim_notu=("Hukuki alanlar YAML'dan gelir, burada değiştirilmez; "
-                       "42001 alanları bu dosyanın sahipliğindedir."))
-    k.sayfa(SAYFA, BASLIKLAR, satirlar,
-            listeler={"Kuruluşun YZ Rolü": K.ROLLER, "Karar Özerkliği": K.OZERKLIK,
-                      "Yaşam Döngüsü Aşaması": K.ASAMALAR, "Teknik Yaklaşım": K.YAKLASIMLAR,
-                      "Kişisel Veri": ["Yok", "Var", "Özel nitelikli var"],
-                      "Özel Nitelikli Veri": ["Yok", "Var", "Belirlenmedi"],
-                      "Kritiklik": ["Kritik", "Yüksek", "Orta", "Düşük"],
-                      "Durum": ["Aktif", "Pilot", "Planlanan", "Emekli"]},
-            durum_sutunu="Durum", bos_satir=40,
-            notlar={"AB YZ Yasası Rolü": "ai-inventory classify ile belirlenir. "
-                                          "42001 rolüyle AYNI EKSEN DEĞİLDİR."})
-    k.ozet_sayfasi("Özet", SAYFA, "Kritiklik", ["Kritik", "Yüksek", "Orta", "Düşük"])
-    return k.kaydet(cikti)
 
 # --- AB YZ Yasasi rol/seviye etiketleri (eklenti degeri -> Turkce etiket) --------
 ROL_TR = {
@@ -122,14 +92,30 @@ def xlsx_oku(yol: str) -> dict[str, dict]:
     if SAYFA not in wb.sheetnames:
         raise SystemExit(f"'{SAYFA}' sayfası bulunamadı: {yol}")
     ws = wb[SAYFA]
-    basliklar = [c.value for c in ws[1]]
+    ilk = next((r for r in range(1, 11) if ws.cell(r, 1).value in ("YZ No", "Sistem No")), None)
+    if ilk is None:
+        raise SystemExit(f"'{SAYFA}' sayfasında başlık satırı bulunamadı: {yol}")
+    basliklar = [c.value for c in ws[ilk]]
     kayitlar = {}
-    for satir in ws.iter_rows(min_row=2, values_only=True):
+    for satir in ws.iter_rows(min_row=ilk + 1, values_only=True):
         d = {b: ("" if v is None else str(v).strip()) for b, v in zip(basliklar, satir) if b}
-        no = d.get("Sistem No", "")
+        eski_no = d.pop("Sistem No", "")
+        d.setdefault(ANAHTAR, eski_no)
+        if "Etki Değerlendirmesi No" in d:
+            d.setdefault("ED No", d.pop("Etki Değerlendirmesi No"))
+        no = d[ANAHTAR] or d.get("YZ No", "")
         if no:
             kayitlar[no] = d
     return kayitlar
+
+
+def bilesen_oku(yol: str) -> list[dict]:
+    """Mevcut dosyadaki Sistem Bileşenleri satirlari; sayfa yoksa bos liste."""
+    wb = load_workbook(yol, data_only=True)
+    if K.BILESEN_SAYFASI not in wb.sheetnames:
+        return []
+    bas, *satirlar = wb[K.BILESEN_SAYFASI].iter_rows(min_row=K.ILK_VERI - 1, values_only=True)
+    return [{b: d for b, d in zip(bas, s) if b and d is not None} for s in satirlar if s[0]]
 
 
 def _hukuki_alanlar(s: dict) -> dict:
@@ -138,7 +124,7 @@ def _hukuki_alanlar(s: dict) -> dict:
     rol = s.get("role")
     seviye = s.get("tier")
     return {
-        "Sistem No": s.get("id", ""),
+        ANAHTAR: s.get("id", ""),
         "Sistem Adı": s.get("name", ""),
         "Sistem Sahibi": s.get("owner", ""),
         "Durum": DURUM_TR.get(s.get("status", ""), ""),
@@ -154,10 +140,13 @@ def aktar(a) -> None:
     sistemler = yaml_oku(a.yaml)
     mevcut = xlsx_oku(a.mevcut) if a.mevcut else {}
     satirlar = []
+    dolu = {x.get("YZ No", "") for x in mevcut.values()}
+    bos_no = (n for n in (f"YZ-{i:02d}" for i in range(1, 1000)) if n not in dolu)
     for s in sistemler:
         eski = mevcut.pop(s.get("id", ""), {})
         satir = {b: eski.get(b, "") for b in BASLIKLAR}
         satir.update(_hukuki_alanlar(s))
+        satir["YZ No"] = satir["YZ No"] or next(bos_no)
         # YAML'daki "AB Bağlantısı = Var" ise ve Excel'de turu zaten yaziliysa koru.
         if s.get("eu_nexus") is True and eski.get("AB Bağlantısı", "").startswith("Var"):
             satir["AB Bağlantısı"] = eski["AB Bağlantısı"]
@@ -167,14 +156,18 @@ def aktar(a) -> None:
         if not satir["Yaşam Döngüsü Aşaması"]:
             satir["Yaşam Döngüsü Aşaması"] = ASAMA_TR.get(s.get("status", ""), "")
         if not satir["Yasal Uyum Matrisi Ref"] and s.get("id"):
-            satir["Yasal Uyum Matrisi Ref"] = f"YZYS-LS-10 / {s['id']}"
-        satirlar.append([satir[b] for b in BASLIKLAR])
+            satir["Yasal Uyum Matrisi Ref"] = f"YS-YZ-LS-10 / {s['id']}"
+        satirlar.append(satir)
     # YAML'da olmayan ama eski Excel'de olan sistemler kaybolmasin: sona ekle.
     for no, eski in mevcut.items():
-        satirlar.append([eski.get(b, "") for b in BASLIKLAR])
+        satirlar.append({**eski, "YZ No": eski.get("YZ No") or next(bos_no)})
         print(f"  ! {no} yalnızca Excel'de — korundu; 'oneri' ile YAML taslağı üretin.")
-    bilgi = {"kurulus": a.kurulus, "tarih": a.tarih, "revizyon": a.revizyon}
-    yol = _envanter_yaz(bilgi, satirlar, a.cikti)
+    bilgi = {"kurulus": a.kurulus, "tarih": a.tarih, "revizyon": a.revizyon,
+             "bilesen_ayri": a.bilesen_ayri}
+    bilesenler = bilesen_oku(a.mevcut) if a.mevcut else []
+    if a.bilesen_ayri and bilesenler:
+        raise SystemExit(f"{len(bilesenler)} bileşen mevcut dosyada; önce {K.KOD_KAYNAK} dosyasına taşıyın.")
+    yol = K.envanter(bilgi, a.cikti, satirlar, bilesenler)
     print(f" -> {yol}  ({len(satirlar)} sistem)")
 
 
@@ -223,7 +216,7 @@ def fark(a) -> None:
     r += ["## Yalnızca YAML'da (Excel'e aktarılmamış)", ""]
     r += [f"- {s.get('id')} — {s.get('name')}" for s in yy] or ["- yok"]
     r += ["", "## Yalnızca Excel'de (hukuki envantere girmemiş)", ""]
-    r += [f"- {x.get('Sistem No')} — {x.get('Sistem Adı')} → `oneri` ile taslak üretin, "
+    r += [f"- {x.get(ANAHTAR) or x.get('YZ No')} — {x.get('Sistem Adı')} → `oneri` ile taslak üretin, "
           f"ardından ai-inventory add + classify" for x in ye] or ["- yok"]
     r += ["", "## Alan çelişkileri", ""]
     if cel:
@@ -282,7 +275,7 @@ def zincir(a) -> None:
     acik = 0
     for no, x in excel.items():
         risk = x.get("Risk Kaydı No", "")
-        etki = x.get("Etki Değerlendirmesi No", "")
+        etki = x.get("ED No", "")
         ab = x.get("AB Bağlantısı", "")
         s = sistemler.get(no, {})
         sinif = "var" if (s.get("role") and s.get("tier")) else (
@@ -320,6 +313,8 @@ def main() -> None:
     p.add_argument("--mevcut", default="")
     p.add_argument("--tarih", default="")
     p.add_argument("--revizyon", default="00")
+    p.add_argument("--bilesen-ayri", action="store_true",
+                   help="Buyuk olcek: bilesenler YS-YZ-LS-02 dosyasinda, envantere sayfa acilmaz")
     p.set_defaults(f=aktar)
 
     p = alt.add_parser("fark")

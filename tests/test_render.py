@@ -65,7 +65,7 @@ def run_cli(betik: str, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_gecerli_kaynak():
-    assert dogrula_belge(*yukle("kaynak/BGYS-PR-03")) == []
+    assert dogrula_belge(*yukle("kaynak/YS-BG-PR-03")) == []
 
 
 @pytest.mark.parametrize(
@@ -82,7 +82,7 @@ def test_bozuk_kaynak(ad, beklenen):
 
 
 def test_render_basliklar_iskeletle_ayni(tmp_path):
-    yol = render_bir(*yollar("kaynak/BGYS-PR-03"), str(tmp_path))
+    yol = render_bir(*yollar("kaynak/YS-BG-PR-03"), str(tmp_path))
     assert heading1_texts(yol)[:7] == [
         "1. Amaç",
         "2. Kapsam",
@@ -95,12 +95,12 @@ def test_render_basliklar_iskeletle_ayni(tmp_path):
 
 
 def test_render_tablo_yer_tutucu(tmp_path):
-    yol = render_bir(*yollar("kaynak/BGYS-PR-03"), str(tmp_path))
+    yol = render_bir(*yollar("kaynak/YS-BG-PR-03"), str(tmp_path))
     metin = tum_metin_yol(yol)
     assert "{{tablo" not in metin
     assert "Bilgi Güvenliği Sorumlusu" in metin
     assert "Kritik (Ö1)" in metin
-    assert "BGYS-FR-12" in metin
+    assert "YS-BG-FR-12" in metin
 
 
 def test_cli_hatali_klasor_hic_docx_yazmaz(tmp_path):
@@ -110,7 +110,7 @@ def test_cli_hatali_klasor_hic_docx_yazmaz(tmp_path):
 
 
 def test_alt_basliklar_h2_numarasiz(tmp_path):
-    yol = render_bir(*yollar("kaynak/BGYS-PR-03"), str(tmp_path))
+    yol = render_bir(*yollar("kaynak/YS-BG-PR-03"), str(tmp_path))
     h2ler = heading2_texts(yol)
     assert "Bildirim ve Sınıflandırma" in h2ler
     assert "Sınırlama, Temizleme ve Kurtarma" in h2ler
@@ -133,14 +133,14 @@ def _bolum_cikar(govde: str, baslik: str) -> str:
 
 
 def test_pr_tanimlar_bolumu_zorunlu(tmp_path):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     govde_tanimsiz = _bolum_cikar(govde, "Tanımlar")
 
     hatalar = dogrula_belge(sozlesme, govde_tanimsiz)
     assert any("'Tanımlar' bölümü eksik" in h for h in hatalar)
 
-    j_yol = tmp_path / "BGYS-PR-03.json"
-    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol = tmp_path / "YS-BG-PR-03.json"
+    m_yol = tmp_path / "YS-BG-PR-03.md"
     j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
     m_yol.write_text(govde_tanimsiz, encoding="utf-8")
     cikti = tmp_path / "out"
@@ -150,7 +150,7 @@ def test_pr_tanimlar_bolumu_zorunlu(tmp_path):
 
 
 def test_genel_istege_bagli_mekanizmasi_calisir(tmp_path, monkeypatch):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     govde_tanimsiz = _bolum_cikar(govde, "Tanımlar")
 
     gecici_iskeletler = copy.deepcopy(belge_dogrula._iskeletleri_yukle())
@@ -159,8 +159,8 @@ def test_genel_istege_bagli_mekanizmasi_calisir(tmp_path, monkeypatch):
 
     assert dogrula_belge(sozlesme, govde_tanimsiz) == []
 
-    j_yol = tmp_path / "BGYS-PR-03.json"
-    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol = tmp_path / "YS-BG-PR-03.json"
+    m_yol = tmp_path / "YS-BG-PR-03.md"
     j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
     m_yol.write_text(govde_tanimsiz, encoding="utf-8")
     cikti = tmp_path / "out"
@@ -176,14 +176,14 @@ def test_genel_istege_bagli_mekanizmasi_calisir(tmp_path, monkeypatch):
 
 
 def test_pr_roller_tablosu_zorunlu():
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk_govde = govde.replace("{{tablo:roller}}", "Roller ekip içinde dağıtılır.")
     hatalar = dogrula_belge(sozlesme, bozuk_govde)
     assert any("{{tablo:roller}}" in h for h in hatalar)
 
 
 def test_olcut_degeri_sayisiz_hata():
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk = copy.deepcopy(sozlesme)
     bozuk["olcutler"][0]["deger"] = "hızlı"
     hatalar = dogrula_belge(bozuk, govde)
@@ -191,9 +191,9 @@ def test_olcut_degeri_sayisiz_hata():
 
 
 def test_desteklenmeyen_tur_fr_reddedilir():
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk = copy.deepcopy(sozlesme)
-    bozuk["kimlik"]["kod"] = "BGYS-FR-01"
+    bozuk["kimlik"]["kod"] = "YS-BG-FR-01"
     hatalar = dogrula_belge(bozuk, govde)
     assert any("desteklenmeyen belge türü" in h for h in hatalar)
 
@@ -205,11 +205,11 @@ def test_render_bir_hatali_kaynak_value_error(tmp_path):
 
 
 def test_dogrula_klasor_esi_eksik_dosya(tmp_path):
-    (tmp_path / "BGYS-PL-01.json").write_text("{}", encoding="utf-8")
-    (tmp_path / "BGYS-PL-02.md").write_text("## Amaç ve Kapsam\n", encoding="utf-8")
+    (tmp_path / "YS-BG-PL-01.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "YS-BG-PL-02.md").write_text("## Amaç ve Kapsam\n", encoding="utf-8")
     sonuc = dogrula_klasor(str(tmp_path))
-    assert any(".md" in h for h in sonuc["BGYS-PL-01"])
-    assert any(".json" in h for h in sonuc["BGYS-PL-02"])
+    assert any(".md" in h for h in sonuc["YS-BG-PL-01"])
+    assert any(".json" in h for h in sonuc["YS-BG-PL-02"])
 
 
 def test_cli_dogrula_gecerli_ve_json_rapor(tmp_path):
@@ -219,7 +219,7 @@ def test_cli_dogrula_gecerli_ve_json_rapor(tmp_path):
     veri = json.loads(rapor_yol.read_text(encoding="utf-8"))
     assert veri["durum"] == "GECTI"
     assert veri["hatali"] == 0
-    assert veri["belgeler"]["BGYS-PR-03"] == []
+    assert veri["belgeler"]["YS-BG-PR-03"] == []
 
 
 def test_cli_dogrula_bozuk_cikis_2():
@@ -267,8 +267,8 @@ def test_cli_render_karisik_klasor_hic_docx_yazmaz(tmp_path):
     karisik = tmp_path / "karisik"
     karisik.mkdir()
     for uz in (".json", ".md"):
-        shutil.copy(FIKSTUR / f"kaynak/BGYS-PR-03{uz}", karisik / f"BGYS-PR-03{uz}")
-        shutil.copy(FIKSTUR / f"bozuk/BGYS-PR-91{uz}", karisik / f"BGYS-PR-91{uz}")
+        shutil.copy(FIKSTUR / f"kaynak/YS-BG-PR-03{uz}", karisik / f"YS-BG-PR-03{uz}")
+        shutil.copy(FIKSTUR / f"bozuk/YS-BG-PR-91{uz}", karisik / f"YS-BG-PR-91{uz}")
     cikti = tmp_path / "cikti"
     r = run_cli("render.py", str(karisik), "--cikti", str(cikti))
     assert r.returncode == 2
@@ -281,7 +281,7 @@ def test_turkce_klasor_yolu_ve_pl_profili(tmp_path):
     sozlesme = {
         "kimlik": {
             "kurulus": "KuzeyBulut Yazılım Teknolojileri A.Ş.",
-            "kod": "BGYS-PL-01",
+            "kod": "YS-BG-PL-01",
             "ad": "Bilgi Güvenliği Politikası",
             "sistem": "BGYS",
             "standart": "ISO/IEC 27001:2022",
@@ -307,8 +307,8 @@ def test_turkce_klasor_yolu_ve_pl_profili(tmp_path):
         "## Sorumluluklar ve Gözden Geçirme\n\n"
         "Genel Müdür politikayı her yıl Ocak ayında gözden geçirir.\n"
     )
-    j_yol = tr_klasor / "BGYS-PL-01.json"
-    m_yol = tr_klasor / "BGYS-PL-01.md"
+    j_yol = tr_klasor / "YS-BG-PL-01.json"
+    m_yol = tr_klasor / "YS-BG-PL-01.md"
     j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
     m_yol.write_text(govde, encoding="utf-8")
 
@@ -336,20 +336,20 @@ def test_turkce_klasor_yolu_ve_pl_profili(tmp_path):
     ],
 )
 def test_madde_veya_blok_icinde_yer_tutucu_hata(satir):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk_govde = govde.replace("{{tablo:roller}}", satir)
     hatalar = dogrula_belge(sozlesme, bozuk_govde)
     assert any(
-        "BGYS-PR-03: {{tablo:roller}} yer tutucusu tek başına bir satırda olmalı" in h
+        "YS-BG-PR-03: {{tablo:roller}} yer tutucusu tek başına bir satırda olmalı" in h
         for h in hatalar
     )
 
 
 def test_render_guvencesi_kalan_yer_tutucu_value_error(tmp_path, monkeypatch):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk_govde = govde.replace("{{tablo:roller}}", "- {{tablo:roller}}")
-    j_yol = tmp_path / "BGYS-PR-03.json"
-    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol = tmp_path / "YS-BG-PR-03.json"
+    m_yol = tmp_path / "YS-BG-PR-03.md"
     j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
     m_yol.write_text(bozuk_govde, encoding="utf-8")
 
@@ -361,7 +361,7 @@ def test_render_guvencesi_kalan_yer_tutucu_value_error(tmp_path, monkeypatch):
 
 
 def test_yanlis_uzunlukta_genislikler_hata():
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk = copy.deepcopy(sozlesme)
     bozuk["tablolar"]["oncelik_matrisi"]["genislikler"] = [5.0, 5.0]
     hatalar = dogrula_belge(bozuk, govde)
@@ -374,7 +374,7 @@ def test_yanlis_uzunlukta_genislikler_hata():
 
 
 def test_sayi_olan_rol_ve_metin_alanlari_hata():
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
     bozuk_rol = copy.deepcopy(sozlesme)
     bozuk_rol["roller"][0]["rol"] = 123
     assert any("roller[0].rol" in h and "str" in h for h in dogrula_belge(bozuk_rol, govde))
@@ -413,7 +413,7 @@ def test_cli_beklenmeyen_render_hatasi_traceback_yok(tmp_path):
         str(profil_yol),
     )
     assert r.returncode == 2
-    assert "HATA: BGYS-PR-03:" in r.stderr
+    assert "HATA: YS-BG-PR-03:" in r.stderr
     assert "Traceback" not in r.stderr
 
 
@@ -421,11 +421,11 @@ def test_ilgisiz_dosyalar_yok_sayilir(tmp_path):
     kaynak = tmp_path / "kaynak"
     kaynak.mkdir()
     for uz in (".json", ".md"):
-        shutil.copy(FIKSTUR / f"kaynak/BGYS-PR-03{uz}", kaynak / f"BGYS-PR-03{uz}")
+        shutil.copy(FIKSTUR / f"kaynak/YS-BG-PR-03{uz}", kaynak / f"YS-BG-PR-03{uz}")
     (kaynak / "README.md").write_text("# Notlar\n", encoding="utf-8")
     (kaynak / "notlar.txt").write_text("Yardimci metin\n", encoding="utf-8")
 
-    assert dogrula_klasor(str(kaynak)) == {"BGYS-PR-03": []}
+    assert dogrula_klasor(str(kaynak)) == {"YS-BG-PR-03": []}
 
     cikti = tmp_path / "cikti"
     r = run_cli("render.py", str(kaynak), "--cikti", str(cikti))
@@ -435,7 +435,7 @@ def test_ilgisiz_dosyalar_yok_sayilir(tmp_path):
     # Karar R28: README.md disinda belge kodu desenine uymayan .json/.md K-3 hatasidir
     for bozuk_ad, icerik in (
         ("proje_profili.json", '{"firma": {"unvan": "Test A.Ş."}}'),
-        ("BGYS-PR-1.json", "{}"),
+        ("YS-BG-PR-1.json", "{}"),
         ("taslak.md", "## Not\n"),
     ):
         hatali_kaynak = tmp_path / f"hatali_{bozuk_ad.replace('.', '_')}"
@@ -562,10 +562,10 @@ def test_uc_haneli_ve_alt_kodlu_kaynaklar_dogrulanir_ve_basilir(tmp_path):
         "## Adımlar\n\n1. İşe başlamadan önce acil durdurma düğmesini kontrol edin.\n"
         "2. Koruyucu kapağı kapatmadan tezgahı çalıştırmayın.\n\n"
         "## Acil ve Hata Durumu\n\n- Anormal ses veya titreşimde acil durdurma düğmesine basın.\n\n"
-        "## İlgili Formlar\n\n- İSGYS-LS-01 Tehlike Belirleme ve Risk Değerlendirme Tablosu.\n"
+        "## İlgili Formlar\n\n- YS-İG-LS-01 Tehlike Belirleme ve Risk Değerlendirme Tablosu.\n"
     )
     for kod, ad in (
-        ("İSGYS-TL-201", "CNC Tezgahı Güvenlik Talimatı"),
+        ("YS-İG-TL-201", "CNC Tezgahı Güvenlik Talimatı"),
         ("YS-TL-01-01", "Sunucu Odası Giriş Talimatı"),
     ):
         soz = {
@@ -582,7 +582,7 @@ def test_uc_haneli_ve_alt_kodlu_kaynaklar_dogrulanir_ve_basilir(tmp_path):
         (kaynak / f"{kod}.json").write_text(json.dumps(soz, ensure_ascii=False), encoding="utf-8")
         (kaynak / f"{kod}.md").write_text(tl_govde, encoding="utf-8")
 
-    assert dogrula_klasor(str(kaynak)) == {"YS-TL-01-01": [], "İSGYS-TL-201": []}
+    assert dogrula_klasor(str(kaynak)) == {"YS-TL-01-01": [], "YS-İG-TL-201": []}
 
     cikti = tmp_path / "cikti"
     r = run_cli("render.py", str(kaynak), "--cikti", str(cikti))
@@ -590,23 +590,23 @@ def test_uc_haneli_ve_alt_kodlu_kaynaklar_dogrulanir_ve_basilir(tmp_path):
     adlar = sorted(p.name for p in cikti.glob("*.docx"))
     assert adlar == [
         "YS-TL-01-01 Sunucu Odası Giriş Talimatı.docx",
-        "İSGYS-TL-201 CNC Tezgahı Güvenlik Talimatı.docx",
+        "YS-İG-TL-201 CNC Tezgahı Güvenlik Talimatı.docx",
     ]
 
 
 def test_kimlik_kod_dosya_adi_uyusmazligi_ve_cikti_cakismasi(tmp_path):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
 
     # 1) Dosya adi ile kimlik.kod farkli -> K-3 ve render_bir reddetmeli
     uyusmaz = tmp_path / "uyusmaz"
     uyusmaz.mkdir()
-    (uyusmaz / "BGYS-PR-02.json").write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
-    (uyusmaz / "BGYS-PR-02.md").write_text(govde, encoding="utf-8")
+    (uyusmaz / "YS-BG-PR-02.json").write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+    (uyusmaz / "YS-BG-PR-02.md").write_text(govde, encoding="utf-8")
     sonuc_u = dogrula_klasor(str(uyusmaz))
-    assert any("uyuşmuyor" in h for h in sonuc_u["BGYS-PR-02"])
+    assert any("uyuşmuyor" in h for h in sonuc_u["YS-BG-PR-02"])
 
     with pytest.raises(ValueError, match="uyuşmuyor"):
-        render_bir(str(uyusmaz / "BGYS-PR-02.json"), str(uyusmaz / "BGYS-PR-02.md"), str(tmp_path / "out_u"))
+        render_bir(str(uyusmaz / "YS-BG-PR-02.json"), str(uyusmaz / "YS-BG-PR-02.md"), str(tmp_path / "out_u"))
 
     r_u = run_cli("render.py", str(uyusmaz), "--cikti", str(tmp_path / "out_u_cli"))
     assert r_u.returncode == 2
@@ -617,10 +617,10 @@ def test_kimlik_kod_dosya_adi_uyusmazligi_ve_cikti_cakismasi(tmp_path):
     (cakisma / "alt1").mkdir(parents=True)
     (cakisma / "alt2").mkdir(parents=True)
     for alt in ("alt1", "alt2"):
-        (cakisma / alt / "BGYS-PR-03.json").write_text(
+        (cakisma / alt / "YS-BG-PR-03.json").write_text(
             json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8"
         )
-        (cakisma / alt / "BGYS-PR-03.md").write_text(govde, encoding="utf-8")
+        (cakisma / alt / "YS-BG-PR-03.md").write_text(govde, encoding="utf-8")
     sonuc_c = dogrula_klasor(str(cakisma))
     assert any("çakışması" in h for hatalar in sonuc_c.values() for h in hatalar)
 
@@ -632,14 +632,14 @@ def test_kimlik_kod_dosya_adi_uyusmazligi_ve_cikti_cakismasi(tmp_path):
 
 
 def test_bosluklu_tablo_yer_tutucu_dogrulanir_ve_basilir(tmp_path, monkeypatch):
-    sozlesme, govde = yukle("kaynak/BGYS-PR-03")
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
 
     # Tek basina satirda bosluklu {{ tablo:roller }} ve {{ tablo : roller }} gecer ve tabloya donusur
     for varyant in ("{{ tablo:roller }}", "{{ tablo : roller }}"):
         govde_bosluklu = govde.replace("{{tablo:roller}}", varyant)
         assert dogrula_belge(sozlesme, govde_bosluklu) == []
-        j_yol = tmp_path / "BGYS-PR-03.json"
-        m_yol = tmp_path / "BGYS-PR-03.md"
+        j_yol = tmp_path / "YS-BG-PR-03.json"
+        m_yol = tmp_path / "YS-BG-PR-03.md"
         j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
         m_yol.write_text(govde_bosluklu, encoding="utf-8")
         yol = render_bir(str(j_yol), str(m_yol), str(tmp_path / "out"))
@@ -666,8 +666,8 @@ def test_bosluklu_tablo_yer_tutucu_dogrulanir_ve_basilir(tmp_path, monkeypatch):
     )
 
     # render.py guvencesi de bosluklu kalan yer tutucuyu yakalamali
-    j_yol = tmp_path / "BGYS-PR-03.json"
-    m_yol = tmp_path / "BGYS-PR-03.md"
+    j_yol = tmp_path / "YS-BG-PR-03.json"
+    m_yol = tmp_path / "YS-BG-PR-03.md"
     j_yol.write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
     m_yol.write_text(govde.replace("{{tablo:roller}}", "- {{ tablo:roller }}"), encoding="utf-8")
     monkeypatch.setattr(render, "dogrula_belge", lambda *a, **kw: [])

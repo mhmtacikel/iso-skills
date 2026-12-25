@@ -14,10 +14,10 @@ ve açılır listeleriyle kurar; kuruluşa özgü satırları sen doldurursun.
 Kullanım:
     python3 kayitlar_10002.py --kurulus "ÖRNEK PERAKENDE A.Ş." --cikti "<klasör>" \\
         --tarih 2026-12-16 --hazirlayan "Müşteri Deneyimi Yöneticisi" --onaylayan "Genel Müdür" \\
-        [--kod-modulu] [--onek MMYS] [--kodlar '{"sikayet":"MM-LS-01"}'] \\
+        [--kod-modulu] [--onek YS-MM] [--kodlar '{"sikayet":"MM-LS-01"}'] \\
         [--hangi sikayet,kpi,...] [--sade] [--profil <proje_profili.json>]
 
-Varsayılan kod öneki "MMYS". Ortak Annex SL kayıtları (baglam -> YS-LS-01,
+Varsayılan kod öneki "YS-MM". Ortak Annex SL kayıtları (baglam -> YS-LS-01,
 egitim -> YS-FR-01, dof -> YS-FR-04, dokuman -> YS-FR-05) varsayılan önekte "YS-"
 koduyla üretilir.
 
@@ -39,7 +39,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDART = "ISO 10002:2018"
 STANDART_MODUL = "ISO 10002:2018 + ISO 10001:2018"
@@ -57,7 +59,7 @@ KAYITLAR = {
     "baglam":     ("LS", "09", "İç-Dış Hususlar ve İlgili Taraflar Listesi"),
     "dof":        ("LS", "10", "Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi"),
     "dokuman":    ("LS", "11", "Doküman Ana Listesi"),
-    "hedef":      ("PN", "02", "Şikâyet Yönetimi ve Müşteri Memnuniyeti Hedefleri"),
+    "hedef":      ("FR", "06", kpi_takip.AD),
     "egitim":     ("PN", "04", "Yıllık Eğitim Planı ve Eğitim Matrisi"),
     "tetkik":     ("PN", "05", "İç Tetkik Programı"),
 }
@@ -70,16 +72,18 @@ ORTAK_KODLAR = {
 }
 
 # Mikro (sade) kademede birleştirilen kayıtlar (B->): kanal bilgisi şikâyet listesinin
-# "Kanallar" sayfasında, yetki matrisi MMYS-PR-03 içindeki tabloda tutulur.
+# "Kanallar" sayfasında, yetki matrisi YS-MM-PR-03 içindeki tabloda tutulur.
 SADE_DISI = {"kanal", "yetki"}
 
 # Davranış kodu modülü (ISO 10001) — yalnız modül seçildiğinde.
 MODUL = {"kod"}
 
-VARSAYILAN_ONEK = "MMYS"
+VARSAYILAN_ONEK = "YS-MM"
 
 
 def _kod(bilgi, anahtar):
+    if anahtar == "hedef":     # bütün standartların hedefleri tek dosyadadır
+        return kpi_takip.KOD
     ozel = bilgi.get("kodlar", {})
     if anahtar in ozel:
         return ozel[anahtar]
@@ -101,21 +105,17 @@ def _kayit(bilgi, anahtar):
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
                    durum=bilgi.get("durum", "Taslak"),
-                   kapsam=bilgi.get("kapsam", ""))
+                   kapsam=bilgi.get("kapsam", ""),
+                   **kayit_ek(bilgi))
 
 
 def _dosya(bilgi, anahtar, cikti):
-    return os.path.join(cikti, f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx")
+    return os.path.join(cikti, dosya_adi(f"{_kod(bilgi, anahtar)} {KAYITLAR[anahtar][2]}.xlsx", bilgi.get("dil", "tr")))
 
 
-def _tarih_bicimi(k, sayfa, sutunlar, son=500):
+def _tarih_bicimi(k, sayfa, sutunlar):
     """Formülle hesaplanan tarih sütunları seri sayı yerine GG.AA.YYYY görünsün."""
-    ws = k.wb[sayfa]
-    idx = {c.value: c.column for c in ws[1] if c.value}
-    for s in sutunlar:
-        if s in idx:
-            for r in range(2, son + 1):
-                ws.cell(r, idx[s]).number_format = "DD.MM.YYYY"
+    k.tarih_bicimi(sayfa, sutunlar)
 
 
 EVET_HAYIR = ["Evet", "Hayır"]
@@ -139,7 +139,7 @@ ONCELIK = ('=IF([Sağlık / Güvenlik / Kişisel Veri Etkisi]{r}="Evet","Acil",'
            'IF(OR([Şiddet (1-3)]{r}="",[Yaygınlık (1-3)]{r}=""),"",'
            'IF([Şiddet (1-3)]{r}*[Yaygınlık (1-3)]{r}>=6,"Yüksek",'
            'IF([Şiddet (1-3)]{r}*[Yaygınlık (1-3)]{r}>=3,"Orta","Düşük"))))')
-KURAL_ARALIK = "'Öncelik Kuralları'!$A$2:$E$5"
+KURAL_ARALIK = f"'Öncelik Kuralları'!$A${ILK_VERI}:$E${ILK_VERI + 3}"
 HEDEF_BILDIRIM = ('=IF(OR([Alınış Tarihi]{r}="",[Öncelik]{r}=""),"",'
                   'WORKDAY([Alınış Tarihi]{r},VLOOKUP([Öncelik]{r},' + KURAL_ARALIK + ',3,FALSE)))')
 HEDEF_YANIT = ('=IF(OR([Alınış Tarihi]{r}="",[Öncelik]{r}=""),"",'
@@ -173,13 +173,13 @@ def sikayet(bilgi, yol):
            "Sorumlu (rol)", "Hedef Yanıt Tarihi", "Yasal / Sektörel Süre Sonu", "İnceleme ve Kök Neden",
            "Karar / Sunulan Çözüm", "Çözüm Türü", "Yanıt Tarihi", "Yanıt Süresi (iş günü)", "Süre Durumu",
            "Şikâyetçi Kararı Kabul Etti mi?", "Bildirilen Dış Başvuru Yolu", "Üst Yönetime Bildirildi mi?",
-           "Kapanış Tarihi", "Memnuniyet (1-5)", "DÖF No", "Durum"]
+           "Kapanış Tarihi", "Memnuniyet (1-5)", "DÖF No", "Etkilediği Risk No", "Durum"]
     ornek = ["ŞK-2026-0001", "", "Telefon / çağrı merkezi", "Tüketici", "[ÖRNEK] M-104233", "ÖRNEK — Beyaz eşya",
              "", "Garanti / satış sonrası", "Onarım için verilen ürün 20 iş günüdür teslim edilmedi",
-             "Ürün değişimi", "Hayır", 2, 1] + [""] * 21
+             "Ürün değişimi", "Hayır", 2, 1] + [""] * 22
     k.sayfa("Şikâyetler", bas, [ornek],
             genislikler=[14, 12, 18, 13, 18, 18, 14, 18, 36, 20, 14, 9, 9, 10, 24, 13, 13, 12, 16, 13, 14,
-                         30, 30, 16, 12, 11, 14, 12, 22, 12, 12, 10, 10, 10],
+                         30, 30, 16, 12, 11, 14, 12, 22, 12, 12, 10, 10, 14, 10],
             listeler={"Kanal": KANAL, "Şikâyetçi Türü": ["Tüketici", "Kurumsal müşteri", "Bayi / iş ortağı",
                                                           "Kamu kurumu", "Diğer ilgili taraf"],
                       "Kategori": KATEGORI, "Sağlık / Güvenlik / Kişisel Veri Etkisi": EVET_HAYIR,
@@ -198,6 +198,8 @@ def sikayet(bilgi, yol):
                     "Şiddet (1-3)": "1: tekil memnuniyetsizlik, 2: maddi kayıp / tekrarlayan, 3: ciddi kayıp, "
                                     "itibar veya yasal sonuç",
                     "Yaygınlık (1-3)": "1: tekil, 2: birden fazla müşteri olası, 3: sistematik / kitlesel",
+                    "Etkilediği Risk No": "Şikâyet kayıtlı bir riskin gerçekleştiğini gösteriyorsa o riskin numarası yazılır. "
+                                          "Risk sahibi olasılık puanına yeniden bakar.",
                     "Yasal / Sektörel Süre Sonu": "Mevzuat veya düzenleyici kurum süresi (TEYİT edilmiş). "
                                                   "Yoksa boş bırakın.",
                     "Alınış Tarihi": "Tarih biçiminde girin (GG.AA.YYYY)."})
@@ -210,7 +212,7 @@ def sikayet(bilgi, yol):
              ["Düşük", "Şiddet × Yaygınlık 1–2", 2, 15, "İlk temas noktası"]],
             genislikler=[10, 44, 16, 16, 44],
             notlar={"Hedef Yanıt (iş günü)": "Değerler kuruluş politikasıdır; değiştirirseniz satır sırasını "
-                                             "koruyun (formüller A2:E5 aralığını okur). Yasal/sektörel süre "
+                                             "koruyun (formüller A5:E8 aralığını okur). Yasal/sektörel süre "
                                              "daha kısaysa o geçerlidir."})
     _tarih_bicimi(k, "Şikâyetler", ["Alınış Tarihi", "Hedef Alındı Bildirimi", "Alındı Bildirimi Tarihi",
                                      "Hedef Yanıt Tarihi", "Yasal / Sektörel Süre Sonu", "Yanıt Tarihi",
@@ -366,17 +368,26 @@ def riskfirsat(bilgi, yol):
                               "karşılamayan kaynak nedeniyle süre aşımı, kişisel veri ihlali, sosyal medyada "
                               "itibar kaybı) ve fırsatlar (şikâyetten doğan ürün/hizmet önerisi)."),
                     kullanim_notu="YGG öncesi ve şikâyet hacminde %20'yi aşan değişimde gözden geçirilir.")
-    k.sayfa("Risk ve Fırsatlar", ["No", "Tarih", "Kaynak", "Tür", "Kategori", "Tanım", "Olasılık (1-5)",
+    k.sayfa("Risk ve Fırsatlar", ["No", "Tarih", "Süreç No", "Kaynak", "Tür", "Kategori", "Tanım", "Olasılık (1-5)",
             "Etki (1-5)", "Skor", "Öncelik", "Aksiyon", "Sorumlu", "Termin", "Etkinlik Değerlendirmesi", "Durum"],
-            [["RF-01", "", "Kaynak planlaması", "Risk", "Kapasite", "ÖRNEK — Kampanya dönemlerinde çağrı "
+            [["RF-01", "", "", "Kaynak planlaması", "Risk", "Kapasite", "ÖRNEK — Kampanya dönemlerinde çağrı "
               "merkezine gelen şikâyet hacminin hedef yanıt süresini aşması"] + [""] * 9],
             listeler={"Tür": ["Risk", "Fırsat"], "Olasılık (1-5)": [1, 2, 3, 4, 5], "Etki (1-5)": [1, 2, 3, 4, 5],
                       "Kategori": ["Kapasite", "Yetkinlik", "Teknoloji", "Kişisel veri", "Yasal / düzenleyici",
                                    "İtibar / sosyal medya", "Ürün / hizmet iyileştirme", "Tedarikçi / bayi"],
                       "Durum": DURUM},
             formuller={"Skor": '=IF(OR([Olasılık (1-5)]{r}="",[Etki (1-5)]{r}=""),"",[Olasılık (1-5)]{r}*[Etki (1-5)]{r})',
-                       "Öncelik": '=IF([Skor]{r}="","",IF([Skor]{r}>=15,"Yüksek",IF([Skor]{r}>=8,"Orta","Düşük")))'},
-            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=30)
+                       "Öncelik": ys_risk.oncelik_formulu("Skor", ["Olasılık (1-5)", "Etki (1-5)"])},
+            isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=30, notlar={"Süreç No": "Süreç kartının numarası: SR-01."})
+    ys_risk.yontem_sayfasi(k, [
+        ["Etki", 1, "Şikâyetçi fark etmez, iç düzeltmeyle giderilir"], ["Etki", 2, "Tek şikâyetin yanıtı gecikir"],
+        ["Etki", 3, "Birden çok şikâyetin yanıtı gecikir veya aynı şikâyet yeniden gelir"],
+        ["Etki", 4, "Yasal süre aşılır, dış başvuru yapılır veya müşteri kaybedilir"],
+        ["Etki", 5, "Can güvenliği, kişisel veri ihlali veya basına yansıyan toplu şikâyet"],
+        ["Fırsat", "1-5", "Aynı ölçekle beklenen faydanın büyüklüğü puanlanır"],
+        ["Öncelik", "15 ve üstü", "Yüksek: aksiyon, sorumlu ve termin yazılır"],
+        ["Öncelik", "8 ile 14 arası", "Orta: aksiyon planlanır veya neden beklendiği yazılır"],
+        ["Öncelik", "7 ve altı", "Düşük: izlenir"]])
     return k.kaydet(yol)
 
 
@@ -535,31 +546,12 @@ def dokuman(bilgi, yol):
     k = _kayit(bilgi, "dokuman")
     k.bilgi_sayfasi(aciklama="ISO 10002 Madde 6.4 (dokümantasyon kaynağı) ve 8.1 (kayıtların yönetimi): iç ve dış "
                              "kaynaklı dokümanların ana listesi.",
-                    kullanim_notu="Yol gösterici (kodsuz) dosyalar bu listeye girmez — bilinçli tercihtir.")
+                    kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
             [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=70)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
-    return k.kaydet(yol)
-
-
-def hedef(bilgi, yol):
-    k = _kayit(bilgi, "hedef")
-    k.bilgi_sayfasi(aciklama="ISO 10002 Madde 6.2: politika ile tutarlı, ölçülebilir, ilgili fonksiyon ve "
-                             "seviyelere iletilen şikâyet yönetimi hedefleri; düzenli aralıklarla performans "
-                             "kriteri olarak belirlenir.",
-                    kullanim_notu="Gerçekleşme sütunu dönemsel güncellenir; 'İlerleme %' formüldür.")
-    k.sayfa("Hedefler", ["No", "İlgili Politika Taahhüdü", "Hedef", "Gösterge", "Birim", "Başlangıç Değeri",
-            "Hedef Değer", "Gerçekleşen", "İlerleme %", "Faaliyetler", "Kaynak", "Sorumlu", "Termin",
-            "İzleme Sıklığı", "Durum"],
-            [["HD-01", "Süresinde yanıt", "ÖRNEK — Süresinde yanıtlanan şikâyet oranını artırmak",
-              "Süresinde Yanıt %", "%", "", "", "", "", "", "", "", "", "Aylık", "Açık"]],
-            listeler={"Durum": DURUM, "İzleme Sıklığı": ["Aylık", "3 aylık", "6 aylık", "Yıllık"]},
-            formuller={"İlerleme %": '=IF(OR([Başlangıç Değeri]{r}="",[Hedef Değer]{r}="",[Gerçekleşen]{r}="",'
-                                     '[Hedef Değer]{r}=[Başlangıç Değeri]{r}),"",'
-                                     'ROUND(([Gerçekleşen]{r}-[Başlangıç Değeri]{r})/([Hedef Değer]{r}-[Başlangıç Değeri]{r})*100,0))'},
-            durum_sutunu="Durum", bos_satir=12)
     return k.kaydet(yol)
 
 
@@ -598,7 +590,7 @@ def tetkik(bilgi, yol):
 
 URETICI = {"sikayet": sikayet, "kanal": kanal, "yetki": yetki, "yasal": yasal, "riskfirsat": riskfirsat,
            "kpi": kpi, "memnuniyet": memnuniyet, "kod": kod, "baglam": baglam, "dof": dof,
-           "dokuman": dokuman, "hedef": hedef, "egitim": egitim, "tetkik": tetkik}
+           "dokuman": dokuman, "hedef": kpi_takip.uretec, "egitim": egitim, "tetkik": tetkik}
 
 
 def _utf8_konsol() -> None:
@@ -655,21 +647,25 @@ def main():
 
     modul = a.kod_modulu or _modul_profilde(profil)
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, hazirlayan=a.hazirlayan, onaylayan=a.onaylayan,
-                 onek=a.onek, kodlar=kodlar, standart=STANDART_MODUL if modul else STANDART,
-                 kapsam=hafiza.profil_kapsam_metni(profil))
+                 onek=a.onek, kodlar=kodlar, standart=STANDART_MODUL if modul else STANDART)
     acik = [x.strip() for x in a.hangi.split(",") if x.strip()]
     if acik:
         secim = acik
     else:
         secim = [x for x in URETICI if modul or x not in MODUL]
     if sade:
-        secim = [x for x in secim if x not in SADE_DISI]
+        secim = [x for x in secim if x not in SADE_DISI or hafiza.planli_mi(profil, _kod(bilgi, x))]
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:
             print(f"  ! bilinmeyen: {anahtar}")
             continue
-        print(URETICI[anahtar](bilgi, _dosya(bilgi, anahtar, a.cikti)))
+        guvenli_uret(URETICI[anahtar], bilgi, _dosya(bilgi, anahtar, a.cikti))
 
 
 if __name__ == "__main__":

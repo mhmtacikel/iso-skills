@@ -26,6 +26,9 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza
+import surec as surec_tanimi
+import ys_dil
+import ys_kimlik
 from belge_dogrula import (
     _BASLIK_H2_RE,
     _YER_TUTUCU_BOZUK_RE,
@@ -34,7 +37,9 @@ from belge_dogrula import (
     dogrula_belge,
     dogrula_klasor,
 )
-from ys_docx import Kimlik, standart_belge
+from docx.oxml.ns import qn
+
+from ys_docx import Kimlik, standart_belge, surec_karti
 
 _BASLIK_H3_RE = re.compile(r"^###\s+(?!#)(.+?)\s*$")
 _BASLIK_H4_RE = re.compile(r"^####\s+(?!#)(.+?)\s*$")
@@ -51,18 +56,25 @@ def _satir_ici_temizle(metin: str) -> str:
     return metin
 
 
-def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None) -> Kimlik:
+def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None,
+                dil: str = "tr", esas_dil: str = "") -> Kimlik:
     k = sozlesme["kimlik"]
     kod = k["kod"].strip()
     sistem = k.get("sistem")
-    if not sistem and "-" in kod:
-        sistem = kod.split("-")[0].strip()
+    if not sistem:
+        cozum = hafiza.kod_coz(kod)
+        if cozum:
+            sistem = hafiza.KISALTMA_SISTEMI.get(cozum["kisaltma"], cozum["onek"])
+        elif "-" in kod:
+            sistem = kod.split("-")[0].strip()
 
     kw: dict[str, Any] = {
         "kurulus": (kurulus if kurulus is not None else k.get("kurulus", "")) or "",
         "ad": k["ad"].strip(),
         "kod": kod,
         "sistem": sistem or "",
+        "dil": dil,
+        "esas_dil": esas_dil,
     }
     istege_bagli_alanlar = (
         "standart",
@@ -81,6 +93,9 @@ def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None) -> Kimlik:
         "erisim_grubu",
         "saklama_suresi",
         "standart_maddeleri",
+        "dil",
+        "esas_dil",
+        "onay_gerekcesi",
     )
     for alan in istege_bagli_alanlar:
         if alan in k and k[alan] is not None:
@@ -88,42 +103,45 @@ def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None) -> Kimlik:
     return Kimlik(**kw)
 
 
-def _tablo_ogesi_uret(ad: str, sozlesme: dict[str, Any]) -> tuple[str, Any]:
+def _tablo_ogesi_uret(ad: str, sozlesme: dict[str, Any], dil: str = "tr") -> tuple[str, Any]:
     """{{tablo:<ad>}} yer tutucusunu standart_belge ogesine donusturur."""
     ad = ad.strip()
     tablolar = sozlesme.get("tablolar") or {}
 
+    def e(*basliklar: str) -> list[str]:
+        return [ys_dil.etiket(b, dil) for b in basliklar]
+
     if ad == "roller" and sozlesme.get("roller"):
         satirlar = [[r["rol"], r["sorumluluk"]] for r in sozlesme["roller"]]
-        return ("tablo", (["Rol", "Sorumluluk"], satirlar, [5.0, 11.8]))
+        return ("tablo", (e("Rol", "Sorumluluk"), satirlar, [5.0, 11.8]))
 
     if ad == "olcutler" and sozlesme.get("olcutler"):
         satirlar = [
-            [o["ad"], str(o["deger"]), o["birim"], o["siklik"]]
+            [o["ad"], str(o["deger"]).replace("<=", "≤").replace(">=", "≥"), o["birim"], o["siklik"]]
             for o in sozlesme["olcutler"]
         ]
-        return ("tablo", (["Ölçüt", "Hedef Değer", "Birim", "Ölçüm Sıklığı"], satirlar, [6.0, 3.0, 3.4, 4.4]))
+        return ("tablo", (e("Ölçüt", "Hedef Değer", "Birim", "Ölçüm Sıklığı"), satirlar, [6.0, 3.0, 3.4, 4.4]))
 
     if ad == "kayitlar" and sozlesme.get("kayitlar"):
         satirlar = [
             [k["kod"], k["ad"], k["saklama_suresi"], k["sorumlu_rol"]]
             for k in sozlesme["kayitlar"]
         ]
-        return ("tablo", (["Kayıt Kodu", "Kayıt Adı", "Saklama Süresi", "Sorumlu Rol"], satirlar, [3.2, 6.4, 3.2, 4.0]))
+        return ("tablo", (e("Kayıt Kodu", "Kayıt Adı", "Saklama Süresi", "Sorumlu Rol"), satirlar, [3.2, 6.4, 3.2, 4.0]))
 
     if ad == "risk_baglari" and sozlesme.get("risk_baglari"):
         satirlar = [[r["risk_no"], r["kontrol"]] for r in sozlesme["risk_baglari"]]
-        return ("tablo", (["Risk No", "Kontrol"], satirlar, [4.0, 12.8]))
+        return ("tablo", (e("Risk No", "Kontrol"), satirlar, [4.0, 12.8]))
 
     if ad == "ilgili_dokumanlar" and sozlesme.get("ilgili_dokumanlar"):
-        satirlar = [[k] for k in sozlesme["ilgili_dokumanlar"]]
-        return ("tablo", (["Doküman Kodu"], satirlar, [16.8]))
+        # Hedef burada koddur; render_bir onu belge adina ve goreli yola cevirir.
+        return ("koprular", [(k, k) for k in sozlesme["ilgili_dokumanlar"]])
 
     if ad in tablolar:
         t = tablolar[ad]
         basliklar = [str(b) for b in t["basliklar"]]
         satirlar = [[str(h) for h in s] for s in t["satirlar"]]
-        if ad == "tanimlar" and len(basliklar) == 2 and basliklar == ["Terim", "Tanım"]:
+        if ad == "tanimlar" and len(basliklar) == 2 and basliklar == e("Terim", "Tanım"):
             return ("tanimlar", satirlar)
         if t.get("genislikler"):
             return ("tablo", (basliklar, satirlar, t["genislikler"]))
@@ -145,9 +163,10 @@ def _paragraf_ekle(metin: str, cikti: list[tuple[str, Any]]) -> None:
     parca = metin.strip()
     if not parca:
         return
-    if parca.startswith("[DOLDURULACAK]"):
-        cikti.append(("doldurulacak", parca[len("[DOLDURULACAK]"):].strip()))
-        return
+    for isaret in ("[DOLDURULACAK]", ys_dil.etiket("[DOLDURULACAK]", "en")):
+        if parca.startswith(isaret):
+            cikti.append(("doldurulacak", parca[len(isaret):].strip()))
+            return
     cikti.append(("p", _satir_ici_temizle(parca)))
 
 
@@ -159,7 +178,7 @@ def _ogelerde_yer_tutucu_var_mi(veri: Any) -> bool:
     return False
 
 
-def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]]:
+def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> list[tuple[str, Any]]:
     """Markdown govdesini ys_docx.standart_belge bolum listesine donusturur."""
     ogeler: list[tuple[str, Any]] = []
     satirlar = govde.splitlines()
@@ -223,7 +242,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]
         m_tablo = _YER_TUTUCU_RE.fullmatch(temiz)
         if m_tablo:
             tamponu_bosalt()
-            ogeler.append(_tablo_ogesi_uret(m_tablo.group(1), sozlesme))
+            ogeler.append(_tablo_ogesi_uret(m_tablo.group(1), sozlesme, dil))
             i += 1
             continue
 
@@ -239,8 +258,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]
                 not_satirlari.append(mn.group(1).strip())
                 i += 1
             metin = " ".join(s for s in not_satirlari if s)
-            if metin.upper().startswith("NOT:"):
-                metin = metin[4:].strip()
+            metin = re.sub(r"^NOTE?:\s*", "", metin, flags=re.IGNORECASE)
             if metin:
                 ogeler.append(("not", _satir_ici_temizle(metin)))
             continue
@@ -292,27 +310,25 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any]) -> list[tuple[str, Any]
     return ogeler
 
 
-def render_bir(
-    sozlesme_yolu: str,
-    govde_yolu: str,
-    cikti: str,
-    logo: str | None = None,
-    sablon: str | None = None,
-    sablon_modu: str = "karma",
-    kurulus: str | None = None,
-) -> str:
-    """Tek bir <kod>.json + <kod>.md ciftini dogrular ve .docx olarak uretir.
+def _koprulari_coz(bolumler: list[tuple[str, Any]], dizin: dict[str, str], adlar: dict[str, str],
+                   klasor: str) -> list[tuple[str, Any]]:
+    """Ilgili dokuman kodlarini "KOD Ad" metnine ve ciktiya gore goreli yola cevirir; dosya yoksa duz metin."""
+    def coz(kod: str) -> tuple[str, str | None]:
+        yol = dizin.get(kod)
+        ad = os.path.splitext(os.path.basename(yol))[0] if yol else f"{kod} {adlar.get(kod, '')}".strip()
+        return ad, os.path.relpath(yol, klasor) if yol else None
+    return [(tip, [coz(kod) for kod, _ in veri]) if tip == "koprular" else (tip, veri) for tip, veri in bolumler]
 
-    Dogrulama hatasi varsa hicbir dosya yazmadan ValueError firlatir.
-    cikti: hedef klasor veya .docx dosya yolu.
-    Donus: olusturulan .docx dosyasinin yolu.
-    """
+
+def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, dil: str = "tr", esas_dil: str = "",
+              istisnalar: tuple[str, ...] | list[str] = ()) -> tuple[Kimlik, list[tuple[str, Any]]]:
+    """<kod>.json + <kod>.md ciftini dogrular; (kimlik, bolum ogeleri) doner. Hata varsa ValueError."""
     with open(sozlesme_yolu, encoding="utf-8-sig") as f:
         sozlesme = json.load(f)
     with open(govde_yolu, encoding="utf-8-sig") as f:
         govde = f.read()
 
-    hatalar = dogrula_belge(sozlesme, govde)
+    hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar)
     json_kok = os.path.splitext(os.path.basename(sozlesme_yolu))[0]
     kimlik_ham = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
     kod_ham = kimlik_ham.get("kod") if isinstance(kimlik_ham, dict) else None
@@ -325,16 +341,45 @@ def render_bir(
     if hatalar:
         raise ValueError("\n".join(hatalar))
 
-    kimlik = _kimlik_kur(sozlesme, kurulus=kurulus)
-    bolumler = _govde_cozumle(govde, sozlesme)
+    kimlik = _kimlik_kur(sozlesme, kurulus=kurulus, dil=dil, esas_dil=esas_dil)
+    bolumler = _govde_cozumle(govde, sozlesme, kimlik.dil)
     if _ogelerde_yer_tutucu_var_mi(bolumler):
         raise ValueError(f"{kimlik.kod}: çözümlenmemiş '{{{{tablo' yer tutucusu kaldı")
+    return kimlik, bolumler
+
+
+def render_bir(
+    sozlesme_yolu: str,
+    govde_yolu: str,
+    cikti: str,
+    logo: str | None = None,
+    sablon: str | None = None,
+    sablon_modu: str = "karma",
+    kurulus: str | None = None,
+    dil: str = "tr",
+    esas_dil: str = "",
+    istisnalar: tuple[str, ...] | list[str] = (),
+    tema: dict[str, str] | None = None,
+    dizin: dict[str, str] | None = None,
+    adlar: dict[str, str] | None = None,
+) -> str:
+    """Tek bir <kod>.json + <kod>.md ciftini dogrular ve .docx olarak uretir.
+
+    Dogrulama hatasi varsa hicbir dosya yazmadan ValueError firlatir.
+    cikti: hedef klasor veya .docx dosya yolu.
+    dizin: {kod: dosya yolu}, adlar: {kod: dokuman adi}; ilgili dokuman kopruleri icin.
+    Donus: olusturulan .docx dosyasinin yolu.
+    """
+    kimlik, bolumler = belge_oku(sozlesme_yolu, govde_yolu, kurulus, dil, esas_dil, istisnalar)
+    klasor = os.path.dirname(os.path.abspath(cikti)) if cikti.lower().endswith(".docx") else os.path.abspath(cikti)
+    bolumler = _koprulari_coz(bolumler, dizin or {}, adlar or {}, klasor)
     belge = standart_belge(
         kimlik,
         bolumler,
         logo=logo,
         sablon=sablon,
         sablon_modu=sablon_modu,
+        tema=tema,
     )
 
     if cikti.lower().endswith(".docx"):
@@ -362,7 +407,62 @@ def _profil_oku(profil_yolu: str) -> dict[str, Any]:
         "logo": hafiza.profil_yolu_coz(kk.get("logo"), baz),
         "sablon": hafiza.profil_yolu_coz(kk.get("sablon"), baz),
         "sablon_modu": sablon_modu,
+        "tema": ys_kimlik.docx_temasi(ys_kimlik.profil_paleti(veri)),
+        "adlar": {d["kod"]: d.get("ad") or "" for d in veri.get("dokumanlar") or []
+                  if isinstance(d, dict) and d.get("kod")},
+        **_dil_ayari(veri),
     }
+
+
+def _dil_ayari(profil: dict[str, Any] | None) -> dict[str, Any]:
+    dil, istisnalar = ys_dil.profil_dili(profil)
+    return {"dil": dil, "istisnalar": istisnalar, "esas_dil": (profil or {}).get("esas_dil") or ""}
+
+
+def kart_kur(surec_yolu: str, profil_yolu: str, cikti: str) -> tuple[Any, str]:
+    """Surec dosyasindan karti kurar; (belge, hedef yol) doner, dosya yazmaz."""
+    profil = hafiza.profil_oku(profil_yolu)
+    ayar = _profil_oku(profil_yolu)
+    dil = ayar["dil"]
+    s = surec_tanimi.surec_oku(surec_yolu)
+    hatalar = surec_tanimi.surec_dogrula(s)
+    if hatalar:
+        raise ValueError("\n".join(hatalar))
+    belge = s.get("belge") or {}
+    eksik = ys_dil.etiket("[DOLDURULACAK]", dil)
+    kimlik = Kimlik(
+        kurulus=ayar["kurulus"] or "", kod=s["kart"], dil=dil, esas_dil=ayar["esas_dil"],
+        ad=f"{ys_dil.etiket('Süreç Kartı', dil)} - {s['ad']}", sahip_rol=s["sahip_rol"],
+        **{"hazirlayan": s["sahip_rol"], "onaylayan": eksik, "tarih": eksik, **belge})
+    dizin = hafiza.belge_dizini(hafiza.proje_koku(profil_yolu), dil, cikti)
+    d = surec_karti(
+        s, kimlik, logo=ayar["logo"], sablon=ayar["sablon"], sablon_modu=ayar["sablon_modu"], tema=ayar["tema"],
+        surec_adlari={x["no"]: x["ad"] for x in profil.get("surecler") or []},
+        baglantilar={kod: os.path.relpath(yol, cikti) for kod, yol in dizin.items()})
+    if dil != "tr":
+        metin = "\n".join(t.text or "" for t in d.doc.element.body.iter(qn("w:t")))
+        kalan = ys_dil.turkce_kalinti(metin, ayar["istisnalar"])
+        if kalan:
+            raise ValueError(f"{s['kart']}: İngilizce kartta Türkçe metin kaldı: {', '.join(kalan[:15])}")
+    return d, os.path.join(cikti, kimlik.dosya_adi())
+
+
+def _kartlari_bas(surec_yollari: list[str], profil_yolu: str, cikti: str) -> int:
+    kartlar, hata = [], False
+    for yol in surec_yollari:
+        try:
+            kartlar.append(kart_kur(yol, profil_yolu, cikti))
+        except (OSError, ValueError) as exc:
+            hata = True
+            for satir in str(exc).splitlines():
+                print(f"HATA: {satir}", file=sys.stderr)
+    if hata:
+        print("HATA: Doğrulama hatası var; hiçbir süreç kartı yazılmadı.", file=sys.stderr)
+        return 2
+    for d, hedef in kartlar:
+        d.kaydet(hedef)
+    print(f"TAMAM: {len(kartlar)} süreç kartı üretildi -> {cikti}")
+    return 0
 
 
 class _ArgParser(argparse.ArgumentParser):
@@ -378,16 +478,26 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     ap = _ArgParser(description="Sözleşme (JSON) + gövde (Markdown) kaynaklarından .docx üretir.")
-    ap.add_argument("kaynak_klasoru", help="Doğrulanıp basılacak <kod>.json + <kod>.md klasörü")
+    ap.add_argument("kaynak_klasoru", nargs="?", help="Doğrulanıp basılacak <kod>.json + <kod>.md klasörü")
     ap.add_argument("--cikti", required=True, help="Üretilen .docx dosyalarının yazılacağı klasör")
     ap.add_argument("--profil", help="İsteğe bağlı proje_profili.json yolu")
+    ap.add_argument("--surec", nargs="+", metavar="SR-NN.json",
+                    help="Süreç dosyalarından süreç kartı üretir (--profil gerekir)")
     args = ap.parse_args(argv)
+    if bool(args.kaynak_klasoru) == bool(args.surec):
+        ap.error("kaynak klasörü veya --surec verin (ikisinden biri)")
+    if args.surec:
+        if not args.profil:
+            ap.error("--surec için --profil gerekir")
+        return _kartlari_bas(args.surec, args.profil, args.cikti)
 
     profil_ayar: dict[str, Any] = {
         "kurulus": None,
         "logo": None,
         "sablon": None,
         "sablon_modu": "karma",
+        "tema": None,
+        **_dil_ayari(None),
     }
     if args.profil:
         try:
@@ -405,7 +515,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
 
     try:
-        dogrulama = dogrula_klasor(args.kaynak_klasoru)
+        dogrulama = dogrula_klasor(args.kaynak_klasoru, profil_ayar["dil"], profil_ayar["istisnalar"])
     except OSError as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1
@@ -428,17 +538,18 @@ def main(argv: list[str] | None = None) -> int:
     ciftler = ciftleri_tara(args.kaynak_klasoru)
     hedefler_yol: dict[str, str] = {}
     hedefler_ad: dict[str, str] = {}
+    bu_basim: dict[str, str] = {}
     for anahtar, yollar in ciftler.items():
         try:
             with open(yollar["json"], encoding="utf-8-sig") as f:
                 sozlesme_on = json.load(f)
-            kimlik_on = _kimlik_kur(sozlesme_on, kurulus=profil_ayar["kurulus"])
+            kimlik_on = _kimlik_kur(sozlesme_on, kurulus=profil_ayar["kurulus"], dil=profil_ayar["dil"])
         except Exception as exc:
             print(f"HATA: {anahtar}: {exc}", file=sys.stderr)
             return 2
         alt_klasor = os.path.dirname(anahtar)
         hedef_klasor = os.path.join(args.cikti, alt_klasor) if alt_klasor else args.cikti
-        dosya_adi = kimlik_on.dosya_adi()
+        dosya_adi = kimlik_on.dosya_adi(".pptx" if kimlik_on.kod == hafiza.EL_KITABI_KODU else ".docx")
         hedef_yol = os.path.normcase(os.path.abspath(os.path.join(hedef_klasor, dosya_adi)))
         ad_anahtar = dosya_adi.casefold()
         if hedef_yol in hedefler_yol:
@@ -457,9 +568,17 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         hedefler_yol[hedef_yol] = anahtar
         hedefler_ad[ad_anahtar] = anahtar
+        bu_basim[kimlik_on.kod] = os.path.abspath(os.path.join(hedef_klasor, dosya_adi))
 
+    # Kopru hedefi: once bu basimda yazilacak belge, sonra projede duran dosya.
+    dizin = {**(hafiza.belge_dizini(hafiza.proje_koku(args.profil), profil_ayar["dil"], args.cikti)
+                if args.profil else {}), **bu_basim}
     uretilenler: list[str] = []
+    kitap = False
     for anahtar, yollar in ciftler.items():
+        if os.path.basename(anahtar) == hafiza.EL_KITABI_KODU:
+            kitap = True
+            continue
         alt_klasor = os.path.dirname(anahtar)
         hedef_klasor = os.path.join(args.cikti, alt_klasor) if alt_klasor else args.cikti
         try:
@@ -471,6 +590,12 @@ def main(argv: list[str] | None = None) -> int:
                 sablon=profil_ayar["sablon"],
                 sablon_modu=profil_ayar["sablon_modu"],
                 kurulus=profil_ayar["kurulus"],
+                dil=profil_ayar["dil"],
+                esas_dil=profil_ayar["esas_dil"],
+                istisnalar=profil_ayar["istisnalar"],
+                tema=profil_ayar["tema"],
+                dizin=dizin,
+                adlar=profil_ayar.get("adlar"),
             )
         except Exception as exc:
             print(f"HATA: {anahtar}: {exc}", file=sys.stderr)
@@ -478,6 +603,8 @@ def main(argv: list[str] | None = None) -> int:
         uretilenler.append(yol)
 
     print(f"TAMAM: {len(uretilenler)} belge üretildi -> {args.cikti}")
+    if kitap:
+        print(f"NOT: {hafiza.EL_KITABI_KODU} doğrulandı; PowerPoint olarak ys_pptx.py basar.")
     return 0
 
 

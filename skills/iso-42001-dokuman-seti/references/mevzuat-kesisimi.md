@@ -8,7 +8,7 @@
   - Fikri mülkiyet ve ticari sır
   - Sektörel katman
 - 3. AB YZ Yasası katmanı
-- 4. YZYS-LS-10 Yasal Uyum ve Yükümlülük Matrisi
+- 4. YS-YZ-LS-10 Yasal Uyum ve Yükümlülük Matrisi
 - 5. Tedarikçi ve model sağlayıcı sözleşmesi kontrolü
 - 6. Hukuk birimine devir — nerede durulur
 - 7. Kullanıcıya söylenecek cümle
@@ -59,7 +59,7 @@ dokümanın sonunda ayrı bir bölümde topla:
 
 YZ sistemleri kişisel veri işlediğinde 42001 dokümanları KVKK ile şu
 noktalarda kesişir. Kesişim, **42001 dokümanının içine gömülmez**; ayrı bir
-uyum matrisinde (YZYS-LS-10) izlenir ve 42001 dokümanından ona atıf verilir.
+uyum matrisinde (YS-YZ-LS-10) izlenir ve 42001 dokümanından ona atıf verilir.
 
 | Kesişim noktası | 42001 tarafı | KVKK tarafı — sorulacak soru |
 |---|---|---|
@@ -67,7 +67,7 @@ uyum matrisinde (YZYS-LS-10) izlenir ve 42001 dokümanından ona atıf verilir.
 | Özel nitelikli veri | A.7.2 veri yönetimi, A.5.4 etki değerlendirmesi | Sağlık, biyometrik, din, üyelik verisi işleniyor mu? Ek şartlar sağlanmış mı? `[teyit-madde]` |
 | Bulut/API tabanlı model kullanımı | A.10.3 tedarikçiler, A.10.2 sorumluluk tahsisi | Veri yurt dışına aktarılıyor mu? Aktarım için hangi mekanizma kullanılıyor? `[teyit-madde]` |
 | Otomatik karar | A.9.3 insan gözetimi, A.5.4 kişi etkisi | Kişi hakkında **yalnızca otomatik sistemle** karar veriliyor mu? İtiraz ve insan incelemesi yolu var mı? `[teyit-madde]` |
-| Envanter ve kayıt | YZYS-LS-04 YZ sistem envanteri | İlgili veri işleme faaliyetleri sicil kaydında yer alıyor mu? `[teyit]` |
+| Envanter ve kayıt | YS-YZ-LS-04 YZ sistem envanteri | İlgili veri işleme faaliyetleri sicil kaydında yer alıyor mu? `[teyit]` |
 | İhlal | A.8.4 olayların iletilmesi | YZ kaynaklı bir olay aynı zamanda veri ihlali mi? Bildirim süresi ve muhatabı ne? `[teyit]` |
 | Sorumlu/işleyen ayrımı | **A.10.2 doğrudan ister** | Model sağlayıcısı veri işleyen mi, ayrı sorumlu mu? Sözleşmede tanımlı mı? `[teyit-madde]` |
 
@@ -85,8 +85,8 @@ opsiyonel bir ek değil. Tedarikçi sözleşmesinde bu ayrım yoksa A.10.2 karş
 | Ticari sırrın modele girmesi | A.9.2 sorumlu kullanım, A.9.4 amaçlanan kullanım | Kaynak kodu, fiyatlandırma, müşteri listesi gibi veriler kurumsal sözleşmesi olmayan bir modele giriyor mu? |
 | Meslek sırrı | A.9.2, A.9.4 | Avukat, hekim, mali müşavir gibi sır saklama yükümlüsü meslekler için ek kısıt var mı? |
 
-Bu başlıklar **YZYS-PL-03 Sorumlu Kullanım Politikası**'ndaki yasak kullanım
-listesini ve **YZYS-FR-10 Amaçlanan Kullanım Beyanı**'nı doğrudan besler.
+Bu başlıklar **YS-YZ-PL-03 Sorumlu Kullanım Politikası**'ndaki yasak kullanım
+listesini ve **YS-YZ-FR-10 Amaçlanan Kullanım Beyanı**'nı doğrudan besler.
 
 ### Sektörel katman
 
@@ -112,7 +112,7 @@ birbirine çevrilemez. İkisi ayrı sütunlarda izlenmelidir:
 |---|---|---|
 | Amaç | Yönetim sistemi kapsamını ve kontrol uygulanabilirliğini belirler | Yasal yükümlülüğün muhatabını belirler |
 | Değerler | sağlayıcı · üretici · müşteri · ortak | sağlayıcı · uygulayıcı · ithalatçı · dağıtıcı · yetkili temsilci · ürün imalatçısı `[teyit-madde]` |
-| Nerede yazılır | YZYS-LS-04 envanter, kapsam beyanı | YZYS-LS-10 yasal uyum matrisi |
+| Nerede yazılır | YS-YZ-LS-04 envanter, kapsam beyanı | YS-YZ-LS-10 yasal uyum matrisi |
 
 **Risk seviyesi** ayrı bir eksendir ve yine sistem bazındadır: yasaklı ·
 yüksek riskli · sınırlı (şeffaflık yükümlülüğü) · asgari; genel amaçlı model
@@ -134,7 +134,7 @@ Kullanıcıya söylenecek doğru cümle budur — "42001 bunu kolaylaştırır" 
 
 ---
 
-## 4. YZYS-LS-10 Yasal Uyum ve Yükümlülük Matrisi
+## 4. YS-YZ-LS-10 Yasal Uyum ve Yükümlülük Matrisi
 
 42001, tabi olunan yasal gerekliliklerin belirlenmesini 4.1/4.2 üzerinden
 zaten bekler; A.2.3 ise YZ politikasının diğer kurumsal politikalarla
@@ -165,7 +165,7 @@ sektörden çıkarılmış aday satırlarla üretir; her aday satır
 ## 5. Tedarikçi ve model sağlayıcı sözleşmesi kontrolü
 
 A.10.3 tedarikçi sözleşmelerinin "kuruluşun sorumlu YZ gerekliliklerini
-içermesini" ister. Somutu şudur — **YZYS-PR-12 ve YZYS-LS-06'nın kontrol
+içermesini" ister. Somutu şudur — **YS-YZ-PR-12 ve YS-YZ-LS-06'nın kontrol
 listesi budur:**
 
 | Kontrol başlığı | Sorulacak soru | Hedef pozisyon |
@@ -184,7 +184,7 @@ listesi budur:**
 Son satır 42001 açısından kritiktir: sağlayıcının sessizce yaptığı bir model
 güncellemesi, kuruluşun etki değerlendirmesini geçersiz kılabilir. Bu, hem
 A.10.3 hem 8.4 hem de A.6.2.6 ile bağlanan bir zincirdir. Sözleşmede bildirim
-yükümlülüğü yoksa `YZYS-FR-03` risk envanterine "sağlayıcı kaynaklı kontrolsüz
+yükümlülüğü yoksa `YS-YZ-FR-03` risk envanterine "sağlayıcı kaynaklı kontrolsüz
 model değişikliği" riski girmelidir.
 
 ---
@@ -226,7 +226,7 @@ Doküman setinin `OKUBENI.md` dosyasına ve kapsam dokümanının uyum bölümü
 
 > Bu doküman seti ISO/IEC 42001:2023 yönetim sistemi gerekliliklerini karşılamak
 > üzere hazırlanmıştır. Yasal uyum ayrı bir yükümlülüktür ve bu setle otomatik
-> olarak sağlanmaz. Tabi olunan mevzuattan doğan yükümlülükler YZYS-LS-10 Yasal
+> olarak sağlanmaz. Tabi olunan mevzuattan doğan yükümlülükler YS-YZ-LS-10 Yasal
 > Uyum ve Yükümlülük Matrisi'nde izlenir; matristeki her satırın hukuk birimince
 > doğrulanması gerekir. Bu sette yer alan mevzuat atıfları doğrulanmamış olup
 > `[teyit]` ve `[teyit-madde]` etiketleriyle işaretlenmiştir.

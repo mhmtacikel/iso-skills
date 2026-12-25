@@ -38,9 +38,9 @@ iklimle ilgili gereklilik varsa işaretle.
 
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
-| 4.1 | İç ve dış hususların belirlenmesi | BGYS-FR-01 Bağlam Analizi | "İç ve dış hususlarınız neler, nasıl belirlediniz, ne zaman güncellediniz?" |
+| 4.1 | İç ve dış hususların belirlenmesi | YS-BG-FR-01 Bağlam Analizi | "İç ve dış hususlarınız neler, nasıl belirlediniz, ne zaman güncellediniz?" |
 | 4.2 | İlgili taraflar ve gereklilikleri; hangilerinin BGYS'de ele alınacağı | YS-LS-01 | "Müşterileriniz hangi güvenlik gerekliliklerini getiriyor? Hangileri BGYS kapsamında?" |
-| 4.3 **Z** | Kapsam sınırları ve uygulanabilirlik; arayüz ve bağımlılıklar | BGYS-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız birim var mı, neden? Dış kaynaklı süreçler nasıl kontrol ediliyor?" |
+| 4.3 **Z** | Kapsam sınırları ve uygulanabilirlik; arayüz ve bağımlılıklar | YS-BG-PL-00 Kapsam Dokümanı | "Kapsam dışı bıraktığınız birim var mı, neden? Dış kaynaklı süreçler nasıl kontrol ediliyor?" |
 | 4.4 | BGYS'nin kurulması, prosesler ve etkileşimleri | YS-EK-01 El Kitabı | "Süreç haritanız var mı? Süreçler nasıl etkileşiyor?" |
 
 **Yazarken:** 4.1'i SWOT'a indirgemek yaygın ama zayıf. İç hususlar (organizasyon
@@ -56,7 +56,7 @@ bulut sağlayıcı, grup şirketi BT'si, dış çağrı merkezi bu başlığa gi
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 5.1 | Üst yönetimin sekiz maddelik liderlik göstergesi | YGG tutanakları, taahhüt beyanı, bütçe kayıtları | Genel müdürle görüşür: "BGYS'den ne bekliyorsunuz? Son çeyrekte hangi kararı verdiniz?" |
-| 5.2 **Z** | Politika: amaca uygun, hedef içeren/çerçeve veren, uyum ve sürekli iyileştirme taahhüdü; dokümante, duyurulmuş, erişilebilir | BGYS-PL-01 | "Politika çalışanlara nasıl duyuruldu? İlgili taraflar erişebiliyor mu?" |
+| 5.2 **Z** | Politika: amaca uygun, hedef içeren/çerçeve veren, uyum ve sürekli iyileştirme taahhüdü; dokümante, duyurulmuş, erişilebilir | YS-BG-PL-01 | "Politika çalışanlara nasıl duyuruldu? İlgili taraflar erişebiliyor mu?" |
 | 5.3 | Rol, sorumluluk, yetki ataması ve duyurulması; uygunluk sağlama ve üst yönetime raporlama sorumlulukları | Görev tanımları, organizasyon şeması, atama yazıları | "BGYS performansını üst yönetime kim raporluyor? Ne sıklıkla?" |
 
 **Yazarken:** 5.1 en çok "kâğıt üstünde kalan" maddedir. Politikaya üst yönetim
@@ -71,9 +71,9 @@ e-posta, oryantasyon içeriği) üretilecek kanıt listesine ekle.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 6.1.1 | Risk ve fırsatların belirlenmesi, eylem planlanması, etkinliğin değerlendirilmesi | YS-PR-01 | "BGYS'nin amaçlanan çıktısına ulaşmasını engelleyecek riskler neler?" |
-| 6.1.2 **Z** | Risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama/analiz/değerlendirme; **süreç hakkında yazılı bilgi** | YS-PR-01 + BGYS-FR-03 | "Risk kabul kriteriniz nedir? Aynı riski iki kişi değerlendirse aynı sonucu alır mı?" |
-| 6.1.3 **Z** | İşleme seçenekleri, kontrollerin belirlenmesi, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, **risk sahibi onayı ve artık risk kabulü** | BGYS-LS-02 SoA + BGYS-PN-01 | "SoA'daki şu kontrol neden gerekli? Hangi riskten geliyor? Artık riski kim kabul etti?" |
-| 6.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, izlenen, duyurulan, güncellenen; ne/kim/kaynak/ne zaman/nasıl değerlendirilecek | BGYS-FR-04 | "Bu yılki bilgi güvenliği hedefleriniz neler? Şu an neredesiniz?" |
+| 6.1.2 **Z** | Risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama/analiz/değerlendirme; **süreç hakkında yazılı bilgi** | YS-PR-01 + YS-BG-FR-03 | "Risk kabul kriteriniz nedir? Aynı riski iki kişi değerlendirse aynı sonucu alır mı?" |
+| 6.1.3 **Z** | İşleme seçenekleri, kontrollerin belirlenmesi, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, **risk sahibi onayı ve artık risk kabulü** | YS-BG-LS-02 SoA + YS-BG-PN-01 | "SoA'daki şu kontrol neden gerekli? Hangi riskten geliyor? Artık riski kim kabul etti?" |
+| 6.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, izlenen, duyurulan, güncellenen; ne/kim/kaynak/ne zaman/nasıl değerlendirilecek | YS-FR-06 | "Bu yılki bilgi güvenliği hedefleriniz neler? Şu an neredesiniz?" |
 | 6.3 | Değişikliklerin planlı yapılması | YS-PR-02 | "BGYS'de yaptığınız son değişikliği nasıl planladınız?" |
 
 **Yazarken:** 6.1.3 c) "Ek A ile karşılaştırma ve hiçbir gerekli kontrolün
@@ -94,8 +94,8 @@ Kaynak | Termin | Güncel durum | Değerlendirme`
 |---|---|---|---|
 | 7.1 | Kaynakların belirlenmesi ve sağlanması | Bütçe, kadro, YGG kararları | "BGYS için ayrılan bütçe/personel nedir?" |
 | 7.2 **Z** | Yetkinlik belirleme, sağlama, etkinliği değerlendirme; **yetkinlik kanıtı** | YS-FR-01 Yetkinlik Matrisi | "BGYS yöneticisinin yetkinliği neyle kanıtlanıyor?" |
-| 7.3 | Politika, katkı, uygunsuzluğun sonuçları konusunda farkındalık | BGYS-PN-02 + eğitim kayıtları | Rastgele bir çalışana sorar: "Politikayı biliyor musunuz? Bir olayı kime bildirirsiniz?" |
-| 7.4 | İletişim: ne, ne zaman, kime, nasıl | BGYS-PN-06 İletişim Planı | "Bir ihlal olayında dış paydaşlarla kim, nasıl iletişim kurar?" |
+| 7.3 | Politika, katkı, uygunsuzluğun sonuçları konusunda farkındalık | YS-BG-PN-02 + eğitim kayıtları | Rastgele bir çalışana sorar: "Politikayı biliyor musunuz? Bir olayı kime bildirirsiniz?" |
+| 7.4 | İletişim: ne, ne zaman, kime, nasıl | YS-BG-PN-06 İletişim Planı | "Bir ihlal olayında dış paydaşlarla kim, nasıl iletişim kurar?" |
 | 7.5.1 **Z** | Standardın istediği + kuruluşun gerekli gördüğü dokümante bilgi | YS-FR-05 Doküman Ana Listesi | — |
 | 7.5.2 **Z** | Tanımlama, format, gözden geçirme ve onay | YS-PR-05 | "Bu doküman kim tarafından onaylandı, ne zaman?" |
 | 7.5.3 **Z** | Erişilebilirlik, koruma, dağıtım, saklama, değişiklik kontrolü, saklama/imha; dış kaynaklı dokümanların kontrolü | YS-PR-05 | "Eski sürüm nerede? Nasıl engelliyorsunuz kullanılmasını?" |
@@ -116,8 +116,8 @@ sekme aç.
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
 | 8.1 | Proseslerin planlanması, uygulanması, kontrolü; kriterlerin belirlenmesi; **planlı değişikliklerin kontrolü, plansız değişikliklerin gözden geçirilmesi**; dış kaynaklı proseslerin kontrolü | Prosedürler + YS-PR-02 | "Dış kaynaklı süreçleri nasıl kontrol ediyorsunuz?" |
-| 8.2 **Z** | Risk değerlendirmesinin planlı aralıklarla ve önemli değişiklikte yapılması; **sonuçların kaydı** | BGYS-FR-03 (tarihli sürümler) | "Risk değerlendirmesini en son ne zaman yaptınız? Neden o zaman?" |
-| 8.3 **Z** | Risk işleme planının uygulanması; **sonuçların kaydı** | BGYS-PN-01 (durum sütunu dolu) | "Risk işleme planındaki şu aksiyon tamamlandı mı? Kanıtı nerede?" |
+| 8.2 **Z** | Risk değerlendirmesinin planlı aralıklarla ve önemli değişiklikte yapılması; **sonuçların kaydı** | YS-BG-FR-03 (tarihli sürümler) | "Risk değerlendirmesini en son ne zaman yaptınız? Neden o zaman?" |
+| 8.3 **Z** | Risk işleme planının uygulanması; **sonuçların kaydı** | YS-BG-PN-01 (durum sütunu dolu) | "Risk işleme planındaki şu aksiyon tamamlandı mı? Kanıtı nerede?" |
 
 **Yazarken:** 8.2 ve 8.3'ün 6.1.2/6.1.3'ten farkı zamandır — 6.1 süreci *tanımlar*,
 8.2/8.3 süreci *çalıştırır* ve sonucu kaydeder. Bu yüzden risk envanterinde
@@ -130,9 +130,9 @@ risk envanteri 6.1'i karşılar ama 8.2'yi karşılamaz.
 
 | Madde | Gereklilik | Doküman | Denetçi ne sorar |
 |---|---|---|---|
-| 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim, sonuçlar ne zaman analiz edilecek, kim tarafından; **sonuçların kaydı** | BGYS-FR-04 + periyodik raporlar | "Kontrollerin etkinliğini nasıl ölçüyorsunuz? Örnek bir ölçüm gösterin." |
+| 9.1 **Z** | Ne izlenecek, yöntem, ne zaman, kim, sonuçlar ne zaman analiz edilecek, kim tarafından; **sonuçların kaydı** | YS-FR-06 + periyodik raporlar | "Kontrollerin etkinliğini nasıl ölçüyorsunuz? Örnek bir ölçüm gösterin." |
 | 9.2.1 | Planlı aralıklarla iç tetkik; kendi gerekliliklerine ve standarda uygunluk, etkin uygulanma | YS-PR-07 | — |
-| 9.2.2 **Z** | Tetkik programı: sıklık, yöntem, sorumluluk, planlama, raporlama; kriter ve kapsam tanımı; tarafsız tetkikçi; sonuçların yönetime raporlanması; **program ve sonuçların kaydı** | BGYS-PN-03 + YS-FR-02 | "Tetkikçi kendi işini tetkik etmiş mi? Tarafsızlık nasıl sağlandı?" |
+| 9.2.2 **Z** | Tetkik programı: sıklık, yöntem, sorumluluk, planlama, raporlama; kriter ve kapsam tanımı; tarafsız tetkikçi; sonuçların yönetime raporlanması; **program ve sonuçların kaydı** | YS-BG-PN-03 + YS-FR-02 | "Tetkikçi kendi işini tetkik etmiş mi? Tarafsızlık nasıl sağlandı?" |
 | 9.3.1 | Planlı aralıklarla YGG | YS-PR-08 | — |
 | 9.3.2 | On girdi başlığı: önceki YGG aksiyonları, değişen iç/dış hususlar, ilgili taraf gereklilikleri, performans geri bildirimi (uygunsuzluk/DÖF, izleme sonuçları, tetkik sonuçları, hedeflere ulaşma), sürekli iyileştirme fırsatları, risk değerlendirme sonuçları ve risk işleme planı durumu | YS-FR-03 | "YGG gündeminde şu girdi var mı?" — tek tek kontrol eder |
 | 9.3.3 **Z** | Sürekli iyileştirme fırsatları ve BGYS değişiklik ihtiyaçlarına ilişkin kararlar; **sonuçların kaydı** | YS-FR-03 tutanak | "YGG'de alınan kararlar uygulandı mı?" |

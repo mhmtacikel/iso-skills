@@ -39,38 +39,38 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 ### A — Bütünlük
 
 - [ ] ISO 10002 madde 4–8'in her biri için en az bir doküman/kayıt kanıtı var
-      (`references/ilkeler-ve-maddeler.md`); 10001 modülü seçildiyse `MMYS-PL-02`,
-      `MMYS-PR-09` (veya mikro'da PL-02 içinde bölüm) ve `MMYS-LS-08` var.
+      (`references/ilkeler-ve-maddeler.md`); 10001 modülü seçildiyse `YS-MM-PL-02`,
+      `YS-MM-PR-09` (veya mikro'da PL-02 içinde bölüm) ve `YS-MM-LS-08` var.
 - [ ] `proje_profili.json` (`dokumanlar`), klasördeki kodlu dosyalar ve `YS-FR-05`
       birebir örtüşüyor.
-- [ ] Düzenlenmiş sektörde `MMYS-EK-02` var ve `MMYS-LS-04` sektör satırları dolu.
+- [ ] Düzenlenmiş sektörde `YS-MM-EK-02` var ve `YS-MM-LS-04` sektör satırları dolu.
 - [ ] `07_Denetim_Hazirlik` yol göstericileri kodsuz ve `YS-FR-05` dışında.
 - [ ] `OKUBENI.md` set kökünde ve sayımlar tarama çıktısıyla birebir.
 
 ### B — Tutarlılık
 
-- [ ] `kapsam.metin` `MMYS-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
-      `MMYS-PL-01`'de **kelimesi kelimesine aynı**.
+- [ ] `kapsam.metin` `YS-MM-PL-00` (veya mikro'da `YS-EK-01`), `YS-EK-01` ve
+      `YS-MM-PL-01`'de **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve rol unvanları (şikâyet yönetim temsilcisi dahil) profil ile aynı.
-- [ ] **Hedef süreler** politika, `MMYS-PR-03/04`, `MMYS-LS-01` Öncelik Kuralları,
-      müşteri bilgilendirmesi (`MMYS-LS-02`) ve davranış kodunda aynı sayılar.
-- [ ] Yetki sınırları `MMYS-PR-05` ile `MMYS-LS-03` arasında aynı.
-- [ ] Çapraz referans verilen tüm `YS-` / `MMYS-` kodları sette mevcut.
+- [ ] **Hedef süreler** politika, `YS-MM-PR-03/04`, `YS-MM-LS-01` Öncelik Kuralları,
+      müşteri bilgilendirmesi (`YS-MM-LS-02`) ve davranış kodunda aynı sayılar.
+- [ ] Yetki sınırları `YS-MM-PR-05` ile `YS-MM-LS-03` arasında aynı.
+- [ ] Çapraz referans verilen tüm `YS-` / `YS-MM-` kodları sette mevcut.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler, kayıtlar ve saklama süreleri tanımlı.
-- [ ] Zincir kapalı: kanal (`MMYS-LS-02`) → kayıt (`MMYS-LS-01`) → öncelik/süre →
-      yanıt/yetki (`MMYS-LS-03`) → kapanış/dış yol (`MMYS-FR-03`) → memnuniyet
-      (`MMYS-LS-07`) → trend/DÖF (`MMYS-LS-06`, `YS-FR-04`) → YGG (`YS-FR-03`).
-- [ ] Ek I göstergelerinin hedef değerleri (`MMYS-LS-06` Hedef Değerler) ve
-      `MMYS-PN-02` hedefleri tutarlı.
+- [ ] Zincir kapalı: kanal (`YS-MM-LS-02`) → kayıt (`YS-MM-LS-01`) → öncelik/süre →
+      yanıt/yetki (`YS-MM-LS-03`) → kapanış/dış yol (`YS-MM-FR-03`) → memnuniyet
+      (`YS-MM-LS-07`) → trend/DÖF (`YS-MM-LS-06`, `YS-FR-04`) → YGG (`YS-FR-03`).
+- [ ] Ek I göstergelerinin hedef değerleri (`YS-MM-LS-06` Hedef Değerler) ve
+      `YS-FR-06` hedefleri tutarlı.
 - [ ] 8 yasak ölçülemez ifade sıfır (`references/kaynak-yazimi.md` §4).
 
 ### D — Biçim ve Görsel Kabuk
 
 - [ ] Her anlatı dokümanı `ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline
-      uygun (`MMYS-PL-01` `tek_sayfa`, `TL` ve formlar `saha`).
+      uygun (`YS-MM-PL-01` `tek_sayfa`, `TL` ve formlar `saha`).
 - [ ] Logo veya onaylı logosuz antet doğru; şablon modu korunmuş.
 - [ ] Türkçe büyük harf ve terminoloji (şikâyet, şikâyetçi, şikâyet yönetim temsilcisi,
       hedef yanıt süresi) eksiksiz; müşteriye giden metinlerde sade dil.
@@ -113,7 +113,7 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 - [ ] Hedefler şikâyet sayısını azaltmaya değil süre, çözüm, tekrar ve memnuniyet
       göstergelerine dayalı (Ek I.3.3 yorum uyarısı).
 - [ ] Davranış kodu (modülde): her taahhüt ölçülebilir, sınırlaması ve telafisi yazılı,
-      yanıltıcı değil; `MMYS-LS-08`'de göstergesi var.
+      yanıltıcı değil; `YS-MM-LS-08`'de göstergesi var.
 - [ ] Eski sürüm atfı (`10002:2004`, `10002:2014`, `10001:2007`) **0** (Bloker).
 
 ---
@@ -150,8 +150,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ## 2. Aşama 1 ve Aşama 2 öncesi kuruluşun üretmesi gereken kanıtlar
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Politika, kapsam, şikâyet yönetim temsilcisi ataması, süre kuralları ve yetki matrisinin onayı; politikanın müşteriye yayımlanması | MMYS-PL-01, MMYS-PL-00, MMYS-LS-03 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | En az [DOLDURULACAK] aylık gerçek şikâyet kaydı, memnuniyet ölçümü, temas eden personel eğitimi, iç tetkik, YGG | MMYS-LS-01, MMYS-LS-07, YS-FR-01, YS-FR-02, YS-FR-03 | [Şikâyet yönetim temsilcisi unvanı] | [DOLDURULACAK: tarih] |
+| Aşama 1 | Politika, kapsam, şikâyet yönetim temsilcisi ataması, süre kuralları ve yetki matrisinin onayı; politikanın müşteriye yayımlanması | YS-MM-PL-01, YS-MM-PL-00, YS-MM-LS-03 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | En az [DOLDURULACAK] aylık gerçek şikâyet kaydı, memnuniyet ölçümü, temas eden personel eğitimi, iç tetkik, YGG | YS-MM-LS-01, YS-MM-LS-07, YS-FR-01, YS-FR-02, YS-FR-03 | [Şikâyet yönetim temsilcisi unvanı] | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

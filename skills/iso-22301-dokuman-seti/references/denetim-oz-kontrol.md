@@ -38,14 +38,14 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `İSYS-PL-00`, `YS-EK-01` ve `İSYS-PL-01` içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-İS-PL-00`, `YS-EK-01` ve `YS-İS-PL-01` içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant veya kişi adı yok).
-- [ ] Çapraz referans verilen tüm `YS-` / `İSYS-` kodları sette mevcut (`İSYS-` vs `ISYS-` dosya adı sapması yok); tarihler ve tatbikat/gözden geçirme sıklıkları çelişmiyor.
+- [ ] Çapraz referans verilen tüm `YS-` / `YS-İS-` kodları sette mevcut (`YS-İS-` vs `ISYS-` dosya adı sapması yok); tarihler ve tatbikat/gözden geçirme sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik ve BIA Zinciri
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Süreklilik zinciri kapalı: İş Etki Analizi (`İSYS-FR-02`) → kurtarma hedefleri → strateji (`İSYS-FR-05`) → kaynaklar (`İSYS-FR-06`) → plan (`İSYS-PN-03`) → tatbikat (`İSYS-PN-04`).
+- [ ] Süreklilik zinciri kapalı: İş Etki Analizi (`YS-İS-FR-02`) → kurtarma hedefleri → strateji (`YS-İS-FR-05`) → kaynaklar (`YS-İS-FR-06`) → plan (`YS-İS-PN-03`) → tatbikat (`YS-İS-PN-04`).
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm eşik ve süreler sayısal.
 
 ### D — Biçim ve Görsel Kabuk
@@ -60,7 +60,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 - [ ] İşlem kayıt formları (tatbikat raporu, olay kaydı, DÖF, iç tetkik, YGG) boş ama kuruluşa kurgulanmış; gerçekleşmemiş tatbikat/olay dolu veya geçmiş tarihli değil.
 - [ ] Gösterim satırları en fazla 1–2 adet ve açık `[ÖRNEK]` etiketli; kapatılmamış `[TEYİT GEREKLİ]` **0**.
-- [ ] Acil iletişim listesinde (`İSYS-FR-09`) kişi adı veya kişisel GSM/TCKN/IBAN yok (`[DOLDURULACAK]` bırakıldı).
+- [ ] Acil iletişim listesinde (`YS-İS-FR-09`) kişi adı veya kişisel GSM/TCKN/IBAN yok (`[DOLDURULACAK]` bırakıldı).
 
 ### F — Ölçek ve Firmaya Özgüllük
 
@@ -71,9 +71,9 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 ### G — 22301'e Özgü Kontroller
 
 - [ ] İş Etki Analizi'ndeki her satırda **Kurtarma Süresi Hedefi < Azami Tolere Edilebilir Kesinti Süresi** (`RTO < MTPD`) formülle doğrulanmış; `HATA` veren satır yok.
-- [ ] `8.3.4` kapsamındaki 8 kaynak kategorisinin tamamı (`İSYS-FR-06`) doldurulmuş/planlanmış.
-- [ ] Müdahale yapısında (`İSYS-PN-01`, `8.4.2`) karar yetkileri ve yedek karar vericiler tanımlı; uyarı ve iletişim planında (`İSYS-PN-06`, `8.4.3`) alternatif iletişim kanalları var.
-- [ ] Her iş sürekliliği planında (`İSYS-PN-03`) **normale dönüş** (`8.4.5`) kriterleri ve adımları bulunuyor; tatbikat programı (`8.5`) ve değerlendirme (`8.6`) mekanizması mevcut.
+- [ ] `8.3.4` kapsamındaki 8 kaynak kategorisinin tamamı (`YS-İS-FR-06`) doldurulmuş/planlanmış.
+- [ ] Müdahale yapısında (`YS-İS-PN-01`, `8.4.2`) karar yetkileri ve yedek karar vericiler tanımlı; uyarı ve iletişim planında (`YS-İS-PN-06`, `8.4.3`) alternatif iletişim kanalları var.
+- [ ] Her iş sürekliliği planında (`YS-İS-PN-03`) **normale dönüş** (`8.4.5`) kriterleri ve adımları bulunuyor; tatbikat programı (`8.5`) ve değerlendirme (`8.6`) mekanizması mevcut.
 
 ---
 
@@ -110,8 +110,8 @@ Bağımsız denetim yöntemi için `references/denetci-rehberi.md`, alt ajansız
 ## 2. Aşama 1 ve Aşama 2 öncesi firmanın üretmesi gereken uygulama kanıtları
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
-| Aşama 1 | Kapsam, politika ve İş Etki Analizi üst yönetim onayı | İSYS-PL-00, İSYS-PL-01, İSYS-FR-02 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Gerçek İş Etki Analizi doğrulaması, en az 1 tatbikat + sonuç raporu, güncel çağrı ağacı, iç tetkik, YGG | İSYS-FR-07, İSYS-FR-09, YS-FR-02, YS-FR-03 | İş Sürekliliği Yöneticisi | [DOLDURULACAK: tarih] |
+| Aşama 1 | Kapsam, politika ve İş Etki Analizi üst yönetim onayı | YS-İS-PL-00, YS-İS-PL-01, YS-İS-FR-02 | Genel Müdür | [DOLDURULACAK: tarih] |
+| Aşama 2 | Gerçek İş Etki Analizi doğrulaması, en az 1 tatbikat + sonuç raporu, güncel çağrı ağacı, iç tetkik, YGG | YS-İS-FR-07, YS-İS-FR-09, YS-FR-02, YS-FR-03 | İş Sürekliliği Yöneticisi | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |
@@ -119,7 +119,7 @@ Bağımsız denetim yöntemi için `references/denetci-rehberi.md`, alt ajansız
 
 ## 4. Doğrulanması gereken [ÖRNEK] satırlar ve tedarikçi/hukuk teyitleri
 - [ÖRNEK etiketli satırların dosya bazında listesi]
-- Teyit bekleyenler: kritik tedarikçi kurtarma taahhütleri, çağrı ağacı telefonları (`İSYS-FR-09`)
+- Teyit bekleyenler: kritik tedarikçi kurtarma taahhütleri, çağrı ağacı telefonları (`YS-İS-FR-09`)
 
 ## 5. Birleştirilen veya üretilmeyen dokümanlar
 [Ölçek kademesine göre B-> hedefleri ve 4.3.2 kapsam dışı gerekçeleri]

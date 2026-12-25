@@ -21,7 +21,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
-from ys_xlsx import YSKayit  # noqa: E402
+import kpi_takip  # noqa: E402
+import ys_risk  # noqa: E402
+from ys_xlsx import YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDART = "TS EN ISO 22301 (ISO 22301:2019)"
 
@@ -48,95 +50,106 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    hazirlayan=bilgi.get("hazirlayan", ""), onaylayan=bilgi.get("onaylayan", ""),
                    sahip_rol=bilgi.get("sahip_rol", ""),
                    saklama_suresi=bilgi.get("saklama_suresi", ""),
-                   durum=bilgi.get("durum", "Taslak"))
+                   durum=bilgi.get("durum", "Taslak"),
+                   **kayit_ek(bilgi))
 
 
 # ----------------------------------------------------------------------- BIA
-def bia(bilgi: dict, cikti: str, ornek_satirlar: list | None = None) -> str:
-    basliklar = (["Faaliyet No", "Faaliyet", "Sahip Birim", "Süreç Sahibi"] +
-                 [f"Etki {z}" for z in ZAMAN_DILIMLERI] +
-                 ["Baskın Etki Türü", "MTPD (saat)", "RTO (saat)", "RTO Kontrolü",
-                  "RPO (saat)", "MBCO / Asgari Çıktı", "Bağımlı Personel/Rol",
-                  "Bağımlı Sistemler", "Bağımlı Veri", "Bağımlı Tedarikçiler",
-                  "Lokasyon", "Bağımlı Diğer Faaliyetler", "Zirve Dönem",
-                  "Mevcut Kurtarma Yeteneği (saat)", "Boşluk (saat)",
-                  "Öncelik", "Değerlendirme Tarihi", "Sonraki Gözden Geçirme"])
-    k = _kayit(bilgi, "İş Etki Analizi (BIA)", bilgi.get("kod_bia", "İSYS-FR-02"))
+def bia(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
+    """ornek_satirlar: {baslik: deger} sozlukleri."""
+    k = _kayit(bilgi, "İş Etki Analizi (BIA)", bilgi.get("kod_bia", "YS-İS-FR-02"))
     k.bilgi_sayfasi(
-        aciklama=("ISO 22301 Madde 8.2.2 gereği iş etki analizi. Kesinti etkisinin "
-                  "zaman içindeki değişimi, öncelikli faaliyetler, zaman çerçeveleri "
-                  "(MTPD/RTO/RPO/MBCO) ve bağımlılıklar bu tabloda toplanır."),
-        kullanim_notu=("Yılda en az bir kez ve organizasyon/sistem/tedarikçi "
-                       "değişikliklerinde güncellenir. 'RTO Kontrolü' sütunu "
-                       "otomatiktir: RTO, MTPD'den küçük olmalıdır."))
-    # sutun harfleri: MTPD=M(13), RTO=N(14), RTO Kontrolu=O(15), Mevcut=X, Bosluk=Y
-    k.sayfa("BIA", basliklar, ornek_satirlar or [],
-            genislikler=([11, 40, 18, 20] + [12] * 5 +
-                         [18, 13, 12, 14, 12, 34, 26, 28, 24, 26, 16, 30, 18, 22, 14, 11, 16, 18]),
+        aciklama=("Madde 8.2.2 kapsamındaki kayıt. Bir faaliyet durursa etkisinin saatler ve günler geçtikçe nasıl "
+                  "büyüdüğünü, faaliyetin ne kadar sürede yeniden başlaması gerektiğini ve nelere bağlı olduğunu "
+                  "gösterir."),
+        kullanim_notu=("Süreç sahibi doldurur, onaylı hâli stratejiye ve plana esas olur. Yılda en az bir kez ve "
+                       "organizasyon, sistem veya tedarikçi değişince güncellenir. Soldaki sütunlar basılır; "
+                       "bağımlılıklar sağdaki sütunlarda ve Faaliyet Kartı sayfasındadır."))
+    sutunlar = [("FA No", 8), ("Faaliyet", 30), ("Süreç No", 9), ("Süreç Sahibi", 17), *((f"Etki {z}", 10) for z in ZAMAN_DILIMLERI),
+                ("Baskın Etki Türü", 14), ("MTPD (saat)", 9), ("RTO (saat)", 9), ("RTO Kontrolü", 14), ("RPO (saat)", 9),
+                ("MBCO / Asgari Çıktı", 28), ("Öncelik", 10),
+                ("Uyarı", 34), ("Sahip Birim", 18), ("Bağımlı Personel/Rol", 26), ("Bağımlı Sistemler", 28),
+                ("Bağımlı Veri", 24), ("Bağımlı Tedarikçiler", 26), ("Lokasyon", 16), ("Bağımlı Diğer Faaliyetler", 26),
+                ("Zirve Dönem", 18), ("Mevcut Kurtarma Yeteneği (saat)", 18), ("Boşluk (saat)", 11),
+                ("Değerlendirme Tarihi", 13), ("Onay", 12), ("Onay Tarihi", 12), ("Sonraki Gözden Geçirme", 13)]
+    bas = [b for b, _ in sutunlar]
+    sureler = ",".join(f'[{x} (saat)]{{r}}=""' for x in ("MTPD", "RTO", "RPO"))
+    k.sayfa("BIA", bas, [[s.get(b, "") for b in bas] for s in ornek_satirlar or []],
+            genislikler=[g for _, g in sutunlar],
             listeler={**{f"Etki {z}": ETKI_SEVIYELERI for z in ZAMAN_DILIMLERI},
                       "Baskın Etki Türü": ["Finansal", "Operasyonel", "Yasal/Düzenleyici",
                                             "İtibar", "Müşteri/Hizmet", "Personel güvenliği"],
-                      "Öncelik": ["Kritik", "Yüksek", "Orta", "Düşük"]},
+                      "Öncelik": ["Kritik", "Yüksek", "Orta", "Düşük"], "Onay": ["Onaylandı", "Beklemede"]},
             formuller={
                 "RTO Kontrolü": '=IF(OR([MTPD (saat)]{r}="",[RTO (saat)]{r}=""),"",'
                                 'IF([RTO (saat)]{r}<[MTPD (saat)]{r},"OK","HATA: RTO ≥ MTPD"))',
                 "Boşluk (saat)": '=IF(OR([RTO (saat)]{r}="",'
                                  '[Mevcut Kurtarma Yeteneği (saat)]{r}=""),"",'
                                  'MAX(0,[Mevcut Kurtarma Yeteneği (saat)]{r}-[RTO (saat)]{r}))',
+                "Uyarı": ys_risk.uyari_formulu("FA No", [
+                    (f"OR({sureler})", "MTPD, RTO veya RPO yazılmamış."),
+                    ('AND([RTO (saat)]{r}<>"",[MBCO / Asgari Çıktı]{r}="")', "Asgari çıktı yazılmamış."),
+                    ('N([Boşluk (saat)]{r})>0', "Bugünkü yetenek hedefe yetmiyor; strateji gerekir."),
+                    ('AND([Onay]{r}="Onaylandı",[Onay Tarihi]{r}="")', "Onay tarihi yok.")]),
             },
             durum_sutunu="RTO Kontrolü", bos_satir=60,
-            notlar={"MTPD (saat)": "Faaliyetin durmasının kabul edilemez hâle geldiği süre. İş tarafı belirler.",
-                    "RTO (saat)": "Kurtarma hedefi. MTPD'den KISA olmalıdır.",
+            notlar={"FA No": "Faaliyet numarası: FA-01. Risk, strateji ve plan bu numarayla bağlanır.",
+                    "MTPD (saat)": "Faaliyetin durmasının kabul edilemez hâle geldiği süre. İş tarafı belirler.",
+                    "RTO (saat)": "Faaliyetin yeniden başlaması için hedeflenen süre. MTPD'den kısa olur.",
                     "RPO (saat)": "Kabul edilebilir azami veri kaybı. RTO'dan bağımsızdır.",
                     "MBCO / Asgari Çıktı": "Kesinti sırasında sürdürülmesi gereken asgari hizmet seviyesi.",
                     "Zirve Dönem": "Kesintinin en pahalıya patlayacağı dönem (ay sonu, sezon, kampanya).",
+                    "Onay": "Süreleri üst yönetim onaylar. Onaysız süre stratejiye ve plana girmez.",
                     "Bağımlı Diğer Faaliyetler": "Bağımlı olunan faaliyetin RTO'su bu faaliyetinkinden kısa olmalıdır."})
+    tarihler = ["Değerlendirme Tarihi", "Onay Tarihi", "Sonraki Gözden Geçirme"]
+    ys_risk.sutun_bicimi(k, "BIA", tarihler, [f"{x} (saat)" for x in ("MTPD", "RTO", "RPO")])
+    k.baski_alani("BIA", "Öncelik")
     k.sayfa("Etki Kriterleri",
             ["Etki Seviyesi", "Finansal", "Operasyonel", "Yasal/Düzenleyici", "İtibar", "Müşteri/Hizmet"],
             [[s, "[DOLDURULACAK]", "[DOLDURULACAK]", "[DOLDURULACAK]",
               "[DOLDURULACAK]", "[DOLDURULACAK]"] for s in ETKI_SEVIYELERI],
             genislikler=[16, 30, 30, 30, 30, 30],
-            notlar={"Etki Seviyesi": "Kuruluşa özgü eşikler girilmeli — 'Kritik' bir KOBİ ile holding için aynı tutar değildir."})
+            notlar={"Etki Seviyesi": "Kuruluşun kendi tutarları yazılır. Örnek: 'Kritik' küçük bir firmada 200.000 "
+                                     "TL, büyük bir firmada 20 milyon TL olabilir."})
+    ys_risk.risk_karti(k, "BIA", tarihler=tarihler, ad="Faaliyet Kartı")
     k.ozet_sayfasi("Özet", "BIA", "Öncelik", ["Kritik", "Yüksek", "Orta", "Düşük"])
     return k.kaydet(cikti)
 
 
 # ----------------------------------------------------------------------- risk
-def risk(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Süreklilik Risk Değerlendirmesi", bilgi.get("kod_risk", "İSYS-FR-03"))
+KESINTI_ETKISI = ["Kesinti MTPD süresini aşar veya can güvenliği tehlikeye girer",
+                  "RTO aşılır, kesinti MTPD süresine yaklaşır; yasal süre veya önemli müşteri kaybedilir",
+                  "RTO aşılır, asgari hizmet (MBCO) elle veya yedekle sürdürülür",
+                  "Kesinti RTO içinde giderilir, hizmet kısa süre aksar", "Faaliyet durmaz, aksama dışarıdan fark edilmez"]
+
+
+def risk(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
+    """ornek_satirlar: {baslik: deger} sozlukleri."""
+    k = _kayit(bilgi, "Süreklilik Risk Değerlendirmesi", bilgi.get("kod_risk", "YS-İS-FR-03"))
     k.bilgi_sayfasi(
-        aciklama="Madde 8.2.3 gereği öncelikli faaliyetlerin kesintiye uğrama riskinin değerlendirilmesi.",
-        kullanim_notu="BIA ile birlikte güncellenir. Her öncelikli faaliyet en az bir risk satırına bağlanmalıdır.")
-    k.sayfa("Risk Değerlendirmesi",
-            ["Risk No", "İlgili Faaliyet No", "Kesinti Senaryosu", "Tehdit Kaynağı",
-             "Açıklık / Zayıflık", "Mevcut Önlemler", "Olasılık (1-5)", "Etki (1-5)",
-             "Risk Skoru", "Risk Seviyesi", "Risk Sahibi", "İşleme Kararı",
-             "Planlanan Önlem", "İlgili Strateji No", "Sorumlu", "Termin",
-             "Artık Risk", "Onay", "Durum"],
-            [], genislikler=[9, 15, 34, 22, 30, 30, 12, 11, 11, 13, 18, 14, 34, 16, 16, 12, 11, 13, 11],
-            listeler={"Olasılık (1-5)": [1, 2, 3, 4, 5], "Etki (1-5)": [1, 2, 3, 4, 5],
-                      "İşleme Kararı": ["Azalt", "Kabul et", "Aktar", "Kaçın"],
-                      "Onay": ["Onaylandı", "Beklemede"],
-                      "Durum": ["Açık", "Devam", "Kapalı"]},
-            formuller={
-                "Risk Skoru": '=IF(AND([Olasılık (1-5)]{r}<>"",[Etki (1-5)]{r}<>""),'
-                              '[Olasılık (1-5)]{r}*[Etki (1-5)]{r},"")',
-                "Risk Seviyesi": '=IF([Risk Skoru]{r}="","",IF([Risk Skoru]{r}>=15,"Yüksek",'
-                                 'IF([Risk Skoru]{r}>=8,"Orta","Düşük")))'},
-            isi_haritasi=["Risk Skoru"], durum_sutunu="Durum", bos_satir=50,
-            notlar={"Kesinti Senaryosu": "Somut olmalı: 'siber saldırı' değil, "
-                                          "'fidye yazılımı nedeniyle üretim veritabanının 48 saat erişilemez olması'."})
+        aciklama=("Madde 8.2.3 kapsamındaki kayıt. Öncelikli faaliyetleri durdurabilecek olayları, seviyelerini ve "
+                  "alınacak önlemleri gösterir. Etki, iş etki analizindeki MTPD ve RTO süreleriyle ölçülür."),
+        kullanim_notu=("İş etki analizi değişince ve gerçek bir kesintiden sonra güncellenir. Her öncelikli faaliyet "
+                       "en az bir risk satırına bağlanır. Soldaki sütunlar basılır; ayrıntı sağda ve Risk Kartı "
+                       "sayfasındadır."))
+    ys_risk.risk_sayfasi(
+        k, "Risk Envanteri", {"Kesinti Etkisi": KESINTI_ETKISI}, satirlar=ornek_satirlar or [],
+        sag=[("Strateji No", 11, None)], kontrol="Planlanan Önlemler",
+        notlar={"Risk Senaryosu": "Neden, ne kadar süren kesinti ve sonuç tek cümlede. Örnek: fidye yazılımı üretim "
+                                  "veritabanını 48 saat kapatır ve sipariş sevkiyatı durur.",
+                "Kaynak No": "İş etki analizindeki faaliyet numarası (FA-01). Birden çoksa virgülle ayrılır.",
+                "Strateji No": "Riski azaltan süreklilik stratejisi. Strateji tablosundaki numara yazılır."})
     return k.kaydet(cikti)
 
 
 # -------------------------------------------------------------------- strateji
 def strateji(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Süreklilik Stratejisi ve Boşluk Analizi", bilgi.get("kod_str", "İSYS-FR-05"))
+    k = _kayit(bilgi, "Süreklilik Stratejisi ve Boşluk Analizi", bilgi.get("kod_str", "YS-İS-FR-05"))
     k.bilgi_sayfasi(
         aciklama="Madde 8.3.2 ve 8.3.3 gereği strateji belirleme ve seçimi.",
         kullanim_notu="Her öncelikli faaliyet için en az bir strateji satırı bulunmalıdır.")
     k.sayfa("Strateji ve Boşluk",
-            ["Strateji No", "İlgili Faaliyet No", "Faaliyet", "RTO Hedefi (saat)",
+            ["Strateji No", "FA No", "Faaliyet", "RTO Hedefi (saat)",
              "Mevcut Yetenek (saat)", "Boşluk (saat)", "Strateji Kategorisi",
              "Değerlendirilen Seçenekler", "Seçilen Strateji", "Seçim Gerekçesi",
              "Tahmini Maliyet", "Uygulama Sorumlusu", "Termin",
@@ -149,22 +162,21 @@ def strateji(bilgi: dict, cikti: str) -> str:
                                         '[Mevcut Yetenek (saat)]{r}=""),"",'
                                         'MAX(0,[Mevcut Yetenek (saat)]{r}-[RTO Hedefi (saat)]{r}))'},
             durum_sutunu="Uygulama Durumu", bos_satir=40,
-            notlar={"Değerlendirilen Seçenekler": "Sadece seçileni değil, elenenleri de yazın — "
-                                                    "8.3.2 seçeneklerin belirlenmesini ister.",
+            notlar={"Değerlendirilen Seçenekler": "Seçilmeyen seçenekler de nedeniyle yazılır (Madde 8.3.2).",
                     "Boşluk (saat)": "Otomatik: Mevcut yetenek − RTO hedefi. Pozitifse strateji zorunludur."})
     return k.kaydet(cikti)
 
 
 # --------------------------------------------------------------------- kaynak
 def kaynak(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Kaynak Gereksinimleri Tablosu", bilgi.get("kod_kay", "İSYS-FR-06"))
+    k = _kayit(bilgi, "Kaynak Gereksinimleri Tablosu", bilgi.get("kod_kay", "YS-İS-FR-06"))
     k.bilgi_sayfasi(
         aciklama=("Madde 8.3.4 gereği kaynak gereksinimleri. Standart sekiz kaynak "
                   "başlığını açıkça sayar; her başlık için satır bulunmalıdır."),
         kullanim_notu="Boş bırakılan başlık için 'uygulanabilir değil' ve gerekçe yazılmalıdır.")
     satirlar = [[b, "", "", "", "", "", "", ""] for b in KAYNAK_BASLIKLARI]
     k.sayfa("Kaynak Gereksinimleri",
-            ["Kaynak Başlığı (8.3.4)", "İlgili Faaliyet No", "Normal İhtiyaç",
+            ["Kaynak Başlığı (8.3.4)", "FA No", "Normal İhtiyaç",
              "Kesinti Sırasında İhtiyaç", "Mevcut Durum", "Boşluk", "Aksiyon",
              "Sorumlu", "Termin", "Durum"],
             [r + ["", ""] for r in satirlar],
@@ -179,11 +191,11 @@ def kaynak(bilgi: dict, cikti: str) -> str:
 
 # ------------------------------------------------------------------- tatbikat
 def tatbikat(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "Yıllık Tatbikat (Alıştırma) Programı", bilgi.get("kod_tat", "İSYS-PN-04"))
+    k = _kayit(bilgi, "Yıllık Tatbikat (Alıştırma) Programı", bilgi.get("kod_tat", "YS-İS-PN-04"))
     k.bilgi_sayfasi(
         aciklama="Madde 8.5 gereği tatbikat programı ve sonuçları.",
-        kullanim_notu=("'Başarı Kriteri' sütunu boş bırakılamaz — 'tatbikat yapıldı' "
-                       "bir sonuç değildir, ölçülebilir kriter gerekir."))
+        kullanim_notu=("'Başarı Kriteri' sütununa ölçülebilir bir sonuç yazılır. Örnek: sipariş sistemi yedekten 4 "
+                       "saat içinde açılır. 'Tatbikat yapıldı' bir sonuç değildir."))
     k.sayfa("Tatbikat Programı",
             ["Tatbikat No", "Tür", "Senaryo", "Kapsanan Plan / Faaliyet",
              "Doğrulanacak Hedef", "Başarı Kriteri", "Katılımcılar", "Gözlemci",
@@ -218,12 +230,12 @@ def tatbikat(bilgi: dict, cikti: str) -> str:
 # -------------------------------------------------------------------- iletisim
 def iletisim(bilgi: dict, cikti: str) -> str:
     k = _kayit(bilgi, "Acil Durum İletişim Listesi ve Çağrı Ağacı",
-               bilgi.get("kod_ilt", "İSYS-FR-09"))
+               bilgi.get("kod_ilt", "YS-İS-FR-09"))
     k.bilgi_sayfasi(
         aciklama="Madde 8.4.3 gereği uyarı ve iletişim kayıtları.",
-        kullanim_notu=("En hızlı bayatlayan dokümandır. Üç ayda bir doğrulanmalı ve "
-                       "'Son Doğrulama' sütunu güncellenmelidir. Alternatif iletişim "
-                       "kanalı sütunu boş bırakılamaz — ana kanal çalışmadığında ne olacak?"))
+        kullanim_notu=("Telefon ve görev bilgileri çabuk değişir; liste üç ayda bir doğrulanır ve 'Son Doğrulama' "
+                       "sütunu güncellenir. Alternatif iletişim kanalı sütununa, ana kanal çalışmadığında nasıl "
+                       "ulaşılacağı yazılır."))
     k.sayfa("Çağrı Ağacı",
             ["Sıra", "Rol / Görev", "Ad Soyad", "Birim", "Birincil Telefon",
              "Alternatif Telefon", "E-posta", "Alternatif İletişim Kanalı",
@@ -244,27 +256,6 @@ def iletisim(bilgi: dict, cikti: str) -> str:
             listeler={"Kategori": ["Yetkili merci", "Müşteri", "Tedarikçi", "Medya",
                                     "Sigorta", "Hissedar", "Kamu", "Diğer"]},
             bos_satir=30)
-    return k.kaydet(cikti)
-
-
-# --------------------------------------------------------------------- hedefler
-def hedefler(bilgi: dict, cikti: str) -> str:
-    k = _kayit(bilgi, "İş Sürekliliği Hedefleri ve İzleme Tablosu",
-               bilgi.get("kod_hedef", "İSYS-FR-04"))
-    k.bilgi_sayfasi(
-        aciklama="Madde 6.2.2 (hedefler) ve 9.1 (izleme ve ölçme) kapsamındaki kayıt.",
-        kullanim_notu="Sonuçlar Yönetimin Gözden Geçirmesi girdisidir (9.3.2).")
-    k.sayfa("Hedefler",
-            ["Hedef No", "İş Sürekliliği Hedefi", "Politika İlkesiyle İlişkisi",
-             "İlgili Faaliyet / Plan", "Gösterge (KPI)", "Ölçüm Yöntemi",
-             "Başlangıç Değeri", "Hedef Değer", "Ölçüm Sıklığı", "Sorumlu",
-             "Gerekli Kaynak", "Termin", "Q1", "Q2", "Q3", "Q4",
-             "Yıl Sonu Durumu", "Değerlendirme", "Durum"],
-            [], genislikler=[10, 38, 24, 24, 26, 26, 14, 12, 14, 18, 20, 12, 8, 8, 8, 8, 15, 34, 12],
-            listeler={"Ölçüm Sıklığı": ["Aylık", "Üç aylık", "Altı aylık", "Yıllık"],
-                      "Durum": ["Açık", "Devam", "Tamamlandı", "Gecikti"]},
-            durum_sutunu="Durum", bos_satir=20,
-            notlar={"Gösterge (KPI)": "Örnek: 'kritik faaliyet A için RTO hedefine tatbikatta ulaşma oranı ≥ %90'."})
     return k.kaydet(cikti)
 
 
@@ -304,8 +295,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
                       "Ortam": ["Elektronik", "Basılı", "Her ikisi"],
                       "Durum": ["Yürürlükte", "Taslak", "Yürürlükten kalktı"]},
             durum_sutunu="Durum", bos_satir=40,
-            notlar={"Ortam": "İş sürekliliği planlarının BASILI bir kopyasının olması beklenir — "
-                             "sistemler çöktüğünde elektronik plan okunamaz."})
+            notlar={"Ortam": "Planın basılı bir kopyası da bulunur; sistemler çöktüğünde elektronik kopya açılamaz."})
     k.sayfa("Dış Kaynaklı Dokümanlar",
             ["Sıra", "Doküman Adı", "Kaynak", "Sürüm / Tarih", "Neden Gerekli",
              "Erişim Yeri", "Sorumlu", "Güncellik Kontrolü"],
@@ -335,13 +325,13 @@ def zincir_kontrolu(bilgi: dict, cikti: str) -> str:
     """22301'e ozgu: BIA -> RTO -> strateji -> kaynak -> plan zincirinin kapali olup
     olmadigini gosterir. Denetcinin yapacagi testi kullanici onceden yapmis olur."""
     k = _kayit(bilgi, "BIA-Strateji-Plan Zincir Kontrolü",
-               bilgi.get("kod_zin", "İSYS-FR-16"))
+               bilgi.get("kod_zin", "YS-İS-FR-16"))
     k.bilgi_sayfasi(
-        aciklama=("Denetçi rastgele bir öncelikli faaliyet seçip BIA'dan plana kadar "
-                  "zinciri takip eder. Bu tablo o testi önceden yapar."),
-        kullanim_notu="Her satırda 'Zincir Durumu' OK olmalıdır. Boş halka = bulgu.")
+        aciklama=("Denetçi öncelikli bir faaliyet seçer ve iş etki analizinden plana kadar bütün kayıtlarına bakar. "
+                  "Bu tablo aynı kontrolü denetimden önce yapmanızı sağlar."),
+        kullanim_notu="'Zincir Durumu' EKSİK ise satırda hangi kaydın olmadığına bakın ve o kaydı tamamlayın.")
     k.sayfa("Zincir Kontrolü",
-            ["Faaliyet No", "Faaliyet", "MTPD", "RTO", "BIA'da var mı",
+            ["FA No", "Faaliyet", "MTPD", "RTO", "BIA'da var mı",
              "Risk değerlendirmesinde var mı", "Strateji tanımlı mı", "Kaynak planlanmış mı",
              "Plan içinde ele alınmış mı", "Tatbikat edilmiş mi", "Zincir Durumu", "Eksik Halka", "Aksiyon"],
             [], genislikler=[11, 36, 10, 10, 15, 26, 18, 20, 24, 18, 14, 26, 34],
@@ -357,17 +347,17 @@ def zincir_kontrolu(bilgi: dict, cikti: str) -> str:
 
 
 URETICILER = {
-    "bia": (bia, "İSYS-FR-02 Is Etki Analizi (BIA).xlsx"),
-    "risk": (risk, "İSYS-FR-03 Sureklilik Risk Degerlendirmesi.xlsx"),
-    "strateji": (strateji, "İSYS-FR-05 Strateji ve Bosluk Analizi.xlsx"),
-    "kaynak": (kaynak, "İSYS-FR-06 Kaynak Gereksinimleri.xlsx"),
-    "tatbikat": (tatbikat, "İSYS-PN-04 Yillik Tatbikat Programi.xlsx"),
-    "iletisim": (iletisim, "İSYS-FR-09 Acil Durum Iletisim Listesi.xlsx"),
-    "hedef": (hedefler, "İSYS-FR-04 Is Surekliligi Hedefleri.xlsx"),
-    "dof": (dof, "YS-FR-04 DOF Takip Formu.xlsx"),
-    "dokuman": (dokuman_listesi, "YS-FR-05 Dokuman Ana Listesi.xlsx"),
-    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Egitim Matrisi.xlsx"),
-    "zincir": (zincir_kontrolu, "İSYS-FR-16 Zincir Kontrolu.xlsx"),
+    "bia": (bia, "YS-İS-FR-02 İş Etki Analizi (BIA).xlsx"),
+    "risk": (risk, "YS-İS-FR-03 Süreklilik Risk Değerlendirmesi.xlsx"),
+    "strateji": (strateji, "YS-İS-FR-05 Strateji ve Boşluk Analizi.xlsx"),
+    "kaynak": (kaynak, "YS-İS-FR-06 Kaynak Gereksinimleri.xlsx"),
+    "tatbikat": (tatbikat, "YS-İS-PN-04 Yıllık Tatbikat Programı.xlsx"),
+    "iletisim": (iletisim, "YS-İS-FR-09 Acil Durum İletişim Listesi.xlsx"),
+    "hedef": (kpi_takip.uretec, f"{kpi_takip.KOD} {kpi_takip.AD}.xlsx"),
+    "dof": (dof, "YS-FR-04 DÖF Takip Formu.xlsx"),
+    "dokuman": (dokuman_listesi, "YS-FR-05 Doküman Ana Listesi.xlsx"),
+    "yetkinlik": (yetkinlik, "YS-FR-01 Yetkinlik ve Eğitim Matrisi.xlsx"),
+    "zincir": (zincir_kontrolu, "YS-İS-FR-16 Zincir Kontrolü.xlsx"),
 }
 
 
@@ -408,12 +398,17 @@ def main() -> None:
 
     bilgi = dict(kurulus=kurulus, tarih=a.tarih, revizyon=a.revizyon,
                  hazirlayan=a.hazirlayan, onaylayan=a.onaylayan, sade=sade)
+    try:
+        bilgi.update(hafiza.uretec_ek_bilgi(profil, a.profil))
+    except ValueError as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        raise SystemExit(1)
     os.makedirs(a.cikti, exist_ok=True)
     for ad in [x.strip() for x in a.hangi.split(",") if x.strip()]:
         if ad not in URETICILER:
             print(f"  ! bilinmeyen: {ad}"); continue
         fn, dosya = URETICILER[ad]
-        print(" ->", fn(bilgi, os.path.join(a.cikti, dosya)))
+        guvenli_uret(fn, bilgi, os.path.join(a.cikti, dosya_adi(dosya, bilgi.get("dil", "tr"))))
 
 
 if __name__ == "__main__":
