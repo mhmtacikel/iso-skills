@@ -88,7 +88,7 @@ KALKAN_DOSYALAR = {**dict.fromkeys(("YS-BG-LS-02", "YS-KV-LS-11", "YS-YZ-LS-01")
 # YS-LS-03'un guncel adlari (madde_matrisi.belge_adi ve Ingilizceleri); eski adli dosya bunlardan degildir
 _BEYAN_ADLARI = ("Uygulanabilirlik Beyanı ve Madde Karşılama Listesi", "Madde Karşılama Listesi",
                  "EN Statement of Applicability and Clause Coverage List", "EN Clause Coverage List")
-_GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabilir; silin veya arşive alın"
+_GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabilir; silin veya adı _ ile başlayan bir klasöre (_arsiv) taşıyın"
 # Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
 ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
                             "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
@@ -518,9 +518,13 @@ def dosyalari_oku(kok: str) -> dict[str, str]:
 
 
 def eski_dosyalar(kok: str, dosyalar: list[str]) -> list[str]:
-    """Kural 28: yerini alan dokumanin yaninda duran kaldirilmis dosya ve ayni kod ile dilde ikinci dosya."""
+    """Kural 28: yerini alan dokumanin yaninda duran kaldirilmis dosya ve ayni kod ile dilde ikinci dosya.
+
+    Adi _ ile baslayan klasorler (_arsiv, _calisma) set disidir, burada sayilmaz."""
     gruplar: dict[tuple[str, bool], list[str]] = defaultdict(list)
     for rel in dosyalar:
+        if any(p.startswith("_") for p in re.split(r"[\\/]", rel)[:-1]):
+            continue
         if m := KOD_RE.match(os.path.basename(rel)):
             gruplar[m.group(1), ingilizce_mi(rel)].append(rel)
 

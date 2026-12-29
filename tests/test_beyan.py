@@ -284,3 +284,11 @@ def test_basligi_farkli_ortak_madde_tek_satirdir():
     assert [[x["std"] for x in g] for g in ortak] == [["iso-27001", "iso-27701"], ["iso-27001", "iso-27701"],
                                                       ["iso-14001"]]
     assert [mm.grup_adi(g) for g in ortak] == ["Politika", "Risk değerlendirmesi", "Çevre boyutları"]
+
+
+def test_set_disi_klasordeki_yedek_bloker_degildir(tmp_path):
+    _dosya(tmp_path / "04_Formlar_ve_Listeler", "YS-FR-06 Hedef.docx")
+    _dosya(tmp_path / "_arsiv" / "eski", "YS-FR-06 Hedef.docx")
+    assert _bulgular(tmp_path) == []
+    _dosya(tmp_path / "yedek", "YS-FR-06 Hedef.docx")
+    assert len(_bulgular(tmp_path)) == 1

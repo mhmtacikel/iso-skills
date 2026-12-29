@@ -3,11 +3,13 @@
 """
 kayit_bagi.py — Envanter, etki degerlendirmesi ve risk kayitlari arasindaki numara baglari.
 
-Tutarlilik taramasinin 23-26. kurallari buradadir:
+Tutarlilik taramasinin 23-26. ve 29. kurallari buradadir:
   23 Kirik kayit numarasi (bloker): numara sette tanimli degil veya iki kez tanimli.
   24 Riske baglanmayan kayit (uyari): envanter satirinin ne riski ne de gerekcesi var.
   25 Firmaya ozgu olmayan risk (uyari): senaryoda firmanin kaydi, sistemi, yeri veya sureci gecmiyor.
   26 Eski risk formu yapisi (uyari): 3.x sutunlari; bu dosyada 23-25 calismaz.
+  29 Kayitlar arasi uyumsuzluk (uyari): iki kayit ayni olguyu farkli gosteriyor. Ilgili dosya sette yoksa
+     kontrol atlanir; bos ve [DOLDURULACAK]/[teyit] hucre uyumsuzluk sayilmaz.
 """
 from __future__ import annotations
 
@@ -81,11 +83,15 @@ def _dosyalar(kok: str, uzanti: tuple[str, ...]) -> list[str]:
     return sonuc
 
 
-def _satirlar(kok: str) -> tuple[list[Satir], list[str]]:
-    """Butun formlarin veri satirlari ve eski yapidaki risk dosyalari. Okunamayan dosya kural 18'dedir."""
+Sayfalar = dict[tuple[str, str], list[str]]      # {(dosya, sayfa): basliklar}; bos formun sayfasi da burada
+
+
+def _satirlar(kok: str) -> tuple[list[Satir], list[str], Sayfalar]:
+    """Butun formlarin veri satirlari, eski yapidaki risk dosyalari ve sayfalar. Okunamayan dosya kural 18'dedir."""
     from openpyxl import load_workbook
     satirlar: list[Satir] = []
     eski: list[str] = []
+    sayfalar: Sayfalar = {}
     for rel in _dosyalar(kok, (".xlsx", ".xlsm")):
         try:
             wb = load_workbook(os.path.join(kok, rel), read_only=True, data_only=False)
@@ -93,6 +99,7 @@ def _satirlar(kok: str) -> tuple[list[Satir], list[str]]:
             continue
         try:
             bu: list[Satir] = []
+            bu_sayfalar: Sayfalar = {}
             eski_mi = False
             for ws in wb.worksheets:
                 bas: list[str] = []
@@ -101,6 +108,7 @@ def _satirlar(kok: str) -> tuple[list[Satir], list[str]]:
                 for r, hucreler in enumerate(ws.iter_rows(min_row=bas_satiri, values_only=True), start=bas_satiri):
                     if r == bas_satiri:
                         bas = [str(h).strip() if h is not None else "" for h in hucreler]
+                        bu_sayfalar[(rel, ws.title)] = bas
                         if (TANIM_SAYFALARI.get(ws.title, "").startswith("R-") and "Risk No" in bas
                                 and "Kaynak No" not in bas and _en().get("Kaynak No") not in bas and set(ESKI_SUTUNLAR) & set(bas)):
                             eski_mi = True
@@ -113,9 +121,10 @@ def _satirlar(kok: str) -> tuple[list[Satir], list[str]]:
                 eski.append(rel)
             else:
                 satirlar += bu
+                sayfalar.update(bu_sayfalar)
         finally:
             wb.close()
-    return satirlar, eski
+    return satirlar, eski, sayfalar
 
 
 def _tanimlar(satirlar: list[Satir]) -> dict[tuple[bool, str], list[Satir]]:
@@ -154,11 +163,287 @@ def _ozgu_mu(senaryo: str, kaynak_adlari: list[str], profil_adlari: list[str], s
     return any(k and gecen(ad) >= min(2, k) for ad in surec_adlari for k in [len(_kokler(ad))])
 
 
+# ---------------------------------------------------------------- 29: kayitlar arasi uyum
+BEKLEYEN_RE = re.compile(r"\[\s*(?:doldurulacak|teyit|to be|to confirm)", re.IGNORECASE)
+BEYAN_AKTARIM = {False: ("A.1.5.2", "A.1.5.3", "A.1.5.4"),      # veri sorumlusu (27701:2025)
+                 True: ("A.2.5.2", "A.2.5.3")}                  # veri isleyen
+
+
+def _baslik(ad: str) -> str:
+    """Ortak ve skill sozlugu Ingilizce basligi buyuk harf ve nokta farkiyla yazabilir."""
+    return ad.rstrip(".").casefold()
+
+
+def _karsiliklar(tr: str) -> set[str]:
+    return {_baslik(tr), _baslik(_en().get(tr, tr))}
+
+
+def _alan(s: Satir, baslik: str) -> str:
+    adlar = _karsiliklar(baslik)
+    return next((d.strip() for b, d in s.hucre.items() if _baslik(b) in adlar), "")
+
+
+def _es(deger: str, tr: str) -> bool:
+    return _baslik(deger) in _karsiliklar(tr)
+
+
+def _bekliyor(deger: str) -> bool:
+    return bool(BEKLEYEN_RE.search(deger.replace("İ", "i")))
+
+
+def _nolar(deger: str, onek: str) -> list[str]:
+    if onek == "İF":                                        # "İF-01–İF-05" araligi tek tek numaraya acilir
+        deger = re.sub(r"İF-(\d{2,3})\s*[-–—]\s*İF-(\d{2,3})(?!\d)", lambda m: ", ".join(
+            f"İF-{i:0{len(m[1])}d}" for i in range(int(m[1]), int(m[2]) + 1)) or m[0], deger)
+    return re.findall(rf"(?<![\w-]){onek}-\d{{2,3}}(?!\d)", deger)
+
+
+def _yer(s: Satir) -> str:
+    return f"{s.dosya} [{s.sayfa} satır {s.no}]"
+
+
+class _Set:
+    """Bir dildeki formlar: sayfaya gore satirlar ve tanimli numaralar."""
+
+    def __init__(self, satirlar: list[Satir], sayfalar: Sayfalar, tanim: dict[tuple[bool, str], list[Satir]], en: bool):
+        self.satirlar = [s for s in satirlar if s.en == en]
+        self.sayfalar = {k: v for k, v in sayfalar.items() if _ingilizce(os.path.basename(k[0])) == en}
+        self.tanim = {no: yer[0] for (e, no), yer in tanim.items() if e == en}
+        self.var = {no for _, no in tanim}          # tanimsiz numara kural 23'tedir
+
+    @staticmethod
+    def _adlar(tr: str) -> set[str]:
+        return {a.replace("/", "-") for a in (tr, _en().get(tr, tr))}
+
+    def sayfa(self, *tr: str) -> list[Satir]:
+        adlar = set().union(*map(self._adlar, tr))
+        return [s for s in self.satirlar if s.sayfa in adlar]
+
+    def dosya(self, tr: str, sutun: str = "") -> str:
+        """Sayfayi tasiyan dosya; sette yoksa bos."""
+        return next((rel for (rel, ad), bas in self.sayfalar.items() if ad in self._adlar(tr)
+                     and (not sutun or _karsiliklar(sutun) & set(map(_baslik, bas)))), "")
+
+    def faaliyetler(self) -> dict[str, Satir]:
+        return {s.ilk.strip(): s for s in self.sayfa("İşleme Envanteri") if self.tanim.get(s.ilk.strip()) == s}
+
+    def riskler(self) -> dict[str, Satir]:
+        return {no: s for no, s in self.tanim.items() if _risk_mi(s)}
+
+
+def _aktarim_uyumu(k: _Set) -> list[str]:
+    """1: yurt disi alani ile Aktarim No. 2: faaliyet ile aktarim satiri birbirini gosterir."""
+    kayit = k.dosya("Yurt Dışı Aktarım")
+    if not kayit:
+        return []
+    sonuc: list[str] = []
+    faaliyetler = k.faaliyetler()
+    satirlar = k.sayfa("Yurt Dışı Aktarım")
+    anilan: dict[str, str] = defaultdict(str)               # {aktarim no: satirlarindaki İF No hucreleri}
+    for a in satirlar:
+        for ak in _nolar(_alan(a, "Aktarım No"), "AK"):
+            anilan[ak] += " " + _alan(a, "İF No")
+    bildirilen: set[str] = set()
+    for no, f in faaliyetler.items():
+        bayrak, aktarim = _alan(f, "Yurt Dışına Aktarım"), _alan(f, "Aktarım No")
+        if _alan(f, "Durum") and _es(_alan(f, "Durum"), "Sonlandırıldı") or _bekliyor(aktarim):
+            continue
+        if _es(bayrak, "Var") and not aktarim:
+            sonuc.append(f"{_yer(f)}: {no} yurt dışına aktarım yapıyor ama Aktarım No boş; numarayı {kayit} "
+                         "kaydından bu sütuna yazın")
+            bildirilen.add(no)
+        elif _es(bayrak, "Yok") and aktarim:
+            sonuc.append(f"{_yer(f)}: {no} için yurt dışına aktarım yok yazılı ama Aktarım No {aktarim}; iki sütundan "
+                         "yanlış olanı düzeltin")
+            bildirilen.add(no)
+        else:
+            for ak in _nolar(aktarim, "AK"):
+                if ak not in anilan:
+                    sonuc.append(f"{_yer(f)}: {no} faaliyetindeki {ak} {kayit} kaydında yok; numarayı düzeltin veya "
+                                 "aktarım satırını ekleyin")
+                elif no not in _nolar(anilan[ak], "İF") and not _bekliyor(anilan[ak]):
+                    satir = next(a for a in satirlar if ak in _nolar(_alan(a, "Aktarım No"), "AK"))
+                    sonuc.append(f"{_yer(satir)}: {ak} satırında {no} yok ama faaliyet bu aktarımı gösteriyor; İF No "
+                                 "sütununu veya envanterdeki Aktarım No'yu düzeltin")
+    for a in satirlar:
+        aktarimlar = _nolar(_alan(a, "Aktarım No"), "AK")
+        if not aktarimlar or _es(_alan(a, "Durum"), "Sonlandırıldı"):
+            continue
+        for no in _nolar(_alan(a, "İF No"), "İF"):
+            f = faaliyetler.get(no)
+            if (f and no not in bildirilen and not _bekliyor(_alan(f, "Aktarım No"))
+                    and not set(aktarimlar) & set(_nolar(_alan(f, "Aktarım No"), "AK"))):
+                sonuc.append(f"{_yer(f)}: {no} faaliyetinin Aktarım No sütununda {aktarimlar[0]} yok ama {kayit} bu "
+                             "faaliyeti o satırda gösteriyor; envanteri veya aktarım satırını düzeltin")
+    return sonuc
+
+
+def _saklama_uyumu(k: _Set) -> list[str]:
+    """3: her faaliyet saklama ve imha tablosunda."""
+    tablo = k.dosya("Saklama ve İmha")
+    if not tablo:
+        return []
+    hucreler = [_alan(s, "İF No") for s in k.sayfa("Saklama ve İmha")]
+    if any(re.match(r"(?:tüm|bütün|all\b)", _kucuk(h)) for h in hucreler):      # "Tümü": hepsi karsilanmis
+        return []
+    olan = {no for h in hucreler for no in _nolar(h, "İF")}
+    return [f"{_yer(f)}: {no} saklama ve imha tablosunda yok; {tablo} dosyasına satır ekleyin"
+            for no, f in k.faaliyetler().items() if no not in olan]
+
+
+def _etki_uyumu(k: _Set) -> list[str]:
+    """4: etki degerlendirmesi gerekli denen faaliyet ile ED numarasi."""
+    kayit = k.dosya("Değerlendirme", "İF No")               # YZ degerlendirmesinde İF No sutunu yoktur
+    if not kayit:
+        return []
+    sonuc: list[str] = []
+    for no, f in k.faaliyetler().items():
+        gerekli = _alan(f, "Etki Değerlendirmesi Gerekli mi") or _alan(f, "DPIA Gerekli mi")
+        ed = _alan(f, "ED No")
+        if _bekliyor(ed) or _es(_alan(f, "Durum"), "Sonlandırıldı"):
+            continue
+        if _es(gerekli, "Evet"):
+            if not ed:
+                sonuc.append(f"{_yer(f)}: {no} için etki değerlendirmesi gerekli ama ED No boş; {kayit} dosyasındaki "
+                             "numarayı yazın")
+            for x in _nolar(ed, "ED-KV"):
+                icerik = _alan(k.tanim[x], "İF No") if x in k.tanim else ""
+                if x in k.tanim and no not in _nolar(icerik, "İF") and not _bekliyor(icerik):
+                    sonuc.append(f"{_yer(k.tanim[x])}: {x} değerlendirmesinde {no} yok ama faaliyet bu numarayı "
+                                 "gösteriyor; İF No sütununu veya envanterdeki ED No'yu düzeltin")
+        elif _es(gerekli, "Hayır") and ed:
+            sonuc.append(f"{_yer(f)}: {no} için etki değerlendirmesi gerekli değil yazılı ama ED No {ed}; iki sütundan "
+                         "yanlış olanı düzeltin")
+    return sonuc
+
+
+def _zarar_satiri_uyumu(k: _Set) -> list[str]:
+    """5: riskin gosterdigi degerlendirmede bu risk numarali satir bulunur."""
+    sonuc: list[str] = []
+    for no, r in k.riskler().items():
+        for ed in _nolar(_alan(r, "ED No"), "ED-(?:KV|YZ)"):
+            if ed not in k.tanim:
+                continue
+            dosya = k.tanim[ed].dosya
+            sayfalar = {ad for (rel, ad), bas in k.sayfalar.items() if rel == dosya and ad != r.sayfa
+                        and all(_karsiliklar(b) & set(map(_baslik, bas)) for b in ("ED No", "Risk No"))}
+            hucreler = [_alan(s, "Risk No") for s in k.satirlar
+                        if s.dosya == dosya and s.sayfa in sayfalar and ed in _nolar(_alan(s, "ED No"), "ED-(?:KV|YZ)")]
+            if sayfalar and not any(map(_bekliyor, hucreler)) and not any(no in _nolar(h, "R-[A-ZÇĞİÖŞÜ]{2}") for h in hucreler):
+                sonuc.append(f"{_yer(r)}: {no} {ed} değerlendirmesini gösteriyor ama {dosya} dosyasında bu risk "
+                             "numaralı satır yok; zarar satırına Risk No yazın veya riskteki ED No'yu düzeltin")
+    return sonuc
+
+
+def _kisisel_risk_uyumu(k: _Set) -> list[str]:
+    """6: 27001'de kisisel veri riski 27701 riskine ve kisisel veri iceren varliga baglanir."""
+    sonuc: list[str] = []
+    riskler = k.riskler()
+    form27701 = next((s.dosya for no, s in riskler.items() if no.startswith("R-KV-")), "")
+    for no, r in riskler.items():
+        if not no.startswith("R-BG-") or not _es(_alan(r, "Kişisel Veri"), "Evet"):
+            continue
+        ilgili = _alan(r, "İlgili Risk No")
+        if form27701 and not _bekliyor(ilgili):
+            karsi = _nolar(ilgili, "R-KV")
+            if not karsi:
+                sonuc.append(f"{_yer(r)}: {no} kişisel veri riski ama İlgili Risk No sütununda 27701 risk numarası yok; "
+                             f"{form27701} dosyasındaki numarayı yazın")
+            for x in karsi:
+                geri = _alan(riskler[x], "İlgili Risk No") if x in riskler else ""
+                # Birden cok R-BG ayni R-KV satirina baglanabilir; karsi satirin birini gostermesi yeter.
+                if x in riskler and not _nolar(geri, "R-BG") and not _bekliyor(geri):
+                    sonuc.append(f"{_yer(riskler[x])}: {no} riski {x} satırını gösteriyor ama {x} geri bağlanmıyor; "
+                                 f"İlgili Risk No sütununa {no} yazın")
+        kaynak = _alan(r, "Kaynak No")
+        varliklar = [k.tanim[x] for x in _nolar(kaynak, "VG") if x in k.tanim]
+        if varliklar and not _nolar(kaynak, "İF") and all(_es(_alan(v, "Kişisel Veri"), "Hayır") for v in varliklar):
+            sonuc.append(f"{_yer(r)}: {no} kişisel veri riski ama {kaynak} varlıklarının hiçbirinde kişisel veri yok; "
+                         f"{varliklar[0].dosya} dosyasındaki Kişisel Veri sütununu veya riskin kaynağını düzeltin")
+    return sonuc
+
+
+def _varlik_risk_uyumu(k: _Set) -> list[str]:
+    """7: varlik satirinda anilan risk o varligi kaynak gosterir."""
+    sonuc: list[str] = []
+    riskler = k.riskler()
+    for v in k.sayfa("Varlık Envanteri"):
+        vg = v.ilk.strip()
+        for no in dict.fromkeys(x for d in v.hucre.values() for x in _nolar(d, "R-[A-ZÇĞİÖŞÜ]{2}")):
+            kaynak = _alan(riskler[no], "Kaynak No") if no in riskler else ""
+            if not no.startswith("R-BG-") and not _nolar(kaynak, "VG"):
+                continue                                    # 27701 ve 42001 riskinin kaynagi varlik olmayabilir
+            if no in riskler and vg in k.tanim and vg not in _nolar(kaynak, "VG") and not _bekliyor(kaynak):
+                sonuc.append(f"{_yer(v)}: {vg} satırında {no} anılıyor ama {riskler[no].dosya} dosyasında bu riskin "
+                             f"Kaynak No sütununda {vg} yok; riske ekleyin veya atfı düzeltin")
+    return sonuc
+
+
+def _beyan_uyumu(k: _Set) -> list[str]:
+    """8: beyandaki aktarim kontrolleri, o roldeki aktarim yapan butun faaliyetleri sayar."""
+    aktaran: dict[bool, list[str]] = {False: [], True: []}
+    for no, f in k.faaliyetler().items():
+        rol = _alan(f, "Kuruluşun Rolü")
+        if (rol and not _bekliyor(rol) and _es(_alan(f, "Yurt Dışına Aktarım"), "Var")
+                and not _es(_alan(f, "Durum"), "Sonlandırıldı")):
+            aktaran[_es(rol, "Veri işleyen")].append(no)
+    sonuc: list[str] = []
+    for s in k.sayfa("27701 Ek A", "27701 Annex A"):
+        kontrol = s.ilk.strip()
+        yazili = _alan(s, "İlgili İşleme Faaliyeti No")
+        if _alan(s, "Uygulanabilir (E/H)") in ("H", "N") or _bekliyor(yazili) or not _nolar(yazili, "İF"):
+            continue
+        for rol, kontroller in BEYAN_AKTARIM.items():
+            eksik = [x for x in aktaran[rol] if x not in _nolar(yazili, "İF")]
+            if kontrol in kontroller and eksik:
+                sonuc.append(f"{_yer(s)}: {kontrol} faaliyet listesinde yurt dışına aktarım yapan {', '.join(eksik)} "
+                             "yok; profildeki madde_kaydi faaliyet_no alanına ekleyip beyanı yeniden üretin")
+    return sonuc
+
+
+def _tedarikci_uyumu(k: _Set) -> list[str]:
+    """9: ayni unvanli tedarikci ile aktarim alicisi ayni faaliyetleri gosterir. Unvan tahminle eslestirilmez."""
+    def topla(satirlar: list[Satir], sutun: str) -> dict[str, tuple[Satir, str]]:
+        grup: dict[str, tuple[Satir, str]] = {}
+        for s in satirlar:
+            unvan = " ".join(_kucuk(_alan(s, sutun)).split())
+            if unvan and not _es(_alan(s, "Durum"), "Sonlandırıldı"):
+                ilk, hucre = grup.get(unvan, (s, ""))
+                grup[unvan] = (ilk, f"{hucre} {_alan(s, 'İF No')}")
+        return grup
+    tedarikci = topla(k.sayfa("Tedarikçi / Alt Yüklenici"), "Unvan")
+    alici = topla(k.sayfa("Yurt Dışı Aktarım"), "Alıcı (unvan)")
+    aktaran = {no for no, f in k.faaliyetler().items() if not _es(_alan(f, "Yurt Dışına Aktarım"), "Yok")}
+    sonuc: list[str] = []
+    for unvan in tedarikci.keys() & alici.keys():
+        (t, th), (a, ah) = tedarikci[unvan], alici[unvan]
+        solda, sagda = _nolar(th, "İF"), _nolar(ah, "İF")
+        if not solda or not sagda or _bekliyor(th) or _bekliyor(ah):
+            continue
+        for eksik, yer, diger in ((sorted(set(solda) & aktaran - set(sagda)), a, t), (sorted(set(sagda) - set(solda)), t, a)):
+            eksik = [x for x in eksik if x in k.var]
+            if eksik:
+                ad = _alan(t, "Unvan")
+                sonuc.append(f"{_yer(yer)}: {ad} satırında {', '.join(eksik)} yok ama {diger.dosya} aynı unvan için "
+                             "gösteriyor; İF No sütununu düzeltin")
+    return sorted(sonuc)
+
+
+CAPRAZ_KONTROLLER = (_aktarim_uyumu, _saklama_uyumu, _etki_uyumu, _zarar_satiri_uyumu, _kisisel_risk_uyumu,
+                     _varlik_risk_uyumu, _beyan_uyumu, _tedarikci_uyumu)
+
+
+def _capraz(satirlar: list[Satir], sayfalar: Sayfalar, tanim: dict[tuple[bool, str], list[Satir]]) -> list[str]:
+    """Kural 29. Turkce ve Ingilizce kopya kendi icinde denetlenir."""
+    setler = [_Set(satirlar, sayfalar, tanim, en) for en in (False, True)]
+    return list(dict.fromkeys(m for k in setler for kontrol in CAPRAZ_KONTROLLER for m in kontrol(k)))
+
+
 def bulgular(kok: str, sozluk: dict[str, Any], metinler: dict[str, str]) -> dict[str, dict[str, list[str]]]:
-    """Kural 23-26. metinler: {dosya: metin}; yalniz Word ve sunum metnindeki atiflar icin kullanilir."""
+    """Kural 23-26 ve 29. metinler: {dosya: metin}; yalniz Word ve sunum metnindeki atiflar icin kullanilir."""
     bloker: dict[str, list[str]] = defaultdict(list)
     uyari: dict[str, list[str]] = defaultdict(list)
-    satirlar, eski = _satirlar(kok)
+    satirlar, eski, sayfalar = _satirlar(kok)
     for rel in eski:
         uyari["26 Eski risk formu yapisi"].append(f"{rel}: 3.x sütunları. Yeni forma geçişte her satır gözden geçirilir.")
     tanim = _tanimlar(satirlar)
@@ -198,4 +483,6 @@ def bulgular(kok: str, sozluk: dict[str, Any], metinler: dict[str, str]) -> dict
                                      ayrinti + (sozluk.get("surec_adlari") or [])):
             uyari["25 Firmaya ozgu olmayan risk"].append(
                 f"{s.dosya} [{s.sayfa} satır {s.no}]: {s.ilk} senaryosunda firmanın kaydı, sistemi, yeri veya süreci geçmiyor")
+    for mesaj in _capraz(satirlar, sayfalar, tanim):
+        uyari["29 Kayitlar arasi uyumsuzluk"].append(mesaj)
     return {"bloker": dict(bloker), "uyari": dict(uyari)}
