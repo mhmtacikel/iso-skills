@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
 import re
 from pathlib import Path
 
@@ -737,6 +738,17 @@ def test_cli_tek_dosya_ve_tarif_yazar(tmp_path):
     assert ys_pptx.main([yol, "--cikti", str(kok / "00"), "--tarif", str(tarif)]) == 0
     assert [x.name for x in (kok / "00").iterdir()] == ["YS-EK-01 Yönetim Sistemi El Kitabı.pptx"]
     assert "KuzeyBulut" not in tarif.read_text(encoding="utf-8")
+
+
+def test_kaynak_once_03_ys_dokumanlari_altinda_aranir(tmp_path, capsys):
+    """Kokteki _kaynak bozuk olsa da 03_YS_DOKUMANLARI/_kaynak okunur."""
+    yol = _cli_proje(tmp_path)
+    kok = tmp_path / "proje"
+    kaynak = _cli_kaynak(tmp_path)
+    (kok / "03_YS_DOKUMANLARI").mkdir()
+    shutil.copytree(kaynak, kok / "03_YS_DOKUMANLARI" / "_kaynak")
+    (kaynak / "00_Kapsam_ve_El_Kitabi" / "YS-EK-01.json").write_text("{", encoding="utf-8")
+    assert ys_pptx.main([yol, "--cikti", str(kok / "00")]) == 0, capsys.readouterr()
 
 
 def test_eski_kontroller_eki_blokerdir(tmp_path):

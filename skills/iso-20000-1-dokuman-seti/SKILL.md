@@ -2,7 +2,7 @@
 name: iso-20000-1-dokuman-seti
 description: "Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde; ISO/IEC 20000-1:2018 denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.0.0"
+  surum: "4.1.0"
 ---
 
 # ISO/IEC 20000-1:2018 Hizmet Yönetimi Doküman Seti Üretimi
@@ -21,7 +21,7 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 - **Adım 2:** Karşılığı planla belli olmayan maddeleri ve hariç tutma gerekçelerini profildeki `madde_kaydi[]` listesine yaz. Sahipsiz veya KPI'sız süreç ya da karşılıksız madde/kontrol varsa K2 geçmez.
 - **Riskler:** `references/risk-cercevesi.md` §3 sırasını izle. Aday riskleri firma verisinden, `references/risk-sorulari.md` sorularından ve bağlantılı, tarihli sektör araştırmasından çıkar; `00_HAFIZA/risk_adaylari.json` dosyasına yaz (örnek `scripts/risk_adaylari.ornek.json`). `python scripts/risk_aday.py liste --proje <proje_klasoru> --rol "<süreç sahibi unvanı>"` ile en çok 15 satırlık teyit listesini bas ve sahibine sor. Teyitsiz aday risk formuna geçmez; geçerse K3 uyarır.
 - **Adım 3:** Süreç kartlarını (`YS-SK-NN`) `scripts/render.py --surec` ile, `YS-FR-06 Hedef ve KPI Takibi` dosyasını `scripts/kpi_takip.py` ile bas.
-- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Listesi`ni (setin bir standardında Ek A kontrolü varsa adı `Uygulanabilirlik Beyanı ve Madde Karşılama Listesi` olur) `scripts/madde_matrisi.py` ile `04_Formlar_ve_Listeler` klasörüne, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. El kitabı petekli tek sunumdur: ana harita, madde slaytları, organizasyon şeması, Ek A ve dizinler aynı dosyadadır. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır.
+- **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Listesi`ni (setin bir standardında Ek A kontrolü varsa adı `Uygulanabilirlik Beyanı ve Madde Karşılama Listesi` olur) `scripts/madde_matrisi.py` ile `04_Formlar_ve_Listeler` klasörüne, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. El kitabı petekli tek sunumdur: ana harita, madde slaytları, organizasyon şeması, Ek A ve dizinler aynı dosyadadır. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. `ys_pptx.py` komutuna `--kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak` ver. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır (komutlar: `references/surec-temelli-yapi.md` §7).
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
@@ -150,7 +150,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 - `scripts/` yolları bu `SKILL.md`'nin bulunduğu skill taban dizinine göredir; `cd` ile çalışma dizinini değiştirmeden betikleri doğrudan tam/göreli yolla çağır.
 - Windows'ta Python komutu `py` (veya `python`), Linux/macOS'ta `python3` olabilir. Her betiği tekil komut olarak çalıştır; `&&`, `;`, `|` veya `>` ile zincirleme komut kurma (izin engeline takılır).
-- Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; yalnız denetim sunumu `python-pptx==1.0.2`, logodan renk `Pillow` ister.
+- Çalışma zamanı bağımlılığı `python-docx` ve `openpyxl`'dir; El Kitabı (PowerPoint) `python-pptx==1.0.2`, logodan renk `Pillow` ister.
 - LibreOffice (`soffice`) yoksa görsel PDF kontrolünün yapılamadığını `OKUBENI.md` ve teslim özetinde açıkça belirt.
 
 ## Referans dosyaları
@@ -158,7 +158,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
-| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, denetim sunumu, renk ve dil |
+| `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
 | `references/dokuman-listesi.md` | Adım 2 — kodlu başlangıç listesi ve süreç temelli ortak dokümanlar |
 | `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-HY-` kodlama, tür profilleri, `karma`/`birebir` şablon |

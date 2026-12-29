@@ -79,7 +79,7 @@ OLCULEMEZ = ["düzenli olarak", "gerektiğinde", "en kısa sürede", "periyodik 
 KISALTMALAR = ["SoA", "DPIA", "PII", "BIA", "SLA", "OLA", "CMDB", "RTO", "RPO", "MTPD",
                "AIMS", "DLP", "SIEM", "CCTV", "IVR", "MFA", "SOC", "ISMS", "BCMS", "SMS",
                "PIMS", "OFI"]
-# 07 klasorunde durabilen kodlu dokumanlar: madde matrisi ve denetim sunumu
+# 07 klasorunde durabilen kodlu dokumanlar: madde karsilama listesi ve sunum
 DENETIM_KODLARI = ("YS-LS-03 ",)
 # 4.1'de YS-LS-03 icine alinan bildirge dosyalari; ikisi birlikte sette duramaz (kural 28)
 BEYAN_KODU = "YS-LS-03"

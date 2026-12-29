@@ -24,9 +24,9 @@ Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden b
 
 **Danışman geçersiz kılması (override):**
 - `proje_profili.json` içinde `"olcek": null` bırakılırsa kademe yukarıdaki kuralla otomatik hesaplanır.
-- İsteğe bağlı `secenekler: {"siniflandirma": [...], "barindirma": [...]}` alanı, kayıtlardaki sınıflandırma/gizlilik ve barındırma açılır listelerini kuruluşun şemasına uyarlar. Seçenekte virgül olmaz.
-- İsteğe bağlı `risk_kabul_ust_yonetim_rolleri: [...]` alanındaki bir rol Risk Sahibi ise Kabul Makamı, risk düşük olsa da üst yönetimi içerir.
 - Danışman firmanın fiili karmaşıklığına göre `"olcek"` alanına açıkça `"mikro"`, `"kobi"` veya `"kurumsal"` yazarak otomatik hesabı geçersiz kılabilir (ör. 15 kişilik ama 4 lokasyonlu çok karmaşık bir yapı için `"kobi"` seçimi).
+
+Öteki isteğe bağlı profil alanları (seçenek listeleri, risk kabul rolleri, organizasyon şeması ve diğerleri): `surec-temelli-yapi.md` §9.
 
 ## 2. Doküman Bayrakları: `Z`, `M`, `İ`
 
@@ -43,7 +43,7 @@ Mikro kuruluşta kurumsal boyutlu bir klasör şişirmek "yaşamayan sistem" bul
 1. **`İ` dokümanlarının birleştirilmesi:** `İ` bayraklı konular ayrı dosyalar halinde üretilmez; ilgili `Z` prosedürünün veya El Kitabının alt bölümü olarak birleştirilir ya da firmanın yapmadığı bir faaliyetse kapsam dışı bırakılır (ör. dış kaynak yazılım geliştirme yoksa ayrı Güvenli Yazılım Geliştirme Prosedürü üretilmez).
 2. **Sadeleşme kalite düşüşü değildir:** Üretilen her `Z` ve `M` dokümanı kurumsal bir firmadaki kadar özgül, ölçülebilir ve eksiksiz yazılır.
 3. **Görevler ayrılığı çakışması:** 10–15 kişilik bir firmada aynı kişi birden fazla rol taşıyabilir (ör. Teknoloji Direktörü aynı zamanda sistem yöneticisidir). Bu durumda **hayali kurul veya birim uydurulmaz** (ör. "Değişiklik Kurulu", "7/24 SOC" yazılmaz). Çakışan roller El Kitabında veya ilgili prosedürde açık bir **Telafi Edici Kontrol Tablosu** ile tanımlanır (ör. kendi birimini denetleyememe kuralı için çapraz birim iç tetkikçisi veya dış kaynak iç tetkikçi kullanımı).
-4. **`Z`/`M` belgelerin `B→` ile birleştirilmesi:** Doküman listesinde Mikro hücresi açıkça `B→<KOD>` olan `Z` veya `M` belge, ayrı dosya yerine ev sahibi dokümanın ayrı alt bölümü (Excel kayıtlarda ayrı sekme) olarak yazılabilir. Gereklilik çıkarılmaz: içerik ve kayıt eksiksiz korunur, belgenin yeri `YS-LS-03 Madde Karşılama Listesi`nde izlenir. İstisna: skill'in `SKILL.md` veya referansı ayrı kayıt şart koşuyorsa listede Mikro hücresi `✓` olur ve belge Mikro'da da ayrı kalır (ör. `20000-1`'de Değişiklik 8.5.1 ve Sürüm 8.5.3 kayıtları).
+4. **`Z`/`M` belgelerin `B→` ile birleştirilmesi:** Doküman listesinde Mikro hücresi açıkça `B→<KOD>` olan `Z` veya `M` belge, ayrı dosya yerine ev sahibi dokümanın ayrı alt bölümü (Excel kayıtlarda ayrı sekme) olarak yazılabilir. Gereklilik çıkarılmaz: içerik ve kayıt eksiksiz korunur, belgenin yeri `YS-LS-03` içinde izlenir. İstisna: skill'in `SKILL.md` veya referansı ayrı kayıt şart koşuyorsa listede Mikro hücresi `✓` olur ve belge Mikro'da da ayrı kalır (ör. `20000-1`'de Değişiklik 8.5.1 ve Sürüm 8.5.3 kayıtları).
 
 ## 4. Derinlik = Firmaya Özgüllük Kuralı
 

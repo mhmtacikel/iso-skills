@@ -1174,7 +1174,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = _ArgParser(description="El kitabını PowerPoint olarak üretir.")
     ap.add_argument("profil", help="proje_profili.json")
     ap.add_argument("--cikti", required=True, help="Dosyanın yazılacağı klasör (00_Kapsam_ve_El_Kitabi)")
-    ap.add_argument("--kaynak", help="El kitabı metninin klasörü (varsayılan: <proje>/_kaynak)")
+    ap.add_argument("--kaynak", help="El kitabı metninin klasörü (varsayılan: <proje>/03_YS_DOKUMANLARI/_kaynak, yoksa <proje>/_kaynak)")
     ap.add_argument("--tarif", help="Görsel tarifinin yazılacağı dosya (isteğe bağlı)")
     alanlar = ("tarih", "revizyon", "hazirlayan", "onaylayan")
     for alan in alanlar:
@@ -1189,7 +1189,8 @@ def main(argv: list[str] | None = None) -> int:
         surecler = surec.surecleri_yukle(kok, profil)
         kk = profil.get("kurumsal_kimlik") or {}
         istisnalar = ys_dil.profil_dili(profil)[1]
-        kimlik, anlati = render.belge_oku(*_kaynak_bul(a.kaynak or os.path.join(kok, "_kaynak")),
+        kimlik, anlati = render.belge_oku(*_kaynak_bul(a.kaynak or next(
+            (y for y in (os.path.join(kok, "03_YS_DOKUMANLARI", "_kaynak"),) if os.path.isdir(y)), os.path.join(kok, "_kaynak"))),
                                           kurulus=(profil.get("firma") or {}).get("unvan"), dil=dil,
                                           esas_dil=profil.get("esas_dil") or "", istisnalar=istisnalar)
         kimlik = replace(kimlik, **{x: getattr(a, x) for x in alanlar if getattr(a, x)})

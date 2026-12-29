@@ -81,7 +81,7 @@ Tek sözcüklük tehdit adı (saldırı, arıza, hata) risk cümlesi değildir. 
 | BIA faaliyeti / hizmet | `FA-01` / `HZ-01` |
 | Risk | `R-BG-001`, `R-KV-001`, `R-YZ-001`, `R-İS-001`, `R-HY-001` |
 
-- Dosyalar numarayla bağlanır; bir dosyadan diğerine formülle değer çekilmez. Kırık numarayı, risk veya gerekçesi olmayan envanter satırını ve firmaya özgü olmayan senaryoyu tarama adımı bulur (kural 23–25). Aynı olgu iki kayıtta farklı yazılmışsa (yurt dışı aktarım, saklama, etki değerlendirmesi, risk bağı, beyandaki faaliyet listesi, tedarikçi) tarama uyarır (kural 29).
+- Dosyalar numarayla bağlanır; bir dosyadan diğerine formülle değer çekilmez. Kırık numarayı, risk veya gerekçesi olmayan envanter satırını ve firmaya özgü olmayan senaryoyu tarama adımı bulur (kural 23–25). Aynı olgu iki kayıtta farklı yazılmışsa (yurt dışı aktarım, saklama, etki değerlendirmesi, risk bağı, beyandaki faaliyet listesi, tedarikçi) tarama uyarır (kural 29). Bir `R-KV` satırı birden çok `R-BG` satırının karşılığı olabilir; `İlgili Risk No` sütununda bunlardan birine dönmesi yeter. Saklama tablosunda `İF-01–İF-05` gibi aralık ve "Tümü" okunur.
 - Her standardın etki değerlendirmesi kendi formunda ve kendi numara sırasındadır. Faaliyet hem kişisel veri hem yapay zekâ içeriyorsa iki değerlendirme de yapılır ve `İlgili ED No` ile bağlanır. Önlemin sorumlusu ve termini iki formda da yazılmaz; risk formundaki satırda durur.
 - Numara ön ekleri İngilizce sette de değişmez.
 - Silinen kaydın numarası yeniden kullanılmaz.

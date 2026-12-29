@@ -30,6 +30,12 @@ Doküman setini üreten ajan kendi çıktısını onaylayamaz. K-4 teslim kapıs
 3. **Salt okunur kuralı:** Denetçi setteki **hiçbir dokümanı veya profili değiştirmez**; yalnızca `<set>/_denetim/DENETIM_SONUCU.json` dosyasını yazar.
 4. **Kapı kontrolü:** `python scripts/kapi.py K4 --profil <profil> --set <set>` çalıştırılır. Çıkış kodu `0` ise teslim yapılır; `2` ise bulgular üretim oturumunda düzeltilir, yeni denetim paketi hazırlanıp denetim yinelenir.
 
+### Bulguların doğrulanması ve fark denetimi
+
+- **Alıntı güncel dosyada aranır.** Bulgudaki her alıntı, setin o anki dosyasında aratılır. Bulunamayan alıntıya dayanan bulgu sayılmaz.
+- **"Geçti" tek başına yetmez.** Bir denetçinin "geçti" demesi, yazdığı bulgular ve dayandığı kanıtlar doğrulanmadan kabul edilmez.
+- **Fark denetimi.** Denetimden sonra set değiştirilirse yalnız değişen dosyalar ve onlara bağlı belgeler (atıf veren, aynı kaydı veya numarayı taşıyan) yeniden denetlenir. Sonuç `DENETIM_SONUCU.json` dosyasına yazılır: `asama1` içine "Fark denetimi" maddesi eklenir, `not` alanında bakılan dosyalar sayılır. Yeni paket hazırlanınca önceki sonuç `DENETIM_SONUCU.eski-<zaman>.json` adıyla durur; değişmeyen maddeler oradan aynen alınır.
+
 ## 2. İki Aşamalı Denetim Yöntemi
 
 Denetim iki aşamada yürütülür. **Likert puanlama (1–5) kullanılmaz**; her iki aşamada da her madde **ikili (`E` = Evet / Karşılanıyor, `H` = Hayır / Karşılanmıyor)** olarak değerlendirilir ve kısa somut kanıt/bulgu notu yazılır.
@@ -40,7 +46,7 @@ Profildeki her standart, onaylı kapsam ve ölçek kademesine göre zorunlu gere
 
 - Profildeki onaylı kapsam beyanı, kapsam dokümanı / El Kitabı / Politika / Uygulanabilirlik Beyanında birebir yer alıyor mu?
 - İlgili standardın muhafaza (*maintain*) ve saklama (*retain*) zorunlu kıldığı tüm dokümante bilgi kalemleri sette var mı?
-- Madde 4–10'un tamamı (Amd 1:2024 iklim değişikliği değerlendirmesi dahil) ve standarda özgü Madde 6/8 / Ek A kontrolleri Madde–Doküman/Kanıt matrisinde izlenebiliyor mu?
+- Madde 4–10'un tamamı (Amd 1:2024 iklim değişikliği değerlendirmesi dahil) ve standarda özgü Madde 6/8 / Ek A kontrolleri `YS-LS-03` içinde izlenebiliyor mu?
 - Profildeki ölçek (`mikro`/`kobi`/`kurumsal`) ve yürürlükteki Türkiye mevzuatı (`M` bayraklı dokümanlar) eksiksiz karşılanmış mı?
 - Planlanan doküman listesi ile üretilen kodlu dosyalar birebir örtüşüyor mu?
 
@@ -88,7 +94,7 @@ Bağımsız denetim, setin belgelendirme Aşama 1 ve Aşama 2 denetiminden geçe
 1. **Kapsam metni tekliği:** Kapsam beyanı tüzel unvanı, fiziksel ve uzaktan çalışma alanlarını ve faaliyet sınırlarını kapsar; Kapsam, Politika, El Kitabı ve Uygulanabilirlik Beyanında kelimesi kelimesine aynıdır.
 2. **Başvuru ve saha mutabakatı:** Çalışan sayısı, vardiya düzeni, NACE kodu ve lokasyon listesi profil ve belgelendirme başvuru bilgileriyle birebir örtüşür; fark varsa revizyon açıklaması eklenmiştir.
 3. **Meşru hariç tutma sınırları:** Madde 4–10'dan hariç tutma yapılmamıştır (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3); Ek A veya süreç hariç tutmaları kuruluşun gerçek iş modeline dayalı gerekçeler taşır.
-4. **Zorunlu dokümante bilgi tamlığı:** Standardın muhafaza (*maintain*) ve saklama (*retain*) şartı koyduğu tüm doküman ve kayıt şablonları Madde–Doküman/Kanıt matrisinde karşılıklı eşlenmiştir.
+4. **Zorunlu dokümante bilgi tamlığı:** Standardın muhafaza (*maintain*) ve saklama (*retain*) şartı koyduğu tüm doküman ve kayıt şablonları `YS-LS-03` içinde karşılıklı eşlenmiştir.
 5. **Çift yönlü risk–kontrol–kanıt bağı:** Risk envanterindeki her risk, ilgili kontrol veya iyileştirme aksiyonuna, oradan da sorumlu prosedüre ve kanıt formuna izlenebilir biçimde bağlanmıştır.
 6. **Sahte kayıt bulunmaması:** Henüz gerçekleşmemiş iç tetkik, YGG, DÖF, eğitim katılımı, olay veya tatbikat için doldurulmuş kayıt üretilmemiştir; gösterim amaçlı örnek satırlar açıkça `[ÖRNEK]` etiketlidir.
 7. **Ölçülebilir hedef ve periyotlar:** Belirsiz zaman ve yeterlilik sıfatları temizlenmiştir; her izleme, gözden geçirme ve müdahale adımı uygulanabilir sayısal eşik veya takvime bağlıdır.
@@ -140,7 +146,7 @@ Denetçi sonucu UTF-8 JSON olarak `<set_klasoru>/_denetim/DENETIM_SONUCU.json` y
     {
       "madde": "Madde izlenebilirliği",
       "sonuc": "E",
-      "not": "Madde–Doküman matrisinde 4–10 ve Ek A kontrolleri kayıt formlarına bağlı."
+      "not": "YS-LS-03 içinde 4–10 ve Ek A kontrolleri kayıt formlarına bağlı."
     },
     {
       "madde": "Firma özgüllüğü",

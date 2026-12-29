@@ -155,10 +155,9 @@ yeniden yazma, kişisel veri boyutunu ekleyecek şekilde revize et.
 | YS-KV-LS-10 | Veri İhlali Kayıt Defteri | Madde 6 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 | YS-KV-FR-10 | Otomatik Karar Envanteri | 7.3.10 | İ | – *(varsa B→YS-KV-LS-01)* | ✓ *(varsa)* | ✓ *(varsa)* |
 
-**SoA notu (2019):** Kuruluşun mevcut BGYS SoA'sı 27001 Ek A'nın 93 kontrolünü
-içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
-İki ayrı SoA yerine tek SoA'nın genişletilmesi tercih edilir; kaynak sütunu
-(27001 / 27701) ekleyerek ayır.
+**Beyan notu (2019):** 27001 Ek A'nın 93 kontrolü ile 27701 Ek A (31) ve Ek B
+(18) kontrolleri tek dosyadadır (`YS-LS-03`); her ek ayrı sayfadır. İkinci bir
+beyan dosyası açılmaz.
 
 ### 04 — Formlar
 

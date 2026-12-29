@@ -1,3 +1,74 @@
+# 4.1.0 değişiklikleri (2026-12-30)
+
+Uygulanabilirlik beyanı ile madde karşılama tek dosyada birleşti, el kitabı standart maddelerine göre yeniden kuruldu. 4.0 ile üretilmiş bir sette kaldırılan eski dosyalar durursa K4 geçmez. Eski bir projeye devam etmeden önce aşağıdaki "4.0'dan 4.1'e geçiş" bölümünü okuyun.
+
+## Tek beyan: `YS-LS-03`
+
+- **`YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi`** bütün standartların maddelerini ve Ek A kontrollerini tek dosyada toplar. Sette Ek A kontrolü yoksa adı `Madde Karşılama Listesi` olur.
+- Sayfaları: Bilgi, Ana Maddeler, kapsamdaysa 10002 maddeleri, her Ek A için ayrı sayfa ve formüllü Özet. Birden çok standardın ortak maddesi tek satırdır.
+- Dahil etme gerekçesi, risk numarası ve işleme faaliyeti profilden gelir. Yazılmayan gerekçe `[DOLDURULACAK: …]` kalır; genel gerekçe üretilmez.
+- 27701'de kuruluşun rolü gereği uygulanmayan kontroller silinmez, gerekçesiyle "Uygulanamaz" görünür. El kitabı ve K2 de aynısını gösterir.
+- Süreç kaydı olan projede süreci de dokümanı da olmayan kontrol "Uygulanmıyor" yerine "Karşılıksız" görünür; K2 ve K4 geçmez.
+
+## El kitabı
+
+- **Petek artık standart maddesidir.** Tek sunumda ana harita, bölüm açılışları, madde slaytları, Ek A tabloları ve dizinler vardır. Ayrı kontrol sunumu ve süreç haritası slaytı kalktı; süreçler 4.4 altında tabloda görünür.
+- 5.3 altında organizasyon şeması çizilebilir.
+- Kapak ve bölüm açılışlarına onaylı görsel verilebilir; verilmezse petek deseni çizilir.
+
+## Word ve Excel
+
+- Numaralı liste her seferinde 1'den başlar. Talimatın numaralı alt başlığı "Adım 1:" olur.
+- Talimatta "Ön Koşullar ve KKD" başlığı yalnız ISO 45001 kapsamdaysa yazılır. Kaynakta iki biçim de geçer.
+- Excel'de tarih sütunları GG.AA.YYYY görünür. Uzun metinli satır yüksekliği metne göre ayarlanır.
+- Bilgi sayfası bütün görünür sayfaları bağlantıyla listeler. `YS-FR-06` bilgi sayfasında kapsam metni ve standartların yılıyla yazılmış adı bulunur.
+- 27701: `YS-KV-LS-04` içine "İfşa Kayıtları", `YS-KV-LS-10` içine (27001 de kapsamdaysa) "Güvenlik Olayları" sayfası eklendi.
+- YZ etki değerlendirmesine atıf yapan 27701 notları yalnız 42001 kapsamdaysa yazılır.
+
+## Tarama
+
+- **Kural 28 (bloker):** sette kaldırılan eski dosya veya aynı kod ve dilde ikinci dosya varsa. Adı `_` ile başlayan klasör sayılmaz.
+- **Kural 29 (uyarı):** Excel kayıtları birbirini tutmuyorsa: işleme faaliyeti, yurt dışı aktarım, saklama, tedarikçi, etki değerlendirmesi, risk, varlık ve beyan.
+
+## Rehberler
+
+- Denetçi rehberi: bulgudaki alıntı güncel dosyada aranır, "geçti" kararı bulgular doğrulanmadan yeterli sayılmaz, sonradan değişen yerler için fark denetimi yapılır.
+- Çalışma ortamı: eşitlenen klasörde üretim ve elle değiştirilen dosyanın korunması.
+
+## 4.0'dan 4.1'e geçiş
+
+Eski dosyalar kendiliğinden silinmez veya dönüştürülmez. Elle yazdığınız gerekçe ve kanıtları önce profile taşıyın, seti yeniden üretin, eski dosyaları `_arsiv` gibi adı `_` ile başlayan bir klasöre alın.
+
+| 4.0 | 4.1 | Ne yapılır |
+|---|---|---|
+| `YS-BG-LS-02` | `YS-LS-03`, "27001 Ek A" sayfası | Gerekçe ve risk numarası `madde_kaydi[]` listesine yazılır; eski dosya arşive alınır |
+| `YS-KV-LS-11` | `YS-LS-03`, "27701 Ek A" sayfası (2019'da A ve B) | Aynı; işleme faaliyeti `faaliyet_no` alanına |
+| `YS-YZ-LS-01` | `YS-LS-03`, "42001 Ek A" sayfası | Aynı |
+| `YS-SN-01 Kontroller Eki` | `YS-EK-01 El Kitabı` | El kitabı yeniden üretilir; eski dosya arşive alınır |
+| `YS-LS-03 Madde Karşılama Matrisi`, `07_Denetim_Hazirlik` | `YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi` (Ek A yoksa `Madde Karşılama Listesi`), `04_Formlar_ve_Listeler` | Yeni dosya üretilir; eski adlı dosya arşive alınır |
+| `YS-KV-LS-01` "DPIA Gerekli mi" sütunu | "Etki Değerlendirmesi Gerekli mi" | Doldurulmuş formda bir şey yapmak gerekmez; tarama eski başlığı da okur |
+
+El kitabı metni önce `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak`, yoksa `<proje_klasoru>/_kaynak` altında aranır; başka yerdeyse `--kaynak` verilir.
+
+### Yeni isteğe bağlı profil alanları
+
+`madde_kaydi[].gerekce`, `risk_no`, `faaliyet_no`; `standartlar[].rol`; `organizasyon[]`; `kurumsal_kimlik.sunum_gorselleri`; `secenekler`; `risk_kabul_ust_yonetim_rolleri`. Ne yazıldığı ve alan yokken ne olduğu `references/surec-temelli-yapi.md` §9'dadır. 4.0 profili aynen okunur. Profildeki `dokumanlar[]` planında ve süreç dosyalarında kaldırılan kodlar kaldıysa silin veya `YS-LS-03` / `YS-EK-01` yazın.
+
+## Bilinen sınırlar
+
+- Word, Excel ve PowerPoint çıktısının görünümü her durum için gözle denetlenmedi. Teslimden önce dosyaları açıp bakın.
+- Excel satır yüksekliği bir tahmindir. Sonradan daha uzun metin yazılırsa satır kendiliğinden büyümez. Hazır boş satırların altına eklenen satırlara tarih biçimi uygulanmaz.
+- Ek A sayfalarında "Açıklama" sütunu yoktur; bir kontrolün neden "Kısmen" olduğu o sayfada görünmez.
+- El kitabının Ek A tablolarında aynı süreç cümlesi birçok satırda yinelenebilir.
+- `risk_kabul_ust_yonetim_rolleri` 45001'in kendi risk formunda uygulanmaz.
+- Kural 29 yalnız uyarır. Envanterin "Ön Değerlendirme" sayfasını ve 27701:2019 beyanını denetlemez. Formülle değer çekilen hücreleri boş sayar.
+- `--rol` ile profildeki `standartlar[].rol` farklı verilirse beyan komut satırını, el kitabı ve K2 profili gösterir; uyarı basılmaz.
+
+## Gereksinim
+
+- Gereksinim 4.0 ile aynıdır.
+- `MOTOR_SURUM` 4.1.0.
+
 # 4.0.0 değişiklikleri (2026-12-25)
 
 Bu sürümde set, firmanın süreçleri üzerine kurulur. Doküman kodları, risk formları ve el kitabı değiştiği için 3.x ile üretilmiş setler kendiliğinden yeni yapıya geçmez. Eski bir projeye devam etmeden önce aşağıdaki "3.x'ten 4.0'a geçiş" bölümünü okuyun.

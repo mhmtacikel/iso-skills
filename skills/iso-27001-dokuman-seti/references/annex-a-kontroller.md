@@ -7,7 +7,8 @@
 - A.7 — Fiziksel kontroller
 - A.8 — Teknolojik kontroller
 
-Uygulanabilirlik Beyanı (SoA) bu tablodan üretilir. `Doküman` sütunu skill'in
+Bu tablo başvuru içindir; `YS-LS-03` kontrol listesini `scripts/maddeler.json`
+dosyasından, dokümanı süreç kayıtlarından ve profilden alır. `Doküman` sütunu skill'in
 ürettiği dosya kodlarına, `Kanıt` sütunu denetçinin sahada isteyeceği uygulama
 kanıtına işaret eder. Kontrol başlıkları TS EN ISO/IEC 27001:2023 Türkçe
 karşılıklarıdır.
@@ -19,13 +20,13 @@ gereklilikleri hariç tutulamaz. Her hariç tutmanın SoA'da yazılı gerekçesi
 `İ` bayraklı politika, prosedür, talimat, envanter ve planlar ayrı dosya olarak
 üretilmez (`dokuman-listesi.md` Mikro sütunu `B→` hedeflerinde birleşir) — bunları
 olduğu gibi SoA'ya yazarsan **var olmayan dokümana atıf** bulgusu alırsın.
-`scripts/kayitlar_27001.py` bunu otomatik çözer:
+Süreç kaydı olmayan sade kipte `scripts/kayitlar_27001.py` bunu otomatik çözer:
 
 ```bash
 python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --hangi soa
 ```
 
-Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
+Profilin `dokumanlar[]` listesine yalnız üretilecek kodları yaz.
 
 
 ## A.5 — Kurumsal kontroller

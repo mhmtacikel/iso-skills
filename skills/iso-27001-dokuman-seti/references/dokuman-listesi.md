@@ -9,7 +9,7 @@
 - 04 — Formlar ve Listeler
   - 04a — Formlar (Word)
   - 04b — Kayıtlar ve listeler (Excel)
-  - SoA'nın zorunlu sütunları (6.1.3 d)
+  - Beyanın zorunlu sütunları (6.1.3 d)
   - Risk envanterinin zorunlu sütunları
 - 05 — Planlar
 - 07 — Denetim Hazırlık
@@ -158,15 +158,20 @@ plandaki Word/Excel dağılımının tek kaynağıdır.
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
 | YS-FR-04 | Düzeltici Faaliyet Formu / DÖF Takip | Excel | **10.2 Z** | Z | ✓ | ✓ | ✓ |
 
-### SoA'nın zorunlu sütunları (6.1.3 d)
+### Beyanın zorunlu sütunları (6.1.3 d)
 
-`Kontrol No | Kontrol Başlığı | Uygulanabilir mi (E/H) | Dahil etme gerekçesi |
-İlgili risk no | Uygulama durumu | Uygulayan doküman | Sorumlu | Hariç tutma gerekçesi |
-Kontrol kaynağı (Ek A / Diğer)`
+`YS-LS-03` içindeki "27001 Ek A" sayfasının sütunları:
 
-Dört bilgi standardın açık isteğidir: gerekli kontroller, dahil etme gerekçesi,
-uygulanıp uygulanmadığı, hariç tutma gerekçesi. Bu sütunlardan biri eksikse SoA
-uygun değildir. Tüm 93 kontrol listelenmelidir — hariç tutulanlar dahil.
+`Kontrol No | Kontrol Grubu | Kontrol Başlığı | Uygulanabilir (E/H) | Dahil Etme
+Gerekçesi | İlgili Risk No | Bizde Nasıl Uygulanıyor | Uygulayan Doküman |
+Sorumlu | Beklenen Kanıt | Kanıt | Kanıt Tarihi | Durum | Hariç Tutma Gerekçesi |
+Son Gözden Geçirme`
+
+Standart dört bilgiyi açıkça ister: gerekli kontroller, dahil etme gerekçesi,
+uygulanıp uygulanmadığı, hariç tutma gerekçesi. Tüm 93 kontrol listelenir,
+hariç tutulanlar dahil. Ek A dışından seçilen önlem sayfanın sonunda `Diğer-n`
+numarasıyla görünür. Betik sütunları kendisi basar; danışman gerekçe ve risk
+numarasını profildeki `madde_kaydi[]` listesine yazar.
 
 ### Risk envanterinin zorunlu sütunları
 

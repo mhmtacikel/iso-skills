@@ -14,7 +14,8 @@
 - Sık kaçırılan alt gereklilikler
   - A.9.4'ün iki yüzü
 
-Uygulanabilirlik Beyanı bu tablodan üretilir. `Doküman` sütunu skill'in
+Bu tablo başvuru içindir; `YS-LS-03` kontrol listesini `scripts/maddeler.json`
+dosyasından, dokümanı süreç kayıtlarından ve profilden alır. `Doküman` sütunu skill'in
 ürettiği dosyalara, `Kanıt` sütunu denetçinin sahada isteyeceği uygulama kanıtına
 işaret eder. Ek B, her kontrol için uygulama kılavuzu sağlar; Ek C potansiyel
 YZ risk kaynaklarını, Ek D sektörel kullanımı içerir (ikisi bilgi amaçlıdır).
