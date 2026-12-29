@@ -35,7 +35,7 @@ altında çalışan kişiler*, *dışarıdan temin edilen proses*, *yaşam döng
 | 4.1 | İç/dış hususlar; **kuruluşu etkileyen ve kuruluştan etkilenen çevresel durumlar** (iklim, hava/su kalitesi, arazi kullanımı, mevcut kirlilik, doğal kaynak, biyoçeşitlilik); **Amd 1: iklim değişikliğinin ilgili olup olmadığına karar** | YS-LS-01, YS-PR-01 | Havza planları, il çevre durum raporu, sel/kuraklık riski | "Tesisin bulunduğu havzada su kısıtı var mı? Bunu nerede değerlendirdiniz?" |
 | 4.2 | İlgili taraflar, ihtiyaç ve beklentileri, **hangilerinin uygunluk yükümlülüğü olacağı**; Amd 1: iklimle ilgili şartlar | YS-LS-01 | İl Müdürlüğü, belediye, OSB yönetimi, komşular, müşteri | "Komşunun koku şikâyeti uygunluk yükümlülüğüne dönüştü mü?" |
 | 4.3 | Kapsam — **Z**; 4.1/4.2, birimler, fiziksel sınırlar, faaliyet/ürün/hizmet ve **kontrol ve etki yetkisi** dikkate alınır; ilgili taraflara erişilebilir | YS-ÇY-PL-00 / YS-EK-01 | Çevre izni / geçici faaliyet belgesi kapsamı, ÇED kararı | "Atık sahası veya arıtma tesisi neden kapsam dışında?" |
-| 4.4 | Prosesler ve etkileşimleri; 4.1 ve 4.2 bilgisi dikkate alınır | YS-EK-01 (süreç haritası) | — | "Çevre yönetimi satın alma ve tasarım süreçlerine nasıl giriyor?" |
+| 4.4 | Prosesler ve etkileşimleri; 4.1 ve 4.2 bilgisi dikkate alınır | YS-EK-01 (süreç listesi) | — | "Çevre yönetimi satın alma ve tasarım süreçlerine nasıl giriyor?" |
 
 **Kırılma noktası:** 4.1 çevresel durumları (*kuruluşun çevreyi değil, çevrenin
 kuruluşu etkilemesi* yönü dahil) içermeli; yalnız SWOT/PESTLE yeterli değildir.

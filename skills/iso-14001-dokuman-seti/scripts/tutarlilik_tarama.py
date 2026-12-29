@@ -83,7 +83,8 @@ KISALTMALAR = ["SoA", "DPIA", "PII", "BIA", "SLA", "OLA", "CMDB", "RTO", "RPO", 
 DENETIM_KODLARI = ("YS-LS-03 ",)
 # 4.1'de YS-LS-03 icine alinan bildirge dosyalari; ikisi birlikte sette duramaz (kural 28)
 BEYAN_KODU = "YS-LS-03"
-ESKI_BILDIRGE_KODLARI = ("YS-BG-LS-02", "YS-KV-LS-11", "YS-YZ-LS-01")
+# kaldirilan dosyanin kodu: icerigini alan dokuman (kural 28); yenisi sette yoksa bulgu olmaz
+KALKAN_DOSYALAR = {**dict.fromkeys(("YS-BG-LS-02", "YS-KV-LS-11", "YS-YZ-LS-01"), BEYAN_KODU), "YS-SN-01": "YS-EK-01"}
 # YS-LS-03'un guncel adlari (madde_matrisi.belge_adi ve Ingilizceleri); eski adli dosya bunlardan degildir
 _BEYAN_ADLARI = ("Uygulanabilirlik Beyanı ve Madde Karşılama Listesi", "Madde Karşılama Listesi",
                  "EN Statement of Applicability and Clause Coverage List", "EN Clause Coverage List")
@@ -517,7 +518,7 @@ def dosyalari_oku(kok: str) -> dict[str, str]:
 
 
 def eski_dosyalar(kok: str, dosyalar: list[str]) -> list[str]:
-    """Kural 28: YS-LS-03 yaninda duran eski bildirge ve ayni kod ile dilde ikinci dosya."""
+    """Kural 28: yerini alan dokumanin yaninda duran kaldirilmis dosya ve ayni kod ile dilde ikinci dosya."""
     gruplar: dict[tuple[str, bool], list[str]] = defaultdict(list)
     for rel in dosyalar:
         if m := KOD_RE.match(os.path.basename(rel)):
@@ -527,10 +528,9 @@ def eski_dosyalar(kok: str, dosyalar: list[str]) -> list[str]:
         ad = os.path.splitext(os.path.basename(rel))[0]
         return ad.removeprefix(BEYAN_KODU + " ") in _BEYAN_ADLARI, os.path.getmtime(os.path.join(kok, rel)), rel
 
-    bulgu = []
-    if any(kod == BEYAN_KODU for kod, _ in gruplar):
-        bulgu += [f"{rel}: eski bildirge dosyası, içeriği {BEYAN_KODU} içindedir; {_GERI_GELMIS}"
-                  for (kod, _), liste in gruplar.items() if kod in ESKI_BILDIRGE_KODLARI for rel in liste]
+    mevcut = {kod for kod, _ in gruplar}
+    bulgu = [f"{rel}: kaldırılan eski dosya, içeriği {KALKAN_DOSYALAR[kod]} içindedir; {_GERI_GELMIS}"
+             for (kod, _), liste in gruplar.items() if KALKAN_DOSYALAR.get(kod) in mevcut for rel in liste]
     for (kod, _), liste in gruplar.items():
         if len(liste) > 1:
             guncel, *eskiler = sorted(liste, key=guncellik, reverse=True)

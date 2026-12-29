@@ -248,11 +248,10 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
 madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.
-Yukarıdaki tablolardan seçilen satırları ve bu dört kalemi `00_HAFIZA/proje_profili.json`
+Yukarıdaki tablolardan seçilen satırları ve bu üç kalemi `00_HAFIZA/proje_profili.json`
 `dokumanlar` listesine birebir yaz; eksik karşılığı K2 kapısı gösterir.
 
 - Kuruluş yalnız YZ **müşterisi** ise geliştirme prosedürleri (`YS-YZ-PR-03`, `YS-YZ-PR-04`) ve ilgili

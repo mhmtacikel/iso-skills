@@ -146,7 +146,7 @@ def surec(bilgi, yol):
         aciklama=("Madde 4.4.1 a–i ve 4.4.2: KYS için gerekli süreçler, girdi ve çıktıları, sırası ve "
                   "etkileşimi, kriter ve yöntemleri (izleme, ölçme ve performans göstergeleri dahil), "
                   "kaynakları, sorumluluk ve yetkileri, risk ve fırsatları. Her süreç satırı bir süreç "
-                  "kartıdır; El Kitabındaki süreç haritası bu sayfadan çizilir."),
+                  "kartıdır; El Kitabındaki süreç listesi bu sayfayla uyumlu tutulur."),
         kullanim_notu=("Süreç sahibi unvan olarak yazılır, kişi adı yazılmaz. Göstergeler Performans İzleme, "
                        "Ölçme ve Analiz Planına, riskler Risk ve Fırsat Değerlendirme Listesine aynı numarayla "
                        "bağlanır. Yılda en az bir kez ve süreç değişikliğinde gözden geçirilir."))

@@ -26,7 +26,7 @@ def _parca(onek, kisaltma, tur, no, alt=""):
     ("YS-ÇY-FR-01-02", _parca("YS", "ÇY", "FR", "01", "02")),
     ("YS-İG-TL-201", _parca("YS", "İG", "TL", "201")),
     ("YS-SK-06", _parca("YS", "", "SK", "06")),
-    ("YS-SN-01", _parca("YS", "", "SN", "01")),
+    ("YS-SN-02", _parca("YS", "", "SN", "02")),
     ("BGYS-PR-09", _parca("BGYS", "", "PR", "09")),
     ("YS.KV.PR.03", _parca("YS", "KV", "PR", "03")),
     ("BGYS.LS.09", _parca("BGYS", "", "LS", "09")),

@@ -89,7 +89,7 @@ Kontrol kararları da `madde_kaydi[]` içindedir: `gerekce` (dahil etme gerekçe
 - Yalnız ek kontrolleri ve ISO 9001'in 7.1.x ile 8.x şartları hariç tutulabilir. Diğer 4–10 maddeleri hariç tutulamaz.
 - `kanit` alanına yalnız var olan kayıt yazılır. Boş form kanıt değildir.
 - `beklenen_kanit` alanına firmanın gerçekten tuttuğu kaydın adı yazılır. Matris, bildirge ve el kitabı genel örnek yerine bu metni gösterir. Örnek: ofiste kamera yoksa A.7.4 için "Kartlı giriş kaydı, aylık ofis kontrol kaydı". Alan durumu değiştirmez; kayıt oluşunca `kanit` alanı doldurulur.
-- Risk işlemede Ek A'da karşılığı olmayan bir önlem seçildiyse profildeki `ek_onlemler[]` listesine yazılır. Önlem; bildirgeye, matrise ve Kontroller Eki'ne `Diğer-1`, `Diğer-2` numarasıyla girer. Zorunlu alanlar: `std`, `ad`, `gerekce`, `dokuman[]`, `sorumlu`. İsteğe bağlı alanlar: `risk`, `kanit`, `kanit_tarihi`, `eksik`, `beklenen_kanit`.
+- Risk işlemede Ek A'da karşılığı olmayan bir önlem seçildiyse profildeki `ek_onlemler[]` listesine yazılır. Önlem; beyana, matrise ve el kitabına `Diğer-1`, `Diğer-2` numarasıyla girer. Zorunlu alanlar: `std`, `ad`, `gerekce`, `dokuman[]`, `sorumlu`. İsteğe bağlı alanlar: `risk`, `kanit`, `kanit_tarihi`, `eksik`, `beklenen_kanit`.
 - `yer` alanında verilen bölüm K4'te belgede gerçekten aranır.
 
 ### Yayın tarihi
@@ -112,19 +112,27 @@ python scripts/ys_pptx.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <
 
 `--surec` birden çok dosya alır. `YS-LS-03` kodlu dokümandır ve `YS-FR-05`'e girer. Süreç kartlarının el kitabına ve matrise köprü kurabilmesi için bu iki dosya kartlardan önce bir kez, en sonda bir kez daha basılır.
 
-### El Kitabı (`YS-EK-01`) ve Kontroller Eki (`YS-SN-01`)
+### El Kitabı (`YS-EK-01`)
 
-İki dosya da PowerPoint'tir ve aynı komutla basılır. Ayrı bir Word el kitabı veya denetim sunumu hazırlanmaz.
+Tek PowerPoint dosyasıdır; petekli düzendedir ve petek standart maddesidir. Ayrı bir Word el kitabı, kontrol dosyası veya denetim sunumu hazırlanmaz.
 
-- **El Kitabı** şu sırayla gider: kuruluş ve bağlamı, ilgili taraflar, kapsam ve hariç tutmalar, süreç haritası, görev ve iletişim, 4'ten 10'a maddeler, ilgili dokümanlar, doküman bilgisi.
-- **Metin** `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.json` ve `.md` dosyalarına yazılır; `render.py` bu çifti doğrular ama Word basmaz. Her `##` ve `###` başlığı ayrı slayt olur. Rol, ilgili taraf ve kuruluş bilgisi gibi karşılaştırılan bilgiler tabloyla, kısa kurallar listeyle yazılır.
-- **Madde slaytları** süreçlerden ve profilden gelir, elle yazılmaz. Üzerindeki doküman adına tıklayınca belge açılır.
-- **Kontroller Eki** 27001, 27701 ve 42001'in Ek A kontrollerini gösterir; el kitabının içindekiler slaydından açılır. Kapsamda bu standartlardan hiçbiri yoksa üretilmez ve doküman planına yazılmaz.
+- **Sıra:** kapak; ana harita (ortada yönetim sistemi, çevresinde 4–10, yanlarda yalnız kapsamdaki Ek A'lar, 10002 ve dizinler); her bölümün açılışı ve madde slaytları; 10002 maddeleri; Ek A bölümleri (tema petekleri, kontrol tabloları, hariç kontroller gerekçesiyle); madde dizini, doküman dizini, doküman bilgisi.
+- **Metin** `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.json` ve `.md` dosyalarına yazılır; `render.py` bu çifti doğrular ama Word basmaz. Her `##` ve `###` başlığı ayrı slayt olur ve başlığına göre maddesinin altına girer: bağlam 4.1, ilgili taraflar 4.2, kapsam 4.3, süreçler 4.4, roller 5.3, iletişim 7.4. Eşleşmeyen başlık bölümünün veya dizinlerin sonuna konur.
+- **Madde slaytları** süreçlerden ve profilden gelir, elle yazılmaz. "Ne yapıyoruz?" kutusu süreçlerin `nasil` alanıdır. Doküman koduna tıklayınca belge açılır.
+- **Süreçler** 4.4 altında süreç kartına bağlı tabloda görünür.
+- **Organizasyon şeması** 5.3 altındadır ve isteğe bağlı profil alanından çizilir; alan yoksa rol tablosu basılır:
 
-10002 kendi madde yapısıyla gider. Entegre sette aynı madde tek slayttır ve her standardın kendi numarasını taşır.
+```json
+"organizasyon": [{"birim": "Genel Müdür"},
+                 {"birim": "Kalite Sorumlusu", "bagli": "Genel Müdür", "bag": "duz", "surecler": ["SR-01"]}]
+```
+
+`bag`: `duz`, `kesik` (fonksiyonel bağ) veya `teyit` (firma onaylayacak; kesik çizgi ve `[teyit]`). `bagli` listede olmalı, döngü olmamalı, bir süreç en çok bir birimde görünmeli, birim adına kişi adı yazılmaz.
+
+10002 kendi madde yapısıyla ayrı bölümdür. Entegre sette aynı madde tek slayttır ve her standardın kendi numarasını taşır. 4.0 ile üretilmiş sette eski Kontroller Eki dosyası kalmışsa silinir veya arşive alınır; tarama bunu bloker sayar.
 
 ## 8. Renk, dil ve görsel
 
 - **Renk:** `python scripts/ys_kimlik.py <logo.png> --onizleme palet.png` ile paleti çıkar, görüntüyü kullanıcıya göster. Onay gelince aynı komutu `--profil <profil> --onayla YYYY-AA-GG` ile çalıştır. Onaysız palet kullanılmaz; varsayılan renkler kalır. `birebir` şablonda palet uygulanmaz.
 - **Dil:** `"dil": "en"` bütün seti İngilizce üretir (en-GB). Kodlar değişmez, dosya adına `EN` eklenir. Firma verisi (süreç, rol, kapsam) de İngilizce yazılır; kapsam `kapsam.metin_en` alanına konur. Türkçe kalan özel ad ve mevzuat adları `dil_istisnalari` listesine yazılır; bunların dışındaki Türkçe kelime blokerdir.
-- **Görsel:** Süreç haritası ve bölüm görselleri firmanın süreçlerinden ve paletinden çizilir. İsteğe bağlı kapak görseli için `ys_pptx.py ... --tarif gorsel_tarifi.md` bir tarif yazar. Tarifte firma, müşteri ve kişi adı kalmadığını kontrol et; dış araca göndermeden önce kullanıcıya sor. Üretilen görsel ancak `kurumsal_kimlik.sunum_gorseli.onay_tarihi` yazılınca sunuma girer.
+- **Görsel:** Petekler madde yapısından ve paletten çizilir. Kapak ve bölüm açılışlarına isteğe bağlı görsel konur: `ys_pptx.py ... --tarif gorsel_tarifi.md` her bölüm için bir istem yazar. Tarifte firma, müşteri ve kişi adı kalmadığını kontrol et; dış araca göndermeden önce kullanıcıya sor. Görsel `kurumsal_kimlik.sunum_gorselleri = {"kapak|4|…|10|27001|27701|42001|10002": {"yol": "…", "onay_tarihi": "YYYY-AA-GG"}}` ile verilir (`sunum_gorseli` kapak için geçerliliğini korur); onay tarihi veya dosyası olmayan görsel girmez, yerinde petek deseni çizilir.

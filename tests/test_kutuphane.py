@@ -58,7 +58,7 @@ def test_eski_yapi_metinleri_kalmadi(kalip):
 def test_skill_surec_akisini_anlatir(yol):
     metin = yol.read_text(encoding="utf-8")
     for x in ("surec_kutuphanesi.json", "kpi_takip.py", "madde_matrisi.py", "ys_pptx.py", "ys_kimlik.py",
-              "madde_kaydi", "references/surec-temelli-yapi.md", "YS-SK-", "YS-LS-03", "YS-SN-01"):
+              "madde_kaydi", "references/surec-temelli-yapi.md", "YS-SK-", "YS-LS-03", "YS-EK-01"):
         assert x in metin, x
 
 
@@ -69,7 +69,7 @@ def test_dokuman_listelerinde_ortak_satirlar_var():
             metin = y.read_text(encoding="utf-8")
             assert all(re.search(rf"^\| {k}\b", metin, re.M) for k in ("YS-SK-", "YS-LS-03", "YS-FR-06")), y
             assert re.search(r"^\| YS-EK-01 \|.*\| PowerPoint \|", metin, re.M), y
-            assert bool(re.search(r"^\| YS-SN-01 \| Kontroller Eki", metin, re.M)) == (std in ("iso-27001", "iso-27701", "iso-42001")), y
+            assert "YS-SN-" not in metin, y
 
 
 @pytest.mark.parametrize("std", STDLER)

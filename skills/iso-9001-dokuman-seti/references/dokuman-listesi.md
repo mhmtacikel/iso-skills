@@ -52,7 +52,7 @@ kod değişikliklerinde betik ve bu liste birlikte güncel tutulur.
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | YS-KY-PL-00 | KYS Kapsam Dokümanı *(ürün ve hizmet türleri, sahalar, uygulanamaz şartlar ve gerekçesi)* | Word | **4.3 Z** | Z | B→YS-EK-01 | ✓ | ✓ |
-| YS-EK-01 | KYS El Kitabı *(süreç haritası ve etkileşim, madde-doküman eşlemesi, rol tablosu, organizasyon şeması)* | PowerPoint | 4.4, 5.3 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
+| YS-EK-01 | KYS El Kitabı *(süreç listesi ve etkileşim, madde-doküman eşlemesi, rol tablosu, organizasyon şeması)* | PowerPoint | 4.4, 5.3 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
 | YS-LS-01 | İç-Dış Hususlar ve İlgili Taraflar Listesi (`baglam`) *(iklim kararı sayfası dahil)* | Excel | 4.1, 4.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 Kapsam dokümanında: tüzel kişilik, adres(ler) ve saha bazlı faaliyetler, **kapsanan

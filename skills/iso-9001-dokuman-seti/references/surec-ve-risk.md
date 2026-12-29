@@ -10,7 +10,7 @@
 - 6. Sık yapılan hatalar
 
 Bu dosya `YS-KY-LS-01`, `YS-KY-LS-02`, `YS-FR-06`, `YS-KY-LS-14`, `YS-PR-01`,
-`YS-PR-02` ve `YS-EK-01` süreç haritasının **içerik mantığıdır**. Madde özetleri için
+`YS-PR-02` ve `YS-EK-01` süreç listesinin **içerik mantığıdır**. Madde özetleri için
 `references/madde-4-10.md`.
 
 ---
@@ -54,7 +54,7 @@ eğitim verme) ve "kalite kontrol" yerine hizmet kabul/geri bildirim yazılır.
   kriter ve yöntemler, gösterge ve hedef, riskler, dokümante bilgi. `YS-EK-01`'de süreç
   kartları tablo olarak verilir, ayrı doküman açılmaz (İ).
 - **Etkileşim:** `YS-KY-LS-01` Etkileşim Matrisi sayfasında her arayüz için aktarılan
-  çıktı, kabul kriteri ve arayüz sorumlusu. Süreç haritası bu matristen çizilir
+  çıktı, kabul kriteri ve arayüz sorumlusu. El Kitabındaki süreç listesi bu matrisle uyumlu tutulur
   (`YS-EK-01`); haritadaki her ok matriste bir satırdır.
 - **Değerlendirme (4.4.1 h):** süreç sahibi göstergeleri `YS-FR-06`'te izler; hedef
   altı sonuç DÖF veya risk aksiyonu doğurur.
