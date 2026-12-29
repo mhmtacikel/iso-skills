@@ -156,7 +156,7 @@ K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve ku
 42001 YZ rolü  : [Sağlayıcı | Üretici | Müşteri | Ortak — sistem bazında]
 YZ sistemleri  : [Kapsamdaki somut YZ sistem listesi]
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
-Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
+Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Beyan revizyonu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ M kodsuz yol gösterici + OKUBENI.md)
 Kodlama        : Ortak Annex SL -> YS-XX-NN | 42001'e özgü -> YS-YZ-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]

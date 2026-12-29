@@ -3,7 +3,7 @@
 """
 ys_xlsx.py — Yonetim sistemi kayit/envanter/liste uretim motoru.
 
-Neden var: risk envanteri, Uygulanabilirlik Bildirgesi, varlik envanteri, hedef
+Neden var: risk envanteri, Uygulanabilirlik Beyani, varlik envanteri, hedef
 takibi gibi kayitlar Word tablosunda yasamaz - filtrelenmesi, siralanmasi ve
 guncellenmesi gerekir. Denetci de bu kayitlarda "canli" izler arar: bos birakilmis
 sutun, hicbir zaman guncellenmemis tarih, formulsuz risk skoru bulgu uretir.
@@ -414,7 +414,7 @@ class YSKayit:
               listeler: dict | None = None,
               formuller: dict | None = None,
               isi_haritasi: Sequence[str] = (),
-              durum_sutunu: str | None = None,
+              durum_sutunu: str | Sequence[str] | None = None,
               bos_satir: int = 0,
               notlar: dict | None = None) -> "YSKayit":
         """
@@ -490,9 +490,11 @@ class YSKayit:
                                    mid_type="percentile", mid_value=50, mid_color="FFEB84",
                                    end_type="max", end_color="F8696B"))
 
-        if durum_sutunu in idx:
+        for sutun in [durum_sutunu] if isinstance(durum_sutunu, str) else durum_sutunu or ():
+            if sutun not in idx:
+                continue
             for kelime, renk in DURUM_RENKLERI.items():
-                ws.conditional_formatting.add(aralik(durum_sutunu), CellIsRule(
+                ws.conditional_formatting.add(aralik(sutun), CellIsRule(
                     operator="equal", formula=[f'"{self.c(kelime)}"'],
                     fill=PatternFill("solid", fgColor=renk, bgColor=renk)))
 

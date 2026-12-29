@@ -186,7 +186,7 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 6.4, 7 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 8.2 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–8 | `madde_matrisi.py` |
+| YS-LS-03 | Madde Karşılama Listesi | Excel | 4–8 | `madde_matrisi.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
 madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.

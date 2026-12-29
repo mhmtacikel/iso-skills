@@ -113,7 +113,7 @@ K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve ku
 ```
 Üretilecek set : [Kuruluş Tam Unvanı] / ISO/IEC 27001:2022 (BGYS)
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
-Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
+Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Beyan revizyonu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ 3 kodsuz yol gösterici + OKUBENI.md)
 Kodlama        : Ortak Annex SL -> YS-XX-NN | 27001'e özgü -> YS-BG-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]

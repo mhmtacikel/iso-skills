@@ -14,7 +14,7 @@
 - Sık kaçırılan alt gereklilikler
   - A.9.4'ün iki yüzü
 
-Uygulanabilirlik Bildirgesi bu tablodan üretilir. `Doküman` sütunu skill'in
+Uygulanabilirlik Beyanı bu tablodan üretilir. `Doküman` sütunu skill'in
 ürettiği dosyalara, `Kanıt` sütunu denetçinin sahada isteyeceği uygulama kanıtına
 işaret eder. Ek B, her kontrol için uygulama kılavuzu sağlar; Ek C potansiyel
 YZ risk kaynaklarını, Ek D sektörel kullanımı içerir (ikisi bilgi amaçlıdır).

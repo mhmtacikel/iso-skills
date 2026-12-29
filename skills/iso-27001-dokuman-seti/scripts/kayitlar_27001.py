@@ -15,7 +15,7 @@ Kullanim:
 
 Ya da Python'dan:
     from kayitlar_27001 import soa, risk_envanteri
-    soa(bilgi, "/yol/YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx",
+    soa(bilgi, "/yol/YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi.xlsx",
         uygulanmayan={"7.9": "Kuruluş dışına cihaz çıkarılmamaktadır. İlgili risk "
                              "A.8.1 uç nokta kontrolleriyle karşılanmaktadır."},
         risk_eslesme={"5.15": "R-003, R-012"},
@@ -44,7 +44,6 @@ import ys_risk  # noqa: E402
 from ys_xlsx import YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-ANNEX = os.path.join(BURASI, "..", "assets", "annex_a_93.json")
 STANDART = "TS EN ISO/IEC 27001:2023 (ISO/IEC 27001:2022)"
 
 
@@ -61,11 +60,6 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    durum=bilgi.get("durum", "Taslak"),
                    kapsam=bilgi.get("kapsam", ""),
                    **kayit_ek(bilgi))
-
-
-def _annex() -> list:
-    with open(ANNEX, encoding="utf-8") as fh:
-        return json.load(fh)
 
 
 # Mikro (--sade) sette birlestirilen dokumanlarin kod esleme tablosu.
@@ -122,85 +116,26 @@ def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None,
         risk_eslesme: dict | None = None, gerekce: dict | None = None,
         sorumlu: dict | None = None, dokuman_ezme: dict | None = None,
         sade: bool = False) -> str:
-    """Uygulanabilirlik Bildirgesi — 93 kontrolun tamami.
+    """YS-LS-03 Uygulanabilirlik Beyani: parametreleri madde_kaydi bicimine cevirir.
 
     uygulanmayan  : {"7.9": "hariç tutma gerekçesi"}  -> Uygulanabilir = H
     risk_eslesme  : {"5.15": "R-003, R-012"}           -> İlgili Risk No sütunu
     gerekce       : {"5.15": "R-003 ve KVKK m.12 ..."} -> Dahil Etme Gerekçesi
     sorumlu       : {"5.15": "BT Müdürü"}              -> Sorumlu sütunu
     dokuman_ezme  : {"5.15": "YS-BG-PL-02 §4"}          -> Uygulayan Doküman
-    sade          : True ise dokuman kodlari sade set karsiliklarina cevrilir
-
-    Gerekce sutunu bilerek BOS BIRAKILMAZ ama jenerik de doldurulmaz:
-    `gerekce` verilmeyen kontrollerde `[DOLDURULACAK: ...]` yazilir. Sebebi
-    icerik-rehberi.md §6'da: "Gerekli" / "Standart geregi" gibi jenerik
-    gerekce denetimde bulgu uretir. Bos gorunen alan, yanlis dolu alandan
-    daha durusttur ve kapatilmasi gerektigi belli olur.
+    sade          : True ise varsayilan dokuman kodlari sade set karsiliklarina cevrilir
     """
-    haric_kaydi = madde_matrisi.haricler(bilgi.get("profil"), "iso-27001")
-    uygulanmayan = {**{n.removeprefix("A."): g for n, g in haric_kaydi.items()}, **(uygulanmayan or {})}
-    risk_eslesme = risk_eslesme or {}
-    gerekce = gerekce or {}
-    sorumlu = sorumlu or {}
-    dokuman_ezme = dokuman_ezme or {}
-    basliklar = ["Kontrol No", "Kontrol Başlığı", "Uygulanabilir (E/H)",
-                 "Dahil Etme Gerekçesi", "İlgili Risk No", "Uygulama Durumu",
-                 "Uygulayan Doküman", "Sorumlu", "Doğrulama / Kanıt",
-                 "Hariç Tutma Gerekçesi", "Son Gözden Geçirme", "Kontrol Kaynağı"]
-    satirlar = []
-    proje = madde_matrisi.bildirge_bilgisi(bilgi, "iso-27001")
-    for no, baslik, dokuman, kanit in _annex():
-        haric = uygulanmayan.get(no)
-        kayit = proje.get(f"A.{no}", {})
-        if no in dokuman_ezme:
-            dok = dokuman_ezme[no]
-        elif proje:
-            dok = kayit["dokuman"]
-        else:
-            dok = sade_kod(dokuman) if sade else dokuman
-        if haric:
-            g = ""
-        elif no in gerekce:
-            g = gerekce[no]
-        elif risk_eslesme.get(no):
-            g = f"{risk_eslesme[no]} numaralı risk(ler)in işlenmesi kapsamında gereklidir."
-        else:
-            g = ("[DOLDURULACAK: ilgili risk no ve/veya yasal/sözleşmesel dayanak]")
-        satirlar.append([
-            f"A.{no}", baslik, "H" if haric else "E", g,
-            risk_eslesme.get(no, ""),
-            "" if haric else kayit.get("durum", "Planlandı"),
-            "" if haric else dok,
-            sorumlu.get(no) or kayit.get("sorumlu", ""), "" if haric else kayit.get("kanit") or kayit.get("beklenen") or kanit,
-            haric or "", bilgi.get("tarih", ""), "Ek A",
-        ])
-    satirlar += [[x["madde"], x["ad"], "E", x["gerekce"], x["risk"], x["durum"], x["dokuman"], x["sorumlu"], x["kanit"], "",
-                  bilgi.get("tarih", ""), "Diğer"] for x in madde_matrisi.bildirge_ekleri(bilgi, "iso-27001")]
-    k = _kayit(bilgi, "Uygulanabilirlik Bildirgesi (SoA)", bilgi.get("kod_soa", "YS-BG-LS-02"))
-    k.bilgi_sayfasi(
-        aciklama=("ISO/IEC 27001:2022 Madde 6.1.3 d) gereği hazırlanan Uygulanabilirlik "
-                  "Bildirgesi. Ek A'daki 93 kontrolün tamamı listelenmiştir; hariç "
-                  "tutulanlar için gerekçe zorunludur."),
-        kullanim_notu=("Risk değerlendirmesi her güncellendiğinde bu bildirge gözden "
-                       "geçirilir. Belgelendirme kuruluşuna sunulan sertifika kapsamı "
-                       "bu bildirgenin revizyon numarasına atıf yapar."))
-    k.sayfa("SoA", basliklar, satirlar,
-            genislikler=[11, 42, 13, 30, 14, 15, 34, 16, 40, 34, 15, 12], bos_satir=10,
-            listeler={"Kontrol Kaynağı": ["Ek A", "Diğer"],
-                      "Uygulanabilir (E/H)": ["E", "H"],
-                      "Uygulama Durumu": ["Planlandı", "Uygulanıyor", "Uygulandı",
-                                          "Kısmen", "Uygulanmıyor"]},
-            durum_sutunu="Uygulama Durumu",
-            notlar={"İlgili Risk No": "Kontrol birden çok riski karşılıyorsa numaralar virgülle ayrılır.",
-                    "Kontrol Kaynağı": "Ek A dışından seçilen kontrol (sözleşme, mevzuat, 27701 veya 42001) Diğer olarak "
-                                       "listenin sonuna eklenir. Madde Karşılama Matrisi'nde de aynı numarayla görünür.",
-                    "Dahil Etme Gerekçesi":
-                    "Neden gerekli: risk değerlendirmesi / yasal gereklilik / sözleşme / iyi uygulama",
-                    "Hariç Tutma Gerekçesi":
-                    "Kontrol uygulanmıyorsa ('Uygulanabilir' sütunu H) nedeni yazılır."})
-    k.ozet_sayfasi("Özet", "SoA", "Uygulama Durumu",
-                   ["Planlandı", "Uygulanıyor", "Uygulandı", "Kısmen", "Uygulanmıyor"])
-    return k.kaydet(cikti)
+    kayitlar: dict[str, dict] = {}
+    for alan, veri in (("haric_gerekce", uygulanmayan), ("risk_no", risk_eslesme),
+                       ("gerekce", gerekce), ("sorumlu", sorumlu)):
+        for no, deger in (veri or {}).items():
+            kayitlar.setdefault(no, {})[alan] = deger
+    for no, metin in (dokuman_ezme or {}).items():
+        kod = hafiza.DOKUMAN_KOD_METIN_RE.match(metin)
+        if not kod:
+            raise ValueError(f"dokuman_ezme[{no}]: doküman koduyla başlamalı ({metin})")
+        kayitlar.setdefault(no, {})["yer"] = [{"kod": kod.group(0), "bolum": metin[kod.end():].strip()}]
+    return madde_matrisi.beyan_uret(bilgi, cikti, "iso-27001", kayitlar, sade_kod if sade else None)
 
 
 # ------------------------------------------------------------------- riskler
@@ -391,7 +326,7 @@ def tetkik_programi(bilgi: dict, cikti: str) -> str:
 
 
 URETICILER = {
-    "soa": (soa, "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx"),
+    "soa": (soa, f"{madde_matrisi.KOD} {madde_matrisi.belge_adi(['iso-27001'])}.xlsx"),
     "risk": (risk_envanteri, "YS-BG-FR-03 Risk Envanteri ve Risk İşleme Planı.xlsx"),
     "varlik": (varlik_envanteri, "YS-BG-LS-01 Varlık Envanteri.xlsx"),
     "hedef": (kpi_takip.uretec, f"{kpi_takip.KOD} {kpi_takip.AD}.xlsx"),

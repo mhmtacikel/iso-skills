@@ -32,7 +32,7 @@ sonra "yönetim sistemi dokümanı değildir" notu otomatik eklenir ve
 dosya_adi() kodsuz ad dondurur.
 
 Turkce terim (K3): terim_cevir=True (varsayilan) iken h1/h2/h3/p/madde/tablo
-metinleri TERIMLER sozlugunden gecer (SoA -> Uygulanabilirlik Bildirgesi ...).
+metinleri TERIMLER sozlugunden gecer (SoA -> Uygulanabilirlik Beyanı ...).
 Kesme isaretli ekli bicimler ("SoA'nin") ses uyumu bozulmasin diye otomatik
 cevrilmez; tutarlilik_tarama.py bunlari raporlar. Ingilizce karsiliklar yalniz
 tanimlar() tablosunda, cevrilmeden gorunur.
@@ -89,9 +89,9 @@ def _iskeletler() -> dict:
 # K3 — basliklarda ve govdede Ingilizce kisaltma yerine kullanilacak Turkce
 # karsiliklar. Uzun ifadeler once denenir.
 TERIMLER = {
-    "Statement of Applicability": "Uygulanabilirlik Bildirgesi",
+    "Statement of Applicability": "Uygulanabilirlik Beyanı",
     "Business Impact Analysis": "İş Etki Analizi",
-    "SoA": "Uygulanabilirlik Bildirgesi",
+    "SoA": "Uygulanabilirlik Beyanı",
     "DPIA": "Gizlilik Etki Değerlendirmesi",
     "PII": "kişisel veri",
     "BIA": "İş Etki Analizi",

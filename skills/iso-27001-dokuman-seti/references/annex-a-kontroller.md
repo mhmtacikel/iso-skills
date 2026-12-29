@@ -7,7 +7,7 @@
 - A.7 — Fiziksel kontroller
 - A.8 — Teknolojik kontroller
 
-Uygulanabilirlik Bildirgesi (SoA) bu tablodan üretilir. `Doküman` sütunu skill'in
+Uygulanabilirlik Beyanı (SoA) bu tablodan üretilir. `Doküman` sütunu skill'in
 ürettiği dosya kodlarına, `Kanıt` sütunu denetçinin sahada isteyeceği uygulama
 kanıtına işaret eder. Kontrol başlıkları TS EN ISO/IEC 27001:2023 Türkçe
 karşılıklarıdır.

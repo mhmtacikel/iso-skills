@@ -15,7 +15,7 @@
 
 ## 1. İlke ve ölçüt
 
-Set, firmanın süreçleri üzerine kurulur. Süreç bir kez `00_HAFIZA/surecler/SR-NN.json` dosyasında tanımlanır; süreç kartı, KPI takibi, madde matrisi ve el kitabının madde slaytları bu dosyadan üretilir. Aynı bilgi ikinci kez elle yazılmaz.
+Set, firmanın süreçleri üzerine kurulur. Süreç bir kez `00_HAFIZA/surecler/SR-NN.json` dosyasında tanımlanır; süreç kartı, KPI takibi, madde karşılama listesi ve el kitabının madde slaytları bu dosyadan üretilir. Aynı bilgi ikinci kez elle yazılmaz.
 
 Doküman sayısı hedef değildir. Set şu üç koşulda yeterlidir:
 
@@ -65,7 +65,7 @@ Kart (`YS-SK-NN`) sekiz bölümdür: kimlik, akış, standart karşılığı, ri
 
 ## 6. Madde ve kontrol karşılığı
 
-`YS-LS-03 Madde Karşılama Matrisi` bütün standartlarda üretilir. 27001, 27701 ve 42001'de Uygulanabilirlik Bildirgesi ayrıca hazırlanır. Matris; süreçlerin `standart[]` alanından, `dokumanlar[]` planından ve profildeki `madde_kaydi[]` listesinden kurulur.
+`YS-LS-03` bütün standartlarda tek dosyadır. Sette Ek A kontrolü olan standart (27001, 27701, 42001) varsa adı `Uygulanabilirlik Beyanı ve Madde Karşılama Listesi`, yoksa `Madde Karşılama Listesi` olur; ayrı bir bildirge dosyası hazırlanmaz. Sayfaları: ana maddeler, her Ek A için bir sayfa ve özet. Liste; süreçlerin `standart[]` alanından, `dokumanlar[]` planından ve profildeki `madde_kaydi[]` listesinden kurulur.
 
 ```json
 "dokumanlar": [{"kod": "YS-PR-10", "ad": "Tedarikçi Yönetimi", "maddeler": ["iso-27001:A.5.19"]}],
@@ -75,6 +75,8 @@ Kart (`YS-SK-NN`) sekiz bölümdür: kimlik, akış, standart karşılığı, ri
   {"madde": "iso-27001:7.4", "yer": [{"kod": "YS-EK-01", "bolum": "İletişim"}]}
 ]
 ```
+
+Kontrol kararları da `madde_kaydi[]` içindedir: `gerekce` (dahil etme gerekçesi), `risk_no`, `faaliyet_no` (27701 işleme faaliyeti) ve `haric_gerekce`. Gerekçesi ve risk numarası yazılmayan kontrol `[DOLDURULACAK: …]` ile basılır. 27701'de kuruluşun rolü `standartlar[].rol` alanına (`sorumlu`, `isleyen`, `her-ikisi`) yazılır; rol gereği uygulanmayan kontroller silinmez, `H` ve gerekçesiyle görünür.
 
 | Durum | Koşul |
 |---|---|
@@ -102,13 +104,13 @@ Sıra önemlidir: matris ve el kitabı, üretilmiş belgelere köprü kurduğu i
 python scripts/surec.py proje <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py --surec <proje_klasoru>/00_HAFIZA/surecler/SR-01.json --cikti <set_klasoru>/06_Surec_Kartlari --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/kpi_takip.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler
-python scripts/madde_matrisi.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/07_Denetim_Hazirlik
+python scripts/madde_matrisi.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/04_Formlar_ve_Listeler
 python scripts/ys_pptx.py <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/00_Kapsam_ve_El_Kitabi
 ```
 
 `kpi_takip.py` ölçümleri çıktı klasöründeki dosyadan korur. Set yeni bir revizyon klasörüne üretiliyorsa önce eski `YS-FR-06` dosyasını o klasöre kopyala; yoksa ölçümler eski klasörde kalır.
 
-`--surec` birden çok dosya alır. `YS-LS-03` kodlu dokümandır; `07_Denetim_Hazirlik` klasöründe dursa da `YS-FR-05`'e girer. Süreç kartlarının el kitabına ve matrise köprü kurabilmesi için bu iki dosya kartlardan önce bir kez, en sonda bir kez daha basılır.
+`--surec` birden çok dosya alır. `YS-LS-03` kodlu dokümandır ve `YS-FR-05`'e girer. Süreç kartlarının el kitabına ve matrise köprü kurabilmesi için bu iki dosya kartlardan önce bir kez, en sonda bir kez daha basılır.
 
 ### El Kitabı (`YS-EK-01`) ve Kontroller Eki (`YS-SN-01`)
 

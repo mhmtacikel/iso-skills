@@ -72,7 +72,7 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 ├── 06_Surec_Kartlari/
 │   └── YS-SK-NN Süreç Kartı (süreç başına bir kart)
 ├── 07_Denetim_Hazirlik/
-│   ├── YS-LS-03 Madde Karşılama Matrisi (madde → standart → süreç → doküman → kanıt → durum)
+│   ├── YS-LS-03 Madde Karşılama Listesi (madde → standart → süreç → doküman → kanıt → durum)
 │   └── Öz Değerlendirme (yol gösterici, kodsuz) (ortak geçiş + her standardın kendine özgü geçişi)
 └── OKUBENI.md
 ```

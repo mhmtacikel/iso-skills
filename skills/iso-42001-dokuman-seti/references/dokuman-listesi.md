@@ -102,7 +102,7 @@ içinde ayrı bir bölüm olarak kurulabilir.
 |---|---|---|---|---|---|---|
 | YS-YZ-LS-04 | **YZ Sistem Envanteri** (ikinci sayfa: Sistem Bileşenleri) | 4.3, 8.1, A.4.2, A.4.4, A.4.5 | Z | ✓ | ✓ | ✓ |
 | YS-YZ-FR-03 | **YZ Risk Envanteri ve Risk İşleme Planı** | **6.1.2, 6.1.3, 8.2, 8.3 Z** | Z | ✓ | ✓ | ✓ |
-| YS-YZ-LS-01 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1.3 Z** | Z | ✓ | ✓ | ✓ |
+| YS-LS-03 | **Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (SoA)** | **6.1.3 Z** | Z | ✓ | ✓ | ✓ |
 | YS-YZ-FR-04 | **YZ Sistemi Etki Değerlendirmesi** | **6.1.4, 8.4 Z** | Z | ✓ | ✓ | ✓ |
 | YS-YZ-LS-03 | Veri Kaynakları ve Köken Envanteri | **A.4.3, A.7.3, A.7.5** | İ | B→YS-YZ-LS-04 | ✓ | ✓ |
 | YS-YZ-LS-02 | YZ Kaynak Envanteri (Sistem Bileşenleri sayfasının büyük ölçekteki ayrı dosyası) | A.4.2, A.4.4, A.4.5 | İ | B→YS-YZ-LS-04 | B→YS-YZ-LS-04 | ✓ |
@@ -248,7 +248,6 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10, Ek A | `madde_matrisi.py` |
 | YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
@@ -257,4 +256,4 @@ Yukarıdaki tablolardan seçilen satırları ve bu dört kalemi `00_HAFIZA/proje
 `dokumanlar` listesine birebir yaz; eksik karşılığı K2 kapısı gösterir.
 
 - Kuruluş yalnız YZ **müşterisi** ise geliştirme prosedürleri (`YS-YZ-PR-03`, `YS-YZ-PR-04`) ve ilgili
-  Ek A.6 kontrolleri hariç tutulabilir; gerekçesi Uygulanabilirlik Bildirgesi'ne (`YS-YZ-LS-01`) yazılır.
+  Ek A.6 kontrolleri hariç tutulabilir; gerekçesi Uygulanabilirlik Beyanı'na (`YS-LS-03`) yazılır.

@@ -148,7 +148,7 @@ plandaki Word/Excel dağılımının tek kaynağıdır.
 | Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | YS-BG-LS-01 | Varlık Envanteri *(risk formundaki `VG` numaraları burada tanımlanır)* | Excel | A.5.9 | İ | ✓ | ✓ | ✓ |
-| YS-BG-LS-02 | **Uygulanabilirlik Bildirgesi (SoA)** | Excel | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
+| YS-LS-03 | **Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (SoA)** | Excel | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
 | YS-BG-LS-03 | Yasal ve Sözleşmesel Yükümlülükler Matrisi | Excel | A.5.31 | M (KVKK, 5651, sektörel) | ✓ | ✓ | ✓ |
 | YS-FR-05 | Doküman Ana Listesi | Excel | 7.5.3 | Z | ✓ | ✓ | ✓ |
 | YS-BG-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | Excel | A.5.19 | İ | B→YS-BG-FR-03 | ✓ | ✓ |
@@ -227,7 +227,6 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10, Ek A | `madde_matrisi.py` |
 | YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün

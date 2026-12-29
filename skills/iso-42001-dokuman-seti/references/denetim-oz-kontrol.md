@@ -34,7 +34,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 - [ ] Standardın zorunlu kıldığı tüm dokümante bilgi kalemleri (`references/madde-4-10.md`) üretilen bir dosyaya karşılık geliyor.
 - [ ] `00_HAFIZA/proje_profili.json` içindeki `dokumanlar` listesi, klasördeki kodlu dosyalar ve `YS-FR-05` Doküman Ana Listesi birebir örtüşüyor.
 - [ ] `07_Denetim_Hazirlik` yol göstericileri (`Denetim-Soru-Bankasi.xlsx`, `Öz Değerlendirme.xlsx`, kodsuz `Cift-Zincir-Kontrolu.xlsx`) kodsuz üretildi (Excel için `YSKayit(..., kod="Yol Gösterici")`, Word için `Kimlik(..., tur="yol_gosterici")`) ve `YS-FR-05` içine alınmadı (listenin not alanında açıklandı).
-- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamı üretilen bir dokümana veya kullanıcı onaylı `YS-YZ-LS-01` hariç tutma gerekçesine bağlanmış (karşılanmamış gereklilik `OKUBENI.md`'ye yazılarak geçilemez).
+- [ ] 208 soruluk `Denetim-Soru-Bankasi.xlsx` içindeki 65 bölümün (27 madde + 38 kontrol) tamamı üretilen bir dokümana veya kullanıcı onaylı `YS-LS-03` hariç tutma gerekçesine bağlanmış (karşılanmamış gereklilik `OKUBENI.md`'ye yazılarak geçilemez).
 - [ ] `OKUBENI.md` set kökünde ve dosya/etiket sayımları `00_HAFIZA/tarama.json` çıktısıyla birebir uyumlu.
 
 ### A2 — 42001'e Özgü Zorunlu Kontroller
@@ -74,14 +74,14 @@ Bunlar diğer yönetim sistemi standartlarında karşılığı olmayan, atlanır
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `YS-YZ-PL-00`, `YS-EK-01`, `YS-YZ-PL-01` ve `YS-YZ-LS-01` Bildirge içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-YZ-PL-00`, `YS-EK-01`, `YS-YZ-PL-01` ve `YS-LS-03` Beyan içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
 - [ ] Çapraz referans verilen tüm `YS-` / `YS-YZ-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.
 
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1 zinciri), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Envanter (`YS-YZ-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Bildirge (`YS-YZ-LS-01`) çift zinciri kapalı.
+- [ ] Envanter (`YS-YZ-LS-04`) → Risk Kaydı + Etki Değerlendirmesi → 38 kontrollü Beyan (`YS-LS-03`) çift zinciri kapalı.
 - [ ] Madde 4–10'dan hariç tutma yok; varsa Ek A hariç tutmaları kullanıcı onaylı ve operasyonel gerekçeli.
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm hedefler ve eşikler sayısal.
 

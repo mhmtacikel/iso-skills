@@ -273,39 +273,6 @@ class Sunum:
 
 # ------------------------------------------------------------------ gruplama
 
-def _no_sirasi(no: str) -> list[int]:
-    return [int(x) for x in re.findall(r"\d+", no)]
-
-
-def _kendi_yapisi(x: dict[str, Any]) -> bool:
-    """10002 ve 27701:2019 ortak madde yapisini kullanmaz; ayri bolum olur."""
-    return x["std"] == "iso-10002" or x["standart"] == "ISO/IEC 27701:2019"
-
-
-_EK_DISI = "ek-disi"          # Ek A disindan secilen onlemlerin temasi
-
-
-def _grupla(matris: list[dict[str, Any]]) -> tuple[list[list[dict[str, Any]]], list[list[dict[str, Any]]],
-                                                    dict[str, list[dict[str, Any]]]]:
-    """(ortak madde gruplari, kendi yapisi olan maddeler, {kontrol temasi: kontroller})."""
-    ortak: dict[str, list[dict[str, Any]]] = {}
-    ayri, temalar = [], {}
-    for x in matris:
-        if x.get("ek_onlem"):
-            temalar.setdefault(f"{x['standart']}|{_EK_DISI}", []).append(x)
-        elif x["madde"][0] in "AB":
-            temalar.setdefault(f"{x['standart']}|{x['madde'].rsplit('.', 1)[0]}", []).append(x)
-        elif _kendi_yapisi(x):
-            ayri.append([x])
-        else:
-            grup = ortak.setdefault(x["ad"].split(": genel")[0], [])
-            if any(y["std"] == x["std"] for y in grup):
-                ortak[f"{x['ad']}|{x['madde']}"] = [x]
-            else:
-                grup.append(x)
-    return sorted(ortak.values(), key=lambda g: _no_sirasi(g[0]["madde"])), ayri, temalar
-
-
 def _ortak_durum(grup: list[dict[str, Any]]) -> str:
     return next(d for d in _DURUM_SIRASI if d in {x["durum"] for x in grup})
 
@@ -391,7 +358,7 @@ def _boylari_ayarla(bloklar: list[tuple[str, list[Any], float, float, float, flo
 def _madde_slaydi(s: Sunum, grup: list[dict[str, Any]], anahtar: str) -> None:
     ek = "" if s.dil == "tr" else "_en"
     ilk, c = grup[0], s.c
-    on = f"{ilk['standart'].split(':')[0]} " if _kendi_yapisi(ilk) else ""
+    on = f"{ilk['standart'].split(':')[0]} " if madde_matrisi.kendi_yapisi(ilk) else ""
     baslik = f"{on}{c('Madde')} {ilk['madde']}: {ilk['ad' + ek]}"
     y0 = UST + math.ceil(len(grup) / 3) * .95 + .3
     bloklar, n = _bloklar(s, grup, y0), 0
@@ -731,7 +698,7 @@ def el_kitabi_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matri
 
     Anlatinin ana bolumleri iskeletler.json sirasindadir: baglam, kapsam, surecler, matris, ilgili dokumanlar.
     """
-    ortak, ayri, temalar = _grupla(matris)
+    ortak, ayri, temalar = madde_matrisi.grupla(matris)
     dugmeler = [("İçindekiler", {"hedef": "icindekiler"}), ("Madde dizini", {"hedef": "dizin"})]
     if surecler:
         dugmeler.insert(1, ("Süreç haritası", {"hedef": "harita"}))
@@ -750,7 +717,7 @@ def el_kitabi_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matri
     # Madde bolumleri: ayni bas numaradaki maddeler; kendi yapisi olan standart tek bolumdur.
     bolumler: dict[str, tuple[str, list[tuple[str, list[dict[str, Any]]]]]] = {}
     for a, g in gruplar:
-        kendi, no = _kendi_yapisi(g[0]), int(g[0]["madde"].split(".")[0])
+        kendi, no = madde_matrisi.kendi_yapisi(g[0]), int(g[0]["madde"].split(".")[0])
         anahtar = f"b-{g[0]['standart']}" if kendi else f"b{no}"
         ad = f"{g[0]['standart']} {c('maddeleri')}" if kendi else f"{c('Bölüm')} {no}: {c(BOLUMLER[no])}"
         bolumler.setdefault(anahtar, (ad, []))[1].append((a, g))
@@ -798,7 +765,7 @@ def el_kitabi_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matri
 def kontroller_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matris: list[dict[str, Any]], yol: str,
                     kimlik: Kimlik, logo: str | None = None, baglantilar: dict[str, str] | None = None) -> str | None:
     """YS-SN-01 dosyasini yazar; Ek A veya B kontrolu yoksa dosya acmaz ve None doner. kimlik: el kitabinin kimligi."""
-    _, _, temalar = _grupla(matris)
+    _, _, temalar = madde_matrisi.grupla(matris)
     if not temalar:
         return None
     dugmeler = [("El Kitabı", {"adres": kimlik.dosya_adi(".pptx")}), ("Kontrol dizini", {"hedef": "icindekiler"})]
@@ -806,7 +773,7 @@ def kontroller_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matr
     c, girisler, adlar = s.c, [], {}
     for t, kontroller in temalar.items():
         standart, no = t.split("|")
-        ek_disi = no == _EK_DISI
+        ek_disi = no == madde_matrisi.EK_DISI
         ad = c("Ek A dışından seçilen önlemler") if ek_disi else madde_matrisi.tema_adi(kontroller[0]["std"], no, s.dil)
         adlar[t] = f"{standart} {ad}" if ek_disi else f"{standart} {c('Ek')} {no} {ad}".strip()
         girisler.append((f"{kontroller[0]['std'].removeprefix('iso-')} {'' if ek_disi else no + ' '}{ad}".strip(), DURUM_RENGI[_ortak_durum(kontroller)][0],
@@ -815,7 +782,7 @@ def kontroller_uret(profil: dict[str, Any], surecler: list[dict[str, Any]], matr
     _liste_slaytlari(s, c("Kontrol dizini"), "icindekiler", girisler)
     for std in dict.fromkeys(t.split("|")[0] for t in temalar):
         kendi = {t: ks for t, ks in temalar.items() if t.split("|")[0] == std}
-        ekler = "/".join(sorted({t.split("|")[1][0] for t in kendi if not t.endswith(_EK_DISI)}) or ["A"])
+        ekler = "/".join(sorted({t.split("|")[1][0] for t in kendi if not t.endswith(madde_matrisi.EK_DISI)}) or ["A"])
         _bolum_slaydi(s, f"{std} {c('Ek')} {ekler}: {c('kontroller')}", [m for ks in kendi.values() for m in ks], surecler)
         for t, kontroller in kendi.items():
             _kontrol_slaytlari(s, t, adlar[t], kontroller)

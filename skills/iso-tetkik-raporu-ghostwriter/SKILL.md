@@ -192,7 +192,7 @@ dört blokta doludur:** "5. Organizasyonel kontroller" + alt satırda 5.1…5.37
   (5.23/5.24 ve 5.29/5.30 bölünmüş, 5.24 ve 5.37 atlanmış olabilir); eşleşme
   satır konumuna değil ada dayanır. Resmî numaralandırma kullanılır (93 kontrol);
   şablondaki hata taklit edilmez, tetkikçiye bildirilir.
-- SoA'da hariç tutulan kontrol: "Uygulanabilirlik Bildirgesi'nde gerekçesiyle
+- SoA'da hariç tutulan kontrol: "Uygulanabilirlik Beyanı'nda gerekçesiyle
   hariç tutulmuştur; gerekçe kapsamla tutarlıdır." (tutarlılığı notlar veya
   SoA gösteriyorsa).
 - Aşama 1'de plan dışı kontrol: "Aşama 1 tetkik planında yer almamıştır;

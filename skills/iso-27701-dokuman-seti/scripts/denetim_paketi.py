@@ -55,9 +55,9 @@ _SONUC_ORNEGI = {
             "not": "YS-BG-PL-01 karşılıyor",
         },
         {
-            "madde": "ISO/IEC 27001:2022 madde 6.1.3 — Uygulanabilirlik Bildirgesi",
+            "madde": "ISO/IEC 27001:2022 madde 6.1.3 — Uygulanabilirlik Beyanı",
             "sonuc": "E",
-            "not": "YS-BG-LS-02 sette mevcut",
+            "not": "YS-LS-03 sette mevcut",
         },
     ],
     "asama2": [
@@ -269,7 +269,7 @@ def istek_metni(
         "`sert_ret` listesine yazın ve kararı zorunlu olarak `KALDI` verin:",
         "",
         "1. **Sahte kayıt:** Gerçekleşmemiş iç tetkik, YGG, DÖF, olay, eğitim katılım veya tatbikat faaliyetinin `[ÖRNEK]` etiketi olmadan geçmiş tarihli, tamamlanmış veya imzalı sunulması.",
-        "2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Bildirgesinde sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.",
+        "2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Beyanında sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.",
         "3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3; gerekçesiz Ek A / kontrol hariç tutması dahil).",
         "4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım üzerine kurulu süreç.",
         "5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).",

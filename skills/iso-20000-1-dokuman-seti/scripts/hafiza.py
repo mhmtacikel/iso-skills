@@ -322,7 +322,8 @@ def _surec_dizini_hatalari(surecler: Any) -> list[str]:
 
 
 _MADDE_ATIF_RE = re.compile(r"iso-[0-9-]+:\S.*")
-_MADDE_KAYDI_METIN = ("madde", "sorumlu", "haric_gerekce", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
+_MADDE_KAYDI_METIN = ("madde", "sorumlu", "haric_gerekce", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit",
+                      "gerekce", "risk_no", "faaliyet_no")
 
 
 def _madde_listesi_mi(deger: Any) -> bool:
@@ -359,7 +360,8 @@ def _madde_kaydi_hatalari(kayitlar: Any) -> list[str]:
 
 _EK_ONLEM_ZORUNLU = ("std", "ad", "gerekce", "sorumlu")
 _EK_ONLEM_METIN = (*_EK_ONLEM_ZORUNLU, "risk", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
-_BILDIRGELI = ("iso-27001", "iso-27701", "iso-42001")
+KONTROL_EKLI = ("iso-27001", "iso-27701", "iso-42001")     # Ek A kontrolu olan standartlar
+ROLLER_27701 = ("sorumlu", "isleyen", "her-ikisi")
 SECENEK_ADLARI = ("siniflandirma", "barindirma")
 
 
@@ -376,8 +378,8 @@ def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
         hatalar += [f"{yer}.{a}: tanınmayan alan" for a in k if a not in (*_EK_ONLEM_METIN, "dokuman")]
         hatalar += [f"{yer}.{a}: metin (str) olmalı" for a in _EK_ONLEM_METIN if not isinstance(k.get(a, ""), str)]
         hatalar += [f"{yer}.{a}: zorunlu alan eksik" for a in _EK_ONLEM_ZORUNLU if not k.get(a)]
-        if k.get("std") and k["std"] not in _BILDIRGELI:
-            hatalar.append(f"{yer}.std: Uygulanabilirlik Bildirgesi olan bir standart olmalı ({', '.join(_BILDIRGELI)})")
+        if k.get("std") and k["std"] not in KONTROL_EKLI:
+            hatalar.append(f"{yer}.std: Ek A kontrolü olan bir standart olmalı ({', '.join(KONTROL_EKLI)})")
         if k.get("kanit_tarihi"):
             try:
                 datetime.date.fromisoformat(str(k["kanit_tarihi"]))
@@ -511,6 +513,8 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             for alan in ("surum", "durum"):
                 if alan in st and not isinstance(st[alan], str):
                     hatalar.append(f"standartlar[{i}].{alan}: metin (str) olmalı")
+            if "rol" in st and st["rol"] not in ROLLER_27701:
+                hatalar.append(f"standartlar[{i}].rol: {', '.join(ROLLER_27701)} değerlerinden biri olmalı")
 
     # kapsam
     if "kapsam" in p:

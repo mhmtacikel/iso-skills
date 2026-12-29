@@ -69,7 +69,7 @@ uygularken B.1/B.2/B.3'teki kılavuza uyulması beklenir.
 
 | Alt madde | Gereklilik | Doküman |
 |---|---|---|
-| 6.1 **Z** | Risk ve fırsatlar; risk değerlendirme ve işleme; **Ek A ile karşılaştırma**; **SoA** | YS-KV-FR-05 Risk Envanteri + YS-KV-LS-11 SoA |
+| 6.1 **Z** | Risk ve fırsatlar; risk değerlendirme ve işleme; **Ek A ile karşılaştırma**; **SoA** | YS-KV-FR-05 Risk Envanteri + YS-LS-03 SoA |
 | 6.2 **Z** | Kişisel veri koruma hedefleri — ölçülebilir, izlenen, duyurulan | YS-FR-06 |
 | 6.3 | Değişikliklerin planlı yapılması | YS-PR-02 |
 
@@ -206,7 +206,7 @@ kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 |---|---|---|---|---|---|---|
 | YS-KV-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **A.1.2.9 / A.2.2.7 Z** | Z | ✓ | ✓ | ✓ |
 | YS-KV-LS-02 | **Saklama ve İmha Tablosu** (`YS-KV-PL-09`'un veri tablosu) | A.1.4.8–A.1.4.9 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
-| YS-KV-LS-11 | **Uygulanabilirlik Bildirgesi (SoA)** | **6.1 Z** | Z | ✓ | ✓ | ✓ |
+| YS-LS-03 | **Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (SoA)** | **6.1 Z** | Z | ✓ | ✓ | ✓ |
 | YS-KV-FR-05 | **Risk Envanteri** (kuruluş + ilgili kişi etkisi) | **6.1, 8 Z** | Z | ✓ | ✓ | ✓ |
 | YS-KV-FR-03 | **Gizlilik Etki Değerlendirmesi (DPIA)** | **A.1.2.6 Z** | Z | ✓ | ✓ | ✓ |
 | YS-KV-LS-03 | KVKK / Mevzuat Uyum Matrisi | A.3.13 | M (6698 KVKK) | ✓ | ✓ | ✓ |
@@ -258,7 +258,6 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10, Ek A | `madde_matrisi.py` |
 | YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün

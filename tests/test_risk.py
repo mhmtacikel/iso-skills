@@ -237,7 +237,7 @@ def test_27001_formlarin_yapisi(tmp_path: Path):
     assert varlik[0] == "VG No" and {"Üye Sayısı", "Ayrıntılı Liste Yeri", "Süreç No", "Son Karşılaştırma",
                                      "Risk Görülmedi Gerekçesi"} <= set(varlik)
     assert not {"İlgili Riskler", "Saklama Süresi"} & set(varlik)
-    assert "Kontrol Kaynağı" in _basliklar(_uret(tmp_path / "s", *BG, "soa"), "SoA")
+    assert "İlgili Risk No" in _basliklar(_uret(tmp_path / "s", *BG, "soa"), "27001 Ek A")
     assert "Etkilediği Risk No" in _basliklar(_uret(tmp_path / "d", *BG, "dof"), "DÖF Takip")
 
 

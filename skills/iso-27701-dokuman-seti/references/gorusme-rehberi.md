@@ -78,7 +78,7 @@ Kullanıcı "tüm şirket" dedi ama birden fazla lokasyon, uzaktan çalışma ve
 
 ### Hariç tutma talebi
 Kullanıcı bir maddeyi veya kontrolü kapsam dışı bırakmak istiyor.
-→ Yönetim sistemi maddeleri **hariç tutulamaz** (2019'da Madde 5–8, 2025'te Madde 4–10). Ek A/B kontrolleri yalnızca somut operasyonel veya rol gerekçesiyle Bildirge'de `"H"` işaretlenebilir, asla silinmez; kullanıcı teyidi olmadan hiçbir kontrol `"H"` olmaz.
+→ Yönetim sistemi maddeleri **hariç tutulamaz** (2019'da Madde 5–8, 2025'te Madde 4–10). Ek A/B kontrolleri yalnızca somut operasyonel veya rol gerekçesiyle Beyan'da `"H"` işaretlenebilir, asla silinmez; kullanıcı teyidi olmadan hiçbir kontrol `"H"` olmaz.
 
 ### Entegre sistem sinyali
 Kullanıcı ikinci bir ISO standardından bahsediyor (özellikle 27001 veya 42001) veya mevcut BGYS/EYS var.
@@ -120,7 +120,7 @@ K1 geçtikten sonra, üretime başlamadan **tek ekranlık kesin plan** sun ve ku
 Üretilecek set : [Kuruluş Tam Unvanı] / ISO/IEC 27701:[2019|2025] (KVYS)
 Rol            : [Veri Sorumlusu | Veri İşleyen | Her İkisi]
 Ölçek kademesi : [mikro | kobi | kurumsal] (hafiza.py olcek çıktısı)
-Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Bildirge revizyonu]"
+Kapsam beyanı  : "[Birebir sertifika kapsam cümlesi + Beyan revizyonu]"
 Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ M kodsuz yol gösterici + OKUBENI.md)
 Kodlama        : Ortak Annex SL -> YS-XX-NN | 27701'e özgü -> YS-KV-XX-NN
 Onaylı roller  : [yalnız unvanlar; varsa görevler ayrılığı telafi notu]

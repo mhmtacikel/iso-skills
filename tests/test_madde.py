@@ -18,6 +18,7 @@ import kapi
 import madde_matrisi as mm
 import tutarlilik_tarama
 import ys_dil
+import ys_xlsx
 from conftest import KOK, ORTAK_SCRIPTS
 from ys_docx import Kimlik, standart_belge
 from ys_xlsx import ILK_VERI
@@ -187,7 +188,7 @@ def test_gerekceli_haric_kontrol_ve_9001_maddesi():
     m = mm.matris_kur(p, [])
     assert _satir(m, "A.7.9")["durum"] == "Uygulanamaz" and _satir(m, "8.3.4")["durum"] == "Uygulanamaz"
     assert not any("A.7.9" in x or "8.3.4" in x for x in mm.karsiliksizlar(m))
-    assert mm.haricler(p, "iso-27001") == {"A.7.9": "Kuruluş dışına cihaz çıkarılmıyor."}
+    assert _satir(m, "A.7.9")["haric_gerekce"] == "Kuruluş dışına cihaz çıkarılmıyor."
 
 
 @pytest.mark.parametrize("madde", ["iso-27001:9.2", "iso-9001:9.2"])
@@ -215,8 +216,9 @@ def test_dosya_uretilir(tmp_path, dil):
     matris = mm.matris_kur(p, [])
     yol = mm.uret(p, matris, str(tmp_path / "m.xlsx"), tarih="2026-12-24")
     wb = load_workbook(yol)
-    ws = wb.worksheets[1]
-    assert ws.max_row == ILK_VERI + len(matris) - 1
+    ortak = mm.grupla(matris)[0]
+    assert wb.worksheets[1].max_row == ILK_VERI + len(ortak) - 1      # ortak madde tek satir
+    assert wb.worksheets[2].max_row == ILK_VERI + 93 - 1              # Ek A kontrolleri ayri sayfada
     metin = " ".join(str(c.value) for w in wb for r in w.iter_rows() for c in r if c.value)
     assert "YS-LS-03" in metin
     if dil == "en":
@@ -369,7 +371,8 @@ def test_firmanin_tuttugu_kayit_matris_ve_bildirgeye_gecer(tmp_path, monkeypatch
 @pytest.mark.parametrize("dil", ["tr", "en"])
 def test_matris_dosyasi_taramadan_gecer(tmp_path, dil):
     p = _profil(list(mm.madde_verisi()), dil=dil)
-    ad = "YS-LS-03 EN Clause Coverage Matrix.xlsx" if dil == "en" else "YS-LS-03 Madde Karşılama Matrisi.xlsx"
+    ad = f"YS-LS-03 {mm.belge_adi(mm.madde_verisi())}.xlsx"
+    ad = ys_xlsx.dosya_adi(ad, dil)
     mm.uret(p, mm.matris_kur(p, []), str(tmp_path / ad), tarih="2026-12-24")
     sozluk = {**tutarlilik_tarama.profilden_sozluk(p), "dil_istisnalari": ["KuzeyBulut Yazılım Teknolojileri A.Ş."]}
     assert tutarlilik_tarama.tara(str(tmp_path), sozluk)["bloker"] == {}
@@ -409,7 +412,7 @@ def test_ek_onlem_bildirgeye_girer(tmp_path, monkeypatch, std):
     p = _profil((f"iso-{std}",), [("YS-KV-PR-03", "Etki Değerlendirmesi")], ek_onlemler=[{**EK_ONLEM, "std": f"iso-{std}"}])
     yol = str(tmp_path / "soa.xlsx")
     importlib.import_module(f"kayitlar_{std}").soa({"kurulus": "KuzeyBulut", "tarih": "2026-12-24", "profil": p}, yol)
-    satir = next(r for r in load_workbook(yol)["SoA"].iter_rows(values_only=True) if r[0] == "Diğer-1")
+    satir = next(r for r in load_workbook(yol)[f"{std} Ek A"].iter_rows(values_only=True) if r[0] == "Diğer-1")
     assert {EK_ONLEM["ad"], "E", EK_ONLEM["gerekce"], "Planlandı", "Teknoloji Sorumlusu", EK_ONLEM["beklenen_kanit"]} <= set(satir)
 
 

@@ -102,7 +102,6 @@
  "Dayanak Belgesi / Referansı": "Basis document / reference",
  "Denetim Hakkı": "Right to audit",
  "Denetim kuruluşu": "Audit body",
- "Denetçi envanterden bir faaliyet seçer ve sırayla şu kayıtlarına bakar: hukuki sebep, aydınlatma, saklama, aktarım, gizlilik etki değerlendirmesi, Uygulanabilirlik Bildirgesi. Bu tablo aynı kontrolü denetimden önce yapar.": "The auditor picks an activity from the inventory and looks at these records in turn: legal basis, notice, retention, transfer, privacy impact assessment, Statement of Applicability. This table makes the same check before the audit.",
  "Değerlendirilecek": "To be assessed",
  "Değerlendiriliyor": "Under assessment",
  "Değerlendirme Nedeni": "Reason for Assessment",
@@ -193,12 +192,6 @@
  "Hukuki sebep eksikliği": "Lack of legal basis",
  "Hukuki sebep yazılı mı": "Legal basis documented",
  "Hukuki İnceleme Yapıldı mı": "Legal review performed",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: her-ikisi. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: both. All controls are listed; controls not applied due to the role or for other reasons are not deleted but marked with a rationale.",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: her-ikisi. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir. {1} sürümünde bu bildirge, BGYS Uygulanabilirlik Bildirgesi'nin eki veya genişletilmiş hâlidir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: both. All controls are listed; controls not applied due to the role or for other reasons are not deleted but marked with a rationale. In the {1} version, this statement is an annex to, or an extended form of, the ISMS Statement of Applicability.",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: isleyen. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: processor. All controls are listed; controls not applied due to the role or for other reasons are not deleted but marked with a rationale.",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: isleyen. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir. {1} sürümünde bu bildirge, BGYS Uygulanabilirlik Bildirgesi'nin eki veya genişletilmiş hâlidir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: processor. All controls are listed; controls not applied due to the role or for other reasons are not deleted but marked with a rationale. In the {1} version, this statement is an annex to, or an extended form of, the ISMS Statement of Applicability.",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: sorumlu. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: controller. All controls are listed; controls not applied due to the role or for other reasons are not deleted but marked with a rationale.",
- "ISO/IEC {0} kapsamındaki Uygulanabilirlik Bildirgesi. Kuruluşun rolü: sorumlu. Kontrollerin tamamı listelenmiştir; rol gereği veya başka sebeple uygulanmayanlar silinmez, gerekçesiyle işaretlenir. {1} sürümünde bu bildirge, BGYS Uygulanabilirlik Bildirgesi'nin eki veya genişletilmiş hâlidir.": "Statement of Applicability under ISO/IEC {0}. Organisation's role: responsible. All controls are listed; controls not applied because of the role or for other reasons are not deleted but marked with a justification. In the {1} version, this statement is an annex to, or an extended form of, the ISMS Statement of Applicability.",
  "ISO/IEC {0} — Bağımsız Kişisel Veri Yönetim Sistemi": "ISO/IEC {0} — Stand-alone Privacy Information Management System",
  "ISO/IEC {0}'dan {1}'e geçişte kontrollerin eşlemesi ve yapılacak işler. Kontrollerin çoğunda yalnız numara değişir. Yeni iş A.{2} tablosunda ve bağımsız yönetim sistemi maddelerindedir.": "Control mapping and tasks for moving from ISO/IEC {0} to {1}. For most controls only the number changes. The new work is in table A.{2} and in the clauses of the stand-alone management system.",
  "Islak imza": "Wet signature",
@@ -408,7 +401,6 @@
  "Transfer kuralları ve anlaşmaları": "Transfer rules and agreements",
  "Tutarlı mı": "Consistent",
  "Unvan": "Legal name",
- "Uygulanabilirlik Bildirgesi (SoA) — {0}": "Statement of Applicability (SoA) - {0}",
  "Uygunsuzluk ve düzeltici faaliyet kayıtları.": "Nonconformity and corrective action records.",
  "Uyum kontrol listeleri ve sonuçları": "Compliance checklists and results",
  "VERBİS Alanı": "VERBİS field",
@@ -703,5 +695,6 @@
  "Yalnız veri sorumlusu olunan faaliyetler. Müşteri adına işlenen verinin paylaşımı YS-KV-LS-07 İfşa ve Paylaşım Kayıt Defteri'ne yazılır.": "Only activities where the organisation is the controller. Disclosure of data processed on behalf of a customer is recorded in YS-KV-LS-07 Disclosure and Sharing Register.",
  "ED-KV-01, ED-KV-02.": "ED-KV-01, ED-KV-02.",
  "Aynı faaliyetin önceki veya bağlı etki değerlendirmesinin numarası.": "Number of an earlier or linked impact assessment of the same activity.",
- "{0}) Yeni veya değişen her işleme faaliyeti Ön Değerlendirme sayfasına yazılır. {1}) Eşik kriterlerinden biri karşılanıyorsa Değerlendirme sayfasında ED-KV numarası açılır ve iş başlamadan bitirilir. {2}) Her zarar Kişiye Etkiler sayfasında ayrı satırdır.": "{0}) Enter every new or changed processing activity on the Screening sheet. {1}) If one of the threshold criteria is met, open an ED-KV number on the Assessment sheet and finish it before the processing starts. {2}) Each harm is a separate row on the Impacts on Persons sheet."
+ "{0}) Yeni veya değişen her işleme faaliyeti Ön Değerlendirme sayfasına yazılır. {1}) Eşik kriterlerinden biri karşılanıyorsa Değerlendirme sayfasında ED-KV numarası açılır ve iş başlamadan bitirilir. {2}) Her zarar Kişiye Etkiler sayfasında ayrı satırdır.": "{0}) Enter every new or changed processing activity on the Screening sheet. {1}) If one of the threshold criteria is met, open an ED-KV number on the Assessment sheet and finish it before the processing starts. {2}) Each harm is a separate row on the Impacts on Persons sheet.",
+ "Denetçi envanterden bir faaliyet seçer ve sırayla şu kayıtlarına bakar: hukuki sebep, aydınlatma, saklama, aktarım, gizlilik etki değerlendirmesi, Uygulanabilirlik Beyanı. Bu tablo aynı kontrolü denetimden önce yapar.": "The auditor picks an activity from the inventory and looks at these records in turn: legal basis, notice, retention, transfer, privacy impact assessment, Statement of Applicability. This table makes the same check before the audit."
 }

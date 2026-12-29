@@ -81,6 +81,13 @@ KISALTMALAR = ["SoA", "DPIA", "PII", "BIA", "SLA", "OLA", "CMDB", "RTO", "RPO", 
                "PIMS", "OFI"]
 # 07 klasorunde durabilen kodlu dokumanlar: madde matrisi ve denetim sunumu
 DENETIM_KODLARI = ("YS-LS-03 ",)
+# 4.1'de YS-LS-03 icine alinan bildirge dosyalari; ikisi birlikte sette duramaz (kural 28)
+BEYAN_KODU = "YS-LS-03"
+ESKI_BILDIRGE_KODLARI = ("YS-BG-LS-02", "YS-KV-LS-11", "YS-YZ-LS-01")
+# YS-LS-03'un guncel adlari (madde_matrisi.belge_adi ve Ingilizceleri); eski adli dosya bunlardan degildir
+_BEYAN_ADLARI = ("Uygulanabilirlik Beyanı ve Madde Karşılama Listesi", "Madde Karşılama Listesi",
+                 "EN Statement of Applicability and Clause Coverage List", "EN Clause Coverage List")
+_GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabilir; silin veya arşive alın"
 # Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
 ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
                             "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
@@ -509,6 +516,28 @@ def dosyalari_oku(kok: str) -> dict[str, str]:
     return metinler
 
 
+def eski_dosyalar(kok: str, dosyalar: list[str]) -> list[str]:
+    """Kural 28: YS-LS-03 yaninda duran eski bildirge ve ayni kod ile dilde ikinci dosya."""
+    gruplar: dict[tuple[str, bool], list[str]] = defaultdict(list)
+    for rel in dosyalar:
+        if m := KOD_RE.match(os.path.basename(rel)):
+            gruplar[m.group(1), ingilizce_mi(rel)].append(rel)
+
+    def guncellik(rel: str) -> tuple[bool, float, str]:
+        ad = os.path.splitext(os.path.basename(rel))[0]
+        return ad.removeprefix(BEYAN_KODU + " ") in _BEYAN_ADLARI, os.path.getmtime(os.path.join(kok, rel)), rel
+
+    bulgu = []
+    if any(kod == BEYAN_KODU for kod, _ in gruplar):
+        bulgu += [f"{rel}: eski bildirge dosyası, içeriği {BEYAN_KODU} içindedir; {_GERI_GELMIS}"
+                  for (kod, _), liste in gruplar.items() if kod in ESKI_BILDIRGE_KODLARI for rel in liste]
+    for (kod, _), liste in gruplar.items():
+        if len(liste) > 1:
+            guncel, *eskiler = sorted(liste, key=guncellik, reverse=True)
+            bulgu += [f"{rel}: {kod} kodlu eski dosya (güncel olan: {guncel}); {_GERI_GELMIS}" for rel in eskiler]
+    return sorted(bulgu)
+
+
 def kirik_kopruler(yol: str) -> list[str]:
     """Belgedeki yerel koprulerden hedefi bulunmayan veya mutlak yol olanlar."""
     kirik: dict[str, None] = {}
@@ -540,7 +569,13 @@ def kod_ad_uyusmazliklari(metin: str, adlar: dict[str, str]) -> list[tuple[str, 
     """
     bulgu: dict[tuple[str, str], None] = {}
     for m in KOD_RE.finditer(metin):
-        devam = _ad_sade(metin[m.end():m.end() + 160].split("\n")[0]).removeprefix("en ") + " "
+        ilerisi = metin[m.end():m.end() + 160].split("\n")[0]
+        satirlar = metin[max(0, m.start() - 80):m.start()].split("\n")
+        # Kod listesi hucresinin son kodu: yandaki hucre bu kodun adi degildir
+        if (ilerisi.lstrip().startswith("|") and len(satirlar) > 1 and not satirlar[-1]
+                and KOD_RE.fullmatch(satirlar[-2].split("| ")[-1].strip())):
+            continue
+        devam = _ad_sade(ilerisi).removeprefix("en ") + " "
         uyan = [(len(ad), kod) for kod, ad in adlar.items() if " " in ad and devam.startswith(ad + " ")]
         if uyan and m.group(1) not in {k for n, k in uyan if n == max(uyan)[0]}:
             bulgu[m.group(1), max(uyan)[1]] = None
@@ -576,6 +611,9 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             dosya_kodlari.add(m.group(1))
         elif "Yol Gösterici" in metin or "YOL GÖSTERİCİ" in metin:
             yol_gostericiler.append(ad)
+
+    if eskiler := eski_dosyalar(kok, list(metinler)):
+        bloker["28 Eski veya cift dosya"] += eskiler
 
     # Dosya adlari, sonra plandaki adlar (plan esastir)
     dokuman_adlari: dict[str, str] = {}

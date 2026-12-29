@@ -107,7 +107,7 @@
    "baslik": "YZ risk işleme",
    "sorular": [
     "Seçilen seçenekleri uygulamak için gerekli YZ risk işleme seçeneklerini ve kontrolleri içeren bir risk işleme süreci tanımlanmış mı?",
-    "Dokümante edilmiş bir Uygulanabilirlik Bildirgesi (SoA) mevcut mu?",
+    "Dokümante edilmiş bir Uygulanabilirlik Beyanı (SoA) mevcut mu?",
     "SoA, ISO/IEC 42001 Ek A kontrollerini ve kuruluşun geliştirdiği ilave kontrolleri içeriyor mu?",
     "SoA, uygulanan kontroller için gerekçe ve Ek A'dan hariç tutulan kontroller için hariç tutma gerekçesi içeriyor mu?",
     "Dokümante edilmiş bir risk işleme planı mevcut mu?",

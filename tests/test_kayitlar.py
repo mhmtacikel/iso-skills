@@ -225,9 +225,9 @@ def test_mikro_profilde_27001_sade_otomatik(tmp_path: Path):
     assert r_kobi.returncode == 0, r_kobi.stderr
 
     def _soa_metni(klasor: Path) -> str:
-        wb = load_workbook(str(klasor / "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx"), data_only=True)
+        wb = load_workbook(str(klasor / "YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi.xlsx"), data_only=True)
         try:
-            ws = wb["SoA"]
+            ws = wb["27001 Ek A"]
             return "\n".join(
                 str(c) for row in ws.iter_rows(values_only=True) for c in row if c is not None
             )
@@ -323,12 +323,12 @@ def test_bozuk_profil_alti_uretecte_hata_cikis_1(skill: str, dosya: str, hangi: 
 def test_ys_kayit_kapsam_satiri_yalniz_doluysa_yazilir(tmp_path: Path):
     kapsam = "Bulut yazılım geliştirme\nve işletim  hizmetleri."
     dolu = tmp_path / "dolu.xlsx"
-    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-BG-LS-02", kapsam=kapsam).bilgi_sayfasi().kaydet(str(dolu))
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-LS-03", kapsam=kapsam).bilgi_sayfasi().kaydet(str(dolu))
     _, alanlar = _bilgi_alanlari(dolu)
     assert alanlar["Kapsam"] == kapsam  # birebir
 
     bos = tmp_path / "bos.xlsx"
-    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-BG-LS-02").bilgi_sayfasi().kaydet(str(bos))
+    YSKayit(kurulus="KuzeyBulut A.Ş.", ad="SoA", kod="YS-LS-03").bilgi_sayfasi().kaydet(str(bos))
     _, alanlar_bos = _bilgi_alanlari(bos)
     assert "Kapsam" not in alanlar_bos
 

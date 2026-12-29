@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-madde_matrisi.py — Madde Karsilama Matrisi (YS-LS-03).
+madde_matrisi.py — Uygulanabilirlik Beyani ve Madde Karsilama Listesi (YS-LS-03).
 
-Her standart maddesinin ve kontrolun hangi surec ve dokumanla karsilandigini
-gosterir. Kaynaklar: maddeler.json (madde numaralari, kendi kisa basliklarimiz,
+Her standart maddesinin ve kontrolun hangi surec ve dokumanla karsilandigini,
+Ek A kontrolu olan standartlarda hangi kontrolun neden uygulandigini veya haric
+tutuldugunu tek dosyada gosterir. Ek'i olmayan sette adi "Madde Karsilama
+Listesi"dir (belge_adi). Kaynaklar: maddeler.json (madde numaralari, kendi kisa basliklarimiz,
 varsayilan dokumanlar), surec tanimlari ve proje profili:
 
     dokumanlar[].maddeler : ["iso-27001:5.1", ...]   varsayilan eslemeye ek maddeler
     madde_kaydi[]         : {"madde": "iso-27001:9.2", "sorumlu", "haric_gerekce",
                              "kanit", "kanit_tarihi": "YYYY-AA-GG", "eksik",
+                             "gerekce" (kontrolu dahil etme), "risk_no", "faaliyet_no",
                              "beklenen_kanit": "firmanin gercekten tuttugu kaydin adi",
                              "yer": [{"kod": "YS-EK-01", "bolum": "6. Iletisim"}]}
+    standartlar[].rol     : yalniz 27701: "sorumlu", "isleyen" veya "her-ikisi" (varsayilan)
     ek_onlemler[]         : Ek A disindan secilen onlemler (Diger-1, Diger-2 ...); bkz. hafiza.py
 
 Ust madde alt maddeleri kapsar ("8.3" -> 8.3.1-8.3.6); bent ("8.5.1 f") maddesine sayilir.
@@ -24,21 +28,36 @@ Cikis kodlari: 0 tamam, 1 kullanim hatasi, 2 uretim hatasi
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import functools
 import json
 import os
 import re
 import sys
-from typing import Any
+from typing import Any, Callable, Iterable
+
+from openpyxl.utils import get_column_letter
 
 import hafiza
 import surec
 import ys_dil
 import ys_kimlik
-from ys_xlsx import YSKayit, dosya_adi
+from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, kayit_ek, standart_yilli, tarih_bicimi_sec
 
-KOD, AD = "YS-LS-03", "Madde Karşılama Matrisi"
+KOD = "YS-LS-03"
+_SISTEM = {"iso-27001": "BGYS", "iso-27701": "KVYS", "iso-42001": "YZYS"}
+_ROL_DISI = {"sorumlu": ("A.2.", "B.8."), "isleyen": ("A.1.", "A.7.")}   # rol geregi uygulanmayan kontrol onekleri
+_ROL_GEREKCESI = ("Kuruluş bu işleme faaliyetlerinde bu rolde bulunmadığından uygulanabilir değildir.",
+                  "The control is not applicable because the organization does not act in this role for these "
+                  "processing activities.")
+_EK_27001_ESLEME = {"A.3.10": "A.5.20"}     # adi birebir ayni olmayan tek ortak kontrol
+# Basligi standarda gore degisen ortak maddeler: ayni numara tek satirdir. (standartlar, ortak baslik, ingilizcesi)
+_ORTAK_NO = {"4.1": (None, "Kuruluş ve bağlamı", "Organization and its context"),
+             "5.2": (None, "Politika", "Policy"),
+             "6.1.2": (hafiza.KONTROL_EKLI, "Risk değerlendirmesi", "Risk assessment"),
+             "6.1.3": (hafiza.KONTROL_EKLI, "Risk işleme", "Risk treatment")}
+EK_DISI = "ek-disi"                         # Ek A disindan secilen onlemlerin temasi
 DURUMLAR = ("Uygulanıyor", "Kısmen", "Planlandı", "Karşılıksız", "Uygulanamaz")
 _VERI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "maddeler.json")
 _VERI_SORUMLUSU = {"2": ("Toplama ve işleme koşulları", "Conditions for collection and processing"),
@@ -133,7 +152,7 @@ def _durum(satir: dict[str, Any], kayit: dict[str, Any]) -> str:
 
 
 def ek_onlemler(profil: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """Ek A disindan secilen onlemlerin matris satirlari; bildirge de ayni satirlari kullanir."""
+    """Ek A disindan secilen onlemlerin matris satirlari."""
     profil = profil or {}
     std_surum, dil = _standartlar(profil), ys_dil.profil_dili(profil)[0]
     adlar = {str(d.get("kod", "")).replace(".", "-"): d.get("ad", "") for d in profil.get("dokumanlar") or []}
@@ -147,7 +166,7 @@ def ek_onlemler(profil: dict[str, Any] | None) -> list[dict[str, Any]]:
         sira = 1 + sum(x["std"] == k["std"] for x in satirlar)
         satir = {"std": k["std"], "standart": f"{surec.standart_adi(k['std'])}:{std_surum[k['std']]}".rstrip(":"),
                  "madde": f"{'Diğer' if dil == 'tr' else 'Other'}-{sira}", "ek_onlem": True, "ad": k["ad"], "ad_en": k["ad"],
-                 "gerekce": k["gerekce"], "risk": k.get("risk", ""), "surec": [], "yerler": [(x, "") for x in kodlar],
+                 "gerekce": k["gerekce"], "risk_no": k.get("risk", ""), "faaliyet_no": "", "haric_gerekce": "", "surec": [], "yerler": [(x, "") for x in kodlar],
                  "dokuman": [f"{x} {adlar[x]}".strip() for x in kodlar], "nasil": [], "kpi": [], "kanitlar": [], "kanit_kartlari": [],
                  "sorumlu": k["sorumlu"], "beklenen_kanit": k.get("beklenen_kanit", ""), "beklenen_kanit_en": k.get("beklenen_kanit", ""),
                  "kanit": k.get("kanit", ""), "kanit_tarihi": k.get("kanit_tarihi", ""), "aciklama": k.get("eksik", "")}
@@ -155,16 +174,11 @@ def ek_onlemler(profil: dict[str, Any] | None) -> list[dict[str, Any]]:
     return satirlar
 
 
-def bildirge_ekleri(bilgi: dict[str, Any], std: str) -> list[dict[str, Any]]:
-    """Uygulanabilirlik Bildirgesinin sonuna yazilacak, Ek A disindan secilmis onlemler."""
-    return [{**x, "dokuman": "\n".join(x["dokuman"]), "kanit": x["kanit"] or x["beklenen_kanit"]}
-            for x in ek_onlemler(bilgi.get("profil")) if x["std"] == std]
-
-
 def matris_kur(profil: dict[str, Any], surecler: list[dict[str, Any]],
                maddeler: dict[str, list[dict[str, Any]]] | None = None) -> list[dict[str, Any]]:
     """Projenin butun maddeleri icin satir listesi. Taninmayan atiflarin hepsini iceren ValueError verir."""
-    std_surum = _standartlar(profil)
+    std_surum, dil = _standartlar(profil), ys_dil.profil_dili(profil)[0]
+    rol = next((x.get("rol") for x in profil.get("standartlar") or [] if x["kod"] == "iso-27701"), "")
     maddeler = maddeler or {s: maddeler_yukle(s, v) for s, v in std_surum.items()}
     nolar = {s: [m["no"] for m in ms] for s, ms in maddeler.items()}
     hatalar: list[str] = []
@@ -226,6 +240,8 @@ def matris_kur(profil: dict[str, Any], surecler: list[dict[str, Any]],
         for m in ms:
             a = (std, m["no"])
             kayit, sahipler = kayit_of.get(a, {}), surec_of.get(a, [])
+            if std == "iso-27701" and not kayit.get("haric_gerekce") and m["no"].startswith(_ROL_DISI.get(rol, ())):
+                kayit = {**kayit, "haric_gerekce": _ROL_GEREKCESI[dil != "tr"]}
             yerler = {(s["kart"], "") for s in sahipler} | {(k, "") for k in dokuman_of.get(a, [])}
             for y in kayit.get("yer") or []:
                 yerler = {x for x in yerler if x != (y["kod"].replace(".", "-"), "")}
@@ -254,6 +270,7 @@ def matris_kur(profil: dict[str, Any], surecler: list[dict[str, Any]],
                 "beklenen_kanit_en": kayit.get("beklenen_kanit") or m["kanit_en"],
                 "kanit": kayit.get("kanit", ""), "kanit_tarihi": kayit.get("kanit_tarihi", ""),
                 "aciklama": kayit.get("haric_gerekce") or kayit.get("eksik", ""),
+                **{x: kayit.get(x, "") for x in ("gerekce", "risk_no", "faaliyet_no", "haric_gerekce")},
             }
             satir["durum"] = _durum(satir, kayit)
             matris.append(satir)
@@ -266,29 +283,71 @@ def karsiliksizlar(matris: list[dict[str, Any]]) -> list[str]:
             for x in matris if x["durum"] == "Karşılıksız"]
 
 
-def haricler(profil: dict[str, Any] | None, std: str) -> dict[str, str]:
-    """{kontrol no: haric tutma gerekcesi}: Uygulanabilirlik Bildirgesi ayni kayittan beslenir."""
-    kayitlar = [(k["madde"].split(":", 1)[1], k["haric_gerekce"]) for k in (profil or {}).get("madde_kaydi") or []
-                if k["madde"].startswith(std + ":") and k.get("haric_gerekce")]
-    if not kayitlar:
-        return {}
-    nolar = [m["no"] for m in maddeler_yukle(std, _standartlar(profil).get(std))]
-    return {n: gerekce for atif, gerekce in sorted(kayitlar, key=lambda x: x[0].count("."))
-            for n in _eslesen(atif, nolar) if n[0] in "AB"}
+def belge_adi(standartlar: Iterable[str]) -> str:
+    """YS-LS-03'un adi: sette Ek A kontrolu olan standart varsa beyan da bu dosyadir."""
+    ek_var = any(s in hafiza.KONTROL_EKLI for s in standartlar)
+    return "Uygulanabilirlik Beyanı ve Madde Karşılama Listesi" if ek_var else "Madde Karşılama Listesi"
 
 
-def bildirge_bilgisi(bilgi: dict[str, Any], std: str) -> dict[str, dict[str, str]]:
-    """{kontrol no: {dokuman, sorumlu, durum, kanit, beklenen}}: Uygulanabilirlik Bildirgesi matrisle ayni kayittan
-    beslenir. Surec kaydi veya bu standardi olmayan projede bos doner (uretecin kendi onerileri kalir)."""
-    profil = bilgi.get("profil") or {}
-    if not profil.get("surecler") or std not in _standartlar(profil):
-        return {}
-    matris = matris_kur(profil, surec.surecleri_yukle(bilgi.get("proje_koku") or ".", profil))
-    kayitli = {k["madde"]: k.get("beklenen_kanit", "") for k in profil.get("madde_kaydi") or []}
-    return {x["madde"]: {"dokuman": "\n".join(x["dokuman"]), "sorumlu": x["sorumlu"],
-                         "durum": "Uygulanmıyor" if x["durum"] == "Karşılıksız" else x["durum"], "kanit": x["kanit"],
-                         "beklenen": kayitli.get(f"{std}:{x['madde']}", "")}
-            for x in matris if x["std"] == std and x["madde"][0] in "AB"}
+def no_sirasi(no: str) -> list[int]:
+    return [int(x) for x in re.findall(r"\d+", no)]
+
+
+def kendi_yapisi(x: dict[str, Any]) -> bool:
+    """10002 ve 27701:2019 ortak madde yapisini kullanmaz; ayri bolum olur."""
+    return x["std"] == "iso-10002" or x["standart"] == "ISO/IEC 27701:2019"
+
+
+def _ortak_no(x: dict[str, Any]) -> bool:
+    return x["madde"] in _ORTAK_NO and (_ORTAK_NO[x["madde"]][0] is None or x["std"] in _ORTAK_NO[x["madde"]][0])
+
+
+def grup_adi(grup: list[dict[str, Any]], ek: str = "") -> str:
+    """Ortak madde grubunun basligi; tek standartli grupta standardin kendi basligi. ek: "" veya "_en"."""
+    if len(grup) == 1:
+        return grup[0]["ad" + ek]
+    adlar = {x["ad" + ek] for x in grup}
+    if len(adlar) > 1 and _ortak_no(grup[0]):
+        return _ORTAK_NO[grup[0]["madde"]][2 if ek else 1]
+    return grup[0]["ad" + ek].split(": genel")[0].split(": general")[0]
+
+
+def grupla(matris: list[dict[str, Any]]) -> tuple[list[list[dict[str, Any]]], list[list[dict[str, Any]]],
+                                                   dict[str, list[dict[str, Any]]]]:
+    """(ortak madde gruplari, kendi yapisi olan maddeler, {kontrol temasi: kontroller})."""
+    ortak: dict[str, list[dict[str, Any]]] = {}
+    ayri, temalar = [], {}
+    for x in matris:
+        if x.get("ek_onlem"):
+            temalar.setdefault(f"{x['standart']}|{EK_DISI}", []).append(x)
+        elif x["madde"][0] in "AB":
+            temalar.setdefault(f"{x['standart']}|{x['madde'].rsplit('.', 1)[0]}", []).append(x)
+        elif kendi_yapisi(x):
+            ayri.append([x])
+        else:
+            grup = ortak.setdefault(f"#{x['madde']}" if _ortak_no(x) else x["ad"].split(": genel")[0], [])
+            if any(y["std"] == x["std"] for y in grup):
+                ortak[f"{x['ad']}|{x['madde']}"] = [x]
+            else:
+                grup.append(x)
+    return sorted(ortak.values(), key=lambda g: no_sirasi(g[0]["madde"])), ayri, temalar
+
+
+def varsayilanlari_yaz(matris: list[dict[str, Any]], profil: dict[str, Any],
+                       donustur: Callable[[str], str] | None = None) -> None:
+    """Surec kaydi olmayan projede dokumani belli olmayan satira maddenin varsayilan dokumanlarini yazar.
+
+    donustur: sade set kod eslemesi. Surec kaydi olmadigi icin "Karsiliksiz" denemez, durum Planlandi olur.
+    """
+    adlar = {str(d.get("kod", "")).replace(".", "-"): d.get("ad", "") for d in profil.get("dokumanlar") or []}
+    veri = {(s, m["no"]): m["dokuman"] for s, v in _standartlar(profil).items() for m in maddeler_yukle(s, v)}
+    for x in matris:
+        if x["yerler"] or x["haric_gerekce"] or x.get("ek_onlem"):
+            continue
+        kodlar = list(dict.fromkeys((donustur or str)(k) for k in veri[x["std"], x["madde"]]))
+        x["dokuman"] = [f"{k} {adlar.get(k, '')}".strip() for k in kodlar]
+        if x["durum"] == "Karşılıksız":
+            x["durum"] = _durum({"surec": [], "dokuman": x["dokuman"]}, x)
 
 
 def _basliklar(yol: str) -> list[str]:
@@ -345,29 +404,237 @@ def belge_hatalari(klasor: str | os.PathLike[str], matris: list[dict[str, Any]])
     return list(hatalar)
 
 
+# ------------------------------------------------------------------ dosya
+_GENISLIK = {"Başlık": 30, "Kontrol Grubu": 18, "Kontrol Başlığı": 30, "Süreç": 26, "Bizde Nasıl Uygulanıyor": 48,
+             "Uygulayan Doküman": 40, "Sorumlu": 22, "Beklenen Kanıt": 34, "Kanıt": 24, "Kanıt Tarihi": 13,
+             "Açıklama": 34, "Uygulanabilir (E/H)": 13, "Dahil Etme Gerekçesi": 40, "İlgili Risk No": 16,
+             "İlgili İşleme Faaliyeti No": 18, "Bağlı 27001 Kontrolü": 14, "Hariç Tutma Gerekçesi": 40,
+             "Son Gözden Geçirme": 14}
+
+
+def _tekil(degerler: Iterable[str]) -> str:
+    return "\n".join(dict.fromkeys(x for x in degerler if x))
+
+
+def _surecte_topla(cumleler: Iterable[str]) -> str:
+    """Ayni surecin cumleleri tek satirda."""
+    toplu: dict[str, list[str]] = {}
+    for x in dict.fromkeys(cumleler):
+        no, cumle = x.split(": ", 1)
+        toplu.setdefault(no, []).append(cumle.rstrip("."))
+    return "\n".join(f"{no}: {'. '.join(c)}." for no, c in toplu.items())
+
+
+def _kisa(std: str) -> str:
+    return std.removeprefix("iso-")
+
+
+def _tarih(deger: str) -> Any:
+    """'YYYY-AA-GG' metni gercek tarih hucresi olur; baska metin aynen kalir."""
+    try:
+        return datetime.date.fromisoformat(deger)
+    except ValueError:
+        return deger
+
+
+def _sayfa_yaz(k: YSKayit, ad: str, basliklar: list[str], satirlar: list[list[Any]], durumlar: list[str],
+               dondur: str, listeler: dict[str, Any] | None = None) -> None:
+    """Sutun genisligi, acilir listeler, durum renkleri ve dondurulmus bolme; degerler cevrilmeden yazilir."""
+    k.sayfa(ad, basliklar, genislikler=[_GENISLIK.get(b, 13 if "Durum" in b else 11) for b in basliklar],
+            listeler={**{d: DURUMLAR for d in durumlar}, **(listeler or {})}, durum_sutunu=durumlar,
+            bos_satir=len(satirlar))
+    tarihli = [i for i, b in enumerate(basliklar) if tarih_bicimi_sec(b)]
+    k.degerleri_yaz(ad, [[_tarih(v) if i in tarihli else v for i, v in enumerate(s)] for s in satirlar])
+    k.sayfa_al(ad)[0].freeze_panes = f"{dondur}{ILK_VERI}"
+
+
+def _ana_sayfa(k: YSKayit, ad: str, gruplar: list[list[dict[str, Any]]], ek: str) -> list[str]:
+    """Madde sayfasi: ortak madde tek satir. Doner: durum sutunlari."""
+    stdler = list(dict.fromkeys(x["std"] for g in gruplar for x in g))
+    tek = len(stdler) == 1
+    nolar = ["Madde"] if tek else [f"{_kisa(s)} Maddesi" for s in stdler]
+    durumlar = ["Durum"] if tek else [f"{_kisa(s)} Durumu" for s in stdler]
+    basliklar = [*nolar, "Başlık", "Süreç", "Bizde Nasıl Uygulanıyor", "Uygulayan Doküman", "Sorumlu",
+                 "Beklenen Kanıt", "Kanıt", "Kanıt Tarihi", *durumlar, "Açıklama"]
+    satirlar = []
+    for g in gruplar:
+        std_of = {x["std"]: x for x in g}
+        satirlar.append([
+            *(std_of[s]["madde"] if s in std_of else "" for s in stdler),
+            grup_adi(g, ek),
+            _tekil(y for x in g for y in x["surec"]),
+            _surecte_topla(y for x in g for y in x["nasil"]),
+            _tekil(y for x in g for y in x["dokuman"]),
+            _tekil(x["sorumlu"] for x in g),
+            _tekil(x["beklenen_kanit" + ek] for x in g),
+            _tekil(x["kanit"] for x in g),
+            max((x["kanit_tarihi"] for x in g), default=""),
+            *(k.c(std_of[s]["durum"]) if s in std_of else "" for s in stdler),
+            _tekil(x["aciklama"] if tek or len(g) == 1 else x["aciklama"] and f"{_kisa(x['std'])}: {x['aciklama']}"
+                   for x in g),
+        ])
+    _sayfa_yaz(k, ad, basliklar, satirlar, durumlar, get_column_letter(len(nolar) + 2))
+    return durumlar
+
+
+def _gerekce(k: YSKayit, x: dict[str, Any]) -> str:
+    """Dahil etme gerekcesi: yazilan metin, yoksa risk numarasina dayanan cumle, yoksa doldurulacak."""
+    if x["haric_gerekce"]:
+        return ""
+    if x["gerekce"]:
+        return x["gerekce"]
+    if x["risk_no"]:
+        return k.c("{0} numaralı risk(ler)in işlenmesi kapsamında gereklidir.").format(x["risk_no"])
+    return k.c("[DOLDURULACAK: ilgili işleme faaliyeti no ve/veya mevzuat dayanağı]" if x["std"] == "iso-27701"
+               else "[DOLDURULACAK: ilgili risk no ve/veya yasal/sözleşmesel dayanak]")
+
+
+def _ek_sayfasi(k: YSKayit, ad: str, std: str, satirlar: list[dict[str, Any]], bagli: dict[str, str] | None,
+                ek: str, tarih: str) -> None:
+    """Bir standardin Ek A (veya B) kontrolleri; Ek disindan secilenler sonda."""
+    eh = ("E", "H") if not ek else ("Y", "N")
+    numaralar = (["İlgili İşleme Faaliyeti No"] if std == "iso-27701" else []) + ["İlgili Risk No"]
+    basliklar = ["Kontrol No", "Kontrol Grubu", "Kontrol Başlığı", "Uygulanabilir (E/H)", "Dahil Etme Gerekçesi",
+                 *numaralar, *(["Bağlı 27001 Kontrolü"] if bagli is not None else []), "Bizde Nasıl Uygulanıyor",
+                 "Uygulayan Doküman", "Sorumlu", "Beklenen Kanıt", "Kanıt", "Kanıt Tarihi", "Durum",
+                 "Hariç Tutma Gerekçesi", "Son Gözden Geçirme"]
+    degerler = []
+    for x in satirlar:
+        haric = bool(x["haric_gerekce"])
+        deger = {
+            "Kontrol No": x["madde"],
+            "Kontrol Grubu": k.c("Ek A dışından") if x.get("ek_onlem")
+            else tema_adi(std, x["madde"].rsplit(".", 1)[0], k.dil),
+            "Kontrol Başlığı": x["ad" + ek], "Uygulanabilir (E/H)": eh[haric],
+            "Dahil Etme Gerekçesi": _gerekce(k, x),
+            "İlgili İşleme Faaliyeti No": x["faaliyet_no"], "İlgili Risk No": x["risk_no"],
+            "Bağlı 27001 Kontrolü": (bagli or {}).get(x["madde"], ""),
+            "Bizde Nasıl Uygulanıyor": "" if haric else _surecte_topla(x["nasil"]),
+            "Uygulayan Doküman": "" if haric else "\n".join(x["dokuman"]),
+            "Sorumlu": "" if haric else x["sorumlu"],
+            "Beklenen Kanıt": "" if haric else x["beklenen_kanit" + ek],
+            "Kanıt": x["kanit"], "Kanıt Tarihi": x["kanit_tarihi"], "Durum": k.c(x["durum"]),
+            "Hariç Tutma Gerekçesi": x["haric_gerekce"], "Son Gözden Geçirme": tarih,
+        }
+        degerler.append([deger[b] for b in basliklar])
+    _sayfa_yaz(k, ad, basliklar, degerler, ["Durum"], "D", {"Uygulanabilir (E/H)": list(eh)})
+
+
+def _bagli_27001(matris: list[dict[str, Any]]) -> dict[str, str]:
+    """{27701 A.3 kontrolu: ayni adli 27001 kontrolu}."""
+    adlar = {x[a].lower(): x["madde"] for x in matris if x["std"] == "iso-27001" and x["madde"][0] == "A"
+             for a in ("ad", "ad_en")}
+    return {x["madde"]: _EK_27001_ESLEME.get(x["madde"]) or adlar.get(x["ad"].lower()) or adlar.get(x["ad_en"].lower(), "")
+            for x in matris if x["std"] == "iso-27701" and x["madde"].startswith("A.3.")}
+
+
+def _ozet(k: YSKayit, kaynaklar: list[tuple[str, str]]) -> None:
+    """Sayfa ve durum bazinda formullu sayilar. kaynaklar: (sayfa adi, durum sutunu)."""
+    basliklar = [ad if sutun == "Durum" else f"{sutun.split()[0]} {ad}" for ad, sutun in kaynaklar]
+    harfler = [get_column_letter(i) for i in range(2, len(kaynaklar) + 2)]
+    satirlar = []
+    for r, durum in enumerate(DURUMLAR, ILK_VERI):
+        formuller = []
+        for ad, sutun in kaynaklar:
+            ws, idx = k.sayfa_al(ad)
+            h = get_column_letter(idx[sutun])
+            formuller.append(f"=COUNTIF('{ws.title}'!${h}${ILK_VERI}:${h}$500,A{r})")
+        satirlar.append([k.c(durum), *formuller, f"=SUM({harfler[0]}{r}:{harfler[-1]}{r})"])
+    son = ILK_VERI + len(DURUMLAR) - 1
+    satirlar.append([k.c("Toplam"), *(f"=SUM({h}{ILK_VERI}:{h}{son})"
+                                      for h in [*harfler, get_column_letter(len(kaynaklar) + 2)])])
+    k.sayfa("Özet", ["Durum", *basliklar, "Toplam"], genislikler=[24, *[18] * len(basliklar), 12],
+            bos_satir=len(satirlar))
+    k.degerleri_yaz("Özet", satirlar)
+
+
 def uret(profil: dict[str, Any], matris: list[dict[str, Any]], yol: str,
-         logo: str | None = None, **kimlik: str) -> str:
-    """YS-LS-03 dosyasini yazar. Icerik tamamen profilden ve sureclerden gelir."""
+         logo: str | None = None, **kimlik: Any) -> str:
+    """YS-LS-03 dosyasini yazar. Icerik tamamen profilden ve sureclerden gelir.
+
+    kimlik: YSKayit alanlari (tarih, revizyon, hazirlayan ...); kurulus ve kapsam verilmezse profilden.
+    """
     dil, _ = ys_dil.profil_dili(profil)
     ek = "" if dil == "tr" else "_en"
-    k = YSKayit(kurulus=(profil.get("firma") or {}).get("unvan", ""), ad=AD, kod=KOD, dil=dil, logo=logo,
-                palet=ys_kimlik.profil_paleti(profil),
-                standart=", ".join(dict.fromkeys(x["standart"] for x in matris)), **kimlik)
+    std_surum = _standartlar(profil)
+    kapsam = (profil.get("kapsam") or {}).get("metin" + ek) or ""
+    yilli = standart_yilli([{"kod": s, "surum": v} for s, v in std_surum.items()])
+    alanlar = {"kurulus": (profil.get("firma") or {}).get("unvan", ""), "kapsam": kapsam,
+               "palet": ys_kimlik.profil_paleti(profil), "profil": profil,
+               **{a: b for a, b in kimlik.items() if b}}
+    k = YSKayit(ad=belge_adi(std_surum), kod=KOD, dil=dil, logo=logo, standart=yilli,
+                sistem=next(iter(_SISTEM.get(s, "") for s in std_surum), "") if len(std_surum) == 1 else "",
+                ortak_standart=yilli if len(std_surum) > 1 else "", **alanlar)
+    ortak, ayri, temalar = grupla(matris)
+    ekli = any(s in hafiza.KONTROL_EKLI for s in std_surum)
     k.bilgi_sayfasi(
-        aciklama="Standartların her maddesinin ve kontrolünün hangi süreç, doküman ve kanıtla "
-                 "karşılandığını gösterir.",
-        kullanim_notu="Dosya süreç tanımlarından ve proje profilinden üretilir; elle değiştirilmez. "
-                      "Uygulanıyor durumu, gerçekleşmiş kanıtın adını ve tarihini gerektirir.")
-    k.sayfa("Matris",
-            ["Standart", "Madde / Kontrol", "Başlık", "Süreç", "Doküman ve bölüm", "Sorumlu", "Beklenen kanıt",
-             "Kanıt", "Kanıt tarihi", "Durum", "Açıklama"],
-            genislikler=[20, 11, 34, 28, 42, 24, 38, 28, 12, 13, 32],
-            listeler={"Durum": DURUMLAR}, durum_sutunu="Durum", bos_satir=len(matris))
-    k.degerleri_yaz("Matris", [
-        [x["standart"], x["madde"], x["ad" + ek], "\n".join(x["surec"]), "\n".join(x["dokuman"]), x["sorumlu"],
-         x["beklenen_kanit" + ek], x["kanit"], x["kanit_tarihi"], k.c(x["durum"]), x["aciklama"]] for x in matris])
-    k.ozet_sayfasi("Özet", "Matris", "Durum", list(DURUMLAR))
+        aciklama="Standartların her maddesinin ve kontrolünün hangi süreç, doküman ve kanıtla karşılandığını; "
+                 "Ek A kontrollerinden hangisinin neden uygulandığını veya hariç tutulduğunu gösterir "
+                 "(madde 6.1.3 d ve madde karşılama). Ana maddeler hariç tutulamaz; ISO 9001'in 7.1 ve 8. "
+                 "madde şartları gerekçeyle kapsam dışı kalabilir."
+        if ekli else
+        "Standartların her maddesinin hangi süreç, doküman ve kanıtla karşılandığını gösterir.",
+        kullanim_notu="Planlandı: karşılayan süreç veya doküman belli, kanıt henüz yok. Kısmen: kanıt var ama eksik "
+                      "veya tarihi gelmedi. Uygulanıyor: gerçekleşmiş kanıtın adı ve tarihi yazılı. Uygulanamaz: "
+                      "gerekçesiyle hariç. Karşılıksız: karşılayan süreç ve doküman yok. Dosya süreç tanımlarından "
+                      "ve proje profilinden üretilir, elle değiştirilmez; kontrol, risk veya kapsam değiştiğinde "
+                      "kaynak güncellenip yeniden basılır.")
+    kaynaklar: list[tuple[str, str]] = []
+    if ortak:
+        kaynaklar += [("Ana Maddeler", d) for d in _ana_sayfa(k, "Ana Maddeler", ortak, ek)]
+    for std in dict.fromkeys(g[0]["std"] for g in ayri):
+        ad = f"{_kisa(std)} Maddeleri"
+        kaynaklar += [(ad, d) for d in _ana_sayfa(k, ad, [g for g in ayri if g[0]["std"] == std], ek)]
+    ekler: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for x in (y for liste in temalar.values() for y in liste):
+        harf = "A" if x.get("ek_onlem") else x["madde"][0]
+        ekler.setdefault((x["std"], harf), []).append(x)
+    bagli = _bagli_27001(matris) if "iso-27001" in std_surum else None
+    for (std, harf), satirlar in ekler.items():
+        ad = f"{_kisa(std)} Ek {harf}"
+        satirlar.sort(key=lambda x: (bool(x.get("ek_onlem")), no_sirasi(x["madde"])))
+        _ek_sayfasi(k, ad, std, satirlar, bagli if std == "iso-27701" else None, ek,
+                    k.meta["tarih"])
+        kaynaklar.append((ad, "Durum"))
+    _ozet(k, kaynaklar)
     return k.kaydet(yol)
+
+
+def beyan_uret(bilgi: dict[str, Any], yol: str, std: str, kayitlar: dict[str, dict[str, str]] | None = None,
+               donustur: Callable[[str], str] | None = None) -> str:
+    """kayitlar_*.soa bagdastiricisi: uretec bilgisi ve parametreleriyle YS-LS-03'u yazar.
+
+    kayitlar: {kontrol no: madde_kaydi alanlari}; profildeki madde_kaydi'ni ezer. Profil yoksa tek
+    standartli kucuk bir profil kurulur. Profildeki butun standartlar yazilir.
+    """
+    profil = copy.deepcopy(bilgi.get("profil") or {"firma": {"unvan": bilgi.get("kurulus", "")}})
+    stdler = profil.setdefault("standartlar", [])
+    hedef = next((x for x in stdler if x["kod"] == std), None)
+    if hedef is None:
+        hedef = {"kod": std}
+        stdler.append(hedef)
+    hedef.update({a: bilgi[a] for a in ("surum", "rol") if bilgi.get(a)})
+    if not profil.get("surecler"):       # surec kaydi olmayan eski profilde taninmayan surum uretimi durdurmaz
+        for x in stdler:
+            veri = madde_verisi().get(x["kod"])
+            if veri and x.get("surum") and str(x["surum"]).split("+")[0].strip() not in veri["surumler"]:
+                print(f"UYARI: {x['kod']} '{x['surum']}' sürümünün madde listesi yok; {veri['varsayilan']} yazıldı",
+                      file=sys.stderr)
+                del x["surum"]
+    nolar = [m["no"] for m in maddeler_yukle(std, hedef.get("surum"))]
+    ekler = []
+    for no, alanlar in (kayitlar or {}).items():
+        tam = no if no in nolar else f"A.{no}"
+        ekler.append({"madde": f"{std}:{tam}", **alanlar})
+    profil["madde_kaydi"] = [*(profil.get("madde_kaydi") or []), *ekler]
+    surecler = surec.surecleri_yukle(bilgi.get("proje_koku") or ".", profil) if profil.get("surecler") else []
+    matris = matris_kur(profil, surecler)
+    if not surecler:
+        varsayilanlari_yaz(matris, profil, donustur)
+    kimlik = {a: bilgi.get(a, "") for a in ("kurulus", "tarih", "revizyon", "gizlilik", "hazirlayan", "onaylayan",
+                                            "sahip_rol", "saklama_suresi", "durum", "kapsam", "kontrol_eden")}
+    gorunum = kayit_ek(bilgi)
+    return uret(profil, matris, yol, gorunum["logo"], palet=gorunum["palet"], **kimlik)
 
 
 class _ArgParser(argparse.ArgumentParser):
@@ -378,7 +645,8 @@ class _ArgParser(argparse.ArgumentParser):
 
 def main(argv: list[str] | None = None) -> int:
     hafiza._utf8_konsol()
-    ap = _ArgParser(description="Madde Karşılama Matrisi dosyasını profilden ve süreçlerden üretir.")
+    ap = _ArgParser(description="YS-LS-03 dosyasını (Uygulanabilirlik Beyanı ve Madde Karşılama Listesi) "
+                                "profilden ve süreçlerden üretir.")
     ap.add_argument("profil", help="proje_profili.json")
     ap.add_argument("--cikti", required=True, help="Dosyanın yazılacağı klasör")
     alanlar = ("tarih", "revizyon", "hazirlayan", "onaylayan")
@@ -391,10 +659,14 @@ def main(argv: list[str] | None = None) -> int:
         if hatalar:
             raise ValueError("\n".join(hatalar))
         kok = hafiza.proje_koku(a.profil)
-        matris = matris_kur(profil, surec.surecleri_yukle(kok, profil))
-        logo = hafiza.profil_yolu_coz((profil.get("kurumsal_kimlik") or {}).get("logo"), kok)
-        yol = uret(profil, matris, os.path.join(a.cikti, dosya_adi(f"{KOD} {AD}.xlsx", ys_dil.profil_dili(profil)[0])),
-                   logo, **{x: getattr(a, x) for x in alanlar if getattr(a, x)})
+        surecler = surec.surecleri_yukle(kok, profil)
+        matris = matris_kur(profil, surecler)
+        if not surecler:
+            varsayilanlari_yaz(matris, profil)
+        logo = hafiza.uretec_ek_bilgi(profil, a.profil)["logo"]
+        ad = dosya_adi(f"{KOD} {belge_adi(_standartlar(profil))}.xlsx", ys_dil.profil_dili(profil)[0])
+        yol = uret(profil, matris, os.path.join(a.cikti, ad), logo,
+                   **{x: getattr(a, x) for x in alanlar})
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 2

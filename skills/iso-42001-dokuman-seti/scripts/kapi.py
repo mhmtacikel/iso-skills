@@ -149,9 +149,21 @@ def kapi_uyarilari(kapi: str, profil: dict[str, Any],
     """Kapiyi durdurmayan uyarilar."""
     if kapi == "K3" and proje_koku:
         return risk_aday.uyarilar(proje_koku)
+    ret = []
     if kapi in ("K2", "K4") and not profil.get("surecler"):
-        return ["süreç kaydı yok; süreç ve madde karşılama denetimi yapılmadı"]
-    return []
+        ret.append("süreç kaydı yok; süreç ve madde karşılama denetimi yapılmadı")
+    if kapi == "K2":
+        ret += _plan_adi_uyarilari(profil)
+    return ret
+
+
+def _plan_adi_uyarilari(profil: dict[str, Any]) -> list[str]:
+    """Dokuman planinda YS-LS-03'un adi setin standartlarina uymuyorsa uyarir."""
+    beklenen = madde_matrisi.belge_adi(x.get("kod") for x in profil.get("standartlar") or [] if isinstance(x, dict))
+    return [f"dokumanlar: {madde_matrisi.KOD} adı '{beklenen}' olmalı (planda '{d.get('ad', '')}')"
+            for d in profil.get("dokumanlar") or []
+            if isinstance(d, dict) and str(d.get("kod", "")).replace(".", "-") == madde_matrisi.KOD
+            and ys_dil.profil_dili(profil)[0] == "tr" and d.get("ad") != beklenen]
 
 
 def kapi_k2(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = None) -> list[str]:

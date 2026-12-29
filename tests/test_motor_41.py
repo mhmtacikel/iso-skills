@@ -108,27 +108,35 @@ def _tl(baslik: str) -> tuple[dict, str]:
     return soz, govde
 
 
-@pytest.mark.parametrize("isg,gecen,kalan", [
-    (True, ["Ön Koşullar ve KKD"], ["Ön Koşullar"]),
-    (False, ["Ön Koşullar"], ["Ön Koşullar ve KKD"]),
-    (None, ["Ön Koşullar", "Ön Koşullar ve KKD"], []),
-])
-def test_on_kosullar_basligi_kapsama_gore(isg, gecen, kalan):
-    for baslik in gecen:
+@pytest.mark.parametrize("isg", [True, False, None])
+def test_on_kosullar_kaynakta_iki_bicimde_gecer(isg):
+    for baslik in ("Ön Koşullar", "Ön Koşullar ve KKD"):
         assert belge_dogrula.dogrula_belge(*_tl(baslik), isg=isg) == []
-    for baslik in kalan:
-        assert belge_dogrula.dogrula_belge(*_tl(baslik), isg=isg)
 
 
-def test_isg_kapsami_profilden_okunur(tmp_path):
+@pytest.mark.parametrize("dil,kisa,uzun", [("tr", "Ön Koşullar", "Ön Koşullar ve KKD"),
+                                          ("en", "Prerequisites", "Prerequisites and PPE")])
+def test_on_kosullar_ciktida_kapsama_gore_yazilir(tmp_path, dil, kisa, uzun):
+    for kaynak in (kisa, uzun):
+        soz, govde = _tl("Ön Koşullar")
+        if dil == "en":
+            soz["kimlik"].update(ad="Test Work Instruction", hazirlayan="Officer", kontrol_eden="Manager",
+                                 onaylayan="General Manager")
+            govde = "".join(f"## {x}\n\nx\n\n" for x in ("Purpose", kaynak, "Steps", "Emergency and Failure",
+                                                          "Related Forms"))
+        else:
+            govde = govde.replace("## Ön Koşullar", f"## {kaynak}")
+        (tmp_path / "s.json").write_text(json.dumps(soz, ensure_ascii=False), encoding="utf-8")
+        (tmp_path / "s.md").write_text(govde, encoding="utf-8")
+        for isg, beklenen in ((True, uzun), (False, kisa), (None, kaynak)):
+            _, ogeler = render.belge_oku(str(tmp_path / "s.json"), str(tmp_path / "s.md"), "KuzeyBulut", dil, isg=isg)
+            assert [b for t, b in ogeler if t == "h1"][1] == f"2. {beklenen}"
+
+
+def test_isg_kapsami_profilden_okunur():
     assert belge_dogrula.isg_kapsami(None) is None
     assert belge_dogrula.isg_kapsami(_profil("iso-27001")) is False
     assert belge_dogrula.isg_kapsami(_profil("iso-27001", "iso-45001")) is True
-    soz, govde = _tl("Ön Koşullar ve KKD")
-    (tmp_path / "YS-BG-TL-01.json").write_text(json.dumps(soz, ensure_ascii=False), encoding="utf-8")
-    (tmp_path / "YS-BG-TL-01.md").write_text(govde, encoding="utf-8")
-    assert belge_dogrula.dogrula_klasor(str(tmp_path))["YS-BG-TL-01"] == []
-    assert belge_dogrula.dogrula_klasor(str(tmp_path), isg=False)["YS-BG-TL-01"]
 
 
 @pytest.mark.parametrize("dil,kod,beklenen", [

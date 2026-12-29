@@ -88,7 +88,7 @@ arar ve bulduğunda politikanın gerçekten yönetilmediği sonucuna varır.
 |---|---|---|---|
 | 6.1.1 | Risk ve fırsatların belirlenmesi; **tek bir risk kriteri seti** | YS-PR-01 | "Kabul edilebilir ve edilemez riski nasıl ayırıyorsunuz?" |
 | 6.1.2 **Z** | **YZ risk değerlendirmesi**: risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama, analiz, değerlendirme; **süreç hakkında yazılı bilgi** | YS-PR-01 + YS-YZ-FR-03 | "Risk kabul kriteriniz nedir?" |
-| 6.1.3 **Z** | **YZ risk işleme**: seçenekler, kontroller, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, risk sahibi onayı | YS-YZ-LS-01 SoA + risk işleme planı | "SoA'daki bu kontrol neden gerekli? Hangi riskten geliyor?" |
+| 6.1.3 **Z** | **YZ risk işleme**: seçenekler, kontroller, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, risk sahibi onayı | YS-LS-03 SoA + risk işleme planı | "SoA'daki bu kontrol neden gerekli? Hangi riskten geliyor?" |
 | 6.1.4 **Z** | **YZ sistemi etki değerlendirmesi süreci** — kişiler, kişi grupları ve toplum üzerindeki potansiyel sonuçların değerlendirilmesi | YS-YZ-PR-02 + YS-YZ-FR-04 | "Bu sistem kime zarar verebilir? Nasıl değerlendirdiniz?" |
 | 6.2 **Z** | YZ hedefleri: ölçülebilir, izlenen, duyurulan, güncellenen; **hedefe ulaşma planı** | YS-FR-06 | "Bu yılki YZ hedefleriniz ve mevcut durumunuz?" |
 | 6.3 | Değişikliklerin planlı yapılması — **altı unsur** | YS-PR-02 | "Son model güncellemesinde geri alma planınız neydi?" |
@@ -252,7 +252,7 @@ kaydında tut.
 2. YZ politikası (5.2)
 3. YZ risk değerlendirme süreci (6.1.2)
 4. YZ risk işleme süreci (6.1.3)
-5. **Uygulanabilirlik Bildirgesi** (6.1.3)
+5. **Uygulanabilirlik Beyanı** (6.1.3)
 6. **YZ sistemi etki değerlendirme süreci** (6.1.4)
 7. YZ hedefleri (6.2)
 8. Yetkinlik kanıtı (7.2)

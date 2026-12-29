@@ -36,7 +36,9 @@ from belge_dogrula import (
     ciftleri_tara,
     dogrula_belge,
     dogrula_klasor,
+    isg_basliklari,
     isg_kapsami,
+    tur_kodu_coz,
 )
 from docx.oxml.ns import qn
 
@@ -325,6 +327,15 @@ def _koprulari_coz(bolumler: list[tuple[str, Any]], dizin: dict[str, str], adlar
     return [(tip, [coz(kod) for kod, _ in veri]) if tip == "koprular" else (tip, veri) for tip, veri in bolumler]
 
 
+def _isg_basliklari(ogeler: list[tuple[str, Any]], tur: str, dil: str, isg: bool) -> list[tuple[str, Any]]:
+    """Kapsama gore degisen bolum basligini ciktida gecerli bicimiyle yazar."""
+    for bicimler, anahtar in isg_basliklari(tur, dil, isg).values():
+        hedef = ys_dil.etiket(anahtar, dil)
+        ogeler = [(t, f"{b.split('. ', 1)[0]}. {hedef}") if t == "h1" and b.split(". ", 1)[-1] in bicimler else (t, b)
+                  for t, b in ogeler]
+    return ogeler
+
+
 def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, dil: str = "tr", esas_dil: str = "",
               istisnalar: tuple[str, ...] | list[str] = (), isg: bool | None = None) -> tuple[Kimlik, list[tuple[str, Any]]]:
     """<kod>.json + <kod>.md ciftini dogrular; (kimlik, bolum ogeleri) doner. Hata varsa ValueError."""
@@ -348,6 +359,8 @@ def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, d
 
     kimlik = _kimlik_kur(sozlesme, kurulus=kurulus, dil=dil, esas_dil=esas_dil)
     bolumler = _govde_cozumle(govde, sozlesme, kimlik.dil)
+    if isg is not None:
+        bolumler = _isg_basliklari(bolumler, tur_kodu_coz(kimlik.kod), kimlik.dil, isg)
     if _ogelerde_yer_tutucu_var_mi(bolumler):
         raise ValueError(f"{kimlik.kod}: çözümlenmemiş '{{{{tablo' yer tutucusu kaldı")
     return kimlik, bolumler
