@@ -46,7 +46,7 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | A.5.12 | Bilgilerin sınıflandırılması | YS-BG-PL-04 Bilgi Sınıflandırma Politikası | Sınıflandırma şeması, sınıflandırılmış varlık örnekleri |
 | A.5.13 | Bilgilerin etiketlenmesi | YS-BG-TL-01 Bilgi Etiketleme Talimatı | Etiketlenmiş doküman/ortam örnekleri |
 | A.5.14 | Bilgi transferi | YS-BG-PR-11 Bilgi Transferi Prosedürü | Transfer anlaşmaları, güvenli transfer kayıtları |
-| A.5.15 | Erişim kontrolu | YS-BG-PL-02 Erişim Kontrol Politikası | Erişim kuralları, rol-yetki matrisi |
+| A.5.15 | Erişim kontrolü | YS-BG-PL-02 Erişim Kontrol Politikası | Erişim kuralları, rol-yetki matrisi |
 | A.5.16 | Kimlik yönetimi | YS-BG-PR-05 Erişim Kontrol Prosedürü | Kimlik yaşam döngüsü kayıtları, açma/kapama talepleri |
 | A.5.17 | Kimlik doğrulama bilgileri | YS-BG-PL-05 Parola/Kimlik Doğrulama Politikası | Parola politikası teknik ayarları, MFA yapılandırma kanıtı |
 | A.5.18 | Erişim hakları | YS-BG-PR-05 §Erişim Hakları, YS-BG-FR-05 Erişim Talep Formu | Periyodik erişim gözden geçirme kayıtları, onaylı talepler |

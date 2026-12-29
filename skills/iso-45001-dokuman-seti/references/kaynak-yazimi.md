@@ -48,6 +48,8 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
    - **`PR` kuralı:** `## Roller ve Sorumluluklar` bölümünde tek başına bir satırda `{{tablo:roller}}` **zorunludur**.
 4. **Diğer öğeler (`render.py` dönüşümü):**
    - `- ` veya `* ` → madde listesi; `1. ` → numaralı liste.
+   - Her numaralı liste 1'den başlar; paragraf veya başlık girince yeni liste sayılır. Girintili alt maddeler listeyi bölmez.
+   - Talimatta `### 1. ...` alt başlığı çıktıda `Adım 1: ...` olur.
    - `> ...` → not kutusu (`YS Not`; baştaki `NOT:` otomatik sadeleştirilir).
    - Müşteriden beklenen boşluklar: Markdown gövdede (`.md`) tek başına ayrı bir paragrafta (önünde ve arkasında boş satırla) `[DOLDURULACAK] <ne istendiği>` yazılır (`render.py` kırmızı uyarı kutusu basar); tablo hücrelerinde ve Excel'de satır içi `[DOLDURULACAK: <ne istendiği>]` kabul edilir. Çıplak `[DOLDURULACAK]` bırakılmaz.
    - Satır içi Markdown: `render.py` düz paragraflardaki `**kalın**` ve `` `kod` `` işaretlerini düz metne çevirir; tek yıldızlı `*italik*`, `_vurgu_` ve `[metin](url)` sözdizimini işlemez (ham karakter olarak `.docx`'e sızar) — gövdede bunları kullanma.

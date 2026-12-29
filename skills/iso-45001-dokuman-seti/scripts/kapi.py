@@ -207,7 +207,8 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
         return [f"kaynak klasörü bulunamadı: {klasor}"]
 
     try:
-        sonuclar = belge_dogrula.dogrula_klasor(klasor, *ys_dil.profil_dili(profil))
+        sonuclar = belge_dogrula.dogrula_klasor(klasor, *ys_dil.profil_dili(profil),
+                                                belge_dogrula.isg_kapsami(profil))
     except Exception as exc:  # kapi cokmesin, ret nedeni olsun
         return [f"kaynak klasörü doğrulanamadı: {exc}"]
 

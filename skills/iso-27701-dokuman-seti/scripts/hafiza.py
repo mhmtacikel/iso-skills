@@ -360,6 +360,7 @@ def _madde_kaydi_hatalari(kayitlar: Any) -> list[str]:
 _EK_ONLEM_ZORUNLU = ("std", "ad", "gerekce", "sorumlu")
 _EK_ONLEM_METIN = (*_EK_ONLEM_ZORUNLU, "risk", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
 _BILDIRGELI = ("iso-27001", "iso-27701", "iso-42001")
+SECENEK_ADLARI = ("siniflandirma", "barindirma")
 
 
 def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
@@ -390,12 +391,37 @@ def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
     return hatalar
 
 
+def _secenek_hatalari(p: dict[str, Any]) -> list[str]:
+    """secenekler ve risk_kabul_ust_yonetim_rolleri: acilir liste ve formule giren metinler."""
+    def liste(alan: str, deger: Any, yasak: str) -> list[str]:
+        if (isinstance(deger, list) and deger
+                and all(isinstance(x, str) and x.strip() and not set(x) & set(yasak) for x in deger)):
+            return []
+        return [f"{alan}: boş olmayan metin listesi olmalı; metinde {' '.join(yasak)} olamaz"]
+
+    hatalar: list[str] = []
+    secenekler = p.get("secenekler")
+    if secenekler is not None:
+        if not isinstance(secenekler, dict):
+            hatalar.append("secenekler: nesne (dict) olmalı")
+        else:
+            for ad, deger in secenekler.items():
+                if ad not in SECENEK_ADLARI:
+                    hatalar.append(f"secenekler.{ad}: bilinmeyen alan ({', '.join(SECENEK_ADLARI)})")
+                else:
+                    hatalar += liste(f"secenekler.{ad}", deger, ',"')
+    roller = p.get("risk_kabul_ust_yonetim_rolleri")
+    if roller is not None and roller != []:
+        hatalar += liste("risk_kabul_ust_yonetim_rolleri", roller, '"{}')
+    return hatalar
+
+
 def profil_dogrula(p: dict[str, Any]) -> list[str]:
     """Profili cekirdek semaya gore dogrular; Turkce hata listesi doner."""
     if not isinstance(p, dict):
         return ["profil: nesne (dict) olmalı"]
 
-    hatalar: list[str] = []
+    hatalar: list[str] = _secenek_hatalari(p)
 
     # sema_surum (zorunlu, tam olarak "1")
     sema = p.get("sema_surum")

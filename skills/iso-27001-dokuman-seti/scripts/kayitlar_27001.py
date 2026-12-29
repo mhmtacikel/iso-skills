@@ -255,8 +255,8 @@ def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None 
             listeler={"Ana Başlık": ["Bilgi/Veri", "Yazılım", "Donanım", "Hizmet", "Personel", "Fiziksel ortam",
                                      "Bulut hizmeti", "Maddi olmayan"],
                       **{x: [1, 2, 3] for x in gbe}, "Dış Erişim": ys_risk.EVET_HAYIR,
-                      "Barındırma": ["Kendi sunucusu", "Bulut", "Tedarikçi", "Kâğıt"],
-                      "Sınıflandırma": ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"],
+                      "Barındırma": k.secenek("barindirma", ["Kendi sunucusu", "Bulut", "Tedarikçi", "Kâğıt"]),
+                      "Sınıflandırma": k.secenek("siniflandirma", ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"]),
                       "Kişisel Veri": ["Evet", "Hayır", "Özel Nitelikli"]},
             formuller={"Kritiklik": f'=IF(COUNT({say})=0,"",IF(COUNT({say})<3,"EKSİK",'
                                     f'CHOOSE(MAX({say}),"Düşük","Orta","Yüksek")))'},
@@ -289,7 +289,7 @@ def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None) -> 
             genislikler=[13, 44, 10, 10, 13, 16, 18, 18, 24, 13, 14, 12, 26, 12],
             listeler={"Tip": ["El Kitabı", "Politika", "Prosedür", "Talimat", "Plan",
                               "Form", "Liste", "Rapor"],
-                      "Gizlilik": ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"],
+                      "Gizlilik": k.secenek("siniflandirma", ["Açık", "İç Kullanım", "Gizli", "Çok Gizli"]),
                       "Ortam": ["Elektronik", "Basılı", "Her ikisi"],
                       "Durum": ["Yürürlükte", "Taslak", "Yürürlükten kalktı"]},
             durum_sutunu="Durum", bos_satir=40)

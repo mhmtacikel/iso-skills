@@ -36,6 +36,7 @@ from belge_dogrula import (
     ciftleri_tara,
     dogrula_belge,
     dogrula_klasor,
+    isg_kapsami,
 )
 from docx.oxml.ns import qn
 
@@ -185,6 +186,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> lis
     i = 0
     n = len(satirlar)
     bolum_no = 0
+    alt_madde_sonu = -1     # numarali listenin girintili alt maddeleri burada bittiyse liste surer
     paragraf_tampon: list[str] = []
 
     def tamponu_bosalt() -> None:
@@ -267,6 +269,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> lis
         m_madde = _MADDE_RE.match(temiz)
         if m_madde:
             tamponu_bosalt()
+            alt_madde = satir[:1].isspace() and bool(ogeler) and ogeler[-1][0].startswith("numara")
             maddeler: list[str] = []
             while i < n:
                 mm = _MADDE_RE.match(satirlar[i].strip())
@@ -275,6 +278,8 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> lis
                 maddeler.append(_satir_ici_temizle(mm.group(1).strip()))
                 i += 1
             ogeler.append(("madde", maddeler))
+            if alt_madde:
+                alt_madde_sonu = len(ogeler)
             continue
 
         # Numarali liste (1. ...)
@@ -288,7 +293,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> lis
                     break
                 numaralar.append(_satir_ici_temizle(mn.group(1).strip()))
                 i += 1
-            ogeler.append(("numara", numaralar))
+            ogeler.append(("numara_devam" if len(ogeler) == alt_madde_sonu else "numara", numaralar))
             continue
 
         # Markdown boru tablosu (yedek destek)
@@ -321,14 +326,14 @@ def _koprulari_coz(bolumler: list[tuple[str, Any]], dizin: dict[str, str], adlar
 
 
 def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, dil: str = "tr", esas_dil: str = "",
-              istisnalar: tuple[str, ...] | list[str] = ()) -> tuple[Kimlik, list[tuple[str, Any]]]:
+              istisnalar: tuple[str, ...] | list[str] = (), isg: bool | None = None) -> tuple[Kimlik, list[tuple[str, Any]]]:
     """<kod>.json + <kod>.md ciftini dogrular; (kimlik, bolum ogeleri) doner. Hata varsa ValueError."""
     with open(sozlesme_yolu, encoding="utf-8-sig") as f:
         sozlesme = json.load(f)
     with open(govde_yolu, encoding="utf-8-sig") as f:
         govde = f.read()
 
-    hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar)
+    hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar, isg)
     json_kok = os.path.splitext(os.path.basename(sozlesme_yolu))[0]
     kimlik_ham = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
     kod_ham = kimlik_ham.get("kod") if isinstance(kimlik_ham, dict) else None
@@ -362,6 +367,7 @@ def render_bir(
     tema: dict[str, str] | None = None,
     dizin: dict[str, str] | None = None,
     adlar: dict[str, str] | None = None,
+    isg: bool | None = None,
 ) -> str:
     """Tek bir <kod>.json + <kod>.md ciftini dogrular ve .docx olarak uretir.
 
@@ -370,7 +376,7 @@ def render_bir(
     dizin: {kod: dosya yolu}, adlar: {kod: dokuman adi}; ilgili dokuman kopruleri icin.
     Donus: olusturulan .docx dosyasinin yolu.
     """
-    kimlik, bolumler = belge_oku(sozlesme_yolu, govde_yolu, kurulus, dil, esas_dil, istisnalar)
+    kimlik, bolumler = belge_oku(sozlesme_yolu, govde_yolu, kurulus, dil, esas_dil, istisnalar, isg)
     klasor = os.path.dirname(os.path.abspath(cikti)) if cikti.lower().endswith(".docx") else os.path.abspath(cikti)
     bolumler = _koprulari_coz(bolumler, dizin or {}, adlar or {}, klasor)
     belge = standart_belge(
@@ -410,6 +416,7 @@ def _profil_oku(profil_yolu: str) -> dict[str, Any]:
         "tema": ys_kimlik.docx_temasi(ys_kimlik.profil_paleti(veri)),
         "adlar": {d["kod"]: d.get("ad") or "" for d in veri.get("dokumanlar") or []
                   if isinstance(d, dict) and d.get("kod")},
+        "isg": isg_kapsami(veri),
         **_dil_ayari(veri),
     }
 
@@ -497,6 +504,7 @@ def main(argv: list[str] | None = None) -> int:
         "sablon": None,
         "sablon_modu": "karma",
         "tema": None,
+        "isg": None,
         **_dil_ayari(None),
     }
     if args.profil:
@@ -515,7 +523,8 @@ def main(argv: list[str] | None = None) -> int:
                 return 2
 
     try:
-        dogrulama = dogrula_klasor(args.kaynak_klasoru, profil_ayar["dil"], profil_ayar["istisnalar"])
+        dogrulama = dogrula_klasor(args.kaynak_klasoru, profil_ayar["dil"], profil_ayar["istisnalar"],
+                                   profil_ayar["isg"])
     except OSError as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1
@@ -596,6 +605,7 @@ def main(argv: list[str] | None = None) -> int:
                 tema=profil_ayar["tema"],
                 dizin=dizin,
                 adlar=profil_ayar.get("adlar"),
+                isg=profil_ayar["isg"],
             )
         except Exception as exc:
             print(f"HATA: {anahtar}: {exc}", file=sys.stderr)

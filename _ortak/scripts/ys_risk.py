@@ -19,7 +19,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from ys_xlsx import GRI, ILK_VERI, KIRMIZI, SARI, YESIL, YSKayit, satir_sayisi
+from ys_xlsx import GRI, ILK_VERI, KIRMIZI, SARI, YESIL, YSKayit, satir_sayisi, tarih_bicimi_sec
 
 DUSUK, ORTA, YUKSEK, EKSIK = "Düşük", "Orta", "Yüksek", "EKSİK"
 MATRIS: dict[int, tuple[str, ...]] = {      # etki: olasilik 1..5
@@ -85,10 +85,14 @@ def _sonucsuz(seviye_basligi: str) -> str:
 
 
 def kabul_formulu(seviye_basligi: str, etkiler: Sequence[str], makam: tuple[str, str] = MAKAM,
-                  gecerli: str = "", en_yuksek: str = "") -> str:
-    """makam: (olagan, Yüksek veya etki 5). gecerli / en_yuksek: artik puan varsa kullanilacak ifadeler."""
+                  gecerli: str = "", en_yuksek: str = "", ust_roller: Sequence[str] = ()) -> str:
+    """makam: (olagan, Yüksek veya etki 5). gecerli / en_yuksek: artik puan varsa kullanilacak ifadeler.
+
+    ust_roller: Risk Sahibi bunlardan biriyse seviye ne olursa olsun makam[1] (kendi riskini tek basina kabul edemez).
+    """
+    sahip = "".join(f',{_h("Risk Sahibi")}="{r}"' for r in ust_roller)
     return (f'=IF({_sonucsuz(seviye_basligi)},"",IF(OR({gecerli or _h(seviye_basligi)}="{YUKSEK}",'
-            f'{en_yuksek or _maks(etkiler)}=5),"{makam[1]}","{makam[0]}"))')
+            f'{en_yuksek or _maks(etkiler)}=5{sahip}),"{makam[1]}","{makam[0]}"))')
 
 
 def gerekce_formulu(seviye_basligi: str, olasilik: str, etkiler: Sequence[str],
@@ -181,8 +185,8 @@ def risk_karti(k: YSKayit, sayfa: str, tarihler: Sequence[str] = (), ad: str = K
         ws.cell(r, 1, k.c(alan)).font = Font(size=10, bold=True, color="FFFFFF")
         ws.cell(r, 1).fill = k._ana_dolgu
         ws.cell(r, 2, f'=IF($B$3="","",IFERROR(IF({deger}="","—",{deger}),""))').font = Font(size=10)
-        if alan in tarihler:
-            ws.cell(r, 2).number_format = "DD.MM.YYYY"
+        if alan in tarihler or tarih_bicimi_sec(alan):
+            ws.cell(r, 2).number_format = tarih_bicimi_sec(alan) or "DD.MM.YYYY"
         genis = (kaynak.column_dimensions[harf].width or 0) >= 26
         satir = max((satir_sayisi(kaynak.cell(i, idx[alan]).value, 56) for i in range(ILK_VERI, son + 1)
                      if not str(kaynak.cell(i, idx[alan]).value or "").startswith("=")), default=1)
@@ -383,7 +387,8 @@ def risk_sayfasi(k: YSKayit, sayfa: str, etkiler: dict[str, Sequence[str]], *, s
     formuller = {
         "Risk Seviyesi": seviye_formulu("Olasılık", e, yukselt, zorunlu, eksik),
         "Artık Seviye": f'=IF(AND({karar}="Kabul et",NOT({artik_var})),{sv},{artik_formul})',
-        "Kabul Makamı": kabul_formulu("Risk Seviyesi", e, makam, gecerli, f"IF({artik_var},{_maks(artik)},{_maks(e)})"),
+        "Kabul Makamı": kabul_formulu("Risk Seviyesi", e, makam, gecerli, f"IF({artik_var},{_maks(artik)},{_maks(e)})",
+                                      k.ust_yonetim_rolleri),
         "Seviye Gerekçesi": gerekce_formulu("Risk Seviyesi", "Olasılık", e, nedenler, yukselt),
         "Uyarı": uyari_formulu("Risk No", kosullar)}
     k.sayfa(sayfa, bas, [[s.get(b, "") for b in bas] for s in satirlar], genislikler=[s[1] for s in sutunlar],

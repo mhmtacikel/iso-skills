@@ -92,6 +92,12 @@ def _sayi_mi(deger: Any) -> bool:
     return isinstance(deger, (int, float)) and not isinstance(deger, bool) and math.isfinite(deger)
 
 
+def isg_kapsami(profil: dict[str, Any] | None) -> bool | None:
+    """Profilde ISO 45001 kapsamda mi; standart listesi yoksa None (bilinmiyor)."""
+    standartlar = [s for s in (profil or {}).get("standartlar") or [] if isinstance(s, dict)]
+    return any(s.get("kod") == "iso-45001" for s in standartlar) if standartlar else None
+
+
 def _md_bolumleri_ayir(govde: str) -> list[tuple[str, list[str]]]:
     """Markdown govdesindeki '## <baslik>' bolumlerini sirasiyla dondurur."""
     bolumler: list[tuple[str, list[str]]] = []
@@ -197,7 +203,8 @@ def _tum_metinler(veri: Any) -> list[str]:
 
 
 def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
-                  istisnalar: tuple[str, ...] | list[str] = ()) -> list[str]:
+                  istisnalar: tuple[str, ...] | list[str] = (),
+    isg: bool | None = None) -> list[str]:
     """Tek bir sozlesme (JSON dict) + govde (MD str) ciftini dogrular.
 
     dil: kimlik.dil yazmiyorsa gecerli olan dil (profilden). istisnalar: Ingilizce
@@ -357,6 +364,14 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
 
     if tur in DESTEKLENEN_TURLER and tur in iskeletler:
         iskelet = iskeletler[tur]
+        # Kapsama gore degisen baslik: ISG kapsamdaysa uzun hali; kapsam bilinmiyorsa ikisi de gecer.
+        for yalin, isgli in iskelet.get("isg_baslik", {}).items():
+            yalin, isgli = ys_dil.etiket(yalin, dil), ys_dil.etiket(isgli, dil)
+            if isg is None:
+                md_basliklar = [yalin if b == isgli else b for b in md_basliklar]
+            elif isg:
+                iskelet = {**iskelet, "bolumler": [isgli if ys_dil.etiket(b, dil) == yalin else b
+                                                   for b in iskelet["bolumler"]]}
         beklenen_bolumler = [ys_dil.etiket(b, dil) for b in iskelet["bolumler"]]
         istege_bagli = {ys_dil.etiket(b, dil) for b in iskelet.get("istege_bagli", [])}
         zorunlu = [b for b in beklenen_bolumler if b not in istege_bagli]
@@ -517,7 +532,8 @@ def _beklenen_cikti_adi(sozlesme: Any, dil: str = "tr") -> str | None:
 
 
 def dogrula_klasor(klasor: str, dil: str = "tr",
-                   istisnalar: tuple[str, ...] | list[str] = ()) -> dict[str, list[str]]:
+                   istisnalar: tuple[str, ...] | list[str] = (),
+    isg: bool | None = None) -> dict[str, list[str]]:
     """Klasordeki her <kod>.json + <kod>.md cifti icin hata listesi dondurur.
 
     Desene uymayan .json/.md dosyalari (README.md haric), esi eksik tekil dosyalar,
@@ -556,7 +572,7 @@ def dogrula_klasor(klasor: str, dil: str = "tr",
             sonuclar[anahtar] = [f"{anahtar}: gövde MD okunamadı ({exc})"]
             continue
 
-        hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar)
+        hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar, isg)
         dosya_kodu = os.path.basename(anahtar)
         kimlik = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
         kod_ham = kimlik.get("kod") if isinstance(kimlik, dict) else None
@@ -613,7 +629,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         profil = hafiza.profil_oku(args.profil) if args.profil else None
-        sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil))
+        sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil), isg_kapsami(profil))
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1

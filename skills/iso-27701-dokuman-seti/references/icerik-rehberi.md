@@ -80,7 +80,7 @@ ile çelişir.
 | İdari Tedbirler | Gizlilik taahhütnamesi, yıllık KVKK eğitimi, temiz masa |
 | Aydınlatma Metni | YS-KV-FR-01/Çalışan Rev. 02 |
 | Rıza Gerekiyor mu | Hayır — hukuki sebep m.5/2-c ve m.5/2-a |
-| DPIA Gerekli mi | Evet — özel nitelikli veri işlendiği için. ED No: ED-KV-04 |
+| Etki Değerlendirmesi Gerekli mi | Evet — özel nitelikli veri işlendiği için. ED No: ED-KV-04 |
 | VG No | VG-07 (İK portalı), VG-12 (özlük arşivi). 27001 kapsamda değilse sistem veya oda adı yazılır |
 | Adına İşlenen Veri Sorumlusu | Boş — rol veri sorumlusu. Rol veri işleyen ise müşteri veya müşteri grubu yazılır |
 | Son Güncelleme | 2026-08-11 |

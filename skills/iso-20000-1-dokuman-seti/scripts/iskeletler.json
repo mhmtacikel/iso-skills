@@ -3,7 +3,7 @@
   "EK": {"profil": "kapakli", "bolumler": ["Kuruluş ve Bağlamı", "Kapsam ve Hariç Tutmalar", "Süreçler ve Etkileşimleri", "Madde–Doküman Matrisi", "İlgili Dokümanlar"]},
   "PR": {"profil": "kapakli", "bolumler": ["Amaç", "Kapsam", "Tanımlar", "Roller ve Sorumluluklar", "Uygulama", "Kayıtlar ve Saklama", "İlgili Dokümanlar"]},
   "PN": {"profil": "kapakli", "bolumler": ["Amaç ve Kapsam", "Roller", "Takvim ve Senaryolar", "Kaynaklar", "İzleme ve Güncelleme", "İlgili Kayıtlar"]},
-  "TL": {"profil": "talimat", "bolumler": ["Amaç", "Ön Koşullar ve KKD", "Adımlar", "Acil ve Hata Durumu", "İlgili Formlar"]},
+  "TL": {"profil": "talimat", "bolumler": ["Amaç", "Ön Koşullar", "Adımlar", "Acil ve Hata Durumu", "İlgili Formlar"], "isg_baslik": {"Ön Koşullar": "Ön Koşullar ve KKD"}},
   "FR": {"profil": "saha", "bolumler": ["Kayıt Üst Bilgisi", "Veri Alanları", "Sonuç ve Onay"]},
   "SK": {"profil": "surec_karti", "bolumler": ["Kimlik", "Akış", "Standart karşılığı", "Risk, fırsat ve kontrol", "Ölçüm", "Kanıt", "İlgili dokümanlar"]},
   "profiller": {

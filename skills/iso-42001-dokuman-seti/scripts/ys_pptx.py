@@ -587,6 +587,7 @@ def _anlati_slaytlari(s: Sunum, baslik: str, anahtar: str, ogeler: list[tuple[st
 
 def _anlati_diz(akis: _Akis, ogeler: list[tuple[str, Any]]) -> None:
     s, c, tam, punto = akis.s, akis.s.c, ALT - UST, akis.puntolar[0]
+    sira = 0        # numarali listede son madde numarasi
     for tip, veri in ogeler:
         if tip in ("p", "h3", "not", "doldurulacak"):
             metin = f"{c('[DOLDURULACAK]')} {veri}" if tip == "doldurulacak" else veri
@@ -596,8 +597,12 @@ def _anlati_diz(akis: _Akis, ogeler: list[tuple[str, Any]]) -> None:
                 sl, y = akis.yer(boy)
                 sl.kutu(SOL, y, ALAN, boy, parca, s.palet["zemin"] if tip == "not" else None, s.palet["ana"] if kalin else METIN, punto, kalin,
                         cizgi=s.palet["vurgu"] if tip in ("not", "doldurulacak") else None)
-        elif tip in ("madde", "numara"):
-            _kartlar(akis, [f"{i}. {x}" for i, x in enumerate(veri, 1)] if tip == "numara" else veri)
+        elif tip == "madde":
+            _kartlar(akis, veri)
+        elif tip in ("numara", "numara_devam"):
+            sira = sira if tip == "numara_devam" else 0
+            _kartlar(akis, [f"{i}. {x}" for i, x in enumerate(veri, sira + 1)])
+            sira += len(veri)
         elif tip in ("tablo", "tanimlar"):
             _anlati_tablosu(akis, *((veri[0], veri[1], veri[2] if len(veri) > 2 else None) if tip == "tablo"
                                     else ([c("Terim"), c("Tanım")], veri, [1, 3])))

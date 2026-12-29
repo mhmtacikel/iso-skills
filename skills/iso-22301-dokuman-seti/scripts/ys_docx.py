@@ -759,12 +759,18 @@ class YSBelge:
         self.doc.add_paragraph(self._t(metin), style="Heading 1")
         return self
 
+    def _adim(self, metin: str) -> str:
+        """Talimatta "1. ..." alt basligi bolum numarasiyla karismasin: "Adım 1: ..."."""
+        if self.k.tur_kodu != "TL":
+            return metin
+        return re.sub(r"^(\d+)\.\s+", lambda m: f"{self._e('Adım')} {m[1]}: ", metin)
+
     def h2(self, metin: str) -> "YSBelge":
-        self.doc.add_paragraph(self._t(metin), style="Heading 2")
+        self.doc.add_paragraph(self._t(self._adim(metin)), style="Heading 2")
         return self
 
     def h3(self, metin: str) -> "YSBelge":
-        self.doc.add_paragraph(self._t(metin), style="Heading 3")
+        self.doc.add_paragraph(self._t(self._adim(metin)), style="Heading 3")
         return self
 
     def p(self, metin: str, stil: str = "YS Govde") -> "YSBelge":
@@ -774,11 +780,36 @@ class YSBelge:
             par.paragraph_format.space_before = Pt(6)   # tablo ile metin yapismasin
         return self
 
-    def madde(self, ogeler: Iterable[str], numarali: bool = False) -> "YSBelge":
+    def madde(self, ogeler: Iterable[str], numarali: bool = False, surdur: bool = False) -> "YSBelge":
+        """Numarali liste 1'den baslar. Hemen onceki paragraf numarali maddeyse ayni liste surer;
+        surdur: araya alt maddeler girmis listeye devam."""
         stil = "List Number" if numarali else "List Bullet"
+        no = self._liste_no(surdur) if numarali else None
         for o in ogeler:
-            self.doc.add_paragraph(self._t(o), style=stil)
+            p = self.doc.add_paragraph(self._t(o), style=stil)
+            if no is not None:
+                numPr = p._p.get_or_add_pPr().get_or_add_numPr()
+                numPr.get_or_add_ilvl().val = 0
+                numPr.get_or_add_numId().val = no
         return self
+
+    def _liste_no(self, surdur: bool) -> int | None:
+        """Surdurulecek listenin numId'si veya 1'den baslayan yeni liste; stil numarasizsa None."""
+        stil = self.doc.styles["List Number"]
+        pPr = stil.element.pPr
+        if pPr is None or pPr.numPr is None or pPr.numPr.numId is None:
+            return None
+        for el in reversed(self.doc.element.body):
+            if el.tag == qn("w:sectPr"):
+                continue
+            if el.tag == qn("w:p") and el.style == stil.style_id and el.pPr.numPr is not None:
+                return el.pPr.numPr.numId.val
+            if not surdur:
+                break
+        numbering = self.doc.part.numbering_part.element
+        yeni = numbering.add_num(numbering.num_having_numId(pPr.numPr.numId.val).abstractNumId.val)
+        yeni.add_lvlOverride(ilvl=0).add_startOverride(1)
+        return yeni.numId
 
     def not_kutusu(self, metin: str) -> "YSBelge":
         self.doc.add_paragraph(f"{self._e('NOT')}: {self._t(metin)}", style=self._s("YS Not"))
@@ -910,7 +941,7 @@ def _sayfa_tahmini(bolumler: Sequence[tuple]) -> float:
     for tip, veri in bolumler:
         if tip == "tablo":
             satir += len(veri[1]) + 1
-        elif tip in ("madde", "numara", "tanimlar", "koprular"):
+        elif tip in ("madde", "numara", "numara_devam", "tanimlar", "koprular"):
             satir += len(veri)
         elif tip != "sayfa":
             satir += 1
@@ -921,7 +952,7 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
                    **kw) -> YSBelge:
     """Kapak + revizyon + icindekiler + bolumler + onay iskeletini tek cagriyla kurar.
 
-    bolumler: [("h1"|"h2"|"h3"|"p"|"madde"|"numara"|"tablo"|"tanimlar"|"not"|
+    bolumler: [("h1"|"h2"|"h3"|"p"|"madde"|"numara"|"numara_devam"|"tablo"|"tanimlar"|"not"|
                 "doldurulacak"|"koprular"|"sayfa", veri), ...]
     koprular verisi: [(metin, goreli dosya yolu | None), ...]
     saha=True: talimat/form kipi — kapaksız; onay talimatta son satırda, formda yazmaz.
@@ -955,8 +986,8 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
             d.p(veri)
         elif tip == "madde":
             d.madde(veri)
-        elif tip == "numara":
-            d.madde(veri, numarali=True)
+        elif tip in ("numara", "numara_devam"):
+            d.madde(veri, numarali=True, surdur=tip == "numara_devam")
         elif tip == "not":
             d.not_kutusu(veri)
         elif tip == "doldurulacak":

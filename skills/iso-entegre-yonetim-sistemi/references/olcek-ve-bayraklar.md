@@ -24,6 +24,8 @@ Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden b
 
 **Danışman geçersiz kılması (override):**
 - `proje_profili.json` içinde `"olcek": null` bırakılırsa kademe yukarıdaki kuralla otomatik hesaplanır.
+- İsteğe bağlı `secenekler: {"siniflandirma": [...], "barindirma": [...]}` alanı, kayıtlardaki sınıflandırma/gizlilik ve barındırma açılır listelerini kuruluşun şemasına uyarlar. Seçenekte virgül olmaz.
+- İsteğe bağlı `risk_kabul_ust_yonetim_rolleri: [...]` alanındaki bir rol Risk Sahibi ise Kabul Makamı, risk düşük olsa da üst yönetimi içerir.
 - Danışman firmanın fiili karmaşıklığına göre `"olcek"` alanına açıkça `"mikro"`, `"kobi"` veya `"kurumsal"` yazarak otomatik hesabı geçersiz kılabilir (ör. 15 kişilik ama 4 lokasyonlu çok karmaşık bir yapı için `"kobi"` seçimi).
 
 ## 2. Doküman Bayrakları: `Z`, `M`, `İ`

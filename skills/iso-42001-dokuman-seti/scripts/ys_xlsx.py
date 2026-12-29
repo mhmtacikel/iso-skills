@@ -34,7 +34,9 @@ from __future__ import annotations
 MOTOR_SURUM = "4.0.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 
 import copy
+import datetime
 import functools
+import math
 import json
 import os
 import re
@@ -67,6 +69,13 @@ _CEVIRI_YOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "as
 _ORTAK_CEVIRI_YOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ceviri_ortak_en.json")
 _DEGISKEN_RE = re.compile(hafiza.DOKUMAN_KOD_METIN_RE.pattern + r"|\d(?:[\d.,:/]*\d)?")
 _SAYFA_ATIF_RE = re.compile(r"'([^']+)'!|\b([^\W\d]\w*)!")
+# Deger tarih olan sutunlar (Turkce baslik). Gun sayisi ve olcum degeri sutunlari buraya girmez.
+_TARIH_SUTUNU_RE = re.compile(
+    r"\bTarih|\bTermin\b|Zamanı$|Müdahale Başlangıcı|^Tamamlanma$|^(?:Sözleşme )?(?:Başlangıç|Bitiş)$|Destek Bitiş$|"
+    r"^Yürürlük (?:Başlangıcı|Bitişi)$|^(?:Son|Sonraki) (?:Bakım|Denetim|Değerlendirme|Doğrulama|Gözden Geçirme|Güncelleme|"
+    r"Kalibrasyon|Karşılaştırma|Kontrol|Periyodik Kontrol|Revizyon|Tazeleme|Validasyon|Ölçüm)$")
+_SAATLI_RE = re.compile(r"Saati\b|Zamanı$|Müdahale Başlangıcı")
+SATIR_PUNTO, EN_YUKSEK_SATIR = 13, 409
 
 
 def sayfa_adi(ad: str) -> str:
@@ -105,6 +114,7 @@ class Cevirmen:
         ys_dil._dil_kontrol(dil)
         self.dil = dil
         self.eksik: dict[str, None] = {}
+        self.serbest: set[str] = set()      # profilden gelen firma metni: cevirisi yoksa aynen yazilir
         self.sozlukler = [ceviri if ceviri is not None else _ceviri_oku(_CEVIRI_YOL),
                           _ceviri_oku(_ORTAK_CEVIRI_YOL), ys_dil._sozluk()] if dil != "tr" else []
 
@@ -120,7 +130,7 @@ class Cevirmen:
             if anahtar in s:
                 return re.sub(r"\{(\d+)\}", lambda m: degerler[int(m.group(1))], s[anahtar])
         kalan = re.sub(r"\{\d+\}|\b(?:TS|EN|ISO|IEC|Amd)\b", "", anahtar)   # standart numarasi her dilde aynidir
-        if re.search(r"[^\W\d_]{2}", kalan):
+        if re.search(r"[^\W\d_]{2}", kalan) and metin not in self.serbest:
             self.eksik[metin] = None
         return metin
 
@@ -158,18 +168,21 @@ def dosya_adi(ad: str, dil: str = "tr", ceviri: dict[str, str] | None = None) ->
 def _ortak_standart(profil: dict[str, Any] | None) -> str:
     """Birden cok standartli projede ortak kayitlarin tasidigi standart satiri; tek standartta bos."""
     stdlar = [x for x in (profil or {}).get("standartlar") or [] if isinstance(x, dict) and x.get("kod")]
-    if len(stdlar) < 2:
-        return ""
+    return standart_yilli(stdlar) if len(stdlar) > 1 else ""
+
+
+def standart_yilli(standartlar: Sequence[dict[str, Any]]) -> str:
+    """Profil standartlari, yiliyla: 'ISO/IEC 27001:2022, ISO/IEC 27701:2025'."""
     import surec
     return ", ".join(f"{surec.standart_adi(x['kod'])}:{str(x.get('surum') or '').split('+')[0].strip()}".rstrip(":")
-                     for x in stdlar)
+                     for x in standartlar)
 
 
 def kayit_ek(bilgi: dict[str, Any]) -> dict[str, Any]:
     """Ureteclerin YSKayit'a gecirdigi gorunum ve dil ayarlari (hafiza.uretec_ek_bilgi'den)."""
     return {"dil": bilgi.get("dil", "tr"), "palet": bilgi.get("palet"), "logo": bilgi.get("logo"),
             "kontrol_eden": bilgi.get("kontrol_eden", ""),
-            "ortak_standart": _ortak_standart(bilgi.get("profil"))}
+            "ortak_standart": _ortak_standart(bilgi.get("profil")), "profil": bilgi.get("profil")}
 
 
 def guvenli_uret(fn, bilgi: dict[str, Any], yol: str, **ek) -> None:
@@ -192,6 +205,30 @@ def satir_sayisi(metin: Any, genislik: float) -> int:
     return satir
 
 
+def tarih_bicimi_sec(baslik: str) -> str | None:
+    """Tarih sutununun sayi bicimi; saat de isteyen sutunda saat gorunur. Tarih sutunu degilse None."""
+    if not _TARIH_SUTUNU_RE.search(baslik):
+        return None
+    return "DD.MM.YYYY HH:MM" if _SAATLI_RE.search(baslik) else "DD.MM.YYYY"
+
+
+def satir_yuksekligi(ws, satir: int) -> float | None:
+    """Satirdaki sabit metnin tamamini sutun genisliginde gosteren yukseklik (punto, en cok 409).
+
+    Tek satir yetiyorsa None: yukseklik verilmez, Excel kendisi ayarlar. Formuller sayilmaz.
+    """
+    en_cok = 1
+    for h in ws[satir]:
+        if not isinstance(h.value, str) or h.value.startswith("="):
+            continue
+        ilk, son = next(((a.min_col, a.max_col) for a in ws.merged_cells.ranges if h.coordinate in a),
+                        (h.column, h.column))
+        genislik = sum(ws.column_dimensions[get_column_letter(i)].width or 10 for i in range(ilk, son + 1))
+        g = max(1.0, (genislik - 1) * 1.1)
+        en_cok = max(en_cok, sum(max(satir_sayisi(p, g), math.ceil(len(p) / g)) for p in h.value.split("\n")))
+    return min(EN_YUKSEK_SATIR, SATIR_PUNTO * en_cok + 4) if en_cok > 1 else None
+
+
 class YSKayit:
     """Kayit dosyasi. dil="en" ise butun sabit metinler cevrilir; karsiligi olmayan metin varsa
     kaydet() dosya yazmadan ValueError verir. palet: ys_kimlik.profil_paleti ciktisi."""
@@ -202,8 +239,13 @@ class YSKayit:
                  sahip_rol: str = "", saklama_suresi: str = "", durum: str = "Taslak",
                  kapsam: str = "", kontrol_eden: str = "", dil: str = "tr",
                  palet: dict[str, str] | None = None, logo: str | None = None,
-                 ceviri: dict[str, str] | None = None, ortak_standart: str = ""):
+                 ceviri: dict[str, str] | None = None, ortak_standart: str = "",
+                 profil: dict[str, Any] | None = None, ust_yonetim_rolleri: Sequence[str] = ()):
         self.c = Cevirmen(dil, ceviri)
+        self._secenekler = (profil or {}).get("secenekler") or {}
+        self.ust_yonetim_rolleri = list(ust_yonetim_rolleri
+                                        or (profil or {}).get("risk_kabul_ust_yonetim_rolleri") or [])
+        self.c.serbest.update(self.ust_yonetim_rolleri, *self._secenekler.values())
         self.dil = dil
         cozum = hafiza.kod_coz(kod)
         if ortak_standart and cozum and cozum["onek"] == "YS" and not cozum["kisaltma"]:
@@ -227,6 +269,10 @@ class YSKayit:
         self._kenar = Border(left=ince, right=ince, top=ince, bottom=ince)
         self._ana_dolgu = PatternFill("solid", fgColor=self.palet["ana"])
         self._zemin = PatternFill("solid", fgColor=self.palet["zemin"])
+
+    def secenek(self, ad: str, varsayilan: list[str]) -> list[str]:
+        """Profildeki secenekler.<ad> listesi; yoksa uretecin varsayilani."""
+        return self._secenekler.get(ad) or varsayilan
 
     def _yazdirma(self, ws, yatay: bool = True) -> None:
         ws.page_setup.orientation = "landscape" if yatay else "portrait"
@@ -273,7 +319,7 @@ class YSKayit:
         if m["kapsam"]:
             # Profil kapsam metni birebir (tutarlilik taramasi Bloker 16 bunu arar)
             alanlar.append(("Kapsam", m["kapsam"]))
-        r = 6
+        r, kapsam_satiri = 6, 0
         for etiket, deger in alanlar:
             ws.cell(r, 2, self.c(etiket)).font = Font(bold=True, size=10)
             ws.cell(r, 2).fill = self._zemin
@@ -283,7 +329,11 @@ class YSKayit:
             if etiket == "Kapsam":
                 ws.cell(r, 3).alignment = Alignment(wrap_text=True, vertical="top")
                 ws.merge_cells(start_row=r, start_column=3, end_row=r, end_column=7)
-                ws.row_dimensions[r].height = 60
+                kapsam_satiri = r
+            elif etiket == "Yayın / Revizyon Tarihi" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(deger)):
+                ws.cell(r, 3).value = datetime.date.fromisoformat(deger)
+                ws.cell(r, 3).number_format = "DD.MM.YYYY"
+                ws.cell(r, 3).alignment = Alignment(horizontal="left")
             r += 1
 
         for baslik, metin in (("Amaç", aciklama), ("Kullanım / Güncelleme", kullanim_notu)):
@@ -298,6 +348,8 @@ class YSKayit:
         ws.column_dimensions["B"].width = 28
         for c in "CDEFG":
             ws.column_dimensions[c].width = 20
+        if kapsam_satiri:       # sutun genislikleri belli olduktan sonra
+            ws.row_dimensions[kapsam_satiri].height = satir_yuksekligi(ws, kapsam_satiri)
         self._yazdirma(ws, yatay=False)
         self._bilgi, self._bilgi_son = ws, r
         return self
@@ -318,11 +370,12 @@ class YSKayit:
 
     def _sayfa_kopruleri(self) -> None:
         ws = getattr(self, "_bilgi", None)
-        if ws is None or not self._sayfalar:
+        hedefler = [s for s in self.wb.worksheets if s is not ws and s.sheet_state == "visible"]
+        if ws is None or not hedefler:
             return
         r = self._bilgi_son + 1
         ws.cell(r, 2, self.c("Sayfalar")).font = Font(bold=True, size=10, color=self.palet["ana"])
-        for i, hedef in enumerate(self._sayfalar.values(), start=r + 1):
+        for i, hedef in enumerate(hedefler, start=r + 1):
             c = ws.cell(i, 2, hedef.title)
             c.hyperlink = Hyperlink(ref=c.coordinate, location=f"'{hedef.title}'!A1")
             c.font = Font(size=10, underline="single", color=self.palet["vurgu"])
@@ -452,6 +505,12 @@ class YSKayit:
                         metin, self.c("Yönetim Sistemi"), width=300,
                         height=max(60, 20 * (len(metin) // 38 + 2)))   # uzun aciklama kesilmesin
 
+        for b, i in idx.items():
+            bicim = tarih_bicimi_sec(b)
+            if bicim:       # seri sayi (46000) yerine tarih gorunsun: girilen, formul ve bos satirlar
+                for ri in range(ILK_VERI, son + 1):
+                    ws.cell(ri, i).number_format = bicim
+
         for i, b in enumerate(basliklar, start=1):
             g = genislikler[i - 1] if genislikler and i <= len(genislikler) else (
                 None if genislikler else max(12, min(40, len(b) + 6)))
@@ -529,6 +588,20 @@ class YSKayit:
         ws.column_dimensions["B"].width = 10
         return self
 
+    def _tarih_ve_yukseklik(self) -> None:
+        """Sonradan yazilan degerleri de kapsar: tarih degeri GG.AA.YYYY, uzun metinli veri satiri tam gorunur."""
+        for ws in self.wb.worksheets:
+            for satir in ws.iter_rows():
+                for h in satir:
+                    if isinstance(h.value, datetime.date) and h.number_format.lower().startswith(("general", "yyyy")):
+                        saatli = isinstance(h.value, datetime.datetime) and h.value.time() != datetime.time()
+                        h.number_format = "DD.MM.YYYY HH:MM" if saatli else "DD.MM.YYYY"
+        for ws in self._sayfalar.values():
+            for r in range(ILK_VERI, ws.max_row + 1):
+                yukseklik = satir_yuksekligi(ws, r)
+                if yukseklik:
+                    ws.row_dimensions[r].height = max(yukseklik, ws.row_dimensions[r].height or 0)
+
     def kaydet(self, yol: str) -> str:
         """Dosyayi yazar. Eksik ceviri varsa yazmaz. Yazma yarida kalirsa eski dosya bozulmaz."""
         self._sayfa_kopruleri()
@@ -537,6 +610,7 @@ class YSKayit:
         if self.c.eksik:
             raise ValueError(f"{self.meta['kod']}: İngilizce karşılığı olmayan {len(self.c.eksik)} metin:\n"
                              + "\n".join(self.c.eksik))
+        self._tarih_ve_yukseklik()
         os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
         gecici = f"{yol}.yaziliyor"
         try:
