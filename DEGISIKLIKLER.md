@@ -1,3 +1,31 @@
+# 4.2.0 değişiklikleri
+
+Yeni skill: `iso-surdurme`. Set teslim edildikten sonraki işleri yürütür. 4.1 ile üretilmiş setlerde bir şey değiştirmek gerekmez.
+
+## Sürdürme
+
+- **Durum:** ölçülmemiş veya hedef dışı KPI, açık ya da termini geçmiş DÖF, yapılmamış iç tetkik ve YGG tek raporda görünür.
+- **Takvim:** denetim tarihinden geriye doğru iş, sorumlu unvan ve son tarih listesi çıkar.
+- **Hazırlık:** YGG girdileri gerçek kayıtlardan, tetkik soruları süreç kartlarından hazırlanır. Karar, bulgu ve sonuç alanları boş kalır.
+- **Doldurulmuş örnek:** iç tetkik, DÖF, KPI ve YGG formlarının firmanın kendi süreç, unvan ve sistemleriyle doldurulmuş örnekleri üretilir. Örnekler birbirini izleyen tek bir hikâyedir ve neden öyle yazıldığını açıklar.
+- Örnekler set klasörüne girmez; `05_ORNEKLER` altında, her sayfada "ÖRNEKTİR, KAYIT DEĞİLDİR" bandıyla durur. Setteki asıl formlar boş kalır.
+- Bilgiler `00_HAFIZA/surdurme.json` ve `00_HAFIZA/ornek_senaryo.json` dosyalarında tutulur.
+
+## ISO 27001
+
+- Yeni rehber `references/mevzuat-kesisimi.md`: mevzuat yükümlülüklerinin madde, Ek A kontrolü ve doküman karşılığı, resmî kaynak bağlantısı ve kontrol tarihiyle.
+
+## Bilinen sınırlar
+
+- `iso-surdurme` bu sürümde yalnız Türkçe projelerde çalışır.
+- Proje profili olmayan, başka yöntemle hazırlanmış setlerde çalışmaz.
+- Tetkik programı örneği yalnız ISO 9001, 14001, 27001, 45001 ve 10002 setlerinin kendi program dosyası için üretilir. Başka kodlu program dosyası (ör. entegre setteki `YS-PN-03`) adıyla bildirilir, örneği üretilmez.
+- Kişi adı denetimi unvan alanlarını ve "Sayın" gibi hitapları yakalar; cümle içinde geçen çıplak adı yakalamaz.
+
+## Gereksinim
+
+- Gereksinim 4.1 ile aynıdır.
+
 # 4.1.0 değişiklikleri (2026-12-30)
 
 Uygulanabilirlik beyanı ile madde karşılama tek dosyada birleşti, el kitabı standart maddelerine göre yeniden kuruldu. 4.0 ile üretilmiş bir sette kaldırılan eski dosyalar durursa K4 geçmez. Eski bir projeye devam etmeden önce aşağıdaki "4.0'dan 4.1'e geçiş" bölümünü okuyun.

@@ -2,7 +2,7 @@
 name: iso-27701-dokuman-seti
 description: "Kullanıcı \"ISO 27701 dokümanları hazırla\", \"KVYS kur\", \"PIMS\", \"kişisel veri yönetim sistemi\", \"27701 belgelendirmeye hazırlan\", \"27701:2025 geçiş\", \"veri işleme envanteri\", \"DPIA yap\", \"aydınlatma metni yaz\", \"VERBİS\", \"ilgili kişi başvuru prosedürü\", \"saklama imha politikası\", \"veri ihlali prosedürü\" dediğinde; ISO/IEC 27701:2019 (27001 eklentisi), ISO/IEC 27701:2025 (bağımsız) veya 2019→2025 geçiş/boşluk analizi istendiğinde ya da standart açıkça anılmasa bile kişisel veri koruma yönetim sistemi, KVKK/GDPR uyum dokümantasyonu veya gizlilik sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO/IEC 27701 Kişisel Veri Yönetim Sistemi Doküman Seti Üretimi
@@ -120,6 +120,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

@@ -1,0 +1,318 @@
+{
+  "sema_surum": "1",
+  "donem": 2027,
+  "surecler": [
+    "SR-06"
+  ],
+  "tetkik": {
+    "no": "ÖRN-TT-01",
+    "tarih": "2027-02-10",
+    "bas_tetkikci_rol": "İnsan Kaynakları Sorumlusu",
+    "oturumlar": [
+      {
+        "surec": "SR-06",
+        "tetkikci_rol": "İnsan Kaynakları Sorumlusu",
+        "sorular": [
+          {
+            "std": "iso-27001",
+            "madde": "8.1",
+            "soru": "Ocak 2027'de Jira ve Confluence üzerinde açılan destek taleplerinin YS-SK-06 süreç kartındaki kayıt ve doğrulama ölçütlerine göre kapandığını son 5 kayıttan gösterir misiniz?",
+            "kanit": "Jira Destek kuyruğundaki 5 talep kaydı (DESTEK-1135, DESTEK-1140, DESTEK-1149, DESTEK-1152, DESTEK-1160) incelendi; beşinde de 15 dakika içinde alındı bildirimi ve kapanış öncesi müşteri doğrulaması görüldü.",
+            "sonuc": "Uygun",
+            "bulgu_no": null
+          },
+          {
+            "std": "iso-27001",
+            "madde": "A.8.3",
+            "soru": "Müşteri ortamına erişim gerektiren destek taleplerinde AWS Frankfurt Bulut Altyapısı üzerindeki erişim kısıtının onaylı ve yalnız ilgili müşteri ortamıyla sınırlı olduğunu nasıl doğruluyorsunuz?",
+            "kanit": "Ocak 2027'de açılan 4 ayrı AWS Frankfurt destek rolü (IAM geçici erişim kayıtları) ve Jira Erişim onay kayıtları karşılaştırıldı; yetkilerin yalnız talep edilen müşteri ortamıyla sınırlı verildiği görüldü.",
+            "sonuc": "Uygun",
+            "bulgu_no": null
+          },
+          {
+            "std": "iso-27001",
+            "madde": "A.5.18",
+            "soru": "Ocak 2027'de destek çözümü için açılan geçici AWS Frankfurt erişimlerinin açılıştan en geç 24 saat içinde kapatıldığını Jira Erişim ve AWS IAM günlüklerinden gösterir misiniz?",
+            "kanit": "Ocak 2027'deki 20 geçici erişim kaydı karşılaştırıldı; DESTEK-1142, DESTEK-1158 ve DESTEK-1164 taleplerinde AWS Frankfurt geçici yetkilerinin açılıştan 38 ile 52 saat sonra kaldırıldığı tespit edildi.",
+            "sonuc": "Minör",
+            "bulgu_no": "ÖRN-B-01"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "A.5.25",
+            "soru": "Bilgi güvenliği şüphesi içeren destek taleplerinin 30 dakika içinde sınıflandırılıp YS-BG-PR-09 kapsamındaki olay sürecine aktarıldığını Ocak 2027 kayıtlarından gösterir misiniz?",
+            "kanit": "Ocak 2027'deki 6 şüpheli destek talebinin tümü 30 dakika içinde sınıflandırıldı (ortalama 27 dakika, KPI-06-4 hedefi 30 dakika); sınıflandırma sorusu zorunlu ancak yanıt alanı serbest metin olduğu için 2 kayıtta gerekçe farklı yazılmış.",
+            "sonuc": "Gözlem",
+            "bulgu_no": "ÖRN-B-02"
+          }
+        ]
+      }
+    ]
+  },
+  "bulgular": [
+    {
+      "no": "ÖRN-B-01",
+      "sinif": "Minör",
+      "surec": "SR-06",
+      "std": "iso-27001",
+      "madde": "A.5.18",
+      "sart": "ISO/IEC 27001:2022 A.5.18 ve YS-SK-06 Müşteri Destek Süreç Kartı (KPI-06-3) gereği, destek çözümünde açılan AWS Frankfurt Bulut Altyapısı geçici erişim hakları açılıştan en geç 24 saat içinde ve talep kapanışından önce kapatılır (24 saatten uzun açık erişim: 0).",
+      "bulgu": "Ocak 2027 döneminde Jira üzerinden açılan 20 geçici AWS Frankfurt erişiminden 3'ü, açılıştan itibaren 24 saat içinde kapatılmamıştır.",
+      "kanit": "Jira Erişim kuyruğu (DESTEK-1142, DESTEK-1158, DESTEK-1164) ve AWS Frankfurt IAM erişim günlükleri karşılaştırıldığında üç geçici yetkinin açılıştan 38 ile 52 saat sonra kaldırıldığı görülmüştür; KPI-06-3 Ocak 2027 değeri %85'tir.",
+      "dof_no": "ÖRN-DÖF-01"
+    },
+    {
+      "no": "ÖRN-B-02",
+      "sinif": "Gözlem",
+      "surec": "SR-06",
+      "std": "iso-27001",
+      "madde": "A.5.25",
+      "sart": "ISO/IEC 27001:2022 A.5.25 ve YS-SK-06 Müşteri Destek Süreç Kartı gereği, bilgi güvenliği şüphesi taşıyan destek talepleri 30 dakika içinde sınıflandırılır ve YS-BG-PR-09 olay sürecine aktarılır.",
+      "bulgu": "Ocak 2027'de incelenen 6 şüpheli talebin tümü 30 dakika içinde sınıflandırılmıştır (ortalama 27 dakika). Sınıflandırma sorusu Jira'da zorunlu olmakla birlikte yanıt alanı serbest metin olduğu için 2 kayıtta gerekçe farklı yazılmıştır.",
+      "kanit": "Jira Destek kuyruğundaki 6 şüpheli talep kaydı ve YS-FR-06 KPI-06-4 Ocak 2027 ölçümü (27 dakika) incelenmiştir.",
+      "dof_no": null
+    }
+  ],
+  "dofler": [
+    {
+      "no": "ÖRN-DÖF-01",
+      "bulgu_no": "ÖRN-B-01",
+      "acilis": "2027-02-11",
+      "duzeltme": "Sistem Yöneticisi 2027-02-11 tarihinde üç yetkinin kapalı olduğunu AWS Frankfurt Bulut Altyapısı IAM kaydından doğruladı, gecikme süresinde bu yetkilerle yapılan işlemleri inceledi ve yetkisiz işlem görmedi; aktif 14 destek kaydını taradı, süresi geçmiş başka yetki bulmadı.",
+      "kok_neden_yontemi": "5 Neden",
+      "nedenler": [
+        "Ocak 2027'de 3 geçici AWS Frankfurt yetkisi açılıştan itibaren 24 saat içinde kapanmadı.",
+        "Destek talebi kapanışında erişim kapatma adımı atlandı.",
+        "Jira Destek kapanış ekranı geçici erişimin kapandığını sormuyordu.",
+        "YS-SK-06 kartında yazan 'kapanıştan önce erişim kontrolü' Jira ve AWS Frankfurt ayarına aktarılmamıştı.",
+        "Süreç kartı onaylanırken kartta yazan kontrolün sistemde kurulup denendiğini doğrulayan adım yoktu."
+      ],
+      "kok_neden": "Süreç kartına yazılan kontrollerin yürürlükten önce sistemde kurulduğunu doğrulayan adım bulunmaması.",
+      "benzer_var_mi": "Evet",
+      "benzer": "Sistem Yöneticisi 2027-02-18 tarihinde GitHub Enterprise ve Google Workspace üzerindeki geçici yetkileri taradı; GitHub Enterprise üzerinde süresi bitmiş 1 geçici depo yetkisi kapatıldı ve aynı kapanış denetimi bu iki sisteme de eklendi.",
+      "faaliyet": "Sistem Yöneticisi, AWS Frankfurt Bulut Altyapısı geçici erişim atamasına açılıştan 24 saat sonra yetkiyi kaldıran bitiş zamanı ekledi; Teknoloji Direktörü, Jira Destek kapanış geçişine zorunlu erişim kapanış onay alanını koydu ve YS-BG-PR-01 kart onay akışına 'kontrol sistemde kuruldu ve denendi' adımını ekledi.",
+      "sorumlu_rol": "Sistem Yöneticisi",
+      "termin": "2027-03-10",
+      "kapanis": "2027-03-08",
+      "etkinlik_yontemi": "9 Mart - 11 Nisan 2027 arasında açılan geçici AWS Frankfurt erişimlerinin tamamı Jira Erişim kuyruğu ve AWS IAM günlüklerinden karşılaştırıldı, açılıştan 24 saati aşan erişim çıkmadı; onay alanı boşken talep kapatma denendi, Jira izin vermedi; bir test yetkisinin açılıştan 24 saat sonra kendiliğinden kapandığı görüldü; bu dönemde onaylanan kartlarda yeni doğrulama adımının işlendiği kontrol edildi.",
+      "etkinlik_tarihi": "2027-04-12",
+      "etkinlik_sonucu": "Etkin",
+      "dogrulayan_rol": "Bilgi Güvenliği Yöneticisi",
+      "risk_no": null,
+      "ys_degisikligi": "Evet",
+      "durum": "Kapalı"
+    }
+  ],
+  "kpi_olcumleri": [
+    {
+      "kpi_no": "KPI-06-3",
+      "degerler": {
+        "1": 85,
+        "2": 95,
+        "3": 100
+      }
+    },
+    {
+      "kpi_no": "KPI-06-4",
+      "degerler": {
+        "1": 27,
+        "2": 28,
+        "3": 26
+      }
+    }
+  ],
+  "ygg": {
+    "no": "ÖRN-YGG-01",
+    "tarih": "2027-04-20",
+    "katilimci_roller": [
+      "Genel Müdür",
+      "Teknoloji Direktörü",
+      "Bilgi Güvenliği Yöneticisi",
+      "Sistem Yöneticisi",
+      "İnsan Kaynakları Sorumlusu"
+    ],
+    "girdiler": [
+      {
+        "baslik": "Önceki gözden geçirme kararlarının durumu",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          }
+        ],
+        "ozet": "İlk YGG olduğu için önceki karar yok.",
+        "kaynak": "YS-FR-03"
+      },
+      {
+        "baslik": "Bağlam, ilgili taraf beklentileri ve kapsam durumu",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "4.1"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "4.2"
+          }
+        ],
+        "ozet": "KuzeyBulut'un İstanbul Ataşehir Merkez Ofis ve uzaktan çalışma kapsamı ile AWS Frankfurt Bulut Altyapısı, GitHub Enterprise, Google Workspace ile Jira ve Confluence envanterinde kapsam değişikliği olmadı; kurumsal müşterilerin geçici erişim denetim beklentileri arttı.",
+        "kaynak": "YS-BG-FR-01, YS-LS-01"
+      },
+      {
+        "baslik": "İlgili taraf geri bildirimi",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "4.2"
+          }
+        ],
+        "ozet": "İlk çeyrekte kurumsal müşteriler geçici erişim sürelerinin kayıt altında izlenmesini talep etti; bilgi güvenliği şikâyeti veya ihlal bildirimi alınmadı.",
+        "kaynak": "YS-LS-01"
+      },
+      {
+        "baslik": "İç tetkik sonuçları",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "9.2"
+          }
+        ],
+        "ozet": "2027-02-10 tarihli ÖRN-TT-01 iç tetkikinde SR-06 Müşteri Destek süreci bağımsız tetkikçi tarafından incelendi; 2 uygun, 1 Minör (ÖRN-B-01) ve 1 Gözlem (ÖRN-B-02) kayda alındı.",
+        "kaynak": "ÖRN-TT-01"
+      },
+      {
+        "baslik": "Uygunsuzluk ve düzeltici faaliyet durumu",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "10.2"
+          }
+        ],
+        "ozet": "ÖRN-B-01 için açılan ÖRN-DÖF-01, 2027-03-08 tarihinde termini (2027-03-10) öncesinde kapatıldı, YS-BG-PR-01 kart onay akışı güncellendi ve 2027-04-12 tarihinde 9 Mart - 11 Nisan kayıtlarıyla etkin doğrulandı; açık DÖF kalmadı.",
+        "kaynak": "ÖRN-DÖF-01"
+      },
+      {
+        "baslik": "Hedeflere ulaşma durumu ve KPI performansı",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "6.2"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "9.1"
+          }
+        ],
+        "ozet": "KPI-06-3 (açılıştan 24 saatte kapatılan geçici erişim, hedef %100) Ocak'ta %85 ve Şubat'ta %95 iken ÖRN-DÖF-01 sonrası Mart'ta %100 hedefine ulaştı. KPI-06-4 (olay sınıflandırma süresi, hedef 30 dakika) Ocak'ta 27, Şubat'ta 28 ve Mart'ta 26 dakika ile hedefte kaldı. Nisan ölçümü ay sonunda yapılacak.",
+        "kaynak": "YS-FR-06"
+      },
+      {
+        "baslik": "Risk değerlendirme, risk işleme durumu ve iyileştirme fırsatları",
+        "maddeler": [
+          {
+            "std": "iso-27001",
+            "madde": "9.3"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "8.2"
+          },
+          {
+            "std": "iso-27001",
+            "madde": "8.3"
+          }
+        ],
+        "ozet": "Geçici erişimin açık kalması riski, teknik kontrollerin etkinliği doğrulandığı için sıradaki risk değerlendirmesinde yeniden puanlanacak. GitHub Enterprise ve Google Workspace geçici yetkileri için haftalık denetim raporu kurulması ile ÖRN-B-02 gözlemindeki Jira sınıflandırma yanıt alanının açılır listeye çevrilmesi iyileştirme fırsatı olarak belirlendi.",
+        "kaynak": "YS-BG-FR-03, YS-BG-PN-01"
+      }
+    ],
+    "kararlar": [
+      {
+        "no": "ÖRN-K-01",
+        "karar": "GitHub Enterprise ve Google Workspace üzerindeki geçici yetkiler için haftalık otomatik kapanış denetim raporu devreye alınır.",
+        "dayanak": [
+          "ÖRN-DÖF-01",
+          "KPI-06-3"
+        ],
+        "sorumlu_rol": "Teknoloji Direktörü",
+        "termin": "2027-06-30",
+        "kaynak_ihtiyaci": "Sistem Yöneticisi için 8 saatlik yapılandırma süresi; ek lisans maliyeti yok."
+      },
+      {
+        "no": "ÖRN-K-02",
+        "karar": "Jira Destek sınıflandırma ekranındaki güvenlik şüphesi yanıt alanı zorunlu açılır listeye çevrilir ve talep sınıflandıran çalışanlara yeni alan gösterilir.",
+        "dayanak": [
+          "ÖRN-B-02"
+        ],
+        "sorumlu_rol": "Bilgi Güvenliği Yöneticisi",
+        "termin": "2027-05-31",
+        "kaynak_ihtiyaci": "Jira alan düzenlemesi için 2 saat ve talep sınıflandıran çalışanlarla 30 dakikalık tanıtım oturumu; ek lisans maliyeti yok."
+      }
+    ]
+  },
+  "aciklamalar": {
+    "tetkik": [
+      {
+        "zayif": "Geçici erişimler düzenli olarak kapatılıyor mu?",
+        "guclu": "Ocak 2027'de destek çözümü için açılan geçici AWS Frankfurt erişimlerinin açılıştan en geç 24 saat içinde kapatıldığını Jira Erişim ve AWS IAM günlüklerinden gösterir misiniz?",
+        "neden": "Zayıf soru tek sözcükle geçiştirilir ve ölçülemez ifade taşır. Güçlü soru dönemi, sistemi, açılıştan 24 saatlik ölçütü ve bakılacak kanıtı belirler."
+      },
+      {
+        "zayif": "Geçici erişimlerde aksaklıklar görülmüştür.",
+        "guclu": "Ocak 2027 döneminde Jira üzerinden açılan 20 geçici AWS Frankfurt erişiminden 3'ü, açılıştan itibaren 24 saat içinde kapatılmamıştır (DESTEK-1142, DESTEK-1158, DESTEK-1164).",
+        "neden": "Bulgu hem ihlal edilen ölçütü hem etkilenen kayıt sayısını hem de denetçinin doğrulayabileceği kayıt numaralarını içerir."
+      }
+    ],
+    "dof": [
+      {
+        "zayif": "Kök neden: Çalışan erişimi kapatmayı unutmuş.",
+        "guclu": "Kök neden: Süreç kartına yazılan kontrollerin yürürlükten önce sistemde kurulduğunu doğrulayan adım bulunmaması.",
+        "neden": "Kişiyi suçlamak sorunu tekrar etmekten korumaz. 5 Neden zinciriyle onay akışındaki eksik doğrulama adımını bulmak kalıcı çözüm üretir."
+      },
+      {
+        "zayif": "Düzeltici faaliyet: Ekip uyarıldı ve aynı gün etkin olduğu yazıldı.",
+        "guclu": "AWS geçici erişim atamasına açılıştan 24 saat sonra yetkiyi kaldıran bitiş zamanı, Jira kapanışına zorunlu onay alanı ve kart onayına kurulum-deneme adımı eklendi; 9 Mart - 11 Nisan kayıtları, olumsuz deneme, test yetkisi ve kart onaylarıyla etkinlik doğrulandı.",
+        "neden": "Sözlü uyarı yeni kontrol eklemez; etkinlik doğrulama ise kapanış günü değil, sonraki dönemin kayıtları ve fiilî denemelerle yapılır."
+      }
+    ],
+    "kpi": [
+      {
+        "zayif": "Geçici erişim kapanışı iyi durumda, hedef tutuyor.",
+        "guclu": "KPI-06-3 Ocak 2027'de %85 ve Şubat'ta %95 iken ÖRN-DÖF-01 sonrası Mart'ta %100 hedefine ulaştı; Nisan ölçümü ay sonunda yapılacak.",
+        "neden": "Tamamlanmış ayların sayısal değerleri hem sapmayı hem iyileşmeyi gösterir; ay bitmeden Nisan değeri tahmin edilmez."
+      }
+    ],
+    "ygg": [
+      {
+        "zayif": "İç tetkik ve KPI sonuçları görüşüldü, sistem uygundur.",
+        "guclu": "ÖRN-TT-01 iç tetkikinde 1 Minör (ÖRN-B-01) ve 1 Gözlem (ÖRN-B-02) bulundu; ÖRN-DÖF-01 etkin kapandı, KPI-06-3 Mart'ta %100'e ulaştı ve Nisan ölçümü ay sonuna bırakıldı.",
+        "neden": "YGG girdisi kaynak kayıt numarası ve somut sayıyla özetlenmezse üst yönetimin karar dayanağı görünmez."
+      },
+      {
+        "zayif": "Karar: Erişim kontrolleri gerektiğinde iyileştirilecektir.",
+        "guclu": "ÖRN-K-01: Teknoloji Direktörü, 2027-06-30 tarihine kadar GitHub Enterprise ve Google Workspace için haftalık otomatik kapanış raporu kurar (kaynak: 8 saat yapılandırma).",
+        "neden": "Ölçülemez karar takip edilemez. Sorumlu rol, termin, dayanak ve kaynak ihtiyacı yazılı karar bir sonraki YGG'de ölçülür."
+      }
+    ]
+  }
+}

@@ -15,7 +15,15 @@ jobs:
       - name: Skill ve motor dogrulamasi
         run: python _ortak/dogrula.py
       - name: Birim ve entegrasyon testleri
-        run: python -m pytest -q
+        run: |
+          set -o pipefail
+          python -m pytest -q --tb=short | tee "$RUNNER_TEMP/test.log"
+      - name: Kalan testleri ozetle
+        if: failure()
+        run: |
+          [ -f "$RUNNER_TEMP/test.log" ] || exit 0
+          grep -E "^(FAILED|ERROR) " "$RUNNER_TEMP/test.log" | head -5 | cut -c1-400 | sed 's/%/%25/g; s/^/::error title=Kalan test::/' || true
+          grep -E "^E  " "$RUNNER_TEMP/test.log" | head -5 | cut -c1-400 | sed 's/%/%25/g; s/^/::error title=Hata::/' || true
       - name: Kayit uretecleri calisiyor mu
         run: |
           for d in skills/iso-*-dokuman-seti; do

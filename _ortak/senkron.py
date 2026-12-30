@@ -4,6 +4,7 @@
 senkron.py — Ortak motoru (_ortak/scripts) tum iso-*-dokuman-seti skill'lerine ve
 ortak referanslari (_ortak/references/*.md) tum iso-*-dokuman-seti +
 iso-entegre-yonetim-sistemi skill'lerine kopyalar; sapma olup olmadigini dogrular.
+iso-surdurme ortak motoru, kendi betiklerini (SURDURME) ve iki ortak referansi alir.
 Bu dosya skill paketine girmez; bakim aracidir.
 
     python _ortak/senkron.py           # kopyala
@@ -54,6 +55,8 @@ ORTAK = [
     "dil.json",
     "surec.ornek.json",
 ]
+SURDURME = ["form_doldur.py", "surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
+SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")
 
 
 def _utf8_cikti() -> None:
@@ -81,16 +84,21 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
         ref_skillleri.append(entegre_dir)
     ref_skillleri.sort()
 
+    surdurme_dir = os.path.join(kok, "skills", "iso-surdurme")
+    surdurme_var = os.path.isdir(surdurme_dir)
+    if surdurme_var:
+        betik_hedefleri.append(os.path.join(surdurme_dir, "scripts"))
+
     satirlar: list[str] = []
     sapma = 0
 
-    for f in ORTAK:
+    for f in ORTAK + (SURDURME if surdurme_var else []):
         src = os.path.join(kaynak_betik, f)
         if not os.path.isfile(src):
             sapma += 1
             satirlar.append(f"HATA: ortak kaynak dosya yok: {os.path.relpath(src, kok)}")
             continue
-        for h in betik_hedefleri:
+        for h in betik_hedefleri if f in ORTAK else betik_hedefleri[-1:]:
             dst = os.path.join(h, f)
             ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
             if kontrol:
@@ -110,7 +118,7 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
         )
         for src in ref_dosyalar:
             ad = os.path.basename(src)
-            for sd in ref_skillleri:
+            for sd in ref_skillleri + ([surdurme_dir] if surdurme_var and ad in SURDURME_REF else []):
                 ref_hedef = os.path.join(sd, "references")
                 dst = os.path.join(ref_hedef, ad)
                 ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)

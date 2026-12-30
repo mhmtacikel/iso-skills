@@ -2,7 +2,7 @@
 name: iso-45001-dokuman-seti
 description: "Kullanıcı \"45001 dokümanları hazırla\", \"İSG yönetim sistemi kur\", \"İSG prosedürü yaz\", \"risk değerlendirmesi formu\", \"acil durum planı\", \"İSG doküman setimi incele/yenile\", \"OHSAS'tan 45001'e geçiş\", \"İSG belgelendirmeye hazırlan\", \"iş güvenliği talimatı\" dediğinde; ISO 45001:2018 (+Amd 1:2024, TS EN ISO 45001) ve 6331 sayılı Kanun kapsamlı İSG dokümantasyonu, boşluk analizi, mevcut İSG klasörü yenileme veya iş sağlığı ve güvenliği yönetim sistemi (İSGYS) belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO 45001:2018 (+Amd 1:2024) İSG Doküman Seti Üretimi ve Yenilenmesi
@@ -119,6 +119,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; saha RD onayı, eğitim, tatbikat ve periyodik kontrol kanıtları olmadan belgelendirmeye hazır iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 
