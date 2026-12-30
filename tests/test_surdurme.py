@@ -591,7 +591,7 @@ def _kaydet(yol: Path, sayfalar: dict[str, list[list]], liste: tuple[str, str, s
 
 
 @pytest.mark.parametrize("komut,ek", [("ornek", ()), ("hazirlik", ("--tur", "ygg"))])
-@pytest.mark.parametrize("alt", [".", "05_ORNEKLER/..", ""])
+@pytest.mark.parametrize("alt", [".", "03_Kayitlar/..", ""])
 def test_hedef_set_icindeyse_reddedilir(proje, capsys, komut, ek, alt):
     kok = proje()
     hedef = kok / ("05_ORNEKLER" if komut == "ornek" else "06_HAZIRLIK")
