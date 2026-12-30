@@ -1081,7 +1081,9 @@ def _belge(profil: dict, kod: str, ad: str, tarih: str, bolumler: list, yol: str
     # kod bossa (form sette yok) belge yol gosterici sayilir ve sette olmayan koda atif yapilmaz
     k = Kimlik(kurulus=profil["firma"]["unvan"], ad=ad, kod=kod, tarih=tarih,
                standart=standart_yilli(profil.get("standartlar") or []), tur="kodlu" if kod else "yol_gosterici")
-    kw = {"logo": logo} if logo else {}
+    kw: dict = {"tema": ys_kimlik.docx_temasi(ys_kimlik.profil_paleti(profil))}
+    if logo:
+        kw["logo"] = logo
     d = standart_belge(k, bolumler, saha=True, **kw)
     if not kod:     # yol gosterici notu kayit ornegine ait degildir ve taramada "NOT:" uyarisi verir
         for p in [p for p in d.doc.paragraphs if p.text.startswith("NOT:")]:

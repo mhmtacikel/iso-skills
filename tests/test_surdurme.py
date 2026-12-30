@@ -1136,3 +1136,21 @@ def test_takvim_iki_denetimde_satirda_kisa_ad(proje):
                                         ("iso-10002", "2027-09-01")]))
     assert sum("(ISO/IEC 27001, ISO 9001 — 1. gözetim denetimi)" in s[2] for s in satirlar) == 7
     assert sum("(ISO 10002 — 1. gözetim denetimi)" in s[2] for s in satirlar) == 7
+
+
+def test_word_ciktilari_firma_paletini_kullanir(proje):
+    """Onayli palet varken YGG tutanagi ve hazirlik belgesi varsayilan lacivertte kalmaz."""
+    import zipfile
+    kok = proje()
+    yol = kok / "00_HAFIZA" / "proje_profili.json"
+    profil = json.loads(yol.read_text(encoding="utf-8"))
+    profil["kurumsal_kimlik"] = {**(profil.get("kurumsal_kimlik") or {}), "palet": {
+        "ana": "1D5C4A", "vurgu": "985B1D", "zemin": "EBF0EF", "cizgi": "BBCEC9", "onay_tarihi": "2026-12-24"}}
+    _json(yol, profil)
+    assert _calistir("ornek", kok) in (0, 3)
+    assert _calistir("hazirlik", kok, "--tur", "ygg", "--bugun", "2026-12-30") == 0
+    for belge in (_ornek(kok, "FR-03"), next((kok / "06_HAZIRLIK").glob("*.docx"))):
+        with zipfile.ZipFile(belge) as z:
+            xml = z.read("word/document.xml").decode("utf-8") + z.read("word/styles.xml").decode("utf-8")
+        assert "1D5C4A" in xml, belge.name
+        assert "1F4E79" not in xml, belge.name
