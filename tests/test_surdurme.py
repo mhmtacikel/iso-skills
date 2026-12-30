@@ -563,7 +563,9 @@ def _ana(kok: Path, komut: str, set_dizini: Path, *ek: str) -> int:
 
 
 def _asil(kok: Path, kod: str) -> Path:
-    return next((kok / "03_Kayitlar").glob(f"{kod}*"))
+    bulunan = list((kok / "03_Kayitlar").glob(f"{kod}*"))
+    assert len(bulunan) == 1, bulunan    # listeleme sirasi isletim sistemine gore degisir
+    return bulunan[0]
 
 
 def _basliklar(ws) -> list:
@@ -947,11 +949,11 @@ def test_surdurme_json_hatalari(proje, capsys, komut, veri):
 
 def test_butun_acilamayan_dosyalar_ve_excel_olmayan_form(proje):
     kok = proje()
-    for ad in ("notlar.xlsx", "YS-FR-04 ikinci kopya.xlsx", "YS-EK-09 Sunum.pptx", "kapak.docx"):
-        (kok / "03_Kayitlar" / ad).write_bytes(b"bozuk")
     for kod in ("YS-FR-04", "YS-FR-06"):
         _asil(kok, kod + " ").unlink()
         Document().save(str(kok / "03_Kayitlar" / f"{kod} Liste.docx"))
+    for ad in ("notlar.xlsx", "YS-FR-04 ikinci kopya.xlsx", "YS-EK-09 Sunum.pptx", "kapak.docx"):
+        (kok / "03_Kayitlar" / ad).write_bytes(b"bozuk")
     rapor = _durum(kok)
     for ad in ("notlar.xlsx", "YS-FR-04 ikinci kopya.xlsx", "YS-EK-09 Sunum.pptx", "kapak.docx"):
         assert ad in rapor, ad
