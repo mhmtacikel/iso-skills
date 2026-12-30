@@ -2,7 +2,7 @@
 name: iso-10002-dokuman-seti
 description: "Kullanıcı \"10002 dokümanları hazırla\", \"müşteri memnuniyeti yönetim sistemi kur\", \"şikâyet yönetimi prosedürü yaz\", \"müşteri şikâyet formu\", \"şikâyet takip listesi\", \"müşteri memnuniyeti anketi\", \"davranış kodu / 10001 hazırla\", \"şikâyet doküman setimi incele/yenile\", \"10002 belgelendirmeye hazırlan\" dediğinde; ISO 10002:2018 müşteri memnuniyeti ve şikâyet yönetimi (isteğe bağlı ISO 10001:2018 davranış kodu modülü), 6502 sayılı Tüketici Kanunu, KVKK ve düzenlenmiş sektör (BDDK, BTK, EPDK, sigorta, sağlık, kamu) şikâyet süreçleri kapsamlı dokümantasyon, boşluk analizi veya belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO 10002:2018 Müşteri Memnuniyeti ve Şikâyet Yönetim Sistemi (MMYS) Doküman Seti
@@ -120,6 +120,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa açıkça bildir; gerçek şikâyet kayıtları, memnuniyet ölçümü ve eğitim kanıtları olmadan belgelendirmeye hazır iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

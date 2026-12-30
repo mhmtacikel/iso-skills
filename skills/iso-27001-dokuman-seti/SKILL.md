@@ -2,7 +2,7 @@
 name: iso-27001-dokuman-seti
 description: "Kullanıcı \"ISO 27001 dokümanları hazırla\", \"BGYS kur\", \"bilgi güvenliği politikası yaz\", \"Uygulanabilirlik Bildirgesi\" veya \"SoA oluştur\", \"risk envanteri hazırla\", \"27001 belgelendirmeye hazırlan\", \"bilgi güvenliği prosedürü\", \"BGYS doküman seti\" dediğinde; ISO/IEC 27001:2022 (TS EN ISO/IEC 27001:2023) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile bilgi güvenliği yönetim sistemi (ISMS) dokümantasyonu ve bilgi güvenliği sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO/IEC 27001:2022 Doküman Seti Üretimi
@@ -120,6 +120,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 
@@ -166,6 +167,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | `references/madde-4-10.md` | Adım 3 — Madde 4–10 (Amd 1:2024 iklim dahil) gereklilik ve kanıt eşlemesi |
 | `references/annex-a-kontroller.md` | Adım 3 — 93 Ek A kontrolü, doküman ve kanıt eşlemesi |
 | `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, risk, beyan gerekçesi ve hedef örnekleri |
+| `references/mevzuat-kesisimi.md` | Adım 1–3 — KVKK, 5651, 7545 ve sektör düzenlemelerinin madde, kontrol ve doküman karşılığı |
 | `references/denetim-oz-kontrol.md` | Adım 4 — teslim öncesi öz kontrol ve `OKUBENI.md` kalıbı |
 | `references/denetci-rehberi.md` | Adım 4 — bağımsız denetim (2 aşama, 7 Sert Ret, 15 Kabul Kriteri, JSON) |
 | `references/calisma-ortami.md` | Ortam yetenekleri, alt ajansız yedek yol ve betik taşınabilirliği |

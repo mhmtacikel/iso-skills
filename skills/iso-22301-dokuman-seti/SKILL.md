@@ -2,7 +2,7 @@
 name: iso-22301-dokuman-seti
 description: "Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde; ISO 22301:2019 (TS EN ISO 22301) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO 22301:2019 İş Sürekliliği Doküman Seti Üretimi
@@ -119,6 +119,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; tatbikat yapılmadan sistemin belgelendirmeye hazır olmadığını açıkça belirt.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

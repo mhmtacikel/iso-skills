@@ -2,7 +2,7 @@
 name: iso-14001-dokuman-seti
 description: "Kullanıcı \"14001 dokümanları hazırla\", \"çevre yönetim sistemi kur\", \"ÇYS prosedürü yaz\", \"çevre boyutları tablosu\", \"çevresel etki değerlendirmesi formu\", \"atık yönetim prosedürü\", \"uygunluk yükümlülükleri listesi\", \"çevre doküman setimi incele/yenile\", \"14001:2026 geçişi\", \"çevre belgelendirmeye hazırlan\" dediğinde; ISO 14001:2015 (+Amd 1:2024, TS EN ISO 14001) veya ISO 14001:2026 ve Türk çevre mevzuatı (2872, Çevre İzin ve Lisans, Atık Yönetimi, Sıfır Atık, ÇED) kapsamlı çevre dokümantasyonu, boşluk analizi, mevcut çevre klasörü yenileme veya çevre yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO 14001 Çevre Yönetim Sistemi (ÇYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -120,6 +120,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa açıkça bildir; ölçüm raporları, atık beyanı, uygunluk değerlendirmesi ve tatbikat kanıtları olmadan belgelendirmeye hazır iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

@@ -38,7 +38,7 @@ def _dolu(deger: Any) -> bool:
     return deger is not None and str(deger).strip() != ""
 
 
-def _eski_veri(yol: str, dil: str) -> tuple[dict[int, dict[str, list]], list[list]]:
+def eski_veri(yol: str, dil: str) -> tuple[dict[int, dict[str, list]], list[list]]:
     """Var olan dosyadan ({yil: {KPI no: 12 aylik deger}}, eylem satirlari)."""
     from openpyxl import load_workbook
 
@@ -90,7 +90,7 @@ def uret(profil: dict[str, Any], surecler: list[dict[str, Any]], yol: str, yil: 
     if os.path.exists(yol):
         if not surecler:
             raise ValueError(f"{os.path.basename(yol)}: süreç tanımı yok; var olan dosya değiştirilmedi")
-        olcumler, eylemler = _eski_veri(yol, dil)
+        olcumler, eylemler = eski_veri(yol, dil)
     kpiler = [(s, k) for s in surecler for k in s["kpi"]]
     bilinen = {k["no"] for _, k in kpiler}
     sahipsiz = sorted({no for yillik in olcumler.values() for no in yillik} - bilinen)

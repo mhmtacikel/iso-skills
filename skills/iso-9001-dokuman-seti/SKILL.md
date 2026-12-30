@@ -2,7 +2,7 @@
 name: iso-9001-dokuman-seti
 description: "Kullanıcı \"9001 dokümanları hazırla\", \"kalite yönetim sistemi kur\", \"KYS prosedürü yaz\", \"kalite el kitabı\", \"kalite politikası\", \"süreç haritası\", \"risk ve fırsat tablosu\", \"tedarikçi değerlendirme formu\", \"kalibrasyon takip listesi\", \"müşteri memnuniyeti anketi\", \"uygun olmayan ürün prosedürü\", \"9001 doküman setimi incele/yenile\", \"9001:2026 geçişi\", \"kalite belgelendirmeye hazırlan\" dediğinde; ISO 9001:2026 veya ISO 9001:2015 (+Amd 1:2024, TS EN ISO 9001) kalite yönetim sistemi dokümantasyonu, 2015→2026 boşluk analizi, mevcut kalite klasörünü yenileme veya KYS belgelendirme hazırlığı bağlamı olduğunda kullan — standart açıkça anılmasa bile kalite güvence, süreç yönetimi veya müşteri şartı uygunluğu dokümantasyonu geçiyorsa devreye gir."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO 9001 Kalite Yönetim Sistemi (KYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -121,6 +121,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa açıkça bildir; sözleşme gözden geçirme, serbest bırakma, kalibrasyon, tedarikçi değerlendirmesi, memnuniyet ölçümü, iç tetkik ve YGG kanıtları olmadan belgelendirmeye hazır iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

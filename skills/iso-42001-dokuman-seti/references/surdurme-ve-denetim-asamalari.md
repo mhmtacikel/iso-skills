@@ -22,6 +22,9 @@ gözetim denetimlerinde **sistemin yaşadığını** görmek ister: yeni YZ tale
 nasıl karşılandı, envanter güncel mi, etki değerlendirmeleri yeniden yapıldı mı,
 YGG politika sapmalarını gördü mü. Bu bölüm o yaşam döngüsünü tanımlar.
 
+> Bu rehber YZ'ye özgü olayları anlatır. Bütün standartlarda ortak olan durum raporu, yıllık takvim,
+> YGG ve iç tetkik hazırlığı ile doldurulmuş örnek kayıtlar için `iso-surdurme` skill'ini kullan.
+
 ## 1. Çalışma modunu belirle
 
 Kullanıcının isteğinden modu çıkar; belirsizse tek soruyla sor.

@@ -2,7 +2,7 @@
 name: iso-20000-1-dokuman-seti
 description: "Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde; ISO/IEC 20000-1:2018 denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # ISO/IEC 20000-1:2018 Hizmet Yönetimi Doküman Seti Üretimi
@@ -120,6 +120,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

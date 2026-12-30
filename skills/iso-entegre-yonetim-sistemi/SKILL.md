@@ -2,7 +2,7 @@
 name: iso-entegre-yonetim-sistemi
 description: "Kullanıcı \"entegre yönetim sistemi kur\", \"EYS\", \"IMS\", \"çoklu standart\", \"27001 ve 22301'i birlikte kur\", \"birden fazla ISO sertifikasyonuna hazırlan\", \"Annex SL\", \"mevcut sistemlerimi birleştir\" dediğinde ya da ISO 9001, 27001, 20000-1, 22301, 27701, 42001, 45001, 14001, 10002 (ve kurulu diğer iso-*-dokuman-seti skill'leri) arasından iki veya daha fazla ISO yönetim sistemi standardını tek çatı altında kurmak, birleştirmek veya denetime hazırlamak istediğinde kullan."
 metadata:
-  surum: "4.1.0"
+  surum: "4.2.0"
 ---
 
 # Entegre Yönetim Sistemi Kurulumu — Annex SL Orkestrasyonu
@@ -111,6 +111,7 @@ python <alt skill taban dizini>/scripts/kapi.py K4 --profil <proje_klasoru>/00_H
 ```
 
    - Çıkış kodu `0` olmadan teslim yapma. K4 geçtikten sonra `OKUBENI.md` Bölüm 6'yı `GEÇTİ` sonucuyla güncelle. Görsel PDF kontrolü (LibreOffice) yapılamadıysa `OKUBENI.md` ve teslim özetinde açıkça bildir; "belgelendirmeye hazır" iddiası kurma.
+   - **Teslimden sonra:** kullanıcıya `iso-surdurme` skill'ini tek cümleyle hatırlat: yıllık takvim, iç tetkik ve YGG hazırlığı, firmaya özel doldurulmuş örnek tetkik, DÖF ve YGG kayıtları oradadır.
 
 ## Özel durumlar
 

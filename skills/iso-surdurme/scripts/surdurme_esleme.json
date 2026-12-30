@@ -1,0 +1,350 @@
+{
+  "sema_surum": "1",
+  "aciklama": "Standart ve form başına mantıksal alan → sayfa ve başlık. Başlıklar kayitlar_*.py çıktısından alınmıştır; testler her başlığı üretilen formda arar.",
+  "standartlar": {
+    "iso-27001": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF Takip",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Tespit Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "madde": "İlgili Madde/Kontrol",
+          "sinif": "Sınıf",
+          "duzeltme": "Acil Düzeltme (tepki)",
+          "kok_neden_analizi": "Kök Neden Analizi (yöntem + sonuç)",
+          "benzer": "Benzer Uygunsuzluk Taraması",
+          "kapanis": "Tamamlanma Tarihi",
+          "etkinlik_yontemi": "Etkinlik Doğrulama Yöntemi",
+          "etkinlik_tarihi": "Etkinlik Doğrulama Tarihi",
+          "dogrulayan": "Doğrulayan",
+          "ys_degisikligi": "BGYS Değişikliği Gerekti mi",
+          "risk_no": "Etkilediği Risk No"
+        }
+      },
+      "tetkik_programi": {
+        "kod": "YS-BG-PN-03",
+        "sayfa": "Tetkik Programı",
+        "sutunlar": {
+          "no": "Tetkik No",
+          "donem": "Dönem",
+          "surec": "Tetkik Edilen Süreç / Birim",
+          "kriter": "Tetkik Kriteri",
+          "kapsam": "Kapsam",
+          "bas_tetkikci": "Baş Tetkikçi",
+          "tetkikci": "Tetkikçi(ler)",
+          "planlanan": "Planlanan Tarih",
+          "gerceklesen": "Gerçekleşen Tarih",
+          "bulgu_sayisi": "Bulgu Sayısı (Majör/Minör/Gözlem)",
+          "rapor_no": "Rapor No",
+          "durum": "Durum"
+        }
+      },
+      "tetkik_programi_notu": ""
+    },
+    "iso-20000-1": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF Takip",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Tespit Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "madde": "İlgili Madde",
+          "sinif": "Sınıf",
+          "duzeltme": "Acil Düzeltme",
+          "kok_neden_analizi": "Kök Neden Analizi (yöntem + sonuç)",
+          "benzer": "Benzer Uygunsuzluk Taraması",
+          "kapanis": "Tamamlanma",
+          "etkinlik_yontemi": "Etkinlik Doğrulama Yöntemi",
+          "etkinlik_tarihi": "Doğrulama Tarihi",
+          "dogrulayan": "Doğrulayan",
+          "ys_degisikligi": "HYYS Değişikliği Gerekti mi"
+        }
+      },
+      "tetkik_programi": null,
+      "tetkik_programi_notu": "Set üreteci bu standart için tetkik programı üretmiyor; örnek program dosyası çıkmaz."
+    },
+    "iso-22301": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF Takip",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Tespit Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "madde": "İlgili Madde",
+          "sinif": "Sınıf",
+          "duzeltme": "Acil Düzeltme",
+          "kok_neden_analizi": "Kök Neden Analizi (yöntem + sonuç)",
+          "benzer": "Benzer Uygunsuzluk Taraması",
+          "kapanis": "Tamamlanma",
+          "etkinlik_yontemi": "Etkinlik Doğrulama Yöntemi",
+          "etkinlik_tarihi": "Doğrulama Tarihi",
+          "dogrulayan": "Doğrulayan",
+          "ys_degisikligi": "İSYS Değişikliği Gerekti mi"
+        }
+      },
+      "tetkik_programi": null,
+      "tetkik_programi_notu": "Set üreteci bu standart için tetkik programı üretmiyor; örnek program dosyası çıkmaz."
+    },
+    "iso-27701": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF Takip",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Tespit Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "madde": "İlgili Madde/Kontrol",
+          "sinif": "Sınıf",
+          "duzeltme": "Acil Düzeltme",
+          "kok_neden_analizi": "Kök Neden Analizi (yöntem + sonuç)",
+          "benzer": "Benzer Uygunsuzluk Taraması",
+          "kapanis": "Tamamlanma",
+          "etkinlik_yontemi": "Etkinlik Doğrulama Yöntemi",
+          "etkinlik_tarihi": "Doğrulama Tarihi",
+          "dogrulayan": "Doğrulayan",
+          "ys_degisikligi": "KVYS Değişikliği Gerekti mi",
+          "risk_no": "Etkilediği Risk No"
+        }
+      },
+      "tetkik_programi": null,
+      "tetkik_programi_notu": "Set üreteci bu standart için tetkik programı üretmiyor; örnek program dosyası çıkmaz."
+    },
+    "iso-42001": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF Takip",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Tespit Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "madde": "İlgili Madde",
+          "sinif": "Sınıf",
+          "duzeltme": "Acil Düzeltme",
+          "kok_neden_analizi": "Kök Neden Analizi (yöntem + sonuç)",
+          "benzer": "Benzer Uygunsuzluk Taraması",
+          "kapanis": "Tamamlanma",
+          "etkinlik_yontemi": "Etkinlik Doğrulama Yöntemi",
+          "etkinlik_tarihi": "Doğrulama Tarihi",
+          "dogrulayan": "Doğrulayan",
+          "ys_degisikligi": "YZYS Değişikliği Gerekti mi",
+          "risk_no": "Etkilediği Risk No"
+        }
+      },
+      "tetkik_programi": null,
+      "tetkik_programi_notu": "Set üreteci bu standart için tetkik programı üretmiyor; örnek program dosyası çıkmaz."
+    },
+    "iso-45001": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Açılış Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "kapanis": "Kapanış Tarihi",
+          "etkinlik_sonucu": "Etkinlik Doğrulama",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "duzeltme": "Düzeltme (anlık)",
+          "kok_neden_analizi": "Kök Neden (5 Neden / Balık Kılçığı)",
+          "ys_degisikligi": "RD/Doküman Güncellendi mi?"
+        }
+      },
+      "tetkik_programi": {
+        "kod": "YS-İG-PN-06",
+        "sayfa": "Program",
+        "sutunlar": {
+          "surec": "Madde / Süreç",
+          "birim": "Bölüm",
+          "tetkikci": "Tetkikçi",
+          "ay_1": "Oca",
+          "ay_2": "Şub",
+          "ay_3": "Mar",
+          "ay_4": "Nis",
+          "ay_5": "May",
+          "ay_6": "Haz",
+          "ay_7": "Tem",
+          "ay_8": "Ağu",
+          "ay_9": "Eyl",
+          "ay_10": "Eki",
+          "ay_11": "Kas",
+          "ay_12": "Ara",
+          "rapor_no": "Rapor No",
+          "bulgu_sayisi": "Bulgu Sayısı"
+        }
+      },
+      "tetkik_programi_notu": ""
+    },
+    "iso-14001": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Açılış Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "kapanis": "Kapanış Tarihi",
+          "etkinlik_sonucu": "Etkinlik Doğrulama",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "duzeltme": "Düzeltme ve Etki Azaltma",
+          "kok_neden_analizi": "Kök Neden",
+          "benzer": "Benzer Uygunsuzluk Var mı?",
+          "ys_degisikligi": "Boyut / Doküman Güncellendi mi?"
+        }
+      },
+      "tetkik_programi": {
+        "kod": "YS-ÇY-PN-05",
+        "sayfa": "Program",
+        "sutunlar": {
+          "surec": "Madde / Süreç / Alan",
+          "birim": "Bölüm",
+          "tetkikci": "Tetkikçi",
+          "ay_1": "Oca",
+          "ay_2": "Şub",
+          "ay_3": "Mar",
+          "ay_4": "Nis",
+          "ay_5": "May",
+          "ay_6": "Haz",
+          "ay_7": "Tem",
+          "ay_8": "Ağu",
+          "ay_9": "Eyl",
+          "ay_10": "Eki",
+          "ay_11": "Kas",
+          "ay_12": "Ara",
+          "rapor_no": "Rapor No",
+          "bulgu_sayisi": "Bulgu Sayısı"
+        }
+      },
+      "tetkik_programi_notu": ""
+    },
+    "iso-10002": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Açılış Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "kapanis": "Kapanış Tarihi",
+          "etkinlik_sonucu": "Etkinlik Doğrulama",
+          "uygunsuzluk": "Problem Tanımı",
+          "duzeltme": "Düzeltme",
+          "kok_neden_analizi": "Kök Neden"
+        }
+      },
+      "tetkik_programi": {
+        "kod": "YS-MM-PN-05",
+        "sayfa": "Program",
+        "sutunlar": {
+          "surec": "Madde / Süreç / Kanal",
+          "birim": "Birim",
+          "tetkikci": "Tetkikçi",
+          "ay_1": "Oca",
+          "ay_2": "Şub",
+          "ay_3": "Mar",
+          "ay_4": "Nis",
+          "ay_5": "May",
+          "ay_6": "Haz",
+          "ay_7": "Tem",
+          "ay_8": "Ağu",
+          "ay_9": "Eyl",
+          "ay_10": "Eki",
+          "ay_11": "Kas",
+          "ay_12": "Ara",
+          "rapor_no": "Rapor No",
+          "bulgu_sayisi": "Bulgu Sayısı"
+        }
+      },
+      "tetkik_programi_notu": ""
+    },
+    "iso-9001": {
+      "dof": {
+        "kod": "YS-FR-04",
+        "sayfa": "DÖF",
+        "sutunlar": {
+          "no": "DÖF No",
+          "acilis": "Açılış Tarihi",
+          "kaynak": "Kaynak",
+          "sorumlu": "Sorumlu",
+          "termin": "Termin",
+          "durum": "Durum",
+          "faaliyet": "Düzeltici Faaliyet",
+          "kapanis": "Kapanış Tarihi",
+          "etkinlik_sonucu": "Etkinlik Doğrulama",
+          "uygunsuzluk": "Uygunsuzluk Tanımı",
+          "duzeltme": "Düzeltme ve Sonuçlarla İlgilenme",
+          "kok_neden_yontemi": "Kök Neden Yöntemi",
+          "kok_neden": "Kök Neden",
+          "benzer": "Benzer Uygunsuzluk Var mı / Oluşabilir mi?",
+          "ys_degisikligi": "KYS Değişikliği Gerekli mi?",
+          "surec": "İlgili Süreç",
+          "risk_guncellendi": "Risk ve Fırsatlar Güncellendi mi?"
+        }
+      },
+      "tetkik_programi": {
+        "kod": "YS-KY-PN-05",
+        "sayfa": "Program",
+        "sutunlar": {
+          "surec": "Madde / Süreç",
+          "birim": "Bölüm",
+          "tetkikci": "Tetkikçi (rol)",
+          "ay_1": "Oca",
+          "ay_2": "Şub",
+          "ay_3": "Mar",
+          "ay_4": "Nis",
+          "ay_5": "May",
+          "ay_6": "Haz",
+          "ay_7": "Tem",
+          "ay_8": "Ağu",
+          "ay_9": "Eyl",
+          "ay_10": "Eki",
+          "ay_11": "Kas",
+          "ay_12": "Ara",
+          "rapor_no": "Rapor No",
+          "bulgu_sayisi": "Bulgu Sayısı"
+        }
+      },
+      "tetkik_programi_notu": ""
+    }
+  }
+}

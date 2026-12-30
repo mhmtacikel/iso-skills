@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 dist/
 .superpowers/
+docs/superpowers/specs/2026-12-24-surec-temelli-ornekler/
