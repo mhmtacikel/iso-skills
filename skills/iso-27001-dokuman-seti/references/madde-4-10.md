@@ -72,7 +72,7 @@ e-posta, oryantasyon içeriği) üretilecek kanıt listesine ekle.
 |---|---|---|---|
 | 6.1.1 | Risk ve fırsatların belirlenmesi, eylem planlanması, etkinliğin değerlendirilmesi | YS-PR-01 | "BGYS'nin amaçlanan çıktısına ulaşmasını engelleyecek riskler neler?" |
 | 6.1.2 **Z** | Risk kriterleri (kabul + değerlendirme), tekrarlanabilirlik, tanımlama/analiz/değerlendirme; **süreç hakkında yazılı bilgi** | YS-PR-01 + YS-BG-FR-03 | "Risk kabul kriteriniz nedir? Aynı riski iki kişi değerlendirse aynı sonucu alır mı?" |
-| 6.1.3 **Z** | İşleme seçenekleri, kontrollerin belirlenmesi, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, **risk sahibi onayı ve artık risk kabulü** | YS-BG-LS-02 SoA + YS-BG-PN-01 | "SoA'daki şu kontrol neden gerekli? Hangi riskten geliyor? Artık riski kim kabul etti?" |
+| 6.1.3 **Z** | İşleme seçenekleri, kontrollerin belirlenmesi, **Ek A ile karşılaştırma**, **SoA**, risk işleme planı, **risk sahibi onayı ve artık risk kabulü** | YS-LS-03 SoA + YS-BG-PN-01 | "SoA'daki şu kontrol neden gerekli? Hangi riskten geliyor? Artık riski kim kabul etti?" |
 | 6.2 **Z** | Hedefler: politikayla tutarlı, ölçülebilir, izlenen, duyurulan, güncellenen; ne/kim/kaynak/ne zaman/nasıl değerlendirilecek | YS-FR-06 | "Bu yılki bilgi güvenliği hedefleriniz neler? Şu an neredesiniz?" |
 | 6.3 | Değişikliklerin planlı yapılması | YS-PR-02 | "BGYS'de yaptığınız son değişikliği nasıl planladınız?" |
 
@@ -168,7 +168,7 @@ Denetçinin "bunlar yoksa devam edemem" dediği çıktılar:
 2. Bilgi güvenliği politikası (5.2)
 3. Risk değerlendirme süreci (6.1.2)
 4. Risk işleme süreci (6.1.3)
-5. **Uygulanabilirlik Bildirgesi** (6.1.3 d)
+5. **Uygulanabilirlik Beyanı** (6.1.3 d)
 6. Bilgi güvenliği hedefleri (6.2)
 7. Yetkinlik kanıtı (7.2)
 8. Standardın ve kuruluşun gerekli gördüğü dokümante bilgi (7.5.1)

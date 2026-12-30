@@ -38,7 +38,7 @@ denetimlerde bulgu almış kalıplardır.
 > **Kapsam dışı:** Grup şirketi ACME Bilişim A.Ş. adına yürütülen faaliyetler,
 > ayrı tüzel kişilik ve ayrı veri sorumlusu olması nedeniyle kapsam dışıdır.
 >
-> Uygulanabilirlik Bildirgesi YS-KV-LS-11 Rev. 01 geçerlidir.
+> Uygulanabilirlik Beyanı YS-LS-03 Rev. 01 geçerlidir.
 
 **Güçlü (2019 ek cümlesi):**
 > Bu KVYS, YS-BG-PL-00 Rev. 03 ile tanımlanan bilgi güvenliği yönetim sisteminin
@@ -80,7 +80,7 @@ ile çelişir.
 | İdari Tedbirler | Gizlilik taahhütnamesi, yıllık KVKK eğitimi, temiz masa |
 | Aydınlatma Metni | YS-KV-FR-01/Çalışan Rev. 02 |
 | Rıza Gerekiyor mu | Hayır — hukuki sebep m.5/2-c ve m.5/2-a |
-| DPIA Gerekli mi | Evet — özel nitelikli veri işlendiği için. ED No: ED-KV-04 |
+| Etki Değerlendirmesi Gerekli mi | Evet — özel nitelikli veri işlendiği için. ED No: ED-KV-04 |
 | VG No | VG-07 (İK portalı), VG-12 (özlük arşivi). 27001 kapsamda değilse sistem veya oda adı yazılır |
 | Adına İşlenen Veri Sorumlusu | Boş — rol veri sorumlusu. Rol veri işleyen ise müşteri veya müşteri grubu yazılır |
 | Son Güncelleme | 2026-08-11 |
@@ -240,7 +240,7 @@ En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümü
 4. **Kırılgan grup:** firmada zararın güç farkından doğduğu durumlar, her biri için bir örnek; seviyenin bir basamak yükselmesi. Çocuk, yaşlı, engelli ve çalışanların özel ihtiyacının nasıl karşılandığı ayrıca yazılır.
 5. **DPIA bağı:** hangi eşikte `YS-KV-PR-03` devreye girer; değerlendirmede bulunan zarar risk formunda hangi satıra yazılır; faaliyette yapay zekâ varsa `YS-YZ-FR-04` ile bağ.
 6. **27001 bağı:** aynı olayın iki formda nasıl ayrı satır açtığı ve önlemin nerede yazıldığı.
-7. **Onay ve kayıtlar:** kabul makamı; `YS-KV-LS-01`, `YS-KV-FR-05`, `YS-KV-FR-03`, `YS-KV-LS-11`.
+7. **Onay ve kayıtlar:** kabul makamı; `YS-KV-LS-01`, `YS-KV-FR-05`, `YS-KV-FR-03`, `YS-LS-03`.
 
 ---
 

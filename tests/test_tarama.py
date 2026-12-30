@@ -374,7 +374,7 @@ def test_bloker_16_kapsam_metni_sapmasi_yakalar(tmp_path: Path):
     kapsam = "KuzeyBulut bulut yazılım geliştirme ve işletim hizmetleri."
     _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx",
               ["Kapsam: KuzeyBulut yalnızca yazılım geliştirme hizmetleri."])
-    _xlsx_yaz(tmp_path / "YS-BG-LS-02 Uygulanabilirlik Bildirgesi.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-LS-03 Uygulanabilirlik Beyanı.xlsx", {
         "Bilgi": [["Kapsam", "Eksik kapsam metni"]],
         "SoA": [["Kontrol No", "Başlık"], ["A.5.1", "Politikalar"]],
     })
@@ -388,7 +388,7 @@ def test_bloker_16_birebir_kapsam_ve_bosluk_normalize_bloker_degil(tmp_path: Pat
     _docx_yaz(tmp_path / "YS-BG-EK-01 El Kitabi.docx", [
         "Kapsam: KuzeyBulut   bulut yazılım\ngeliştirme   ve işletim hizmetleri.",
     ])
-    _xlsx_yaz(tmp_path / "YS-BG-LS-02 SoA.xlsx", {
+    _xlsx_yaz(tmp_path / "YS-LS-03 SoA.xlsx", {
         "Bilgi": [["Kapsam", "KuzeyBulut bulut yazılım\n  geliştirme ve işletim hizmetleri."]],
     })
     # EK veya SoA disindaki dokuman kapsam metni icermese de bloker olmaz

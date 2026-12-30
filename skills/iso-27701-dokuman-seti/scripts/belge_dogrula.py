@@ -92,6 +92,12 @@ def _sayi_mi(deger: Any) -> bool:
     return isinstance(deger, (int, float)) and not isinstance(deger, bool) and math.isfinite(deger)
 
 
+def isg_kapsami(profil: dict[str, Any] | None) -> bool | None:
+    """Profilde ISO 45001 kapsamda mi; standart listesi yoksa None (bilinmiyor)."""
+    standartlar = [s for s in (profil or {}).get("standartlar") or [] if isinstance(s, dict)]
+    return any(s.get("kod") == "iso-45001" for s in standartlar) if standartlar else None
+
+
 def _md_bolumleri_ayir(govde: str) -> list[tuple[str, list[str]]]:
     """Markdown govdesindeki '## <baslik>' bolumlerini sirasiyla dondurur."""
     bolumler: list[tuple[str, list[str]]] = []
@@ -196,8 +202,15 @@ def _tum_metinler(veri: Any) -> list[str]:
     return [m for x in veri for m in _tum_metinler(x)] if isinstance(veri, list) else []
 
 
+def isg_basliklari(tur: str, dil: str, isg: bool | None) -> dict[str, tuple[tuple[str, str], str]]:
+    """{yalin baslik anahtari: ((dildeki iki bicim), kapsama gore gecerli anahtar)}."""
+    return {yalin: ((ys_dil.etiket(yalin, dil), ys_dil.etiket(isgli, dil)), isgli if isg else yalin)
+            for yalin, isgli in _iskeletleri_yukle().get(tur, {}).get("isg_baslik", {}).items()}
+
+
 def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
-                  istisnalar: tuple[str, ...] | list[str] = ()) -> list[str]:
+                  istisnalar: tuple[str, ...] | list[str] = (),
+                  isg: bool | None = None) -> list[str]:
     """Tek bir sozlesme (JSON dict) + govde (MD str) ciftini dogrular.
 
     dil: kimlik.dil yazmiyorsa gecerli olan dil (profilden). istisnalar: Ingilizce
@@ -357,6 +370,12 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
 
     if tur in DESTEKLENEN_TURLER and tur in iskeletler:
         iskelet = iskeletler[tur]
+        # Kapsama gore degisen baslik kaynakta iki bicimde de gecer; hata metni kapsamin bicimini soyler.
+        for yalin, ortak in isg_basliklari(tur, dil, isg).items():
+            iskelet = {**iskelet, "bolumler": [ortak[1] if b == yalin else b for b in iskelet["bolumler"]]}
+            if all(x in md_basliklar for x in ortak[0]):
+                hatalar.append(f"{kod}: '{ortak[0][0]}' ve '{ortak[0][1]}' aynı bölümdür, biri yazılır")
+            md_basliklar = [ys_dil.etiket(ortak[1], dil) if b in ortak[0] else b for b in md_basliklar]
         beklenen_bolumler = [ys_dil.etiket(b, dil) for b in iskelet["bolumler"]]
         istege_bagli = {ys_dil.etiket(b, dil) for b in iskelet.get("istege_bagli", [])}
         zorunlu = [b for b in beklenen_bolumler if b not in istege_bagli]
@@ -517,7 +536,8 @@ def _beklenen_cikti_adi(sozlesme: Any, dil: str = "tr") -> str | None:
 
 
 def dogrula_klasor(klasor: str, dil: str = "tr",
-                   istisnalar: tuple[str, ...] | list[str] = ()) -> dict[str, list[str]]:
+                   istisnalar: tuple[str, ...] | list[str] = (),
+                   isg: bool | None = None) -> dict[str, list[str]]:
     """Klasordeki her <kod>.json + <kod>.md cifti icin hata listesi dondurur.
 
     Desene uymayan .json/.md dosyalari (README.md haric), esi eksik tekil dosyalar,
@@ -556,7 +576,7 @@ def dogrula_klasor(klasor: str, dil: str = "tr",
             sonuclar[anahtar] = [f"{anahtar}: gövde MD okunamadı ({exc})"]
             continue
 
-        hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar)
+        hatalar = dogrula_belge(sozlesme, govde, dil, istisnalar, isg)
         dosya_kodu = os.path.basename(anahtar)
         kimlik = sozlesme.get("kimlik") if isinstance(sozlesme, dict) else None
         kod_ham = kimlik.get("kod") if isinstance(kimlik, dict) else None
@@ -613,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         profil = hafiza.profil_oku(args.profil) if args.profil else None
-        sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil))
+        sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil), isg_kapsami(profil))
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1

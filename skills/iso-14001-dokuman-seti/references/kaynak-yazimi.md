@@ -19,6 +19,7 @@ Word anlatı dokümanları doğrudan `.docx` olarak değil, önce doğrulanabili
 - **Kapsam dışı türler:** `FR` (Form) ve `LS` (Liste/Envanter) mevcut `kayitlar_<std>.py` üreteçleriyle üretilir.
 - **Dosya eşleştirme:** Kaynak klasöründe (ör. `03_YS_DOKUMANLARI/_kaynak/`) her belge aynı kod adıyla bir `.json` (sözleşme) ve bir `.md` (gövde) çiftidir: ör. `YS-BG-PR-09.json` + `YS-BG-PR-09.md`.
 - **Dosya adı biçimi:** `YS-[TÜR]-[NO]` veya `YS-[KISALTMA]-[TÜR]-[NO]` (ör. `YS-PR-01`, `YS-BG-PR-09`; kısaltmalar `ideal-sablon.md` §4). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
+- El kitabının çifti `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.{json,md}` yolundadır. `render.py` bu çifti doğrular ama Word basmaz; sunumu `ys_pptx.py` üretir (`surec-temelli-yapi.md` §7).
 - Kaynaklar projede saklanır; revizyon doğrudan `.docx` üzerinde değil kaynak çifti üzerinden yapılıp yeniden basılır.
 
 ## 2. Sözleşme JSON Kuralları
@@ -48,6 +49,8 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
    - **`PR` kuralı:** `## Roller ve Sorumluluklar` bölümünde tek başına bir satırda `{{tablo:roller}}` **zorunludur**.
 4. **Diğer öğeler (`render.py` dönüşümü):**
    - `- ` veya `* ` → madde listesi; `1. ` → numaralı liste.
+   - Her numaralı liste 1'den başlar; paragraf veya başlık girince yeni liste sayılır. Girintili alt maddeler listeyi bölmez.
+   - Talimatta `### 1. ...` alt başlığı çıktıda `Adım 1: ...` olur.
    - `> ...` → not kutusu (`YS Not`; baştaki `NOT:` otomatik sadeleştirilir).
    - Müşteriden beklenen boşluklar: Markdown gövdede (`.md`) tek başına ayrı bir paragrafta (önünde ve arkasında boş satırla) `[DOLDURULACAK] <ne istendiği>` yazılır (`render.py` kırmızı uyarı kutusu basar); tablo hücrelerinde ve Excel'de satır içi `[DOLDURULACAK: <ne istendiği>]` kabul edilir. Çıplak `[DOLDURULACAK]` bırakılmaz.
    - Satır içi Markdown: `render.py` düz paragraflardaki `**kalın**` ve `` `kod` `` işaretlerini düz metne çevirir; tek yıldızlı `*italik*`, `_vurgu_` ve `[metin](url)` sözdizimini işlemez (ham karakter olarak `.docx`'e sızar) — gövdede bunları kullanma.
@@ -77,7 +80,7 @@ Anlatım dili, kullanılmayan kalıplar ve örnekler `yazim-dili.md` dosyasında
 python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
 
 # 2) Doğrulanmış kaynakları .docx olarak bas (hata varsa hiçbir dosya yazılmaz)
-python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti 03_YS_DOKUMANLARI/BGYS --profil 00_HAFIZA/proje_profili.json
+python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json
 ```
 
 `--profil` verildiğinde kuruluş unvanı, logo, firma şablonu ve `sablon_modu` (`karma`/`birebir`) doğrudan `proje_profili.json` içinden okunur.
@@ -124,8 +127,8 @@ Aşağıdaki kısa çift `belge_dogrula.py` kurallarını eksiksiz karşılar ve
     {"ad": "Kök neden analizi tamamlama süresi", "deger": "<= 5", "birim": "iş günü", "siklik": "Her kritik ve yüksek olay sonrası"}
   ],
   "risk_baglari": [
-    {"risk_no": "RSK-BT-04", "kontrol": "A.5.24 — Bilgi güvenliği olay yönetimi hazırlığı"},
-    {"risk_no": "RSK-BT-09", "kontrol": "A.5.26 — Bilgi güvenliği olaylarına müdahale"}
+    {"risk_no": "R-BG-004", "kontrol": "A.5.24 — Bilgi güvenliği olay yönetimi hazırlığı"},
+    {"risk_no": "R-BG-009", "kontrol": "A.5.26 — Bilgi güvenliği olaylarına müdahale"}
   ],
   "kayitlar": [
     {"kod": "YS-BG-FR-11", "ad": "Bilgi Güvenliği Olay Bildirim Formu", "saklama_suresi": "5 yıl", "sorumlu_rol": "Bilgi Güvenliği Yöneticisi"}

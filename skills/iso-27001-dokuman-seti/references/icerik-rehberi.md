@@ -46,7 +46,7 @@ Sertifikaya bu cümle yazılamaz. 4.3 c) arayüz ve bağımlılıklar yok.
 > Bordro işlemleri XYZ Mali Müşavirlik tarafından yürütülmekte olup veri
 > aktarımı YS-BG-PR-11 kapsamındadır.
 >
-> Uygulanabilirlik Bildirgesi YS-BG-LS-02 Rev. 01 geçerlidir.
+> Uygulanabilirlik Beyanı YS-LS-03 Rev. 01 geçerlidir.
 
 ---
 
@@ -142,7 +142,7 @@ En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümü
 4. **Karar seçenekleri ve kontrol seçimi:** seçilen kontroller Ek A ile karşılaştırılır; Ek A dışındaki kontrol SoA'da `Diğer` kaynağıyla görünür.
 5. **Onay:** işleme planının onayı ve artık riskin kabulü; hangi seviyede kim.
 6. **Tutarlılık:** aynı riski iki kişi puanladığında fark birden fazlaysa nasıl çözüleceği (6.1.2 b).
-7. **Kayıtlar:** `YS-BG-LS-01`, `YS-BG-FR-03`, `YS-BG-LS-02`.
+7. **Kayıtlar:** `YS-BG-LS-01`, `YS-BG-FR-03`, `YS-LS-03`.
 
 ### Olay formunda risk bağı
 

@@ -29,7 +29,7 @@ Kapsam dokümanında ayrıca: SGK sicil, NACE + tehlike sınıfı, çalışan sa
 (vardiya dağılımıyla), yüklenicilerin faaliyetleri, kapsam dışı lokasyon/tüzel
 kişiler ve gerekçesi, 4.1 iklim kararı.
 
-El Kitabı: kuruluş tanıtımı (2 paragraf, gerçek veriler), süreç haritası
+El Kitabı: kuruluş tanıtımı (2 paragraf, gerçek veriler), süreç listesi
 (yönetim/ana/destek), **madde → doküman eşleme tablosu**, rol-sorumluluk tablosu
 (üst yönetim, İGU, İH, DSP, çalışan temsilcisi, destek elemanları, bölüm/vardiya
 sorumluları, çalışanlar, yükleniciler), İSG kurulu yapısı, doküman listesine atıf.

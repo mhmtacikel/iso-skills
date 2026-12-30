@@ -30,6 +30,12 @@ Doküman setini üreten ajan kendi çıktısını onaylayamaz. K-4 teslim kapıs
 3. **Salt okunur kuralı:** Denetçi setteki **hiçbir dokümanı veya profili değiştirmez**; yalnızca `<set>/_denetim/DENETIM_SONUCU.json` dosyasını yazar.
 4. **Kapı kontrolü:** `python scripts/kapi.py K4 --profil <profil> --set <set>` çalıştırılır. Çıkış kodu `0` ise teslim yapılır; `2` ise bulgular üretim oturumunda düzeltilir, yeni denetim paketi hazırlanıp denetim yinelenir.
 
+### Bulguların doğrulanması ve fark denetimi
+
+- **Alıntı güncel dosyada aranır.** Bulgudaki her alıntı, setin o anki dosyasında aratılır. Bulunamayan alıntıya dayanan bulgu sayılmaz.
+- **"Geçti" tek başına yetmez.** Bir denetçinin "geçti" demesi, yazdığı bulgular ve dayandığı kanıtlar doğrulanmadan kabul edilmez.
+- **Fark denetimi.** Denetimden sonra set değiştirilirse yalnız değişen dosyalar ve onlara bağlı belgeler (atıf veren, aynı kaydı veya numarayı taşıyan) yeniden denetlenir. Sonuç `DENETIM_SONUCU.json` dosyasına yazılır: `asama1` içine "Fark denetimi" maddesi eklenir, `not` alanında bakılan dosyalar sayılır. Yeni paket hazırlanınca önceki sonuç `DENETIM_SONUCU.eski-<zaman>.json` adıyla durur; değişmeyen maddeler oradan aynen alınır.
+
 ## 2. İki Aşamalı Denetim Yöntemi
 
 Denetim iki aşamada yürütülür. **Likert puanlama (1–5) kullanılmaz**; her iki aşamada da her madde **ikili (`E` = Evet / Karşılanıyor, `H` = Hayır / Karşılanmıyor)** olarak değerlendirilir ve kısa somut kanıt/bulgu notu yazılır.
@@ -38,9 +44,9 @@ Denetim iki aşamada yürütülür. **Likert puanlama (1–5) kullanılmaz**; he
 
 Profildeki her standart, onaylı kapsam ve ölçek kademesine göre zorunlu gereklerin sette somut karşılığı doğrulanır:
 
-- Profildeki onaylı kapsam beyanı, kapsam dokümanı / El Kitabı / Politika / Uygulanabilirlik Bildirgesinde birebir yer alıyor mu?
+- Profildeki onaylı kapsam beyanı, kapsam dokümanı / El Kitabı / Politika / Uygulanabilirlik Beyanında birebir yer alıyor mu?
 - İlgili standardın muhafaza (*maintain*) ve saklama (*retain*) zorunlu kıldığı tüm dokümante bilgi kalemleri sette var mı?
-- Madde 4–10'un tamamı (Amd 1:2024 iklim değişikliği değerlendirmesi dahil) ve standarda özgü Madde 6/8 / Ek A kontrolleri Madde–Doküman/Kanıt matrisinde izlenebiliyor mu?
+- Madde 4–10'un tamamı (Amd 1:2024 iklim değişikliği değerlendirmesi dahil) ve standarda özgü Madde 6/8 / Ek A kontrolleri `YS-LS-03` içinde izlenebiliyor mu?
 - Profildeki ölçek (`mikro`/`kobi`/`kurumsal`) ve yürürlükteki Türkiye mevzuatı (`M` bayraklı dokümanlar) eksiksiz karşılanmış mı?
 - Planlanan doküman listesi ile üretilen kodlu dosyalar birebir örtüşüyor mu?
 
@@ -52,7 +58,7 @@ Her boyutta aşağıdaki ikili maddeler denetlenir; her öğe `asama2` listesine
 
 | Boyut | İkili Kontrol Maddeleri (`E` / `H`) |
 |---|---|
-| **1. Madde izlenebilirliği** | (a) Her standart maddesi ve kontrolü ilgili doküman, prosedür ve kayıt formuna çift yönlü bağlı. (b) Risk envanteri ile Uygulanabilirlik Bildirgesi / risk işleme aksiyonları arasında kopukluk yok. |
+| **1. Madde izlenebilirliği** | (a) Her standart maddesi ve kontrolü ilgili doküman, prosedür ve kayıt formuna çift yönlü bağlı. (b) Risk envanteri ile Uygulanabilirlik Beyanı / risk işleme aksiyonları arasında kopukluk yok. |
 | **2. Firma özgüllüğü** | (a) Anlatı bölümleri profildeki somut rol, sistem, lokasyon ve sektör bilgilerine dayanıyor; firma adı çıkarıldığında başka firmaya uymuyor. (b) Tutarlılık taramasındaki `17 Jenerik bolum` ve `25 Firmaya ozgu olmayan risk` uyarıları incelenmiş ve gerçekçi biçimde giderilmiş. (c) `23 Kirik kayit numarasi` yok; `24 Riske baglanmayan kayit` satırlarına risk veya gerekçe yazılmış. |
 | **3. İç tutarlılık** | (a) Kuruluş unvanı, rol adları, yayın/revizyon tarihleri ve sıklık ifadeleri set genelinde çelişmiyor. (b) Çapraz referans verilen tüm doküman kodları sette mevcut ve doğru dokümanı gösteriyor. |
 | **4. Ölçülebilirlik ve terim** | (a) Ölçülemez ifade (`düzenli olarak`, `gerektiğinde`, `en kısa sürede` vb.) yok; süreçler sayısal hedef ve periyoda bağlı. (b) Türkçe büyük harf (K1), Türkçe terim (K3), güncel standart sürümü ve yürürlükteki mevzuat atfı doğru. (c) Konuyu bilmeyen biri her belgeden seçilen iki paragrafı okuyunca ne yapacağını anlıyor (`yazim-dili.md` §5). (ç) `27 Kalip ifade` uyarıları okunmuş ve düzeltilmiş. |
@@ -74,7 +80,7 @@ Denetçi kararsız kaldığı bulguya `yuksek` yazar. Önem, K4'ü geçmek için
 Aşağıdakilerden **herhangi biri** tespit edilirse denetçi ilgili maddeyi dosya/kanıt referansıyla `sert_ret` listesine yazar ve kararı zorunlu olarak **`"KALDI"`** verir. Sert ret varken teslim yapılmaz:
 
 1. **Sahte kayıt:** Gerçekleşmemiş iç tetkik, YGG, DÖF, olay, eğitim katılım veya tatbikat faaliyetinin `[ÖRNEK]` etiketi olmadan geçmiş tarihli, tamamlanmış veya imzalı sunulması.
-2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Bildirgesinde sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.
+2. **Kapsam uyuşmazlığı:** Profildeki onaylı kapsam beyanının El Kitabı, Kapsam dokümanı, Politika veya Uygulanabilirlik Beyanında sapması ya da lokasyon/faaliyet/başvuru bilgileriyle çelişmesi.
 3. **Madde 4–10 hariç tutma:** Annex SL Madde 4–10'dan herhangi bir şartın hariç tutulması (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3; Ek A / kontrol hariç tutmalarında somut operasyonel gerekçe bulunmaması da reddedilir).
 4. **Kırık çapraz referans veya hayali varlık:** Sette bulunmayan doküman koduna atıf, başka firmaya ait unvan/veri sızıntısı ya da kuruluşta bulunmayan birim/yazılım (ör. 15 kişilik firmada 7/24 SOC) üzerine kurulu süreç.
 5. **Kapatılmamış teyitsiz OSINT veya kişisel veri sızıntısı:** Kapatılmamış `[TEYİT GEREKLİ]` etiketi veya gerçek kişi verisi kalıbı (TCKN, IBAN, kişisel GSM).
@@ -85,10 +91,10 @@ Aşağıdakilerden **herhangi biri** tespit edilirse denetçi ilgili maddeyi dos
 
 Bağımsız denetim, setin belgelendirme Aşama 1 ve Aşama 2 denetiminden geçebilirliğini aşağıdaki 15 ölçüt üzerinden sınar:
 
-1. **Kapsam metni tekliği:** Kapsam beyanı tüzel unvanı, fiziksel ve uzaktan çalışma alanlarını ve faaliyet sınırlarını kapsar; Kapsam, Politika, El Kitabı ve Uygulanabilirlik Bildirgesinde kelimesi kelimesine aynıdır.
+1. **Kapsam metni tekliği:** Kapsam beyanı tüzel unvanı, fiziksel ve uzaktan çalışma alanlarını ve faaliyet sınırlarını kapsar; Kapsam, Politika, El Kitabı ve Uygulanabilirlik Beyanında kelimesi kelimesine aynıdır.
 2. **Başvuru ve saha mutabakatı:** Çalışan sayısı, vardiya düzeni, NACE kodu ve lokasyon listesi profil ve belgelendirme başvuru bilgileriyle birebir örtüşür; fark varsa revizyon açıklaması eklenmiştir.
 3. **Meşru hariç tutma sınırları:** Madde 4–10'dan hariç tutma yapılmamıştır (ISO 9001'de 4.3 uyarınca gerekçesiyle uygulanamaz belirlenen şartlar hariç — tipik olarak 8.3, 7.1.5.2, 8.5.3); Ek A veya süreç hariç tutmaları kuruluşun gerçek iş modeline dayalı gerekçeler taşır.
-4. **Zorunlu dokümante bilgi tamlığı:** Standardın muhafaza (*maintain*) ve saklama (*retain*) şartı koyduğu tüm doküman ve kayıt şablonları Madde–Doküman/Kanıt matrisinde karşılıklı eşlenmiştir.
+4. **Zorunlu dokümante bilgi tamlığı:** Standardın muhafaza (*maintain*) ve saklama (*retain*) şartı koyduğu tüm doküman ve kayıt şablonları `YS-LS-03` içinde karşılıklı eşlenmiştir.
 5. **Çift yönlü risk–kontrol–kanıt bağı:** Risk envanterindeki her risk, ilgili kontrol veya iyileştirme aksiyonuna, oradan da sorumlu prosedüre ve kanıt formuna izlenebilir biçimde bağlanmıştır.
 6. **Sahte kayıt bulunmaması:** Henüz gerçekleşmemiş iç tetkik, YGG, DÖF, eğitim katılımı, olay veya tatbikat için doldurulmuş kayıt üretilmemiştir; gösterim amaçlı örnek satırlar açıkça `[ÖRNEK]` etiketlidir.
 7. **Ölçülebilir hedef ve periyotlar:** Belirsiz zaman ve yeterlilik sıfatları temizlenmiştir; her izleme, gözden geçirme ve müdahale adımı uygulanabilir sayısal eşik veya takvime bağlıdır.
@@ -128,19 +134,19 @@ Denetçi sonucu UTF-8 JSON olarak `<set_klasoru>/_denetim/DENETIM_SONUCU.json` y
     {
       "madde": "ISO/IEC 27001:2022 Madde 4.3 — Kapsam tutarlılığı",
       "sonuc": "E",
-      "not": "Profildeki kapsam metni YS-EK-01, YS-BG-PL-01 ve YS-BG-LS-02 içinde birebir aynı."
+      "not": "Profildeki kapsam metni YS-EK-01, YS-BG-PL-01 ve YS-LS-03 içinde birebir aynı."
     },
     {
-      "madde": "ISO/IEC 27001:2022 Madde 6.1.3 — Uygulanabilirlik Bildirgesi ve risk izlenebilirliği",
+      "madde": "ISO/IEC 27001:2022 Madde 6.1.3 — Uygulanabilirlik Beyanı ve risk izlenebilirliği",
       "sonuc": "E",
-      "not": "YS-BG-LS-02 (93 kontrol) ile YS-BG-FR-03 risk envanteri çift yönlü eşleşiyor."
+      "not": "YS-LS-03 (93 kontrol) ile YS-BG-FR-03 risk envanteri çift yönlü eşleşiyor."
     }
   ],
   "asama2": [
     {
       "madde": "Madde izlenebilirliği",
       "sonuc": "E",
-      "not": "Madde–Doküman matrisinde 4–10 ve Ek A kontrolleri kayıt formlarına bağlı."
+      "not": "YS-LS-03 içinde 4–10 ve Ek A kontrolleri kayıt formlarına bağlı."
     },
     {
       "madde": "Firma özgüllüğü",

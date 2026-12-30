@@ -38,7 +38,7 @@ Kapsam dokümanında ayrıca (4.3 a–e):
 - Kapsam dışı bırakılanlar ve gerekçesi (yalnız gerçekten kontrol dışı olanlar;
   `gorusme-rehberi.md` §3).
 
-El Kitabı: kuruluş tanıtımı (gerçek veriler), süreç haritası, **madde → doküman
+El Kitabı: kuruluş tanıtımı (gerçek veriler), süreç listesi, **madde → doküman
 eşleme tablosu**, rol-sorumluluk tablosu (üst yönetim, ÇYS sorumlusu, çevre görevlisi
 veya çevre danışmanlık firması, bölüm sorumluları, atık sahası sorumlusu, çalışanlar,
 taşeronlar), doküman listesine atıf. Standardı yeniden anlatmaz.

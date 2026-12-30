@@ -37,7 +37,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Uygulanabilirlik Bildirgesi içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Uygulanabilirlik Beyanı içinde **kelimesi kelimesine aynı**.
 - [ ] Seçilen sürümün (2019 vs 2025) kontrol numaralandırması tüm sette tutarlı; iki sürümün numaraları (`A.7.x` vs `A.1.x`) karıştırılmamış (`references/kontroller.md`).
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
 - [ ] Çapraz referans verilen tüm `YS-` / `YS-KV-` kodları sette mevcut; tarihler ve süreç sıklıkları çelişmiyor.

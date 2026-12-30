@@ -5,7 +5,7 @@
 - Önek kuralı
 - Klasör ağacı
 - Doküman ana listesi — tek tablo, filtrelenebilir sütun
-- Kanıt matrisi — birleşik format
+- Madde karşılama — tek dosya `YS-LS-03`
 
 Bu dosya, `references/ideal-sablon.md` §4'te tanımlı **`YS-`** ortak Annex SL
 önek kuralının **çok standartlı kurulumda nasıl uygulanacağının** açılımıdır.
@@ -36,7 +36,7 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 
 ```
 [Kuruluş] - Entegre Yönetim Sistemi Doküman Seti/
-├── 00_Kapsam_ve_ElKitabi/
+├── 00_Kapsam_ve_El_Kitabi/
 │   ├── YS-PL-00 Entegre Kapsam Dokümanı (ana kapsam + standarda özgü ekler)
 │   └── YS-EK-01 El Kitabı
 ├── 01_Politikalar/
@@ -57,13 +57,14 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 ├── 04_Formlar_ve_Listeler/
 │   ├── YS-LS-01 Bağlam ve İlgili Taraflar Analizi (Mikro'da YS-EK-01 ile birleşir)
 │   ├── YS-LS-02 Rol ve Sorumluluklar Matrisi (Mikro'da YS-EK-01 ile birleşir)
+│   ├── YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (Ek A yoksa Madde Karşılama Listesi)
 │   ├── YS-FR-01 Yetkinlik ve Eğitim Kayıt Matrisi
 │   ├── YS-FR-02 İç Tetkik Planı, Soru Listesi ve Raporu
 │   ├── YS-FR-03 YGG Tutanağı Formu
 │   ├── YS-FR-04 DÖF Takip Formu
 │   ├── YS-FR-05 Doküman Ana Listesi (tüm setin tek listesi, "ilgili standart" sütunuyla filtrelenir)
 │   ├── YS-FR-06 Hedef ve KPI Takibi (bütün standartların hedefleri)
-│   └── [standarda özgü form/liste kendi önekiyle — SoA, BIA, DPIA, hizmet kataloğu, YZ sistem envanteri…]
+│   └── [standarda özgü form/liste kendi önekiyle — BIA, DPIA, hizmet kataloğu, YZ sistem envanteri…]
 ├── 05_Planlar/
 │   ├── YS-PN-01 Farkındalık ve Eğitim Planı (Mikro'da YS-FR-01 ile birleşir)
 │   ├── YS-PN-02 İletişim Planı (Mikro'da YS-EK-01 ile birleşir)
@@ -72,7 +73,6 @@ sabitle ve tüm üretim boyunca değiştirme.** İki farklı toplantıda "İSYS"
 ├── 06_Surec_Kartlari/
 │   └── YS-SK-NN Süreç Kartı (süreç başına bir kart)
 ├── 07_Denetim_Hazirlik/
-│   ├── YS-LS-03 Madde Karşılama Matrisi (madde → standart → süreç → doküman → kanıt → durum)
 │   └── Öz Değerlendirme (yol gösterici, kodsuz) (ortak geçiş + her standardın kendine özgü geçişi)
 └── OKUBENI.md
 ```
@@ -96,13 +96,6 @@ Kod | Doküman Adı | Format | Tip | İlgili Standart(lar) | İlgili Madde(ler) 
 gösterir ve denetçiye "bu doküman standart başına ayrı ayrı değil bir kez yazıldı, kasıtlı"
 mesajını verir.
 
-## Kanıt matrisi — birleşik format
+## Madde karşılama — tek dosya `YS-LS-03`
 
-```
-Madde | Gereklilik (kısa) | İlgili Standart(lar) | Doküman Kodu | Kanıt Türü | Sorumlu | Durum
-```
-
-Katman 1 satırları tek satırda birden fazla standardı işaretler (✓27001 ✓22301
-✓42001). Katman 3 satırları yalnızca kendi standardını işaretler. Bu matris
-`iso-*-dokuman-seti` skill'lerinin ayrı ayrı ürettiği kanıt matrislerinin yerine
-geçer — kapsamdaki matrisleri yan yana koyma, tek matriste birleştir.
+Kapsamdaki bütün standartların maddeleri ve Ek A kontrolleri `YS-LS-03` dosyasındadır; `madde_matrisi.py` üretir (`surec-temelli-yapi.md` §6). Ortak madde tek satırdır ve her standart için kendi madde numarası ve durumu yazar. Her Ek A ayrı sayfadır. Alt skill başına ayrı bildirge veya kanıt matrisi hazırlanmaz.

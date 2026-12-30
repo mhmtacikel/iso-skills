@@ -25,7 +25,7 @@ import hafiza
 import surec
 import ys_dil
 import ys_kimlik
-from ys_xlsx import BASLIK_SATIRI, ILK_VERI, YSKayit, dosya_adi
+from ys_xlsx import BASLIK_SATIRI, ILK_VERI, YSKayit, dosya_adi, standart_yilli
 
 KOD, AD = "YS-FR-06", "Hedef ve KPI Takibi"
 AYLAR = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
@@ -99,7 +99,10 @@ def uret(profil: dict[str, Any], surecler: list[dict[str, Any]], yol: str, yil: 
                          "Göstergeyi sürece geri ekleyin veya ölçümünü önce arşivleyin; dosya değiştirilmedi")
 
     firma = profil.get("firma") or {}
-    standartlar = ", ".join(surec.standart_adi(x["kod"]) for x in profil.get("standartlar") or [])
+    standartlar = standart_yilli(profil.get("standartlar") or [])
+    kapsam = hafiza.profil_kapsam_metni(profil) if dil == "tr" else (profil.get("kapsam") or {}).get("metin_en")
+    if kapsam:
+        kimlik.setdefault("kapsam", kapsam)
     k = YSKayit(kurulus=firma.get("unvan", ""), ad=AD, kod=KOD, dil=dil, logo=logo,
                 palet=ys_kimlik.profil_paleti(profil), standart=standartlar, **kimlik)
     k.bilgi_sayfasi(

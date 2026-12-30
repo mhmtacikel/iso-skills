@@ -2,7 +2,7 @@
 name: iso-tetkik-raporu-ghostwriter
 description: "ISO 27001:2022 / ISO 20000-1:2018 belgelendirme tetkiklerinde baş tetkikçinin asistanı olarak Aşama 1 / Aşama 2 tetkik raporunu (BT-YS-FR-02-09 / 02-10) ve entegre tetkik soru listesini (BT-YS-LS-02-02) baş tetkikçinin notlarından, onun kalemiyle yazar. Bulgu sınıflandırmasını ve sonucu tetkikçiye sorar; isim, delil, sayı uydurmaz. Kullanıcı \"tetkik raporunu doldur\", \"Aşama 1/2 raporu yaz\", \"soru listesini doldur\", \"tetkik notlarımı rapora dök\", \"uygunsuzluk yaz\", \"OFI yaz\" dediğinde ya da bir denetim klasöründe tetkik raporu/soru listesi şablonu üzerinde çalışılacağında kullan."
 metadata:
-  surum: "4.0.0"
+  surum: "4.1.0"
 ---
 
 # ISO Tetkik Raporu — Baş Tetkikçi Asistanı
@@ -192,7 +192,7 @@ dört blokta doludur:** "5. Organizasyonel kontroller" + alt satırda 5.1…5.37
   (5.23/5.24 ve 5.29/5.30 bölünmüş, 5.24 ve 5.37 atlanmış olabilir); eşleşme
   satır konumuna değil ada dayanır. Resmî numaralandırma kullanılır (93 kontrol);
   şablondaki hata taklit edilmez, tetkikçiye bildirilir.
-- SoA'da hariç tutulan kontrol: "Uygulanabilirlik Bildirgesi'nde gerekçesiyle
+- SoA'da hariç tutulan kontrol: "Uygulanabilirlik Beyanı'nda gerekçesiyle
   hariç tutulmuştur; gerekçe kapsamla tutarlıdır." (tutarlılığı notlar veya
   SoA gösteriyorsa).
 - Aşama 1'de plan dışı kontrol: "Aşama 1 tetkik planında yer almamıştır;

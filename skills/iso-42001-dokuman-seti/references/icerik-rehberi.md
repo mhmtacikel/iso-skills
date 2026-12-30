@@ -37,7 +37,7 @@ Her örneğin zayıf ve güçlü sürümü verilmiştir.
 > erişmemesi nedeniyle kapsam dışıdır; kullanımı YS-YZ-PL-03 Sorumlu Kullanım
 > Politikası ile yönetilir.
 >
-> Uygulanabilirlik Bildirgesi YS-YZ-LS-01 Rev. 01 geçerlidir.
+> Uygulanabilirlik Beyanı YS-LS-03 Rev. 01 geçerlidir.
 
 Rol ayrımını sistem bazında yapmak 42001'e özgüdür ve denetçinin hangi
 gereklilikleri arayacağını netleştirir.
@@ -137,9 +137,9 @@ En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümü
 2. **Üç etki ölçeği:** kuruluş, birey veya grup, toplum; 1–5 her basamak için firmanın sistemlerinden örnek.
 3. **Kırılgan grup ve geri çevrilemez zarar:** seviyenin en çok bir basamak yükselmesi. Kırılgan grup, zarar taraflar arasındaki güç farkından doğuyorsa seçilir. Geri çevrilemez zarar kuralı risk formunda bireye veya topluma etki 4 ve üstünde, etki değerlendirmesinde şiddet 4 ve üstünde uygulanır.
 4. **Etki değerlendirmesi bağı:** `YS-YZ-FR-04`'te Orta veya Yüksek çıkan zarar risk formunda satır olur (6.1.4 sonucu 6.1.2'de dikkate alınır). Kişisel veri de varsa `YS-KV-FR-03` ayrıca yapılır.
-5. **Kontrol seçimi:** Ek A ile karşılaştırma ve Uygulanabilirlik Bildirgesi.
+5. **Kontrol seçimi:** Ek A ile karşılaştırma ve Uygulanabilirlik Beyanı.
 6. **Onay ve tetikleyiciler:** onay ve kabul için belirlenen yönetimin hangi rol olduğu; Yüksek seviyede üst yönetim; model güncellemesi, yeni kullanıcı grubu, olay.
-7. **Kayıtlar:** `YS-YZ-LS-04`, `YS-YZ-FR-03`, `YS-YZ-FR-04`, `YS-YZ-LS-01`.
+7. **Kayıtlar:** `YS-YZ-LS-04`, `YS-YZ-FR-03`, `YS-YZ-FR-04`, `YS-LS-03`.
 
 ---
 

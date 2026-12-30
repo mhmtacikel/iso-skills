@@ -92,6 +92,13 @@
       "tur": "prosedur",
       "rev": "00",
       "durum": "planlandi"
+    },
+    {
+      "kod": "YS-LS-03",
+      "ad": "Uygulanabilirlik Beyanı ve Madde Karşılama Listesi",
+      "tur": "liste",
+      "rev": "00",
+      "durum": "planlandi"
     }
   ],
   "onaylar": {

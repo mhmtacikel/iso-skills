@@ -45,10 +45,10 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 | Tür (Kod) | Profil | Zorunlu Bölümler (`##` sırasıyla) | Olmayacaklar |
 |---|---|---|---|
 | Politika (`PL`) | `tek_sayfa` | `Amaç ve Kapsam` · `Taahhütler` · `Sorumluluklar ve Gözden Geçirme` | Kapak, içindekiler, tanımlar tablosu, uzun prosedür adımları |
-| El Kitabı / Kapsam (`EK`) | `kapakli` | `Kuruluş ve Bağlamı` · `Kapsam ve Hariç Tutmalar` · `Süreçler ve Etkileşimleri` · `Madde–Doküman Matrisi` · `İlgili Dokümanlar` | Prosedür metni tekrarı. `YS-EK-01` El Kitabı PowerPoint olarak basılır (`ys_pptx.py`); aynı bölümler slayt olur |
+| El Kitabı / Kapsam (`EK`) | `kapakli` | `Kuruluş ve Bağlamı` · `Kapsam ve Hariç Tutmalar` · `Süreçler ve Etkileşimleri` · `Madde–Doküman Matrisi` · `İlgili Dokümanlar` | Prosedür metni tekrarı. `YS-EK-01` El Kitabı PowerPoint olarak basılır (`ys_pptx.py`); bu bölümler ilgili maddenin slaytlarına girer, Ek A aynı sunumdadır |
 | Prosedür (`PR`) | `kapakli` | `Amaç` · `Kapsam` · `Tanımlar` · `Roller ve Sorumluluklar` · `Uygulama` · `Kayıtlar ve Saklama` · `İlgili Dokümanlar` | Standart metnini aktarmak; 3 sayfa veya daha kısaysa içindekiler |
 | Plan (`PN`) | `kapakli` | `Amaç ve Kapsam` · `Roller` · `Takvim ve Senaryolar` · `Kaynaklar` · `İzleme ve Güncelleme` · `İlgili Kayıtlar` | Uzun teorik anlatı |
-| Talimat (`TL`) | `talimat` | `Amaç` · `Ön Koşullar ve KKD` · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
+| Talimat (`TL`) | `talimat` | `Amaç` · `Ön Koşullar` (ISO 45001 kapsamdaysa çıktıda `Ön Koşullar ve KKD`; kaynakta iki biçim de geçer) · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
 | Form (`FR`) | `saha` | `Kayıt Üst Bilgisi` · `Veri Alanları` · `Sonuç ve Onay` | Amaç, kapsam, tanımlar bölümleri |
 | Süreç Kartı (`SK`) | `surec_karti` | `Kimlik` · `Akış` · `Standart karşılığı` · `Risk, fırsat ve kontrol` · `Ölçüm` · `Kanıt` · `İlgili dokümanlar` | Kapak, içindekiler; `SR-NN.json` dosyasından basılır, elle yazılmaz |
 | Liste / Envanter (`LS`) | `xlsx` (`ys_xlsx.py`) | Üst bilgi şeridi (kod, revizyon, sahip rol, gizlilik, saklama) + formüllü/filtreli ana tablo | Serbest uzun anlatı metni |
@@ -85,6 +85,8 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
   - İç Tetkik (9.2)
   - Yönetim Gözden Geçirmesi (9.3)
   - Uygunsuzluk ve Düzeltici Faaliyet (10.1–10.2)
+  - Madde karşılama ve Uygulanabilirlik Beyanı: tek dosya `YS-LS-03` (ayrı bildirge kodu yoktur)
+  - Hedef ve KPI takibi: tek dosya `YS-FR-06`
   Entegre Yönetim Sistemi skill'i kullanılıyorsa ayrıntılı katman ayrımı `references/annex-sl-cekirdek-haritasi.md` dosyasında (varsa) ayrıca yer alır. Yeni projelerde eski `EYS-` yerine de `YS-` kullanılır; mevcut müşteri setlerini koruyan `brownfield` çalışmalarda firmanın mevcut kodları değiştirilmez.
 - **Standarda özgü kısaltmalar:**
 

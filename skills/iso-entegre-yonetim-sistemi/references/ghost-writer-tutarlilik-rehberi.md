@@ -43,7 +43,7 @@ python <alt skill taban dizini>/scripts/tutarlilik_tarama.py <set_klasoru> --pro
 Bloker sayısı `0` olana kadar sorunları kaynaklardan (`.json`/`.md` veya Excel üreteci) kapat ve yeniden bas; sözlük/profil kuralı silinmez. Ardından betiğin yakalayamadığı **anlam tutarlılığı** için dosya dosya değil **konu konu** kontrol yap:
 
 1. Aynı faaliyeti (iç tetkik, YGG, erişim gözden geçirme, yedekleme, farkındalık eğitimi, olay bildirimi, tedarikçi değerlendirmesi) birden fazla standardın dokümanında yan yana getir; sıklık, eşik ve sorumlu rol çakışması varsa gider.
-2. Kapsam çekirdeğinin (`YS-PL-00`, `YS-EK-01`, `YS-PL-01` ve kapsamdaki Bildirgeler) kelimesi kelimesine hizalı olduğunu doğrula.
+2. Kapsam çekirdeğinin (`YS-PL-00`, `YS-EK-01`, `YS-PL-01` ve kapsamdaki Beyanlar) kelimesi kelimesine hizalı olduğunu doğrula.
 3. `00_HAFIZA/tarama.json` etiket sayımlarını tek `<set_klasoru>/OKUBENI.md` tablosuna aktar; sonra `references/denetci-rehberi.md` uyarınca bağımsız denetimi yürütüp `<alt skill taban dizini>/scripts/kapi.py K4` kapısını geçir.
 
 ## Dört soruluk son kontrol

@@ -25,7 +25,7 @@ ve **denetçinin tipik sorusu** ile özetlenir. Kod sütunu `dokuman-listesi.md`
 | 4.1 | İç/dış hususlar; **Amd 1: iklim değişikliğinin ilgili olup olmadığına karar** | YS-LS-01, YS-PR-01 | — | "İklim değişikliğini değerlendirdiniz mi? Sonuç ne?" |
 | 4.2 | Çalışanlar ve diğer ilgili taraflar, ihtiyaç/beklentileri, hangileri yasal şart olur; **Amd 1: ilgili taraflar iklimle ilgili şart taşıyabilir** | YS-LS-01 | Çalışan temsilcisi, müfettiş, SGK, itfaiye | "Bu beklentiden hangisi yasal şarta dönüştü, nerede izliyorsunuz?" |
 | 4.3 | Kapsam — **Z** | YS-İG-PL-00 / YS-EK-01 | SGK işyeri sicili, NACE, tehlike sınıfı | "Yükleniciler kapsamda mı? Hangi faaliyetleri?" |
-| 4.4 | Süreçler ve etkileşimleri | YS-EK-01 (süreç haritası) | — | "Süreç sahipleri kim?" |
+| 4.4 | Süreçler ve etkileşimleri | YS-EK-01 (süreç listesi) | — | "Süreç sahipleri kim?" |
 
 **Kırılma noktası:** SWOT tek başına 4.1–4.2 kanıtı değildir; ilgili tarafların
 *ihtiyaç ve beklentileri* ve bunların yasal şarta dönüşüp dönüşmediği sütunu

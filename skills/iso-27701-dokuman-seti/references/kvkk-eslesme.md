@@ -91,7 +91,7 @@ sütunlar:
 | Alınan İdari Tedbirler | Veri güvenliği tedbirleri | Eğitim, taahhütname, politika |
 | İlgili Aydınlatma Metni | — | Doküman referansı |
 | Rıza Gerekiyor mu | — | Evet/Hayır + gerekçe |
-| DPIA Gerekli mi / ED No | — | Eşik kriterine göre |
+| Etki Değerlendirmesi Gerekli mi / ED No | — | Eşik kriterine göre |
 | VG No | — | 27001 envanterindeki varlık grubu; 27001 yoksa uygulama, sunucu veya arşiv adı |
 | Süreç No | — | Süreç kartı numarası (`SR-NN`) |
 | Veri Sahibi (birim) | — | Süreç sahibi birim |

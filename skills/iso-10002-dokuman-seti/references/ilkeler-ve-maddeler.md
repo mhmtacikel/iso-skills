@@ -111,7 +111,7 @@ Ayrıntılı uygulama: `references/sikayet-sureci.md`.
 
 | Ek | İçerik | Sette karşılığı |
 |---|---|---|
-| A | 10001, 10002, 10003 ve 10004 ilişkisi | El Kitabı süreç haritası; 10001 modülü |
+| A | 10001, 10002, 10003 ve 10004 ilişkisi | El Kitabı süreç listesi; 10001 modülü |
 | B | Küçük işletmeler için rehber | Mikro kademe birleşik yapısı |
 | C | Şikâyetçi formu | `YS-MM-FR-01` |
 | D | Tarafsızlık (personel, disiplin ayrımı, gizlilik, izleme) | `YS-MM-PR-07` |

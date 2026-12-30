@@ -60,12 +60,12 @@ def _uret(proje, skill, betik, hangi):
 
 def test_uygulanabilirlik_bildirgesi_projenin_dokumanlarini_yazar(proje):
     cikti = _uret(proje, "iso-27001-dokuman-seti", "kayitlar_27001.py", "soa")
-    satir = {x["Kontrol No"]: x for x in _satirlar(next(cikti.glob("YS-BG-LS-02*")), "SoA")}
+    satir = {x["Kontrol No"]: x for x in _satirlar(next(cikti.glob("YS-LS-03*")), "27001 Ek A")}
     assert satir["A.5.15"]["Uygulayan Doküman"] == "YS-BG-PR-05 Erişim Yönetimi"
     assert "YS-SK-06" in satir["A.5.18"]["Uygulayan Doküman"]
     assert satir["A.5.18"]["Sorumlu"] == "Müşteri Destek Sorumlusu"
-    assert satir["A.5.18"]["Uygulama Durumu"] == "Uygulanıyor" and satir["A.5.15"]["Uygulama Durumu"] == "Planlandı"
-    assert not satir["A.7.1"]["Uygulayan Doküman"] and satir["A.7.1"]["Uygulama Durumu"] == "Uygulanmıyor"
+    assert satir["A.5.18"]["Durum"] == "Uygulanıyor" and satir["A.5.15"]["Durum"] == "Planlandı"
+    assert not satir["A.7.1"]["Uygulayan Doküman"] and satir["A.7.1"]["Durum"] == "Karşılıksız"
 
 
 @pytest.mark.parametrize("skill, betik, std, surum, no", [
@@ -78,7 +78,7 @@ def test_diger_bildirgeler_de_projeden_beslenir(proje, skill, betik, std, surum,
                             "durum": "planlandi", "maddeler": [f"{std}:{no}"]})
     proje.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
     cikti = _uret(proje, skill, betik, "soa")
-    satir = {x["Kontrol No"]: x for x in _satirlar(next(cikti.glob("*Uygulanabilirlik*")), "SoA")}
+    satir = {x["Kontrol No"]: x for x in _satirlar(next(cikti.glob("*Uygulanabilirlik*")), f"{std[4:]} Ek A")}
     assert "YS-PL-01 Ortak Politika" in satir[no]["Uygulayan Doküman"]
 
 
@@ -95,7 +95,7 @@ def test_ortak_kayit_butun_standartlari_yazar(proje):
 
 
 def test_kodlu_matris_denetim_klasorunde_durabilir(tmp_path):
-    for ad in ("YS-LS-03 Madde Karşılama Matrisi.docx", "YS-LS-03 EN Clause Coverage Matrix.docx"):
+    for ad in ("YS-LS-03 Madde Karşılama Listesi.docx", "YS-LS-03 EN Clause Coverage List.docx"):
         _docx_yaz_basit(tmp_path / "07_Denetim_Hazirlik" / ad)
     assert "7 Yol gosterici kodlu (K2)" not in tt.tara(str(tmp_path), {})["bloker"]
 
@@ -148,7 +148,7 @@ def _render(tmp_path, alt="02_Prosedurler"):
     s = json.loads((kaynak / "YS-BG-PR-03.json").read_text(encoding="utf-8"))
     s["kimlik"]["standart_maddeleri"] = ["ISO/IEC 27001:2022 — 6.1.2", "ISO/IEC 27001:2022 — 8.2"]
     s["olcutler"][0]["deger"] = "<= 30"
-    s["ilgili_dokumanlar"] = ["YS-FR-04", "YS-BG-LS-02"]
+    s["ilgili_dokumanlar"] = ["YS-FR-04", "YS-LS-03"]
     (kaynak / "YS-BG-PR-03.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
     md = kaynak / "YS-BG-PR-03.md"
     metin = md.read_text(encoding="utf-8")
@@ -169,7 +169,7 @@ def test_ilgili_dokuman_adiyla_ve_kopruyle_yazilir(tmp_path):
     hedefler = [unquote(r.target_ref).replace("\\", "/") for r in d.part.rels.values() if r.is_external]
     assert "../04_Formlar/YS-FR-04 Uygunsuzluk Takibi.xlsx" in hedefler
     metin = "".join(t.text or "" for t in d.element.body.iter() if t.tag.endswith("}t"))
-    assert "YS-FR-04 Uygunsuzluk Takibi" in metin and "YS-BG-LS-02" in metin
+    assert "YS-FR-04 Uygunsuzluk Takibi" in metin and "YS-LS-03" in metin
 
 
 def test_kapak_standart_adini_bir_kez_yazar_ve_olcut_isareti_okunur(tmp_path):

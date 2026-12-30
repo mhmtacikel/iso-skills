@@ -7,7 +7,8 @@
 - A.7 — Fiziksel kontroller
 - A.8 — Teknolojik kontroller
 
-Uygulanabilirlik Bildirgesi (SoA) bu tablodan üretilir. `Doküman` sütunu skill'in
+Bu tablo başvuru içindir; `YS-LS-03` kontrol listesini `scripts/maddeler.json`
+dosyasından, dokümanı süreç kayıtlarından ve profilden alır. `Doküman` sütunu skill'in
 ürettiği dosya kodlarına, `Kanıt` sütunu denetçinin sahada isteyeceği uygulama
 kanıtına işaret eder. Kontrol başlıkları TS EN ISO/IEC 27001:2023 Türkçe
 karşılıklarıdır.
@@ -19,13 +20,13 @@ gereklilikleri hariç tutulamaz. Her hariç tutmanın SoA'da yazılı gerekçesi
 `İ` bayraklı politika, prosedür, talimat, envanter ve planlar ayrı dosya olarak
 üretilmez (`dokuman-listesi.md` Mikro sütunu `B→` hedeflerinde birleşir) — bunları
 olduğu gibi SoA'ya yazarsan **var olmayan dokümana atıf** bulgusu alırsın.
-`scripts/kayitlar_27001.py` bunu otomatik çözer:
+Süreç kaydı olmayan sade kipte `scripts/kayitlar_27001.py` bunu otomatik çözer:
 
 ```bash
 python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --hangi soa
 ```
 
-Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
+Profilin `dokumanlar[]` listesine yalnız üretilecek kodları yaz.
 
 
 ## A.5 — Kurumsal kontroller
@@ -46,7 +47,7 @@ Elle yazıyorsan aynı dosyadaki `SADE_ESLEME` sözlüğünü kullan.
 | A.5.12 | Bilgilerin sınıflandırılması | YS-BG-PL-04 Bilgi Sınıflandırma Politikası | Sınıflandırma şeması, sınıflandırılmış varlık örnekleri |
 | A.5.13 | Bilgilerin etiketlenmesi | YS-BG-TL-01 Bilgi Etiketleme Talimatı | Etiketlenmiş doküman/ortam örnekleri |
 | A.5.14 | Bilgi transferi | YS-BG-PR-11 Bilgi Transferi Prosedürü | Transfer anlaşmaları, güvenli transfer kayıtları |
-| A.5.15 | Erişim kontrolu | YS-BG-PL-02 Erişim Kontrol Politikası | Erişim kuralları, rol-yetki matrisi |
+| A.5.15 | Erişim kontrolü | YS-BG-PL-02 Erişim Kontrol Politikası | Erişim kuralları, rol-yetki matrisi |
 | A.5.16 | Kimlik yönetimi | YS-BG-PR-05 Erişim Kontrol Prosedürü | Kimlik yaşam döngüsü kayıtları, açma/kapama talepleri |
 | A.5.17 | Kimlik doğrulama bilgileri | YS-BG-PL-05 Parola/Kimlik Doğrulama Politikası | Parola politikası teknik ayarları, MFA yapılandırma kanıtı |
 | A.5.18 | Erişim hakları | YS-BG-PR-05 §Erişim Hakları, YS-BG-FR-05 Erişim Talep Formu | Periyodik erişim gözden geçirme kayıtları, onaylı talepler |

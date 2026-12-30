@@ -52,7 +52,7 @@ kod değişikliklerinde betik ve bu liste birlikte güncel tutulur.
 | Kod | Doküman | Format | Madde | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | YS-KY-PL-00 | KYS Kapsam Dokümanı *(ürün ve hizmet türleri, sahalar, uygulanamaz şartlar ve gerekçesi)* | Word | **4.3 Z** | Z | B→YS-EK-01 | ✓ | ✓ |
-| YS-EK-01 | KYS El Kitabı *(süreç haritası ve etkileşim, madde-doküman eşlemesi, rol tablosu, organizasyon şeması)* | PowerPoint | 4.4, 5.3 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
+| YS-EK-01 | KYS El Kitabı *(süreç listesi ve etkileşim, madde-doküman eşlemesi, rol tablosu, organizasyon şeması)* | PowerPoint | 4.4, 5.3 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ |
 | YS-LS-01 | İç-Dış Hususlar ve İlgili Taraflar Listesi (`baglam`) *(iklim kararı sayfası dahil)* | Excel | 4.1, 4.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
 Kapsam dokümanında: tüzel kişilik, adres(ler) ve saha bazlı faaliyetler, **kapsanan
@@ -237,7 +237,7 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10 | `madde_matrisi.py` |
+| YS-LS-03 | Madde Karşılama Listesi | Excel | 4–10 | `madde_matrisi.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
 madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.

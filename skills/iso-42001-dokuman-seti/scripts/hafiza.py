@@ -133,6 +133,22 @@ UNVAN_ANAHTAR_KELIMELER = frozenset({
 })
 
 
+# Yalniz organizasyon[].birim icin: olagan birim adlarinin sozcukleri. Ekli bicimleri de tanir.
+_BIRIM_KOKLERI = (
+    "insan", "kaynak", "kaynağ", "işlem", "satın", "alma", "mali", "iş", "yönetim", "yazılım", "geliştirme", "güvence",
+    "güvenlik", "güvenliğ", "muhasebe", "finans", "satış", "pazarlama", "operasyon", "hukuk", "destek", "desteğ", "üretim",
+    "lojistik", "lojistiğ", "bakım", "onarım", "depo", "eğitim", "proje", "çevre", "kalite", "bilgi", "sistem", "teknoloji",
+    "müşteri", "ilişki", "hizmet", "idari", "kurul", "komite", "ekip", "ekib", "birim", "departman", "daire", "ofis",
+    "merkez", "şube", "bölge", "üst", "araştırma", "tasarım", "planlama", "iletişim")
+BIRIM_SOZCUKLERI = re.compile(rf"(?:{'|'.join(_BIRIM_KOKLERI)})(?:l[ae]r)?(?:s?[ıiuü])?")
+BIRIM_SOZCUKLERI_EN = frozenset((
+    "human resources information technology processing purchasing procurement affairs finance financial accounting sales "
+    "marketing operations legal support production manufacturing logistics maintenance warehouse training project projects "
+    "environment environmental quality system systems customer service services administrative administration management "
+    "development assurance department branch region unit office committee team board security safety research design "
+    "planning engineering communications top").split())
+
+
 def _tr_lower(metin: str) -> str:
     """Turkce I/i/İ/ı donusumunu dogru yapan kucuk harf cevirici."""
     return metin.replace("I\u0307", "i").replace("İ", "i").replace("I", "ı").lower()
@@ -142,8 +158,13 @@ def _tam_sayi_mi(deger: Any) -> bool:
     return isinstance(deger, int) and not isinstance(deger, bool)
 
 
-def _kisi_adi_mi(unvan: str) -> bool:
-    """roller[].unvan icinde kisi adi kalibini tespit eder (dusuk yanlis alarm)."""
+def _birim_sozcugu_mu(kelime: str) -> bool:
+    temiz = kelime.strip(".,;:()/-&")
+    return bool(BIRIM_SOZCUKLERI.fullmatch(_tr_lower(temiz))) or temiz.lower() in BIRIM_SOZCUKLERI_EN
+
+
+def _kisi_adi_mi(unvan: str, birim: bool = False) -> bool:
+    """roller[].unvan icinde kisi adi kalibini tespit eder (dusuk yanlis alarm). birim: birim adi sozcukleri de taninir."""
     normal = re.sub(r"\s+", " ", unvan.strip())
     if not normal:
         return False
@@ -151,6 +172,8 @@ def _kisi_adi_mi(unvan: str) -> bool:
     if any(kucuk.startswith(onek) for onek in KISI_ONEKLERI):
         return True
     kelimeler = normal.split(" ")
+    if birim and any(_birim_sozcugu_mu(k) for k in kelimeler):
+        return False
     if len(kelimeler) in (2, 3) and all(k and k[0].isupper() for k in kelimeler):
         temiz = [_tr_lower(k.strip(".,;:()/-")) for k in kelimeler]
         if not UNVAN_ANAHTAR_KELIMELER.intersection(temiz) and not UNVAN_ANAHTAR_KELIMELER.intersection(
@@ -322,7 +345,8 @@ def _surec_dizini_hatalari(surecler: Any) -> list[str]:
 
 
 _MADDE_ATIF_RE = re.compile(r"iso-[0-9-]+:\S.*")
-_MADDE_KAYDI_METIN = ("madde", "sorumlu", "haric_gerekce", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
+_MADDE_KAYDI_METIN = ("madde", "sorumlu", "haric_gerekce", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit",
+                      "gerekce", "risk_no", "faaliyet_no")
 
 
 def _madde_listesi_mi(deger: Any) -> bool:
@@ -359,7 +383,9 @@ def _madde_kaydi_hatalari(kayitlar: Any) -> list[str]:
 
 _EK_ONLEM_ZORUNLU = ("std", "ad", "gerekce", "sorumlu")
 _EK_ONLEM_METIN = (*_EK_ONLEM_ZORUNLU, "risk", "kanit", "kanit_tarihi", "eksik", "beklenen_kanit")
-_BILDIRGELI = ("iso-27001", "iso-27701", "iso-42001")
+KONTROL_EKLI = ("iso-27001", "iso-27701", "iso-42001")     # Ek A kontrolu olan standartlar
+ROLLER_27701 = ("sorumlu", "isleyen", "her-ikisi")
+SECENEK_ADLARI = ("siniflandirma", "barindirma")
 
 
 def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
@@ -375,8 +401,8 @@ def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
         hatalar += [f"{yer}.{a}: tanınmayan alan" for a in k if a not in (*_EK_ONLEM_METIN, "dokuman")]
         hatalar += [f"{yer}.{a}: metin (str) olmalı" for a in _EK_ONLEM_METIN if not isinstance(k.get(a, ""), str)]
         hatalar += [f"{yer}.{a}: zorunlu alan eksik" for a in _EK_ONLEM_ZORUNLU if not k.get(a)]
-        if k.get("std") and k["std"] not in _BILDIRGELI:
-            hatalar.append(f"{yer}.std: Uygulanabilirlik Bildirgesi olan bir standart olmalı ({', '.join(_BILDIRGELI)})")
+        if k.get("std") and k["std"] not in KONTROL_EKLI:
+            hatalar.append(f"{yer}.std: Ek A kontrolü olan bir standart olmalı ({', '.join(KONTROL_EKLI)})")
         if k.get("kanit_tarihi"):
             try:
                 datetime.date.fromisoformat(str(k["kanit_tarihi"]))
@@ -390,12 +416,103 @@ def _ek_onlem_hatalari(kayitlar: Any) -> list[str]:
     return hatalar
 
 
+def _secenek_hatalari(p: dict[str, Any]) -> list[str]:
+    """secenekler ve risk_kabul_ust_yonetim_rolleri: acilir liste ve formule giren metinler."""
+    def liste(alan: str, deger: Any, yasak: str) -> list[str]:
+        if (isinstance(deger, list) and deger
+                and all(isinstance(x, str) and x.strip() and not set(x) & set(yasak) for x in deger)):
+            return []
+        return [f"{alan}: boş olmayan metin listesi olmalı; metinde {' '.join(yasak)} olamaz"]
+
+    hatalar: list[str] = []
+    secenekler = p.get("secenekler")
+    if secenekler is not None:
+        if not isinstance(secenekler, dict):
+            hatalar.append("secenekler: nesne (dict) olmalı")
+        else:
+            for ad, deger in secenekler.items():
+                if ad not in SECENEK_ADLARI:
+                    hatalar.append(f"secenekler.{ad}: bilinmeyen alan ({', '.join(SECENEK_ADLARI)})")
+                else:
+                    hatalar += liste(f"secenekler.{ad}", deger, ',"')
+    roller = p.get("risk_kabul_ust_yonetim_rolleri")
+    if roller is not None and roller != []:
+        hatalar += liste("risk_kabul_ust_yonetim_rolleri", roller, '"{}')
+    return hatalar
+
+
+BAG_TURLERI = ("duz", "kesik", "teyit")
+GORSEL_ANAHTARLARI = ("kapak", "4", "5", "6", "7", "8", "9", "10", "27001", "27701", "42001", "10002")
+
+
+def _organizasyon_hatalari(p: dict[str, Any]) -> list[str]:
+    """Istege bagli organizasyon[]: el kitabinin semasi. Birim, ust birimi, bag turu ve surecleri."""
+    birimler = p.get("organizasyon")
+    if birimler is None:
+        return []
+    if not isinstance(birimler, list) or not all(isinstance(b, dict) for b in birimler):
+        return ["organizasyon: nesne listesi olmalı"]
+    hatalar: list[str] = []
+    bagli = {b.get("birim"): b.get("bagli") for b in birimler if isinstance(b.get("birim"), str)}
+    surecler = {s.get("no") for s in p.get("surecler") or [] if isinstance(s, dict)}
+    konan: set[str] = set()
+    adlar: set[str] = set()
+    for i, b in enumerate(birimler):
+        yer = f"organizasyon[{i}]"
+        hatalar += [f"{yer}.{a}: tanınmayan alan" for a in b if a not in ("birim", "bagli", "bag", "surecler")]
+        ad = b.get("birim")
+        if not isinstance(ad, str) or not ad.strip():
+            hatalar.append(f"{yer}.birim: zorunlu alan eksik")
+            continue
+        if ad in adlar:
+            hatalar.append(f"{yer}.birim: '{ad}' yineleniyor")
+        adlar.add(ad)
+        if _kisi_adi_mi(ad, birim=True):
+            hatalar.append(f"{yer}.birim: '{ad}' kişi adı gibi görünüyor; unvan veya birim adı yazın")
+        if "bagli" in b and b["bagli"] not in bagli:
+            hatalar.append(f"{yer}.bagli: '{b['bagli']}' organizasyon listesinde yok")
+        if b.get("bag", "duz") not in BAG_TURLERI:
+            hatalar.append(f"{yer}.bag: {', '.join(BAG_TURLERI)} değerlerinden biri olmalı")
+        gorulen, ust = {ad}, b.get("bagli")
+        while ust in bagli and ust not in gorulen:
+            gorulen.add(ust)
+            ust = bagli[ust]
+        if ust == ad:
+            hatalar.append(f"{yer}.bagli: '{ad}' için bağlılık döngü oluşturuyor")
+        nolar = b.get("surecler", [])
+        if not isinstance(nolar, list) or not all(isinstance(x, str) for x in nolar):
+            hatalar.append(f"{yer}.surecler: süreç numarası listesi olmalı")
+            continue
+        for no in nolar:
+            if no not in surecler:
+                hatalar.append(f"{yer}.surecler: {no} profilin süreç listesinde yok")
+            elif no in konan:
+                hatalar.append(f"{yer}.surecler: {no} birden çok birimde")
+            konan.add(no)
+    return hatalar
+
+
+def _gorsel_hatalari(gorseller: Any) -> list[str]:
+    """Istege bagli kurumsal_kimlik.sunum_gorselleri."""
+    if gorseller is None:
+        return []
+    if not isinstance(gorseller, dict):
+        return ["kurumsal_kimlik.sunum_gorselleri: nesne (dict) olmalı"]
+    hatalar = [f"kurumsal_kimlik.sunum_gorselleri.{a}: bilinmeyen bölüm ({', '.join(GORSEL_ANAHTARLARI)})"
+               for a in gorseller if a not in GORSEL_ANAHTARLARI]
+    hatalar += [f"kurumsal_kimlik.sunum_gorselleri.{a}: 'yol' ve 'onay_tarihi' içeren nesne olmalı"
+                for a, g in gorseller.items() if not isinstance(g, dict)]
+    return hatalar
+
+
 def profil_dogrula(p: dict[str, Any]) -> list[str]:
     """Profili cekirdek semaya gore dogrular; Turkce hata listesi doner."""
     if not isinstance(p, dict):
         return ["profil: nesne (dict) olmalı"]
 
-    hatalar: list[str] = []
+    hatalar: list[str] = _secenek_hatalari(p) + _organizasyon_hatalari(p)
+    if isinstance(p.get("kurumsal_kimlik"), dict):
+        hatalar += _gorsel_hatalari(p["kurumsal_kimlik"].get("sunum_gorselleri"))
 
     # sema_surum (zorunlu, tam olarak "1")
     sema = p.get("sema_surum")
@@ -485,6 +602,8 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
             for alan in ("surum", "durum"):
                 if alan in st and not isinstance(st[alan], str):
                     hatalar.append(f"standartlar[{i}].{alan}: metin (str) olmalı")
+            if "rol" in st and st["rol"] not in ROLLER_27701:
+                hatalar.append(f"standartlar[{i}].rol: {', '.join(ROLLER_27701)} değerlerinden biri olmalı")
 
     # kapsam
     if "kapsam" in p:

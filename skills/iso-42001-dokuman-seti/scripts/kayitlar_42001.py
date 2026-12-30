@@ -34,7 +34,6 @@ import ys_risk  # noqa: E402
 from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-ANNEX = os.path.join(BURASI, "..", "assets", "annex_a_42001.json")
 SORULAR = os.path.join(BURASI, "..", "assets", "denetim_sorulari_42001.json")
 STANDART = "TS ISO/IEC 42001 (ISO/IEC 42001:2023)"
 
@@ -54,7 +53,6 @@ YAKLASIMLAR = ["Makine öğrenmesi", "Derin öğrenme", "Doğal dil işleme",
 CEVAP = ["E", "H", "U/D"]
 
 
-EK_DISI_NOT = "Ek A dışından seçilen önlem listenin sonuna Diğer-1, Diğer-2 numarasıyla eklenir."
 
 
 def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
@@ -68,11 +66,6 @@ def _kayit(bilgi: dict, ad: str, kod: str) -> YSKayit:
                    durum=bilgi.get("durum", "Taslak"),
                    kapsam=bilgi.get("kapsam", ""),
                    **kayit_ek(bilgi))
-
-
-def _annex() -> list:
-    with open(ANNEX, encoding="utf-8") as fh:
-        return json.load(fh)
 
 
 def _sorular() -> dict:
@@ -230,7 +223,7 @@ def envanter(bilgi: dict, cikti: str, satirlar: list[dict] | None = None, bilese
                     "Uygulama Alanı": "Örnek: eğitim ve sınav, müşteri desteği, işe alım.",
                     "Önemli Değişiklik Yapıldı mı?": "Kuruluş hazır modeli kendi verisiyle eğitir, amacını değiştirir"
                                                      " veya kendi markasıyla sunarsa rolü değişebilir. Bu durumda "
-                                                     "yönetim sistemi sorumlusuna haber verilir; Uygulanabilirlik Bildirgesi'ni o günceller.",
+                                                     "yönetim sistemi sorumlusuna haber verilir; Uygulanabilirlik Beyanı'nı o günceller.",
                     "Öngörülebilir Amaç Dışı Kullanım": "Yasaklanmamış ama olması beklenen sapma. Örnek: eğitmenin öneriyi "
                                                          "okumadan onaylaması.",
                     "Yasak Kullanım": "Bu sistemle yapılmasını yasakladığınız iş. Örnek: özete bakıp e-postayı "
@@ -273,43 +266,9 @@ def kaynak(bilgi: dict, cikti: str, satirlar: list[dict] | None = None, sistemle
 
 # ----------------------------------------------------------------------- SoA
 def soa(bilgi: dict, cikti: str, uygulanmayan: dict | None = None) -> str:
-    haric_kaydi = madde_matrisi.haricler(bilgi.get("profil"), "iso-42001")
-    uygulanmayan = {**{n.removeprefix("A."): g for n, g in haric_kaydi.items()}, **(uygulanmayan or {})}
-    basliklar = ["Kontrol No", "Kontrol Başlığı", "Uygulanabilir (E/H)",
-                 "Dahil Etme Gerekçesi", "İlgili Risk / Etki No", "Uygulama Durumu",
-                 "Uygulayan Doküman", "Sorumlu", "Doğrulama / Kanıt",
-                 "Hariç Tutma Gerekçesi", "Son Gözden Geçirme"]
-    satirlar = []
-    proje = madde_matrisi.bildirge_bilgisi(bilgi, "iso-42001")
-    for no, baslik, dokuman, kanit in _annex():
-        haric = uygulanmayan.get(no)
-        kayit = proje.get(f"A.{no}", {})
-        satirlar.append([f"A.{no}", baslik, "H" if haric else "E",
-                         "" if haric else "Risk ve etki değerlendirmesi sonucu",
-                         "", "" if haric else kayit.get("durum", "Planlandı"),
-                         "" if haric else kayit.get("dokuman", "" if proje else dokuman), kayit.get("sorumlu", ""),
-                         "" if haric else kayit.get("kanit") or kayit.get("beklenen") or kanit, haric or "", bilgi.get("tarih", "")])
-    satirlar += [[x["madde"], x["ad"], "E", x["gerekce"], x["risk"], x["durum"], x["dokuman"], x["sorumlu"], x["kanit"], "",
-                  bilgi.get("tarih", "")] for x in madde_matrisi.bildirge_ekleri(bilgi, "iso-42001")]
-    k = _kayit(bilgi, "Uygulanabilirlik Bildirgesi (SoA)", bilgi.get("kod_soa", "YS-YZ-LS-01"))
-    k.bilgi_sayfasi(
-        aciklama=("ISO/IEC 42001 Madde 6.1.3 gereği Uygulanabilirlik Bildirgesi. "
-                  "Ek A kontrollerinin tamamı listelenmiştir; hariç tutulanlar için "
-                  "gerekçe zorunludur."),
-        kullanim_notu=("Hariç tutma gerekçesi iki soruyu yanıtlar: kontrol neden uygulanmıyor ve ilgili risk hangi "
-                       "başka kontrolle karşılanıyor? Yalnız hazır YZ kullanan kuruluş geliştirme kontrollerini (A.6)"
-                       " gerekçesini yazarak hariç tutabilir."))
-    k.sayfa("SoA", basliklar, satirlar,
-            genislikler=[11, 44, 13, 34, 18, 15, 40, 16, 44, 40, 15],
-            listeler={"Uygulanabilir (E/H)": ["E", "H"],
-                      "Uygulama Durumu": ["Planlandı", "Uygulanıyor", "Uygulandı",
-                                          "Kısmen", "Uygulanmıyor"]},
-            durum_sutunu="Uygulama Durumu",
-            notlar={"Hariç Tutma Gerekçesi": "Kontrol uygulanmıyorsa ('Uygulanabilir' sütunu H) nedeni yazılır.",
-                    "Kontrol No": EK_DISI_NOT})
-    k.ozet_sayfasi("Özet", "SoA", "Uygulama Durumu",
-                   ["Planlandı", "Uygulanıyor", "Uygulandı", "Kısmen", "Uygulanmıyor"])
-    return k.kaydet(cikti)
+    """YS-LS-03 Uygulanabilirlik Beyani: parametreleri madde_kaydi bicimine cevirir."""
+    kayitlar = {no: {"haric_gerekce": g} for no, g in (uygulanmayan or {}).items()}
+    return madde_matrisi.beyan_uret(bilgi, cikti, "iso-42001", kayitlar)
 
 
 # ---------------------------------------------------------------------- risk
@@ -722,7 +681,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
              "Gizlilik", "Saklama Süresi", "Ortam", "İlgili Madde", "Durum"],
             [], genislikler=[13, 44, 10, 10, 13, 14, 18, 18, 24, 13, 14, 12, 20, 12],
             listeler={"Tip": ["El Kitabı", "Politika", "Prosedür", "Plan", "Form", "Liste", "Rapor"],
-                      "Gizlilik": ["Açık", "İç Kullanım", "Gizli"],
+                      "Gizlilik": k.secenek("siniflandirma", ["Açık", "İç Kullanım", "Gizli"]),
                       "Ortam": ["Elektronik", "Basılı", "Her ikisi"],
                       "Durum": ["Yürürlükte", "Taslak", "Yürürlükten kalktı"]},
             durum_sutunu="Durum", bos_satir=50)
@@ -900,7 +859,7 @@ def raci(bilgi: dict, cikti: str) -> str:
 
 URETICILER = {
     "envanter": (envanter, "YS-YZ-LS-04 YZ Sistem Envanteri.xlsx"),
-    "soa": (soa, "YS-YZ-LS-01 Uygulanabilirlik Bildirgesi.xlsx"),
+    "soa": (soa, f"{madde_matrisi.KOD} {madde_matrisi.belge_adi(['iso-42001'])}.xlsx"),
     "risk": (risk, "YS-YZ-FR-03 YZ Risk Envanteri.xlsx"),
     "etki": (etki, "YS-YZ-FR-04 YZ Sistemi Etki Değerlendirmesi.xlsx"),
     "kaynak": (kaynak, "YS-YZ-LS-02 YZ Kaynak Envanteri.xlsx"),

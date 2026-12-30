@@ -37,7 +37,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### B — Tutarlılık
 
-- [ ] Onaylı `kapsam.metin` `YS-BG-PL-00`, `YS-EK-01`, `YS-BG-PL-01` ve `YS-BG-LS-02` içinde **kelimesi kelimesine aynı**.
+- [ ] Onaylı `kapsam.metin` `YS-BG-PL-00`, `YS-EK-01`, `YS-BG-PL-01` ve `YS-LS-03` içinde **kelimesi kelimesine aynı**.
 - [ ] Kuruluş unvanı ve onaylı rol unvanları `proje_profili.json` ile birebir aynı (eş anlamlı varyant, sabit kodlanmış eski unvan veya kişi adı yok).
 - [ ] Çapraz referans verilen tüm `YS-` / `YS-BG-` kodları sette mevcut (mikro kademede birleştirilmemiş eski koda atıf yok).
 - [ ] Tarihler (kapak, revizyon geçmişi, onay bloğu) ve süreç sıklıkları set genelinde çelişmiyor.
@@ -45,7 +45,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 ### C — Denetlenebilirlik
 
 - [ ] Her prosedürde sorumlu **rol**, sayısal ölçütler (`olcutler` — 9.1 zinciri), kayıtlar ve saklama süreleri (`kayitlar` — 7.5.3) tanımlı.
-- [ ] Risk envanteri (`YS-BG-FR-03`) → 93 kontrollü Uygulanabilirlik Bildirgesi (`YS-BG-LS-02`) → prosedür/kayıt zinciri kapalı; jenerik "standart gereği" gerekçesi yok.
+- [ ] Risk envanteri (`YS-BG-FR-03`) → 93 kontrollü Uygulanabilirlik Beyanı (`YS-LS-03`) → prosedür/kayıt zinciri kapalı; jenerik "standart gereği" gerekçesi yok.
 - [ ] Madde 4–10'dan hariç tutma yok; varsa Ek A hariç tutmaları kullanıcı onaylı, operasyonel gerekçeli ve telafi kontrollü.
 - [ ] 8 yasak ölçülemez ifade (`references/kaynak-yazimi.md` §4) sıfır; tüm hedefler ve eşikler sayısal.
 
@@ -110,7 +110,7 @@ Bağımsız denetim 2 aşamalı ikili yöntem, 7 Sert Ret ve 15 Kabul Kriteri ay
 | Aşama | Faaliyet / Kanıt | İlgili Doküman | Sorumlu Rol | Hedef Termin |
 |---|---|---|---|---|
 | Aşama 1 | Kapsam, politika ve risk kriterlerinin üst yönetim onayı | YS-BG-PL-00, YS-BG-PL-01, YS-PR-01 | Genel Müdür | [DOLDURULACAK: tarih] |
-| Aşama 2 | Gerçek risk/varlık kaydı, iç tetkik, YGG, farkındalık ve işletim kanıtları (en az 3 ay) | YS-BG-FR-03, YS-BG-LS-02, YS-FR-02, YS-FR-03 | Bilgi Güvenliği Sorumlusu | [DOLDURULACAK: tarih] |
+| Aşama 2 | Gerçek risk/varlık kaydı, iç tetkik, YGG, farkındalık ve işletim kanıtları (en az 3 ay) | YS-BG-FR-03, YS-LS-03, YS-FR-02, YS-FR-03 | Bilgi Güvenliği Sorumlusu | [DOLDURULACAK: tarih] |
 
 ## 3. [DOLDURULACAK] alanlar (tarama.json sayımı)
 | Dosya | Adet | Kapatılacak Bilgi |

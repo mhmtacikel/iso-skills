@@ -144,7 +144,7 @@ yeniden yazma, kişisel veri boyutunu ekleyecek şekilde revize et.
 |---|---|---|---|---|---|---|
 | YS-KV-LS-01 | **Kişisel Veri İşleme Envanteri** (VERBİS hizalı) | **7.2.8 / 8.2.6 Z** | Z | ✓ | ✓ | ✓ |
 | YS-KV-LS-02 | **Saklama ve İmha Tablosu** (`YS-KV-PL-09`'un veri tablosu) | 7.4.7–7.4.8 | M (KVKK m.7, İmha Yön.) | ✓ | ✓ | ✓ |
-| YS-KV-LS-11 | **Uygulanabilirlik Bildirgesi (KVYS eki)** | 27001 6.1.3 d) uzantısı | Z | ✓ | ✓ | ✓ |
+| YS-LS-03 | **Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (SoA)** | 27001 6.1.3 d) uzantısı | Z | ✓ | ✓ | ✓ |
 | YS-KV-LS-03 | KVKK / Mevzuat Uyum Matrisi | Madde 6 uygunluk | M (6698 KVKK) | ✓ | ✓ | ✓ |
 | YS-KV-LS-04 | Yurt Dışı Aktarım Envanteri | 7.5.x / 8.5.x | M (KVKK m.9) | ✓ | ✓ | ✓ |
 | YS-KV-LS-05 | Rıza Kayıt Defteri | 7.2.4 | M (KVKK m.5/1) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
@@ -155,10 +155,9 @@ yeniden yazma, kişisel veri boyutunu ekleyecek şekilde revize et.
 | YS-KV-LS-10 | Veri İhlali Kayıt Defteri | Madde 6 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
 | YS-KV-FR-10 | Otomatik Karar Envanteri | 7.3.10 | İ | – *(varsa B→YS-KV-LS-01)* | ✓ *(varsa)* | ✓ *(varsa)* |
 
-**SoA notu (2019):** Kuruluşun mevcut BGYS SoA'sı 27001 Ek A'nın 93 kontrolünü
-içerir. 27701 için buna Ek A (31) ve/veya Ek B (18) kontrolleri **eklenir**.
-İki ayrı SoA yerine tek SoA'nın genişletilmesi tercih edilir; kaynak sütunu
-(27001 / 27701) ekleyerek ayır.
+**Beyan notu (2019):** 27001 Ek A'nın 93 kontrolü ile 27701 Ek A (31) ve Ek B
+(18) kontrolleri tek dosyadadır (`YS-LS-03`); her ek ayrı sayfadır. İkinci bir
+beyan dosyası açılmaz.
 
 ### 04 — Formlar
 
@@ -192,12 +191,10 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10, Ek A | `madde_matrisi.py` |
-| YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
 madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.
-Yukarıdaki tablolardan seçilen satırları ve bu dört kalemi `00_HAFIZA/proje_profili.json`
+Yukarıdaki tablolardan seçilen satırları ve bu üç kalemi `00_HAFIZA/proje_profili.json`
 `dokumanlar` listesine birebir yaz; eksik karşılığı K2 kapısı gösterir.
 
 - Yalnız veri sorumlusu veya yalnız veri işleyen olan kuruluşta diğer role ait satırlar plana girmez.

@@ -9,7 +9,7 @@
 - 04 — Formlar ve Listeler
   - 04a — Formlar (Word)
   - 04b — Kayıtlar ve listeler (Excel)
-  - SoA'nın zorunlu sütunları (6.1.3 d)
+  - Beyanın zorunlu sütunları (6.1.3 d)
   - Risk envanterinin zorunlu sütunları
 - 05 — Planlar
 - 07 — Denetim Hazırlık
@@ -148,7 +148,7 @@ plandaki Word/Excel dağılımının tek kaynağıdır.
 | Kod | Doküman | Format | Madde / Kontrol | Bayrak | Mikro | KOBİ | Kurumsal |
 |---|---|---|---|---|---|---|---|
 | YS-BG-LS-01 | Varlık Envanteri *(risk formundaki `VG` numaraları burada tanımlanır)* | Excel | A.5.9 | İ | ✓ | ✓ | ✓ |
-| YS-BG-LS-02 | **Uygulanabilirlik Bildirgesi (SoA)** | Excel | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
+| YS-LS-03 | **Uygulanabilirlik Beyanı ve Madde Karşılama Listesi (SoA)** | Excel | **6.1.3 d) Z** | Z | ✓ | ✓ | ✓ |
 | YS-BG-LS-03 | Yasal ve Sözleşmesel Yükümlülükler Matrisi | Excel | A.5.31 | M (KVKK, 5651, sektörel) | ✓ | ✓ | ✓ |
 | YS-FR-05 | Doküman Ana Listesi | Excel | 7.5.3 | Z | ✓ | ✓ | ✓ |
 | YS-BG-LS-05 | Tedarikçi Envanteri ve Risk Sınıfı | Excel | A.5.19 | İ | B→YS-BG-FR-03 | ✓ | ✓ |
@@ -158,15 +158,20 @@ plandaki Word/Excel dağılımının tek kaynağıdır.
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
 | YS-FR-04 | Düzeltici Faaliyet Formu / DÖF Takip | Excel | **10.2 Z** | Z | ✓ | ✓ | ✓ |
 
-### SoA'nın zorunlu sütunları (6.1.3 d)
+### Beyanın zorunlu sütunları (6.1.3 d)
 
-`Kontrol No | Kontrol Başlığı | Uygulanabilir mi (E/H) | Dahil etme gerekçesi |
-İlgili risk no | Uygulama durumu | Uygulayan doküman | Sorumlu | Hariç tutma gerekçesi |
-Kontrol kaynağı (Ek A / Diğer)`
+`YS-LS-03` içindeki "27001 Ek A" sayfasının sütunları:
 
-Dört bilgi standardın açık isteğidir: gerekli kontroller, dahil etme gerekçesi,
-uygulanıp uygulanmadığı, hariç tutma gerekçesi. Bu sütunlardan biri eksikse SoA
-uygun değildir. Tüm 93 kontrol listelenmelidir — hariç tutulanlar dahil.
+`Kontrol No | Kontrol Grubu | Kontrol Başlığı | Uygulanabilir (E/H) | Dahil Etme
+Gerekçesi | İlgili Risk No | Bizde Nasıl Uygulanıyor | Uygulayan Doküman |
+Sorumlu | Beklenen Kanıt | Kanıt | Kanıt Tarihi | Durum | Hariç Tutma Gerekçesi |
+Son Gözden Geçirme`
+
+Standart dört bilgiyi açıkça ister: gerekli kontroller, dahil etme gerekçesi,
+uygulanıp uygulanmadığı, hariç tutma gerekçesi. Tüm 93 kontrol listelenir,
+hariç tutulanlar dahil. Ek A dışından seçilen önlem sayfanın sonunda `Diğer-n`
+numarasıyla görünür. Betik sütunları kendisi basar; danışman gerekçe ve risk
+numarasını profildeki `madde_kaydi[]` listesine yazar.
 
 ### Risk envanterinin zorunlu sütunları
 
@@ -227,12 +232,10 @@ Bu dört kalem her kademede üretilir; kaynakları süreç dosyaları ve profild
 |---|---|---|---|---|
 | YS-SK-NN | Süreç Kartı *(süreç başına bir kart)* | Word | 4.4, 8.1 | `render.py --surec` |
 | YS-FR-06 | Hedef ve KPI Takibi (`hedef`) | Excel | **6.2, 9.1 Z** | `kpi_takip.py` |
-| YS-LS-03 | Madde Karşılama Matrisi | Excel | 4–10, Ek A | `madde_matrisi.py` |
-| YS-SN-01 | Kontroller Eki | PowerPoint | Ek A | `ys_pptx.py` |
 
 Liste tamamdır, sayı hedefi yoktur: plan, firmanın bütün süreçlerini ve standardın bütün
 madde ve kontrollerini karşıladığında yeterlidir. Koşulu gerçekleşmeyen satır plana girmez.
-Yukarıdaki tablolardan seçilen satırları ve bu dört kalemi `00_HAFIZA/proje_profili.json`
+Yukarıdaki tablolardan seçilen satırları ve bu üç kalemi `00_HAFIZA/proje_profili.json`
 `dokumanlar` listesine birebir yaz; eksik karşılığı K2 kapısı gösterir.
 
 - Yazılım geliştirme yoksa `YS-BG-PR-20` ve `YS-BG-TL-04` plana girmez; ilgili Ek A kontrollerinin gerekçesi SoA'ya yazılır.

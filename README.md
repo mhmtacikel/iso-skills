@@ -48,6 +48,8 @@ Ayarlar → Skills'ten yükleyin, eski sürümleri kaldırın.
 projeye devam etmeden önce `DEGISIKLIKLER.md` içindeki "3.x'ten 4.0'a geçiş"
 bölümünü okuyun.
 
+**4.0'dan geçiş:** 4.1 ayrı bildirge dosyalarını ve Kontroller Eki sunumunu kaldırdı; hepsi `YS-LS-03` ve `YS-EK-01` içindedir. Adımlar `DEGISIKLIKLER.md` içindeki "4.0'dan 4.1'e geçiş" bölümündedir.
+
 **Gereksinim:** `pip install python-docx openpyxl`. El kitabı (PowerPoint) için
 `python-pptx==1.0.2`, logodan renk için `Pillow` (`pyyaml` yalnız 42001
 eklenti bağlantısı için isteğe bağlıdır). Geliştirme ve test araçları için:
