@@ -209,22 +209,22 @@ def _cinarli() -> tuple[dict, dict]:
 
 def test_hazirlayan_kendini_kontrol_edemez():
     profil, cevap = _cinarli()
-    assert not taslak.cevap_hatalari(profil, cevap)
+    assert not taslak.cevap_hatalari(profil, cevap, Path(__file__).parent)
     cevap["kontrol_eden"] = cevap["hazirlayan"]
-    assert any(h.startswith("kontrol_eden") for h in taslak.cevap_hatalari(profil, cevap))
+    assert any(h.startswith("kontrol_eden") for h in taslak.cevap_hatalari(profil, cevap, Path(__file__).parent))
 
 
 @pytest.mark.parametrize("deger", [None, [], ["Olmayan Unvan"]])
 def test_birim_yoneticileri_profilden_gelir(deger):
     profil, cevap = _cinarli()
     cevap["birim_yoneticileri"] = deger
-    assert any(h.startswith("birim_yoneticileri") for h in taslak.cevap_hatalari(profil, cevap))
+    assert any(h.startswith("birim_yoneticileri") for h in taslak.cevap_hatalari(profil, cevap, Path(__file__).parent))
 
 
 def test_goreli_yil_reddedilir():
     profil, cevap = _cinarli()
     cevap["alanlar"]["YS-PR-07"]["tetkik_oncelikleri"] += " Depo bu yıl ilk kez tetkik edilir."
-    assert any("yılı rakamla" in h for h in taslak.cevap_hatalari(profil, cevap))
+    assert any("yılı rakamla" in h for h in taslak.cevap_hatalari(profil, cevap, Path(__file__).parent))
 
 
 def test_rol_tablosunda_gercek_unvanlar_var():

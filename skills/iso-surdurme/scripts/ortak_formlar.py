@@ -503,7 +503,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1
-    if hatalar := taslak.cevap_hatalari(profil, cevap):
+    if hatalar := taslak.cevap_hatalari(profil, cevap, hafiza.proje_koku(a.profil)):
         print("\n".join(f"RET: {h}" for h in hatalar) + "\nHiçbir dosya yazılmadı.", file=sys.stderr)
         return 2
     os.makedirs(a.cikti, exist_ok=True)

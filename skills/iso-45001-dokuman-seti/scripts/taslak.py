@@ -44,6 +44,7 @@ _TASLAK_KLASORLERI = (os.path.join(_BU_KLASOR, "..", "taslaklar"),
 KODLAR = ("YS-PR-03", "YS-PR-05", "YS-PR-07", "YS-PR-08", "YS-PR-09")
 CEVAP_DOSYASI = "taslak_cevaplari.json"
 ASGARI_SORU = 5                 # YS-FR-02'deki firmaya ozel soru sayisi
+DIS_TETKIKCI = "Dış tetkikçi"     # profilde olmasa da tetkik planina yazilabilir
 DURUM_DOSYASI = "taslak_durumu.json"
 # Egitim prosedurunu mikro kademede YS-PR-05'e birlestiren standartlar; digerlerinde ayri belge istenmez
 _EGITIM_STANDARTLARI = {"iso-9001", "iso-14001", "iso-45001", "iso-10002"}
@@ -172,10 +173,45 @@ def tetkik_programlari(profil: dict[str, Any]) -> list[str]:
     return [k for k in ortak()["dokuman_baglari"]["tetkik_programi"] if k in plan]
 
 
-def _tetkik_plani_hatalari(profil: dict[str, Any], plan: Any, unvanlar: set[str], tarih: str) -> list[str]:
+def _gecen_unvanlar(metin: str, unvanlar: list[str]) -> set[str]:
+    """Metinde gecen unvanlar. Uzun unvan once ayrilir: 'Genel Müdür' icindeki 'Müdür' sayilmaz."""
+    kalan, bulunan = _duz(metin), set()
+    for u in sorted(unvanlar, key=len, reverse=True):
+        kalan, n = re.subn(rf"(?<!\w){re.escape(_duz(u))}(?!\w)", "|", kalan)
+        if n:
+            bulunan.add(u)
+    return bulunan
+
+
+def tetkikci_secenekleri(profil: dict[str, Any], kok: str | os.PathLike[str]) -> dict[str, tuple[list[str], set[str]]]:
+    """{surec no: (tetkik edebilecek profil unvanlari, kartta adim yuruten unvanlar)}. Sahip ikisinde de yoktur."""
+    unvanlar = [r["unvan"] for r in profil.get("roller") or [] if isinstance(r, dict) and r.get("unvan")]
+    sonuc = {}
+    for s in profil.get("surecler") or []:
+        if not isinstance(s, dict):
+            continue
+        no, yuruten = s.get("no"), set()
+        yol = os.path.join(os.fspath(kok), "00_HAFIZA", "surecler", f"{no}.json")
+        if os.path.isfile(yol):
+            try:
+                adimlar = surec.surec_oku(yol).get("adimlar") or []
+            except (OSError, ValueError) as exc:
+                raise ValueError(f"{no}.json okunamadı ({exc})") from exc
+            kimler = " | ".join(str(a.get("kim") or "") for a in adimlar if isinstance(a, dict))
+            yuruten = _gecen_unvanlar(kimler, unvanlar) - {s.get("sahip_rol")}
+        sonuc[no] = ([u for u in unvanlar if u != s.get("sahip_rol") and u not in yuruten], yuruten)
+    return sonuc
+
+
+def _tetkik_plani_hatalari(profil: dict[str, Any], plan: Any, unvanlar: set[str], tarih: str,
+                           kok: str | os.PathLike[str]) -> list[str]:
     if not isinstance(plan, list) or not plan:
         return ['tetkik_plani: her süreç için {"surec", "ay", "tetkikci"} satırı yazın']
     sahipler = {s.get("no"): s.get("sahip_rol") for s in profil.get("surecler") or [] if isinstance(s, dict)}
+    try:
+        secenekler = tetkikci_secenekleri(profil, kok)
+    except ValueError as exc:
+        return [f"tetkik_plani: {exc}"]
     hatalar, yillar = [], []                    # yillar: (yil, surec)
     cevap_yili = tarih[:4] if re.match(r"\d{4}-\d{2}", tarih) else ""
     for i, x in enumerate(plan, start=1):
@@ -186,10 +222,17 @@ def _tetkik_plani_hatalari(profil: dict[str, Any], plan: Any, unvanlar: set[str]
         no, tetkikci = x["surec"], x["tetkikci"]
         if no not in sahipler:
             hatalar.append(f"{yer}: '{no}' profildeki süreçlerden değil")
-        if tetkikci not in unvanlar:
+        uygun, yuruten = secenekler.get(no, ([], set()))
+        oneri = (f"Uygun unvanlar: {', '.join(uygun)}" if uygun
+                 else f"Uygun profil unvanı yok; tetkikci alanına '{DIS_TETKIKCI}' yazın")
+        if tetkikci == DIS_TETKIKCI:
+            pass
+        elif tetkikci not in unvanlar:
             hatalar.append(f"{yer}: '{tetkikci}' profildeki unvanlardan değil")
         elif tetkikci == sahipler.get(no):
-            hatalar.append(f"{yer}: {tetkikci} kendi sürecini tetkik edemez ({no})")
+            hatalar.append(f"{yer}: {tetkikci} kendi sürecini tetkik edemez ({no}): sürecin sahibi. {oneri}")
+        elif tetkikci in yuruten:
+            hatalar.append(f"{yer}: {tetkikci} {no} sürecini tetkik edemez: süreç kartında adım yürütüyor. {oneri}")
         if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", x["ay"]):
             hatalar.append(f"{yer}: ay YYYY-AA biçiminde olmalı (ör. 2027-03)")
             continue
@@ -202,8 +245,8 @@ def _tetkik_plani_hatalari(profil: dict[str, Any], plan: Any, unvanlar: set[str]
                       for no in sahipler if ilk and no not in planlanan]
 
 
-def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
-    """Cevap dosyasinin ret nedenleri; bos liste = gecerli."""
+def cevap_hatalari(profil: dict[str, Any], cevap: Any, kok: str | os.PathLike[str]) -> list[str]:
+    """Cevap dosyasinin ret nedenleri; bos liste = gecerli. kok: surec kartlarinin okunacagi proje klasoru."""
     if not isinstance(cevap, dict):
         return [f"{CEVAP_DOSYASI}: JSON nesnesi olmalı"]
     hatalar: list[str] = []
@@ -258,7 +301,7 @@ def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
         hatalar += _soru_hatalari(profil, cevap.get("tetkik_sorulari"), terimler)
     tetkik_plani = cevap.get("tetkik_plani")
     if tetkik_plani is not None or (tetkik_programlari(profil) and profil.get("surecler")):
-        hatalar += _tetkik_plani_hatalari(profil, tetkik_plani, unvanlar, str(cevap.get("tarih") or ""))
+        hatalar += _tetkik_plani_hatalari(profil, tetkik_plani, unvanlar, str(cevap.get("tarih") or ""), kok)
     ek = cevap.get("ek_bolumler")
     if ek is not None and (not isinstance(ek, dict) or any(not isinstance(x, str) for x in ek.values())):
         hatalar.append("ek_bolumler: {\"<KOD>\": \"### Başlık\\n\\nmetin\"} biçiminde olmalı")
@@ -280,7 +323,7 @@ def proje_cevap_hatalari(profil: dict[str, Any], proje_koku: str | os.PathLike[s
     if not os.path.isfile(yol):
         return []
     try:
-        return [f"taslak cevabı: {h}" for h in cevap_hatalari(profil, _json_oku(yol))]
+        return [f"taslak cevabı: {h}" for h in cevap_hatalari(profil, _json_oku(yol), proje_koku)]
     except (OSError, ValueError) as exc:
         return [f"taslak cevabı: {CEVAP_DOSYASI} okunamadı ({exc})"]
 
@@ -466,7 +509,7 @@ def uret(profil: dict[str, Any], cevap: dict[str, Any], kaynak: str, durum_yolu:
 
 
 # ------------------------------------------------------------------ komut satiri
-def alan_metni(profil: dict[str, Any]) -> str:
+def alan_metni(profil: dict[str, Any], kok: str | os.PathLike[str]) -> str:
     hedefler, notlar = plan_coz(profil)
     if not hedefler:
         return "\n".join(["Planda taslakla üretilecek doküman yok.", *notlar])
@@ -501,10 +544,13 @@ def alan_metni(profil: dict[str, Any]) -> str:
         ek_iskelet["tetkik_sorulari"] = [{"madde": f"{(_standartlar(profil) or ['iso-9001'])[0]}:7.2", "surec": "",
                                           "soru": "", "kanit": ""}]
     if (programlar := tetkik_programlari(profil)) and profil.get("surecler"):
+        secenekler = tetkikci_secenekleri(profil, kok)
         satirlar += ["", f"{', '.join(programlar)} için yıllık tetkik planı yazın (tetkik_plani). Her süreç en az bir satırdadır; ay "
                      "YYYY-AA biçimindedir; yılı cevap tarihinin yılından küçük olamaz. Her süreç ilk program yılında en az bir kez planlanır. "
-                     "Tetkikçi profildeki bir unvandır ve kendi sürecini tetkik etmez.",
-                     *(f"  {s['no']} {s['ad']} (sahibi: {s['sahip_rol']})" for s in profil["surecler"])]
+                     "Tetkikçi o sürecin sahibi olmayan ve süreç kartında adım yürütmeyen bir unvandır. Uygun unvan "
+                     f"kalmıyorsa '{DIS_TETKIKCI}' yazılır.",
+                     *(f"  {s['no']} {s['ad']} (sahibi: {s['sahip_rol']}; uygun tetkikçi: "
+                       f"{', '.join(secenekler[s['no']][0]) or DIS_TETKIKCI})" for s in profil["surecler"])]
         ek_iskelet["tetkik_plani"] = [{"surec": s["no"], "ay": "", "tetkikci": ""} for s in profil["surecler"]]
     if "YS-FR-01" in _plan(profil):
         satirlar += ["", "YS-FR-01 doldururken: matrise profildeki her unvanı ve cevaplarda geçen her kritik görevi ayrı "
@@ -549,13 +595,13 @@ def main(argv: list[str] | None = None) -> int:
                   "references/kaynak-yazimi.md'ye göre siz yazın.")
             return 0
         if a.komut == "alanlar":
-            print(alan_metni(profil))
+            print(alan_metni(profil, kok))
             return 0
         cevap = _json_oku(a.cevap or os.path.join(kok, "00_HAFIZA", CEVAP_DOSYASI))
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1
-    if hatalar := cevap_hatalari(profil, cevap):
+    if hatalar := cevap_hatalari(profil, cevap, kok):
         print("\n".join(f"RET: {h}" for h in hatalar) + "\nHiçbir dosya yazılmadı.", file=sys.stderr)
         return 2
     try:

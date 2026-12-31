@@ -92,7 +92,81 @@ def test_uygun_olmayan_plan_reddedilir(tmp_path, capsys, bozma, beklenen):
 def test_program_yili_icinde_guncellenen_cevap_tarihi_gecmis_ayi_reddetmez(tmp_path):
     profil, cevap = _proje(tmp_path)
     cevap["tarih"] = "2027-08-15"              # plan 2027-03'te basliyor
-    assert not taslak.cevap_hatalari(profil, cevap)
+    assert not taslak.cevap_hatalari(profil, cevap, tmp_path)
+
+
+def _yurutenler(tmp_path: Path, no: str, *kimler: str) -> None:
+    """Surec kartinin adimlarini yurutenleri degistirir."""
+    yol = tmp_path / "00_HAFIZA" / "surecler" / f"{no}.json"
+    s = json.loads(yol.read_text(encoding="utf-8"))
+    s["adimlar"] = [{"ad": "Adım", "kim": kim, "is": "Kaydı açar."} for kim in kimler]
+    yol.write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
+
+
+def _unvanlar(profil: dict, *unvanlar: str) -> None:
+    profil["roller"] = [*profil["roller"], *({"unvan": u} for u in unvanlar)]
+
+
+@pytest.mark.parametrize("kim", ["Destek Ekip Lideri", "destek ekip lideri",
+                                 "Yazılım Ekip Lideri ve Destek Ekip Lideri", "Genel Müdür / Destek Ekip Lideri"])
+def test_surecte_adim_yuruten_unvan_o_surece_tetkikci_olamaz(tmp_path, capsys, kim):
+    profil, cevap = _proje(tmp_path)
+    _yurutenler(tmp_path, "SR-01", kim)
+    kod, cikti = _calistir(tmp_path, profil, cevap)
+    err = capsys.readouterr().err
+    assert kod == 2 and not cikti.exists()
+    assert "Destek Ekip Lideri SR-01 sürecini tetkik edemez: süreç kartında adım yürütüyor" in err
+    assert "Uygun unvanlar:" in err and "Bilgi Güvenliği Sorumlusu" in err
+    assert any("tetkik edemez" in h for h in taslak.proje_cevap_hatalari(profil, tmp_path))      # K3
+    assert taslak.main(["uret", "--profil", str(tmp_path / "00_HAFIZA" / "proje_profili.json"),
+                        "--kaynak", str(tmp_path / "k")]) == 2 and not (tmp_path / "k").exists()
+
+
+@pytest.mark.parametrize("uzun, kisa", [("Kalite Müdür Yardımcısı", "Kalite Müdür"),
+                                        ("Genel Müdür", "Müdür")])
+def test_unvan_baska_unvanin_parcasiysa_eslesmez(tmp_path, uzun, kisa):
+    profil, cevap = _proje(tmp_path)
+    _unvanlar(profil, uzun, kisa)
+    cevap["tetkik_plani"][0]["tetkikci"] = kisa
+    _yurutenler(tmp_path, "SR-01", uzun)
+    assert not taslak.cevap_hatalari(profil, cevap, tmp_path)
+    _yurutenler(tmp_path, "SR-01", f"{uzun}, {kisa}")
+    assert any("tetkik edemez" in h for h in taslak.cevap_hatalari(profil, cevap, tmp_path))
+
+
+def test_kart_yoksa_yalniz_sahip_denetlenir(tmp_path):
+    profil, cevap = _proje(tmp_path)
+    _yurutenler(tmp_path, "SR-01", "Destek Ekip Lideri")
+    (tmp_path / "00_HAFIZA" / "surecler" / "SR-01.json").unlink()
+    assert not taslak.cevap_hatalari(profil, cevap, tmp_path)
+
+
+def test_bozuk_kart_sessizce_atlanmaz(tmp_path):
+    profil, cevap = _proje(tmp_path)
+    (tmp_path / "00_HAFIZA" / "surecler" / "SR-01.json").write_text("{", encoding="utf-8")
+    assert any("SR-01.json okunamadı" in h for h in taslak.cevap_hatalari(profil, cevap, tmp_path))
+
+
+def test_dis_tetkikci_kabul_edilir_ve_uygun_unvan_yoksa_onerilir(tmp_path):
+    profil, cevap = _proje(tmp_path)
+    _yurutenler(tmp_path, "SR-01", ", ".join(r["unvan"] for r in profil["roller"]))
+    assert any("Dış tetkikçi" in h for h in taslak.cevap_hatalari(profil, cevap, tmp_path))
+    cevap["tetkik_plani"][0]["tetkikci"] = "Dış tetkikçi"
+    assert not taslak.cevap_hatalari(profil, cevap, tmp_path)
+
+
+def test_alanlar_her_surecin_uygun_tetkikcilerini_gosterir(tmp_path, capsys):
+    profil, _ = _proje(tmp_path)
+    _yurutenler(tmp_path, "SR-01", ", ".join(r["unvan"] for r in profil["roller"]))
+    _yurutenler(tmp_path, "SR-02", "Bilgi Güvenliği Sorumlusu")
+    yol = tmp_path / "00_HAFIZA" / "proje_profili.json"
+    yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+    assert taslak.main(["alanlar", "--profil", str(yol)]) == 0
+    satirlar = {x.split()[0]: x for x in capsys.readouterr().out.splitlines() if x.startswith("  SR-0")}
+    assert satirlar["SR-01"].endswith("uygun tetkikçi: Dış tetkikçi)")
+    uygun = satirlar["SR-02"].split("uygun tetkikçi: ")[1]
+    assert "Yazılım Ekip Lideri" in uygun and "Destek Ekip Lideri" not in uygun
+    assert "Bilgi Güvenliği Sorumlusu" not in uygun
 
 
 def test_uret_ayni_kurali_kullanir(tmp_path, capsys):
@@ -109,7 +183,7 @@ def test_programsiz_projede_eksik_alan_kabul_edilir():
     profil, cevap = _oku("defne_profil.json"), _oku("defne_cevap.json")
     profil["dokumanlar"] = [d for d in profil["dokumanlar"] if d["kod"] != "YS-BG-PN-03"]
     cevap.pop("tetkik_plani", None)
-    assert not taslak.cevap_hatalari(profil, cevap)
+    assert not taslak.cevap_hatalari(profil, cevap, FIKSTUR)
 
 
 def test_alanlar_surecleri_ve_sahiplerini_ister(tmp_path, capsys):
@@ -117,7 +191,7 @@ def test_alanlar_surecleri_ve_sahiplerini_ister(tmp_path, capsys):
     (tmp_path / "00_HAFIZA" / "proje_profili.json").write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
     assert taslak.main(["alanlar", "--profil", str(tmp_path / "00_HAFIZA" / "proje_profili.json")]) == 0
     out = capsys.readouterr().out
-    assert "SR-01 Yazılım geliştirme (sahibi: Yazılım Ekip Lideri)" in out
+    assert "SR-01 Yazılım geliştirme (sahibi: Yazılım Ekip Lideri; uygun tetkikçi: " in out
     assert json.loads(out.split("Dosya biçimi:\n", 1)[1])["tetkik_plani"] == [{"surec": "SR-01", "ay": "", "tetkikci": ""},
                                                                             {"surec": "SR-02", "ay": "", "tetkikci": ""}]
 
