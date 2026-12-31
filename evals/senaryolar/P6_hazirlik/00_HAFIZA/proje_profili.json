@@ -1,0 +1,206 @@
+{
+  "sema_surum": "1",
+  "firma": {
+    "unvan": "Çınarlı Hidrolik Sanayi A.Ş.",
+    "kisa_ad": "Çınarlı Hidrolik",
+    "nace": "28.12",
+    "tehlike_sinifi": "Tehlikeli",
+    "calisan_sayisi": 85,
+    "lokasyonlar": [
+      "Bursa Nilüfer Fabrikası",
+      "İzmir Kemalpaşa Deposu"
+    ],
+    "regule": false,
+    "regule_aciklama": ""
+  },
+  "olcek": "kobi",
+  "standartlar": [
+    {
+      "kod": "iso-9001",
+      "surum": "2026",
+      "durum": "planlandi"
+    }
+  ],
+  "kapsam": {
+    "metin": "Çınarlı Hidrolik Sanayi A.Ş. tarafından hidrolik silindir ve güç ünitesi tasarımı, üretimi, satışı ve satış sonrası bakım hizmeti (Bursa Nilüfer Fabrikası ve İzmir Kemalpaşa Deposu).",
+    "onay_tarihi": "2026-12-21"
+  },
+  "kurumsal_kimlik": {
+    "logo": null,
+    "logo_yok_onayi": true,
+    "sablon": null,
+    "sablon_modu": "karma"
+  },
+  "roller": [
+    {
+      "unvan": "Genel Müdür",
+      "sorumluluk": "Politika onayı, kaynak tahsisi ve yönetimin gözden geçirmesi."
+    },
+    {
+      "unvan": "Kalite Müdürü",
+      "sorumluluk": "Kalite yönetim sisteminin yürütülmesi, iç tetkik programı ve düzeltici faaliyet takibi."
+    },
+    {
+      "unvan": "Üretim Müdürü",
+      "sorumluluk": "Talaşlı imalat, kaynak, montaj ve test hatlarının yönetimi."
+    },
+    {
+      "unvan": "Satın Alma Sorumlusu",
+      "sorumluluk": "Tedarikçi seçimi, siparişler ve tedarikçi değerlendirmesi."
+    },
+    {
+      "unvan": "Depo Sorumlusu",
+      "sorumluluk": "Bursa ve Kemalpaşa depolarında kabul, sevkiyat ve stok."
+    },
+    {
+      "unvan": "İnsan Kaynakları Uzmanı",
+      "sorumluluk": "İşe alım, eğitim planı ve özlük kayıtları."
+    },
+    {
+      "unvan": "Satış Sonrası Hizmetler Sorumlusu",
+      "sorumluluk": "Müşteri şikâyeti, garanti ve saha bakım işleri."
+    }
+  ],
+  "sistemler": [
+    {
+      "ad": "Logo Tiger ERP",
+      "tur": "erp"
+    },
+    {
+      "ad": "SharePoint",
+      "tur": "dokuman"
+    },
+    {
+      "ad": "Test Bankosu Yazılımı",
+      "tur": "uretim_olcum"
+    }
+  ],
+  "dokumanlar": [
+    {
+      "kod": "YS-EK-01",
+      "ad": "Yönetim Sistemi El Kitabı",
+      "tur": "el_kitabi",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-KY-PL-00",
+      "ad": "Kapsam Beyanı",
+      "tur": "politika",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-KY-PL-01",
+      "ad": "Kalite Politikası",
+      "tur": "politika",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-01",
+      "ad": "Bağlam, İlgili Taraflar, Risk ve Fırsatların Yönetimi",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-03",
+      "ad": "Yetkinlik, Eğitim ve Farkındalık",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-05",
+      "ad": "Dokümante Bilginin Kontrolü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-07",
+      "ad": "İç Tetkik",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-08",
+      "ad": "Yönetimin Gözden Geçirmesi",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-09",
+      "ad": "Uygunsuzluk, Düzeltici Faaliyet ve Sürekli İyileştirme",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-KY-PN-05",
+      "ad": "İç Tetkik Programı",
+      "tur": "plan",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-01",
+      "ad": "Yıllık Eğitim Planı ve Yetkinlik Matrisi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-02",
+      "ad": "İç Tetkik Soru Listesi ve Bulgu Formu",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-03",
+      "ad": "Yönetimin Gözden Geçirme Toplantı Tutanağı",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-04",
+      "ad": "Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-05",
+      "ad": "Doküman Ana Listesi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-06",
+      "ad": "Hedef ve KPI Takibi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-LS-03",
+      "ad": "Madde Karşılama Listesi",
+      "tur": "liste",
+      "rev": "00",
+      "durum": "planlandi"
+    }
+  ],
+  "onaylar": {
+    "plan": "2026-12-21"
+  },
+  "osint": {
+    "durum": "atlandi",
+    "rapor": null
+  }
+}
