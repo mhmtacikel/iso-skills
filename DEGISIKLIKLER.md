@@ -1,6 +1,6 @@
 # 4.3.0 değişiklikleri
 
-Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan üretilir. 4.2 ile üretilmiş setlerde bir şey değiştirmek gerekmez.
+Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan üretilir. 4.2 ile teslim edilmiş setler olduğu gibi kalır. Eski bir projede doküman yeniden üretilecekse aşağıdaki "4.2'den 4.3'e geçiş" bölümüne bakın.
 
 ## Taslaklar
 
@@ -15,11 +15,22 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 
 - Cevaplanmamış `[FİRMAYA ÖZEL: …]` alanı kalırsa K3 geçmez.
 - Firmanın unvanını, sistemini, yerini veya sürecini anmayan, örneği kopyalayan ya da iki yerde aynen kullanılan cevap reddedilir.
+- Risk yöntemini anlatan belge olasılık, etki, seviye ve kabul tablolarını risk formuyla aynı kaynaktan basar. Formla çelişen tablo, seviye adı veya etki 5 kuralı reddedilir.
+
+## Tetkik programı
+
+- Yıllık iç tetkik programı ve kapsam matrisi `tetkik_plani` alanından ve süreç kartlarından dolar. Kendi sürecini tetkik eden kişi reddedilir.
+- Gerçekleşen tarih, bulgu, rapor no ve tarafsızlık beyanı boş kalır; tetkikten sonra yazılır.
 
 ## Excel formları
 
 - `scripts/form_doldur.py` ile formun başlıkları görülür, satırlar JSON dosyasından yazılır. Bütün Excel formlarında çalışır.
 - Yazılamayan bir değer varsa dosya hiç değişmez.
+
+## 4.2'den 4.3'e geçiş
+
+- Süreci ve tetkik programı olan projede `taslak_cevaplari.json` dosyasına `tetkik_plani` eklenir.
+- Risk yöntemi belgesindeki elle yazılmış tablolar silinir, yerine `{{tablo:risk_…}}` işaretleri konur.
 
 ## Ölçüm
 
@@ -40,7 +51,10 @@ Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için
 
 - Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
 - Risk yöntemi, politikalar ve standarda özgü dokümanlar taslak kapsamında değildir.
-- ISO 27001 setinde hem 4.2.0 hem 4.3 koşusunda iki kusur görüldü, bu sürümde düzeltilmedi: `YS-PR-01` ile risk envanterinin seviye tablosu farklı olabiliyor, `YS-BG-PN-03` tetkik programı boş kalabiliyor. Teslimden önce ikisini de kontrol edin.
+- Tetkik programı yalnız kendi program dosyası olan setlerde dolar: 9001, 14001, 27001, 45001, 10002. 22301, 20000-1, 27701, 42001 ve entegre projede (`YS-PN-03`) dosya hazır üretilmez.
+- 9001, 14001, 45001 ve 10002 program formunda ölçüt ve kapsam sütunu yoktur; komut bunu bildirir.
+- `YS-PR-01` başka bir dokümanla birleştirildiyse risk tabloları denetlenmez. Hiçbir belge denetlenemezse K3 uyarı yazar.
+- İngilizce entegre projede risk tabloları her zaman basılamayabilir; K3 bunu uyarı olarak yazar.
 
 # 4.2.0 değişiklikleri (2026-12-30)
 

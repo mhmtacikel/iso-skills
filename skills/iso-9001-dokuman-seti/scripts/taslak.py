@@ -166,6 +166,42 @@ def _soru_hatalari(profil: dict[str, Any], sorular: Any, terimler: set[str]) -> 
     return hatalar
 
 
+def tetkik_programlari(profil: dict[str, Any]) -> list[str]:
+    """Plandaki yillik tetkik programlarinin kodlari."""
+    plan = _plan(profil)
+    return [k for k in ortak()["dokuman_baglari"]["tetkik_programi"] if k in plan]
+
+
+def _tetkik_plani_hatalari(profil: dict[str, Any], plan: Any, unvanlar: set[str], tarih: str) -> list[str]:
+    if not isinstance(plan, list) or not plan:
+        return ['tetkik_plani: her süreç için {"surec", "ay", "tetkikci"} satırı yazın']
+    sahipler = {s.get("no"): s.get("sahip_rol") for s in profil.get("surecler") or [] if isinstance(s, dict)}
+    hatalar, yillar = [], []                    # yillar: (yil, surec)
+    cevap_yili = tarih[:4] if re.match(r"\d{4}-\d{2}", tarih) else ""
+    for i, x in enumerate(plan, start=1):
+        yer = f"tetkik_plani[{i}]"
+        if not isinstance(x, dict) or any(not isinstance(x.get(a), str) for a in ("surec", "ay", "tetkikci")):
+            hatalar.append(f"{yer}: surec, ay ve tetkikci dolu olmalı")
+            continue
+        no, tetkikci = x["surec"], x["tetkikci"]
+        if no not in sahipler:
+            hatalar.append(f"{yer}: '{no}' profildeki süreçlerden değil")
+        if tetkikci not in unvanlar:
+            hatalar.append(f"{yer}: '{tetkikci}' profildeki unvanlardan değil")
+        elif tetkikci == sahipler.get(no):
+            hatalar.append(f"{yer}: {tetkikci} kendi sürecini tetkik edemez ({no})")
+        if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", x["ay"]):
+            hatalar.append(f"{yer}: ay YYYY-AA biçiminde olmalı (ör. 2027-03)")
+            continue
+        yillar.append((x["ay"][:4], no))
+        if x["ay"][:4] < cevap_yili:
+            hatalar.append(f"{yer}: ay {x['ay']} cevap tarihinin yılından önce; {cevap_yili} veya sonraki bir yılı yazın")
+    ilk = min((yil for yil, _ in yillar), default="")
+    planlanan = {no for yil, no in yillar if yil == ilk}
+    return hatalar + [f"tetkik_plani: {no} {ilk} yılında planlanmamış; {ilk} için bir satır ekleyin"
+                      for no in sahipler if ilk and no not in planlanan]
+
+
 def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
     """Cevap dosyasinin ret nedenleri; bos liste = gecerli."""
     if not isinstance(cevap, dict):
@@ -220,6 +256,9 @@ def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
             hatalar += [f"{yer}: ölçülemez ifade '{x}' (sayı veya sıklık verin)" for x in OLCULEMEZ if x in duz]
     if "YS-FR-02" in _plan(profil):
         hatalar += _soru_hatalari(profil, cevap.get("tetkik_sorulari"), terimler)
+    tetkik_plani = cevap.get("tetkik_plani")
+    if tetkik_plani is not None or (tetkik_programlari(profil) and profil.get("surecler")):
+        hatalar += _tetkik_plani_hatalari(profil, tetkik_plani, unvanlar, str(cevap.get("tarih") or ""))
     ek = cevap.get("ek_bolumler")
     if ek is not None and (not isinstance(ek, dict) or any(not isinstance(x, str) for x in ek.values())):
         hatalar.append("ek_bolumler: {\"<KOD>\": \"### Başlık\\n\\nmetin\"} biçiminde olmalı")
@@ -461,6 +500,12 @@ def alan_metni(profil: dict[str, Any]) -> str:
                      "araçtaki etiketle karşılaştırın."]
         ek_iskelet["tetkik_sorulari"] = [{"madde": f"{(_standartlar(profil) or ['iso-9001'])[0]}:7.2", "surec": "",
                                           "soru": "", "kanit": ""}]
+    if (programlar := tetkik_programlari(profil)) and profil.get("surecler"):
+        satirlar += ["", f"{', '.join(programlar)} için yıllık tetkik planı yazın (tetkik_plani). Her süreç en az bir satırdadır; ay "
+                     "YYYY-AA biçimindedir; yılı cevap tarihinin yılından küçük olamaz. Her süreç ilk program yılında en az bir kez planlanır. "
+                     "Tetkikçi profildeki bir unvandır ve kendi sürecini tetkik etmez.",
+                     *(f"  {s['no']} {s['ad']} (sahibi: {s['sahip_rol']})" for s in profil["surecler"])]
+        ek_iskelet["tetkik_plani"] = [{"surec": s["no"], "ay": "", "tetkikci": ""} for s in profil["surecler"]]
     if "YS-FR-01" in _plan(profil):
         satirlar += ["", "YS-FR-01 doldururken: matrise profildeki her unvanı ve cevaplarda geçen her kritik görevi ayrı "
                      "satır yazın. Görüşmede söylenmeyen öğrenim ve deneyim şartı [DOLDURULACAK: ...] kalır. Yıllık plana "

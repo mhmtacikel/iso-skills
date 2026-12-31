@@ -47,6 +47,7 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
    - **TEK BAŞINA bir satırda** olmalıdır; aynı satırda önünde veya arkasında başka metin, liste işareti veya noktalama bulunamaz.
    - Yerleşik tablo adları sözleşmedeki ilgili diziden otomatik basılır: `{{tablo:roller}}`, `{{tablo:olcutler}}`, `{{tablo:kayitlar}}`, `{{tablo:risk_baglari}}`, `{{tablo:ilgili_dokumanlar}}`.
    - Özel tablolar `tablolar.<ad>` anahtarıyla çağrılır (ör. `{{tablo:tanimlar}}`, `{{tablo:oncelik_matrisi}}`).
+   - Risk tabloları hazırdır: `{{tablo:risk_olasilik}}`, `{{tablo:risk_etki}}`, `{{tablo:risk_seviye}}`, `{{tablo:risk_kabul}}`. `.json` içinde tanımlanmaz. Risk yöntemini anlatan belge bunları kullanır (`risk-cercevesi.md` §2).
    - **`PR` kuralı:** `## Roller ve Sorumluluklar` bölümünde tek başına bir satırda `{{tablo:roller}}` **zorunludur**.
 4. **Diğer öğeler (`render.py` dönüşümü):**
    - `- ` veya `* ` → madde listesi; `1. ` → numaralı liste.
