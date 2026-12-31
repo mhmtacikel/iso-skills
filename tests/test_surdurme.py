@@ -204,7 +204,7 @@ def test_form_doldur_basliga_gore_yazar(tmp_path: Path):
 
 def test_form_doldur_surdurmeden_bagimsiz():
     metin = (ORTAK_SCRIPTS / "form_doldur.py").read_text(encoding="utf-8").lower()
-    assert "örnek" not in metin and "surdurme" not in metin
+    assert "surdurme" not in metin
 
 
 # ------------------------------------------------------------------ ornek

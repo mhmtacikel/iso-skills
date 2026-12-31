@@ -1189,3 +1189,31 @@ def test_p6_hazir_projesi_k1_ve_k2_gecer():
     kok = KOK / "evals" / "senaryolar" / "P6_hazirlik"
     profil = hafiza.profil_oku(kok / "00_HAFIZA" / "proje_profili.json")
     assert kapi.kapi_k1(profil, kok) == [] and kapi.kapi_k2(profil, kok) == []
+
+
+def test_agy_izin_reddiyle_biten_tur_yarim_sayilir():
+    def satirlar(cevap):
+        return [json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": cevap,
+                                                          "denied_actions": [{"action": "command"}]}}),
+                json.dumps({"kos_olay": "ajan_durumu", "ajan_durumu": {"status": "SUCCESS"}})]
+    d = dokum_durumu_satirlar(satirlar(""))
+    assert (d["tamamlandi"], d["kesinti"], d["izin_reddi"]) == (False, "izin", ["agy: command"])
+    assert dokum_durumu_satirlar(satirlar("Bitti."))["tamamlandi"] is True
+
+
+def test_agy_ret_sonrasi_ayni_oturumda_surer(tmp_path: Path, monkeypatch):
+    istemler: list[str] = []
+
+    def sahte(komut, calisma, stdin_metni=None, zaman_asimi_sn=0):
+        istemler.append(json.loads(stdin_metni)["message"]["content"])
+        assert ("--conversation" in komut) is (len(istemler) > 1)
+        sonuc = {"conversation_id": "c1", "status": "SUCCESS", "response": "" if len(istemler) == 1 else "Bitti."}
+        if len(istemler) == 1:
+            sonuc["denied_actions"] = [{"action": "command"}]
+        return 0, json.dumps({"event": "result", "result": sonuc}), "", False
+
+    monkeypatch.setattr(kos_mod, "_tur_calistir", sahte)
+    [yol] = kos_mod.kos("agy", "iso-9001-dokuman-seti", KOK / "evals" / "senaryolar" / "P6.json", 1, "t",
+                        sonuclar_koku=tmp_path)
+    assert istemler[0].startswith(kos_mod.AGY_ORTAM_NOTU) and istemler[1:] == [kos_mod.IZIN_DEVAM_ISTEMI]
+    assert json.loads(yol.read_text(encoding="utf-8"))["tamamlandi"] is True

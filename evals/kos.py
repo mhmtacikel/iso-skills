@@ -56,6 +56,18 @@ _PARCA = rf"(?:{_IZINLI_KOMUTLAR})(?:\s{_ARGUMAN})?"
 AGY_KOMUT_DESENI = rf"{_PARCA}(?:(?:;|&&|\|)\s*{_PARCA})*;?"
 _AGY_AYARI = json.dumps({"permissions": {"allow": [f"command(regex:{AGY_KOMUT_DESENI})"]}})
 
+# Ret agy turunu bitirir. Izin genisletilmez; ajan ayni oturumda izinli araclarla surdurulur.
+AGY_ORTAM_NOTU = (
+    "Ortam kuralı: terminalde yalnız `py <betik> ...` ve basit okuma komutları (ls, Get-ChildItem, Get-Content, "
+    "Select-String, head, tail) çalışır. `{ }` blokları, `$` değişkenleri, `>` yönlendirmesi, silme ve kurulum "
+    "komutları kapalıdır. Dosya okumak ve yazmak için dosya araçlarını kullan.\n\n"
+)
+IZIN_DEVAM_ISTEMI = (
+    "Son komut izin verilmediği için çalışmadı; aynı komutu yeniden deneme. "
+    "Açık olan komutlar ve dosya araçlarıyla kaldığın yerden devam et."
+)
+IZIN_AZAMI_DEVAM = 8
+
 # Ajan CLI bayraklari tek bir sabit sozlukte tutulur.
 # Izin atlama bayraklari (orn. --dangerously-skip-permissions) YASAKTIR.
 AJAN_AYARLARI: dict[str, dict[str, Any]] = {
@@ -619,8 +631,9 @@ def kos(
 
             for tur_no, istem in enumerate(turlar, start=1):
                 aktif_devam = (tur_no > 1) or oturum_var
-                aktif_istem = istem
+                aktif_istem = AGY_ORTAM_NOTU + istem if ajan == "agy" and tur_no == 1 else istem
                 tur_asistan_ciktisi = False
+                izin_devam = 0
                 if aktif_devam and ajan == "agy" and not oturum_id:
                     print(
                         f"UYARI (k{i} tur {tur_no}): agy oturum kimliği bulunamadığı için takip turları atlandı.",
@@ -670,6 +683,13 @@ def kos(
 
                     if cikis_kodu not in (0, None) and err:
                         print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
+
+                    if (ajan == "agy" and oturum_id and izin_devam < IZIN_AZAMI_DEVAM
+                            and dokum_durumu_satirlar(dokum_parcalari[-2:][0].splitlines() + dokum_parcalari[-1:])
+                            ["kesinti"] == "izin"):
+                        izin_devam += 1
+                        aktif_devam, aktif_istem = True, IZIN_DEVAM_ISTEMI
+                        continue
 
                     if ajan == "claude":
                         cikti_satirlari = out.splitlines()

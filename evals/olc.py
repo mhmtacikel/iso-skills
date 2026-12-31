@@ -164,6 +164,7 @@ def _izin_reddi_bicimle(red: dict[str, Any]) -> str:
 def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
     """Stream-json dokum satirlarindan kosum tamamlanma durumunu cikarir."""
     zaman_asimi = False
+    agy_ret = False         # agy: son tur izin reddiyle, cevap yazmadan bitti
     son_sonuc: dict[str, Any] | None = None
     son_ajan_durumu: dict[str, Any] | None = None
     son_rate_limit_info: dict[str, Any] | None = None
@@ -187,6 +188,15 @@ def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
             zaman_asimi = True
         elif kos_olay == "ajan_durumu" and isinstance(ev.get("ajan_durumu"), dict):
             son_ajan_durumu = ev["ajan_durumu"]
+
+        if ev.get("event") == "result" and isinstance(ev.get("result"), dict):
+            redler = ev["result"].get("denied_actions") or []
+            agy_ret = bool(redler) and not str(ev["result"].get("response") or "").strip()
+            for red in redler:
+                oge = f"agy: {red.get('action', '?')}" if isinstance(red, dict) else f"agy: {red}"
+                if oge not in gorulen_redler:
+                    gorulen_redler.add(oge)
+                    izin_reddi.append(oge)
 
         ev_tip = ev.get("type")
         if ev_tip == "rate_limit_event":
@@ -242,6 +252,9 @@ def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
         elif st in ("ERROR", "WAITING", "NO_RESULT"):
             tamamlandi = False
             kesinti = "hata"
+        elif agy_ret:
+            tamamlandi = False
+            kesinti = "izin"
         else:
             tamamlandi = True
             kesinti = None
