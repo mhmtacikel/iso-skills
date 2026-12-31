@@ -38,5 +38,37 @@
       "acil_duzeltme": "Hatalı sürüm GitLab'dan önceki sürüme döndürülür. Yazılım Ekip Lideri veya nöbetçi geliştirici sürümü onay beklemeden geri alabilir. Şüpheli hesap önce kapatılır, sonra incelenir.",
       "kok_neden": "Olaydan sonraki üç iş günü içinde Yazılım Ekip Lideri ve olayı çözen kişi zaman çizelgesi çıkarır ve 5 Neden sorar. Örnek: hesap açık kaldı, çünkü Ofis Yöneticisi ayrılışı e-postayla bildirdi ve e-posta görülmedi. Çözüm, Jira'da zorunlu ayrılış kaydı açmak oldu."
     }
-  }
+  },
+  "tetkik_sorulari": [
+    {
+      "madde": "iso-27001:A.5.18",
+      "surec": "İşten ayrılış",
+      "soru": "Son ayrılan üç kişinin GitLab hesabı ayrılış günü kapatıldı mı?",
+      "kanit": "Jira ayrılış kaydı, GitLab kullanıcı listesi"
+    },
+    {
+      "madde": "iso-27001:A.8.4",
+      "surec": "Yazılım geliştirme",
+      "soru": "Son 10 birleştirme isteğinde kodu yazan ile onaylayan kişi farklı mı? GitLab'dan seçin.",
+      "kanit": "Birleştirme isteği geçmişi"
+    },
+    {
+      "madde": "iso-27001:A.8.13",
+      "surec": "Bulut işletimi",
+      "soru": "AWS'deki gece yedeği en son ne zaman geri yüklendi ve ne kadar sürdü?",
+      "kanit": "Jira geri yükleme kaydı"
+    },
+    {
+      "madde": "iso-27001:A.6.7",
+      "surec": "Uzaktan çalışma",
+      "soru": "Uzaktan çalışan dört kişinin bilgisayarında disk şifrelemesi açık mı? Destek Ekip Lideri ekran paylaşımıyla göstersin.",
+      "kanit": "Ekran görüntüsü, cihaz listesi"
+    },
+    {
+      "madde": "iso-27001:7.3",
+      "surec": "Farkındalık",
+      "soru": "Deneme oltalama e-postasına tıklayan kişilerle Bilgi Güvenliği Sorumlusu aynı hafta görüştü mü?",
+      "kanit": "Oltalama sonucu, görüşme kaydı"
+    }
+  ]
 }

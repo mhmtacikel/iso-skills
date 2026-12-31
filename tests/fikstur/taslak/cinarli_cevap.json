@@ -34,5 +34,43 @@
       "acil_duzeltme": "Test bankosunda ret alan silindir kırmızı etiketle ayrılmış rafa konur. Üretim Müdürü hattı durdurabilir. Etiketi yalnız Kalite Müdürü kaldırır.",
       "kok_neden": "Kalite Müdürü ve hattaki teknisyen 5 Neden yöntemini kullanır. Büyük müşteriler isterse 8D raporu hazırlanır. Örnek: silindir sızdırdı, çünkü keçe yuvası çizikti; Üretim Müdürü ile yapılan incelemede yuvanın taşıma sırasında korunmadığı görülür ve taşıma aparatı eklenir."
     }
-  }
+  },
+  "tetkik_sorulari": [
+    {
+      "madde": "iso-9001:7.2",
+      "surec": "Kaynak",
+      "soru": "Bugün TIG kaynağı yapan kişinin belgesi geçerli mi? Üretim Müdürünün vardiya listesiyle karşılaştırın.",
+      "kanit": "Kaynakçı belgesi, vardiya listesi"
+    },
+    {
+      "madde": "iso-9001:7.5",
+      "surec": "Talaşlı imalat",
+      "soru": "Tezgâh panosundaki teknik resmin sürümü Logo Tiger ERP sipariş kartındakiyle aynı mı? Üç tezgâha bakın.",
+      "kanit": "Panodaki resim, sipariş kartı"
+    },
+    {
+      "madde": "iso-9001:8.6",
+      "surec": "Test",
+      "soru": "Son 8 silindirin basınç sonucu Test Bankosu Yazılımında ve SharePoint'te aynı mı?",
+      "kanit": "Test kaydı, haftalık aktarım dosyası"
+    },
+    {
+      "madde": "iso-9001:8.7",
+      "surec": "Test",
+      "soru": "Kırmızı etiketli raftaki silindirler için kararı kim verdi? Kalite Müdürünün etiket kaldırma kaydını isteyin.",
+      "kanit": "Ret kaydı, karar kaydı"
+    },
+    {
+      "madde": "iso-9001:8.5.4",
+      "surec": "Depo",
+      "soru": "Kemalpaşa deposunda Bursa'dan gelen silindirler hasara karşı nasıl korunuyor?",
+      "kanit": "Saha gözlemi, kabul kaydı"
+    },
+    {
+      "madde": "iso-9001:8.4.1",
+      "surec": "Satın alma",
+      "soru": "2026'da uygunsuzluk çıkan 4 satın alma işinden sonra Satın Alma Sorumlusu tedarikçi puanını değiştirdi mi?",
+      "kanit": "Tedarikçi değerlendirme kaydı"
+    }
+  ]
 }

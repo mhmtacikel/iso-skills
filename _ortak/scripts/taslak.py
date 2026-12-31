@@ -43,6 +43,7 @@ _TASLAK_KLASORLERI = (os.path.join(_BU_KLASOR, "..", "taslaklar"),
                       os.path.join(_BU_KLASOR, "..", "assets", "taslaklar"))
 KODLAR = ("YS-PR-03", "YS-PR-05", "YS-PR-07", "YS-PR-08", "YS-PR-09")
 CEVAP_DOSYASI = "taslak_cevaplari.json"
+ASGARI_SORU = 5                 # YS-FR-02'deki firmaya ozel soru sayisi
 DURUM_DOSYASI = "taslak_durumu.json"
 # Egitim prosedurunu mikro kademede YS-PR-05'e birlestiren standartlar; digerlerinde ayri belge istenmez
 _EGITIM_STANDARTLARI = {"iso-9001", "iso-14001", "iso-45001", "iso-10002"}
@@ -77,6 +78,11 @@ def ortak() -> dict[str, Any]:
 def taslak_oku(kod: str) -> tuple[dict[str, Any], str]:
     with open(os.path.join(_klasor(), f"{kod}.md"), encoding="utf-8-sig") as f:
         return _json_oku(os.path.join(_klasor(), f"{kod}.json")), f.read()
+
+
+def soru_bankasi() -> dict[str, str]:
+    """{madde adi: ic tetkik sorusu} — butun standartlarin numarali maddeleri."""
+    return _json_oku(os.path.join(_klasor(), "tetkik_sorulari.json"))
 
 
 # ------------------------------------------------------------------ plan
@@ -133,6 +139,32 @@ def _alanlar(kodlar: list[str]) -> dict[str, dict[str, Any]]:
     return {k: taslak_oku(k)[0].get("alanlar", {}) for k in kodlar}
 
 
+def _firmadan(duz: str, terimler: set[str]) -> bool:
+    return any(re.search(rf"(?<!\w){re.escape(x)}", duz) for x in terimler)
+
+
+def _soru_hatalari(profil: dict[str, Any], sorular: Any, terimler: set[str]) -> list[str]:
+    if not isinstance(sorular, list) or len(sorular) < ASGARI_SORU:
+        return [f"tetkik_sorulari: firmaya özel en az {ASGARI_SORU} soru yazılmalı"]
+    import madde_matrisi
+    maddeler = {f"{std}:{m['no']}" for std, surum in madde_matrisi._standartlar(profil).items()
+                for m in madde_matrisi.maddeler_yukle(std, surum)}
+    hatalar, gorulen = [], set()
+    for i, q in enumerate(sorular, start=1):
+        yer = f"tetkik_sorulari[{i}]"
+        if not isinstance(q, dict) or any(not str(q.get(a) or "").strip() for a in ("madde", "surec", "soru", "kanit")):
+            hatalar.append(f"{yer}: madde, surec, soru ve kanit dolu olmalı")
+            continue
+        if q["madde"] not in maddeler:
+            hatalar.append(f"{yer}: '{q['madde']}' projedeki standartlarda yok (biçim: iso-9001:8.5.1)")
+        if not _firmadan(_duz(f"{q['soru']} {q['kanit']}"), terimler):
+            hatalar.append(f"{yer}: soruda firmanın hiçbir unvanı, sistemi, yeri veya süreci geçmiyor")
+        if _duz(q["soru"]) in gorulen:
+            hatalar.append(f"{yer}: soru tekrar ediyor")
+        gorulen.add(_duz(q["soru"]))
+    return hatalar
+
+
 def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
     """Cevap dosyasinin ret nedenleri; bos liste = gecerli."""
     if not isinstance(cevap, dict):
@@ -170,12 +202,14 @@ def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
             if any(difflib.SequenceMatcher(None, duz, _duz(t[o]), autojunk=False).ratio() >= _BENZERLIK
                    for o in ("zayif", "guclu")):
                 hatalar.append(f"{yer}: cevap örnek metnin aynısı; firmanın kendi uygulamasını yazın")
-            if not any(re.search(rf"(?<!\w){re.escape(x)}", duz) for x in terimler):
+            if not _firmadan(duz, terimler):
                 hatalar.append(f"{yer}: cevapta firmanın hiçbir unvanı, sistemi, yeri veya süreci geçmiyor")
             if duz in gorulen:
                 hatalar.append(f"{yer}: cevap {gorulen[duz]} ile aynı")
             gorulen.setdefault(duz, yer)
             hatalar += [f"{yer}: ölçülemez ifade '{x}' (sayı veya sıklık verin)" for x in OLCULEMEZ if x in duz]
+    if "YS-FR-02" in _plan(profil):
+        hatalar += _soru_hatalari(profil, cevap.get("tetkik_sorulari"), terimler)
     ek = cevap.get("ek_bolumler")
     if ek is not None and (not isinstance(ek, dict) or any(not isinstance(x, str) for x in ek.values())):
         hatalar.append("ek_bolumler: {\"<KOD>\": \"### Başlık\\n\\nmetin\"} biçiminde olmalı")
@@ -402,8 +436,18 @@ def alan_metni(profil: dict[str, Any]) -> str:
                  + ", ".join(f"{k}={v}" for k, v in degerler.items()),
                  "Bu belgelere giren başka başlık varsa \"ek_bolumler\": {\"<KOD>\": \"### Başlık\\n\\nmetin\"}.", ""]
     satirlar += notlar
+    ek_iskelet: dict[str, Any] = {}
+    if "YS-FR-02" in _plan(profil):
+        satirlar += [f"YS-FR-02 için firmaya özel {ASGARI_SORU}-10 soru yazın (tetkik_sorulari). Her maddenin genel sorusu "
+                     "hazırdır, tekrar etmeyin; görüşmede çıkan sorunu, makineyi veya kaydı sorun.",
+                     "  zayıf: Bakımlar yapılıyor mu?",
+                     "  güçlü: Gebze deposundaki üç forkliftin aylık bakımı yapıldı mı? Netsis'teki son kaydı "
+                     "araçtaki etiketle karşılaştırın."]
+        ek_iskelet["tetkik_sorulari"] = [{"madde": f"{(_standartlar(profil) or ['iso-9001'])[0]}:7.2", "surec": "",
+                                          "soru": "", "kanit": ""}]
     iskelet = {"tarih": "", "hazirlayan": "", "kontrol_eden": "", "onaylayan": "",
-               "roller": dict.fromkeys(ortak()["roller"], ""), "alanlar": alan_iskeleti}
+               "roller": dict.fromkeys(ortak()["roller"], ""), "alanlar": alan_iskeleti,
+               **ek_iskelet}
     return "\n".join([*satirlar, "Dosya biçimi:", json.dumps(iskelet, ensure_ascii=False)])
 
 
