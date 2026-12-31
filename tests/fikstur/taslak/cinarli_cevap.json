@@ -35,6 +35,10 @@
       "kok_neden": "Kalite Müdürü ve hattaki teknisyen 5 Neden yöntemini kullanır. Büyük müşteriler isterse 8D raporu hazırlanır. Örnek: silindir sızdırdı, çünkü keçe yuvası çizikti; Üretim Müdürü ile yapılan incelemede yuvanın taşıma sırasında korunmadığı görülür ve taşıma aparatı eklenir."
     }
   },
+  "tetkik_plani": [
+    {"surec": "SR-01", "ay": "2027-02", "tetkikci": "Kalite Müdürü"},
+    {"surec": "SR-02", "ay": "2027-03", "tetkikci": "Kalite Müdürü"}
+  ],
   "tetkik_sorulari": [
     {
       "madde": "iso-9001:7.2",

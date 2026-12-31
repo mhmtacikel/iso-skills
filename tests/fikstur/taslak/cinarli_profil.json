@@ -75,6 +75,10 @@
       "tur": "uretim_olcum"
     }
   ],
+  "surecler": [
+    {"no": "SR-01", "ad": "Talaşlı imalat", "tur": "Ana süreç", "sahip_rol": "Üretim Müdürü", "kart": "YS-SK-01"},
+    {"no": "SR-02", "ad": "Satın alma", "tur": "Destek süreci", "sahip_rol": "Satın Alma Sorumlusu", "kart": "YS-SK-02"}
+  ],
   "dokumanlar": [
     {
       "kod": "YS-EK-01",
