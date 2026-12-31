@@ -18,7 +18,7 @@ Prosedür {{profil:unvan}} içinde {{profil:standartlar}} kapsamındaki bütün 
 
 ### Uygunsuzluğun bildirilmesi
 
-Uygunsuzluğu gören çalışan aynı gün yöneticisine bildirir. {{profil:rol.sistem_sorumlusu}} bildirimi {{deger:dof_acma_is_gunu}} iş günü içinde düzeltici faaliyet listesine{{dok:dof}} yazar ve numara verir. Tanımın başına uygunsuzluğun sınıfı (majör, minör veya gözlem) yazılır.
+Uygunsuzluğu gören çalışan aynı gün yöneticisine bildirir. {{profil:rol.sistem_sorumlusu}} bildirimi {{deger:dof_acma_is_gunu}} iş günü içinde düzeltici faaliyet listesine{{dok:dof}} yazar ve numara verir. Listeye yazma yetkisi olmayan süreç sahibi, bu prosedürde istenen bilgileri aynı gün yazılı iletir; satırı {{profil:rol.sistem_sorumlusu}} doldurur. Tanımın başına uygunsuzluğun sınıfı (majör, minör veya gözlem) yazılır.
 
 [FİRMAYA ÖZEL: uygunsuzluk_kaynaklari]
 
@@ -27,6 +27,8 @@ Uygunsuzluğu gören çalışan aynı gün yöneticisine bildirir. {{profil:rol.
 ### İlk müdahale
 
 Süreç sahibi hatanın yayılmasını aynı gün durdurur. Yapılan geçici önlemi, saatini ve etkilenen işi listeye yazar. Müşteri veya başka bir taraf etkilendiyse kimin, ne zaman bilgilendirildiği de yazılır.
+
+Ayrılan ürün veya durdurulan iş için ne yapılacağı (yeniden işleme, şartlı kabul, hurda veya iptal) ve kararı veren kişi listeye yazılır. Yeniden işlenen ürün veya iş, ilk kontrolden tekrar geçmeden kullanıma verilmez.
 
 [FİRMAYA ÖZEL: acil_duzeltme]
 

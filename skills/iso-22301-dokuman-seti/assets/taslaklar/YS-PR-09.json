@@ -20,12 +20,12 @@
       "guclu": "Kayıtların çoğu iki yerden gelir: Gebze deposunda sayım farkı ve müşteriden gelen hasarlı koli bildirimi. 2025'te 42 hasarlı koli bildirildi. Bildirimi Müşteri Temsilcisi Netsis'e girer, Lojistik Şefi aynı gün görür."
     },
     "acil_duzeltme": {
-      "ne": "Hatalı ürün, hizmet veya kayıt nasıl ayrılır ve durdurulur? İşi durdurma yetkisi kimdedir?",
+      "ne": "Hatalı ürün, hizmet veya kayıt nasıl ayrılır ve durdurulur? İşi durdurma yetkisi kimdedir, ayrılan ürünün yeniden işlenmesine veya hurdaya çıkmasına kim karar verir?",
       "zayif": "Gerekli önlemler hemen alınır.",
       "guclu": "Hasarlı koli sarı bantlı alana alınır ve Netsis'te \"bloke\" durumuna geçirilir. Vardiya Amiri sevkiyatı kimseye sormadan durdurabilir ve Lojistik Şefini telefonla arar."
     },
     "kok_neden": {
-      "ne": "Kök neden hangi yöntemle, kiminle araştırılır? Firmadan gerçek veya olası bir örnekle anlatın.",
+      "ne": "Kök neden hangi yöntemle, kiminle araştırılır? Firmadan gerçek veya olası bir örnekle anlatın. Araştırılmamış bir olayın nedenini kesinleşmiş gibi yazmayın.",
       "zayif": "Kök neden analizi yapılır.",
       "guclu": "Vardiya Amiri ve ilgili iki çalışan 5 Neden yöntemini depoda uygular. Örnek: koli ezildi, çünkü palet yüksekti; yükseklik sınırı rafta yazmıyordu. Faaliyet, raflara yükseklik çizgisi çekmek oldu."
     }

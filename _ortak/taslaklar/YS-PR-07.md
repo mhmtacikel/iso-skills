@@ -18,7 +18,7 @@ Prosedür {{profil:unvan}} içinde {{profil:standartlar}} kapsamında yürütül
 
 ### Yıllık program
 
-{{profil:rol.sistem_sorumlusu}}, her yıl {{deger:program_ayi}} ayında sonraki yılın iç tetkik programını{{dok:tetkik_programi}} hazırlar. Programda tetkik edilecek süreç, yer, tarih ve tetkikçi yazar. {{profil:rol.ust_yonetim}} programı onaylar.
+{{profil:rol.sistem_sorumlusu}}, her yıl {{deger:program_ayi}} ayında sonraki yılın iç tetkik programını{{dok:tetkik_programi}} hazırlar. Programda her tetkikin amacı, ölçütü (uyulacak standart maddeleri ve firma kuralları), kapsamı, yeri, tarihi ve tetkikçisi yazar. {{profil:rol.ust_yonetim}} programı onaylar.
 
 Her süreç en az {{deger:tetkik_sikligi_ay}} ayda bir tetkik edilir. Bir sürecin daha sık tetkik edilmesine üç bilgiye bakılarak karar verilir: aksamanın işe etkisi, önceki tetkikte çıkan bulgular ve o yıl yapılan değişiklikler.
 

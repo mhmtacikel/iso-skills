@@ -16,7 +16,7 @@
       "guclu": "Güncel dokümanlar Netsis doküman modülündedir. Yazma yetkisi Kalite Şefindedir. Gebze deposunda bilgisayar olmadığı için talimatlar rampadaki panoya basılı asılır; Lojistik Şefi yeni sürümü asarken eskisini aynı anda alıp yırtar."
     },
     "dis_dokumanlar": {
-      "ne": "İşi yöneten dış belgeler hangileridir (müşteri çizimi, şartname, mevzuat, kılavuz), nereden gelir, güncelliğini kim, ne sıklıkta kontrol eder? Sıklık ve sorumlu, ana listenin dış kaynaklı bölümündeki satırla aynı olmalı.",
+      "ne": "İşi yöneten dış belgeler hangileridir (müşteri çizimi, şartname, mevzuat, kılavuz), nereden gelir, güncelliğini kim, ne sıklıkta kontrol eder? Sıklık ve sorumlu, ana listenin dış kaynaklı bölümündeki satırla aynı olmalı. Mevzuatı adıyla yazın. Görüşmede geçmeyen sorumluyu uydurmayın, açıklamalı [DOLDURULACAK] bırakın.",
       "zayif": "Dış kaynaklı dokümanlar takip edilir.",
       "guclu": "Müşteri paketleme şartnameleri e-postayla gelir. Müşteri Temsilcisi şartnameyi aynı gün Netsis sipariş kartına ekler ve eski sürümü pasife alır. Taşıma mevzuatını Lojistik Şefi üç ayda bir kontrol eder."
     },
@@ -95,7 +95,7 @@
   "roller": [
     {
       "rol": "ust_yonetim",
-      "sorumluluk": "Politika, el kitabı ve prosedürleri onaylar."
+      "sorumluluk": "Politika, el kitabı, prosedür ve formları onaylar."
     },
     {
       "rol": "sistem_sorumlusu",
@@ -107,7 +107,7 @@
     },
     {
       "rol": "=Süreç sahibi",
-      "sorumluluk": "Kendi dokümanını günceller, talimat ve formları onaylar."
+      "sorumluluk": "Kendi dokümanını günceller, talimatları onaylar."
     },
     {
       "rol": "=Bütün çalışanlar",

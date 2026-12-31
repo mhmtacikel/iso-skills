@@ -31,7 +31,7 @@ Her dokümanda kod, ad, sürüm numarası, tarih, hazırlayan ve onaylayan bulun
 
 Yeni sürüm yayımlandığı gün eski sürüm kullanımdan kaldırılır. Eski sürümün bir kopyası saklanacaksa üzerine "Geçersiz" yazılır ve ayrı klasöre alınır.
 
-Basılı doküman kullanılan her yerde süreç sahibi, asılı kopyaların sürüm numarasını {{deger:basili_kontrol_ay}} ayda bir ana listeyle karşılaştırır. Eski kopyayı o anda kaldırır ve kaç tane bulduğunu {{profil:rol.sistem_sorumlusu}} unvanına bildirir.
+Basılı doküman kullanılan her yerde süreç sahibi, asılı kopyaların sürüm numarasını {{deger:basili_kontrol_ay}} ayda bir ana listeyle karşılaştırır. Eski kopyayı o anda kaldırır. {{profil:rol.sistem_sorumlusu}}, bulunan eski kopya sayısını süreç sahibinden alır ve ölçüt sonucuna yazar.
 
 {{ek:erisim}}
 

@@ -15,12 +15,12 @@
   },
   "alanlar": {
     "tetkik_oncelikleri": {
-      "ne": "Programda hangi süreç veya lokasyon öne alınır, hangisi yılda kaç kez tetkik edilir ve neden? Sıklığı sayıyla, yılı rakamla yazın. Önceki bulguya, yeni işe veya hiç bakılmamış yere dayandırın.",
+      "ne": "Programda hangi süreç veya lokasyon öne alınır, hangisi yılda kaç kez tetkik edilir ve neden? Sıklığı sayıyla, yılı rakamla yazın. Önceki bulguya, yeni işe veya hiç bakılmamış yere dayandırın. Öne alınan süreç diğerlerinden farklı bir şey görsün: daha sık tetkik, daha erken ay veya daha çok örnek.",
       "zayif": "Önemli süreçler öncelikli olarak tetkik edilir.",
       "guclu": "Kaynak hattı yılda iki kez tetkik edilir, çünkü son yıldaki 18 uygunsuzluğun 11'i oradan çıktı. Gebze deposu ilk kez 2027 programına girer ve mart ayında tetkik edilir."
     },
     "tetkikci_tarafsizlik": {
-      "ne": "Tetkiki kim yapar, kendi işini tetkik etmemesi nasıl sağlanır? Tetkikçi sayısı azsa çözümü yazın.",
+      "ne": "Tetkiki kim yapar, kendi işini tetkik etmemesi nasıl sağlanır? Tetkikçi sayısı azsa çözümü yazın. Her yerin ve sürecin tetkikçisi belli olsun; tetkikçinin orada kendi verdiği eğitim veya yaptığı iş varsa o kısmı kimin tetkik ettiğini de yazın.",
       "zayif": "Tetkikçiler tarafsız olarak atanır.",
       "guclu": "Üretim Müdürü ve Lojistik Şefi iç tetkikçidir. Üretimi Lojistik Şefi, sevkiyatı Üretim Müdürü tetkik eder. Kalite sürecini ikisi de yönetmediği için o süreci sırayla üstlenirler."
     },
@@ -196,7 +196,7 @@
         ],
         [
           "Minör",
-          "Kural uygulanıyor, tek bir kayıtta veya yerde aksama var.",
+          "Kural genel olarak uygulanıyor, bir veya birkaç kayıtta aksama var. Aksama kimseyi doğrudan etkilemiyor.",
           "Düzeltici faaliyet {{deger:minor_kapanis_gun}} gün içinde kapanır."
         ],
         [

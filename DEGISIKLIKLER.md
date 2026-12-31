@@ -8,6 +8,8 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 - Ajan yalnız firmaya özel alanları cevaplar. Cevaplar `00_HAFIZA/taslak_cevaplari.json` dosyasında durur.
 - Elle değiştirilen kaynak dosyanın üzerine yazılmaz.
 - `YS-FR-02` iç tetkik soru listesi ve `YS-FR-03` YGG tutanağı `scripts/ortak_formlar.py` ile üretilir.
+- `YS-FR-05` ana listesindeki iç dokümanlar profilden dolar. Yazılmamış doküman "Taslak" görünür.
+- Hazırlayan ile kontrol eden aynı unvan olamaz. "Bu yıl", "geçen yıl" gibi eskiyen ifadeler reddedilir; yıl rakamla yazılır.
 
 ## K3
 
@@ -18,6 +20,20 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 
 - `scripts/form_doldur.py` ile formun başlıkları görülür, satırlar JSON dosyasından yazılır. Bütün Excel formlarında çalışır.
 - Yazılamayan bir değer varsa dosya hiç değişmez.
+
+## Ölçüm
+
+Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için üçer kez koşuldu. Setleri, hangisinin hangi sürümden geldiğini bilmeyen ayrı bir denetçi inceledi.
+
+| | 4.2.0 | 4.3 |
+|---|---|---|
+| Çıktı token (ortalama) | 44.677 | 23.221 |
+| Önbellekten okuma (ortalama) | 2,04 M | 0,77 M |
+| Denetim bulgusu (set başına) | 24–29 | 20–21 |
+| Yüksek önemde bulgu (set başına) | 1–4 | 0 |
+
+- Kazanç yalnız bu dokümanlar için ölçüldü; tam setteki pay daha küçüktür.
+- Denetimde çıkan ortak taslak hataları ölçümden sonra düzeltildi, düzeltilmiş metin yeniden koşulmadı.
 
 ## Bilinen sınırlar
 

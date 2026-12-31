@@ -86,15 +86,16 @@ def soru_listesi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
                 hazirlayan=cevap["hazirlayan"], onaylayan=cevap["onaylayan"],
                 standart=standart_yilli(profil.get("standartlar") or []),
                 **{**kayit_ek(bilgi), "kontrol_eden": cevap["kontrol_eden"], "sahip_rol": sahip,
-                   "saklama_suresi": saklama})
+                   "saklama_suresi": saklama, "sistem": taslak._Doldurucu(profil, cevap).sistem})
     k.bilgi_sayfasi(
         aciklama="İç tetkikte sorulacak soruları, görülen kanıtı ve bulguları tutar.",
-        kullanim_notu="Her tetkikte dosyanın bir kopyası açılır. Tetkikçi, Süreç sütununu süzer; tetkik edeceği "
-                      "sürecin sorularını bırakır, diğer satırları siler. \"Uygun\" sonucunda da görülen kanıt yazılır. "
+        kullanim_notu="Her tetkikte dosyanın bir kopyası açılır. Tetkikçi, Süreç sütununda tetkik edeceği sürecin "
+                      "adı yazan soruları bırakır. Süreç adı yerine genel bölüm adı (Destek, İşletim gibi) yazan "
+                      "sorulardan o süreci ilgilendirenleri de bırakır, kalan satırları siler. \"Uygun\" sonucunda da görülen kanıt yazılır. "
                       "Bulgu No yalnız Minör, Majör ve Gözlem sonuçlarında doldurulur.")
     k.sayfa("Tetkik Bilgisi", ["Alan", "Bilgi"],
             [[a, ""] for a in ("Rapor No", "Tetkik Tarihi", "Tetkik Edilen Süreç ve Yer", "Tetkikçi",
-                               "Tetkikçi bu işi yapıyor veya yönetiyor mu? (Hayır olmalı)", "Kapsam (standart ve maddeler)",
+                               "Tetkikçi bu işi yapıyor veya yönetiyor mu? (Hayır olmalı)", "Amaç", "Ölçüt (standart maddeleri ve firma kuralları)", "Kapsam",
                                "Uygunsuzluk Sayısı", "Genel Sonuç")], genislikler=[44, 70])
     k.sayfa("Sorular", SORU_BASLIKLARI, sorular(profil, cevap, surecler), bos_satir=10,
             genislikler=[8, 24, 20, 18, 9, 52, 34, 18, 38, 11, 12], listeler={"Sonuç": SONUCLAR},
