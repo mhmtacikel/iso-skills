@@ -84,7 +84,7 @@
  "Etki Yönü": "Impact direction",
  "Etkilenebilir (tedarikçi / müşteri / dış kaynak)": "Influenceable (supplier / customer / outsourced)",
  "Etkilenen Çevre Boyutları": "Affected Environmental Aspects",
- "Etkinlik doğrulaması kapanıştan en az {0}-{1} ay sonra yapılır. Yasal uymama, düzenleyici kurumla mutabakat gerektiriyorsa bu mutabakat yeni yükümlülük olur.": "Effectiveness verification is carried out at least {0}-{1} months after closure. If a legal non-compliance requires agreement with the regulatory authority, that agreement becomes a new obligation.",
+ "Etkinlik doğrulaması kapanıştan en az {0}, en fazla {1} ay sonra yapılır. Yasal uymama, düzenleyici kurumla mutabakat gerektiriyorsa bu mutabakat yeni yükümlülük olur.": "Effectiveness verification is carried out at least {0} and at most {1} months after closure. If a legal non-compliance requires agreement with the regulatory authority, that agreement becomes a new obligation.",
  "Evet ise": "If yes",
  "Faaliyet / Ürün / Hizmet": "Activity / Product / Service",
  "Faaliyet durdurulur, izin iptal edilir veya kalıcı çevre zararı oluşur": "The activity is stopped, the permit is cancelled or lasting environmental damage occurs",

@@ -87,3 +87,40 @@ def test_uygun_olmayan_soru_reddedilir(tmp_path, capsys, bozma, beklenen):
     bozma(cevap["tetkik_sorulari"])
     kod, cikti = _calistir(tmp_path, profil, cevap)
     assert kod == 2 and beklenen in capsys.readouterr().err and not cikti.exists()
+
+
+def _ana_liste(cikti: Path) -> list[dict]:
+    ws = load_workbook(next(cikti.glob("YS-FR-05*.xlsx"))).worksheets[1]
+    return [d for _, d in form_doldur.oku(ws, 4)]
+
+
+@pytest.mark.parametrize("firma,std,dok", [("cinarli", "9001", "dokuman"), ("defne", "27001", "dokuman")])
+def test_ana_liste_plandan_taslak_durumuyla_dolar(tmp_path, firma, std, dok):
+    import subprocess
+    import sys
+    from conftest import KOK
+    profil, cevap = _oku(f"{firma}_profil.json"), _oku(f"{firma}_cevap.json")
+    _, cikti = _calistir(tmp_path, profil, cevap)
+    betik = KOK / "skills" / f"iso-{std}-dokuman-seti" / "scripts" / f"kayitlar_{std}.py"
+    subprocess.run([sys.executable, str(betik), "--profil", str(tmp_path / "00_HAFIZA" / "proje_profili.json"),
+                    "--cikti", str(cikti), "--tarih", cevap["tarih"], "--hangi", dok], check=True, capture_output=True)
+    _calistir(tmp_path, profil, cevap)
+    satirlar = _ana_liste(cikti)
+    kod = "Doküman Kodu" if firma == "cinarli" else "Doküman No"
+    assert [d[kod] for d in satirlar] == [d["kod"] for d in profil["dokumanlar"]]
+    assert {d["Durum"] for d in satirlar} == {"Taslak"}          # onaylanmamis belge yururlukte gorunmez
+    assert not any(d.get("Yürürlük Tarihi") or d.get("Yayın Tarihi") for d in satirlar)
+    sureler = {d[kod]: d["Saklama Süresi"] for d in satirlar}
+    assert sureler["YS-FR-03"] == "10 yıl"                       # YS-PR-08 kayit tablosuyla ayni
+    # ikinci calistirma kullanicinin duzenledigi listeye dokunmaz
+    yol = next(cikti.glob("YS-FR-05*.xlsx"))
+    wb = load_workbook(yol)
+    wb.worksheets[1]["B5"].value = "Elle değişti"
+    wb.save(yol)
+    _calistir(tmp_path, profil, cevap)
+    assert load_workbook(yol).worksheets[1]["B5"].value == "Elle değişti"
+
+
+def test_her_sorunun_sureci_var():
+    satirlar = ortak_formlar.sorular(_oku("cinarli_profil.json"), _oku("cinarli_cevap.json"))
+    assert all(s[1] for s in satirlar)

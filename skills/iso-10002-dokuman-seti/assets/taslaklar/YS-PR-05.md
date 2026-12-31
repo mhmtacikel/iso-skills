@@ -21,15 +21,17 @@ Prosedür {{profil:unvan}} içinde {{profil:standartlar}} kapsamında kullanıla
 1. İşi yapan veya yöneten kişi dokümanın taslağını yazar.
 2. İşi bilen ikinci bir kişi taslağı en geç {{deger:kontrol_is_gunu}} iş günü içinde okur ve uygulanabilir olup olmadığını söyler.
 3. {{profil:rol.sistem_sorumlusu}} doküman kodunu verir ve dokümanı ana listeye{{dok:dokuman_listesi}} yazar.
-4. Politika, el kitabı ve prosedürleri {{profil:rol.ust_yonetim}} onaylar. Talimat ve formları süreç sahibi onaylar.
+4. Politika, el kitabı, prosedür ve formları {{profil:rol.ust_yonetim}} onaylar. Talimatları süreç sahibi onaylar.
 
-Her dokümanda kod, ad, sürüm numarası, tarih, hazırlayan ve onaylayan bulunur. Onaylanmamış doküman kullanıma verilmez.
+Her dokümanda kod, ad, sürüm numarası, tarih, hazırlayan ve onaylayan bulunur. Onaylanmamış doküman ana listede "Taslak" görünür ve kullanıma verilmez. Onaylandığı gün durumu "Yürürlükte" yapılır ve yürürlük tarihi yazılır.
 
 ### Yayımlama ve erişim
 
 [FİRMAYA ÖZEL: dokuman_ortami]
 
 Yeni sürüm yayımlandığı gün eski sürüm kullanımdan kaldırılır. Eski sürümün bir kopyası saklanacaksa üzerine "Geçersiz" yazılır ve ayrı klasöre alınır.
+
+Basılı doküman kullanılan her yerde süreç sahibi, asılı kopyaların sürüm numarasını {{deger:basili_kontrol_ay}} ayda bir ana listeyle karşılaştırır. Eski kopyayı o anda kaldırır ve kaç tane bulduğunu {{profil:rol.sistem_sorumlusu}} unvanına bildirir.
 
 {{ek:erisim}}
 

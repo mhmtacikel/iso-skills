@@ -8,16 +8,18 @@
     "hazirlik_is_gunu": 10,
     "dagitim_is_gunu": 3,
     "tutanak_is_gunu": 5,
-    "karar_takip_gun": 30
+    "karar_takip_gun": 30,
+    "durma_is_gunu": 1,
+    "musteri_kaybi_yuzde": 10
   },
   "alanlar": {
     "takvim_katilim": {
-      "ne": "Toplantı hangi aylarda yapılır, kimler katılır, uzaktaki lokasyon nasıl katılır? Neden bu dönem seçildi?",
+      "ne": "Toplantı hangi aylarda yapılır, kimler katılır, uzaktaki lokasyon nasıl katılır? Neden bu dönem seçildi? Toplantı sıklığı metinde zaten yazılıdır, tekrar etmeyin.",
       "zayif": "Toplantıya ilgili yöneticiler katılır.",
       "guclu": "Toplantı şubat ve ağustosta yapılır, çünkü bütçe martta kesinleşir. Kurucu Müdür, Lojistik Şefi ve Müşteri Temsilcisi katılır. Gebze deposundan Vardiya Amiri görüntülü bağlanır."
     },
     "gosterge_kaynaklari": {
-      "ne": "Toplantıya gelen rakamlar hangi sistemden, kim tarafından alınır? En az iki gösterge yazın.",
+      "ne": "Toplantıya gelen rakamlar hangi sistemden, kim tarafından alınır? En az iki gösterge yazın. Bu metin her dönem kullanılan tutanağa da girer; geçmiş dönemin rakamını yazmayın.",
       "zayif": "Gösterge verileri ilgili birimlerden alınır.",
       "guclu": "Söz verilen günde teslim oranını Lojistik Şefi Netsis sevkiyat raporundan alır. Hasarlı koli sayısını Vardiya Amiri Gebze deposunun iade defterinden aylık olarak toplar."
     }
@@ -75,7 +77,7 @@
     },
     {
       "ad": "Planlanan toplantıların yapılma oranı",
-      "deger": ">= 100",
+      "deger": "100",
       "birim": "%",
       "siklik": "Yılda bir"
     }

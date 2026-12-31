@@ -18,7 +18,7 @@ Gözden geçirme, {{profil:unvan}} içinde {{profil:standartlar}} kapsamındaki 
 
 ### Toplantı takvimi ve katılım
 
-Yönetimin gözden geçirmesi en az {{deger:ygg_sikligi_ay}} ayda bir yapılır. Ciddi bir olay, büyük bir müşteri kaybı, kapsam değişikliği veya belgelendirme denetiminde majör bulgu çıktığında {{profil:rol.ust_yonetim}} ek toplantı ister.
+Yönetimin gözden geçirmesi en az {{deger:ygg_sikligi_ay}} ayda bir yapılır. {{profil:rol.ust_yonetim}} şu durumlarda ek toplantı ister: işin {{deger:durma_is_gunu}} iş gününden uzun durması, cironun en az %{{deger:musteri_kaybi_yuzde}} kadarını getiren müşterinin kaybı, kapsam değişikliği veya dış denetimde majör bulgu.
 
 [FİRMAYA ÖZEL: takvim_katilim]
 
@@ -38,7 +38,9 @@ Aşağıdaki konuların hepsi her toplantıda ele alınır. Değişiklik olmayan
 
 ### Kararlar ve izleme
 
-Toplantı sonunda {{profil:rol.ust_yonetim}} şu üç konuda karar verir: iyileştirilecek işler, yönetim sisteminde yapılacak değişiklikler ve gereken kaynak. Her kararın yanına dayandığı bilgi, sorumlu kişi ve bitiş tarihi yazılır.
+{{profil:rol.ust_yonetim}} önce sistemin firmanın işine ve stratejik yönüne uyup uymadığını, kuralların ve kaynağın yetip yetmediğini ve hedeflenen sonucun alınıp alınmadığını değerlendirir. Cevaplar gerekçesiyle tutanağa yazılır.
+
+Sonra şu üç konuda karar verir: iyileştirilecek işler, yönetim sisteminde yapılacak değişiklikler ve gereken kaynak. Her kararın yanına dayandığı bilgi, sorumlu kişi ve bitiş tarihi yazılır.
 
 {{ek:karar}}
 

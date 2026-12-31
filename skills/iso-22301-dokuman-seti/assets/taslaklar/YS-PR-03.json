@@ -90,7 +90,7 @@
     },
     {
       "ad": "Kritik işte belgesi geçerli çalışan oranı",
-      "deger": ">= 100",
+      "deger": "100",
       "birim": "%",
       "siklik": "Ayda bir"
     },

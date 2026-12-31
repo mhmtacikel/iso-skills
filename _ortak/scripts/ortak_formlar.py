@@ -7,6 +7,10 @@ Iki form da bos kayit formudur: sorular, istenecek kanit, gundem ve katilimci un
 gorulen kanit, sonuc, bulgu ve karar alanlari tetkikte ve toplantida doldurulur.
 Firmaya ozel sorular 00_HAFIZA/taslak_cevaplari.json icindeki "tetkik_sorulari"ndan gelir.
 
+Klasorde kayit ureteclerinin bastigi YS-FR-01, YS-FR-04, YS-FR-05 varsa bos sahip ve saklama suresi
+hucreleri dolar; YS-FR-05'in ic dokuman sayfasina plandaki dokumanlar "Taslak" durumuyla yazilir.
+Bu nedenle kayitlar_<std>.py'den sonra calistirilir.
+
 Kullanim:
     python ortak_formlar.py --profil <proje_profili.json> --cikti <04_Formlar_ve_Listeler> [--hangi YS-FR-02,YS-FR-03]
 
@@ -15,6 +19,7 @@ Cikis kodlari: 0 tamam; 2 cevaplar eksik, dosya yazilmadi; 1 kullanim hatasi.
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import sys
 from typing import Any
@@ -23,6 +28,7 @@ _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
+import form_doldur  # noqa: E402
 import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
 import surec  # noqa: E402
@@ -38,7 +44,20 @@ SORU_BASLIKLARI = ["No", "Süreç", "Tetkikçi", "Standart", "Madde", "Soru", "�
 BULGU_BASLIKLARI = ["Bulgu No", "Sınıf", "Süreç", "Standart", "Madde", "Şart", "Bulgu", "Kanıt", "DÖF No"]
 
 
-def sorular(profil: dict[str, Any], cevap: dict[str, Any]) -> list[list[str]]:
+# Surec kaydi olmayan projede genel sorunun Surec sutunu: maddenin bolumu
+_BOLUM = {"4": "Sistem ve kapsam", "5": "Üst yönetim", "6": "Planlama", "7": "Destek", "8": "İşletim",
+          "9": "İzleme ve değerlendirme", "10": "İyileştirme"}
+_BOLUM_10002 = {**_BOLUM, "7": "Şikâyet süreci", "8": "İzleme ve iyileştirme"}
+
+
+def _surec_adi(stdlar: list[str], no: str, surecler: list[dict[str, Any]]) -> str:
+    adlar = [s["ad"] for s in surecler for x in s.get("standart") or []
+             if x.get("std") in stdlar and no in (x.get("maddeler") or [])]
+    bolum = _BOLUM_10002 if stdlar == ["iso-10002"] else _BOLUM
+    return ", ".join(dict.fromkeys(adlar)) or bolum.get(no.split(".")[0], "")
+
+
+def sorular(profil: dict[str, Any], cevap: dict[str, Any], surecler: list[dict[str, Any]] = ()) -> list[list[str]]:
     """Once firmaya ozel sorular, sonra madde sirasiyla hazir sorular. Ortak madde tek satirdir."""
     plan, banka = taslak._plan(profil), taslak.soru_bankasi()
     satirlar: list[list[str]] = []
@@ -50,29 +69,34 @@ def sorular(profil: dict[str, Any], cevap: dict[str, Any]) -> list[list[str]]:
         for m in madde_matrisi.maddeler_yukle(std, surum):
             if m["ad"] not in banka or not m["no"][:1].isdigit():
                 continue
-            x = birlesik.setdefault((m["no"], m["ad"]), {"std": [], "kanit": m["kanit"], "dok": []})
+            x = birlesik.setdefault((m["no"], m["ad"]), {"std": [], "kod": [], "kanit": m["kanit"], "dok": []})
             x["std"].append(surec.standart_adi(std))
+            x["kod"].append(std)
             x["dok"] += [d for d in m["dokuman"] if d in plan and d not in x["dok"]]
     for (no, ad), x in sorted(birlesik.items(), key=lambda t: [int(p) for p in t[0][0].split(".")]):
-        satirlar.append(["", ", ".join(x["std"]), no, banka[ad], x["kanit"], ", ".join(x["dok"])])
+        satirlar.append([_surec_adi(x["kod"], no, surecler), ", ".join(x["std"]), no, banka[ad], x["kanit"], ", ".join(x["dok"])])
     return [[f"S-{i:03d}", s[0], "", *s[1:], "", "", ""] for i, s in enumerate(satirlar, start=1)]
 
 
 def soru_listesi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str, Any], yol: str) -> None:
     kod = "YS-FR-02"
+    sahip, saklama = _kayit_bilgisi(taslak._Doldurucu(profil, cevap)).get(kod, ("", ""))
+    surecler = surec.surecleri_yukle(bilgi["proje_koku"], profil) if profil.get("surecler") else []
     k = YSKayit(kurulus=profil["firma"]["unvan"], ad=taslak._plan(profil)[kod], kod=kod, tarih=cevap["tarih"],
                 hazirlayan=cevap["hazirlayan"], onaylayan=cevap["onaylayan"],
-                standart=standart_yilli(profil.get("standartlar") or []), **kayit_ek(bilgi))
+                standart=standart_yilli(profil.get("standartlar") or []),
+                **{**kayit_ek(bilgi), "kontrol_eden": cevap["kontrol_eden"], "sahip_rol": sahip,
+                   "saklama_suresi": saklama})
     k.bilgi_sayfasi(
         aciklama="İç tetkikte sorulacak soruları, görülen kanıtı ve bulguları tutar.",
-        kullanim_notu="Her tetkikte dosyanın bir kopyası açılır. Tetkikçi, tetkik edeceği sürecin sorularını Sorular "
-                      "sayfasında bırakır, diğer satırları siler. \"Uygun\" sonucunda da görülen kanıt yazılır. "
+        kullanim_notu="Her tetkikte dosyanın bir kopyası açılır. Tetkikçi, Süreç sütununu süzer; tetkik edeceği "
+                      "sürecin sorularını bırakır, diğer satırları siler. \"Uygun\" sonucunda da görülen kanıt yazılır. "
                       "Bulgu No yalnız Minör, Majör ve Gözlem sonuçlarında doldurulur.")
     k.sayfa("Tetkik Bilgisi", ["Alan", "Bilgi"],
             [[a, ""] for a in ("Rapor No", "Tetkik Tarihi", "Tetkik Edilen Süreç ve Yer", "Tetkikçi",
                                "Tetkikçi bu işi yapıyor veya yönetiyor mu? (Hayır olmalı)", "Kapsam (standart ve maddeler)",
                                "Uygunsuzluk Sayısı", "Genel Sonuç")], genislikler=[44, 70])
-    k.sayfa("Sorular", SORU_BASLIKLARI, sorular(profil, cevap), bos_satir=10,
+    k.sayfa("Sorular", SORU_BASLIKLARI, sorular(profil, cevap, surecler), bos_satir=10,
             genislikler=[8, 24, 20, 18, 9, 52, 34, 18, 38, 11, 12], listeler={"Sonuç": SONUCLAR},
             notlar={"Soru": "İlk satırlar firmaya özel sorulardır. Diğerleri maddelerin genel sorularıdır; tetkikçi "
                             "gördüğü kayda göre soruyu genişletir.",
@@ -107,7 +131,7 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
                                        ["Tutanağı yazan", cevap["roller"]["sistem_sorumlusu"]],
                                        ["İncelenen dönem", ""]], [5.0, 11.8])),
         ("h1", "2. Katılımcılar"),
-        ("tablo", (["Unvan", "Katıldı (E/H)", "İmza"], [[u, "", ""] for u in unvanlar], [7.0, 3.4, 6.4])),
+        ("tablo", (["Unvan", "Katılım (yerinde / görüntülü / yok)", "İmza"], [[u, "", ""] for u in unvanlar], [6.4, 5.0, 5.4])),
         ("h1", "3. Girdiler"),
         ("p", f"{baskan}, her konunun ele alındığını kontrol eder. Değişiklik olmayan konuda \"değişiklik yok\" yazılır. "
               "Özet sütununa rakam ve kayıt numarası girilir."),
@@ -118,22 +142,123 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
         ("h1", "4. Sistemin değerlendirilmesi"),
         ("p", f"Aşağıdaki üç soruyu {baskan} cevaplar."),
         ("tablo", (["Soru", "Cevap (E/H)", "Gerekçe"],
-                   [["Sistem firmanın bugünkü işine uyuyor mu?", "", ""],
+                   [["Sistem firmanın bugünkü işine ve stratejik yönüne uyuyor mu?", "", ""],
                     ["Kurallar ve kaynaklar yeterli mi?", "", ""],
                     ["Sistem hedeflenen sonucu veriyor mu?", "", ""]], [6.4, 2.6, 7.8])),
         ("h1", "5. Kararlar"),
         ("p", f"{baskan}; iyileştirme, sistem değişikliği ve kaynak konularında karar verir. Her karar bir girdiye dayanır."),
-        ("tablo", (["Karar No", "Karar", "Dayanak", "Sorumlu", "Termin", "Kaynak İhtiyacı"], [[""] * 6 for _ in range(6)],
-                   [2.0, 5.4, 2.6, 2.6, 2.0, 2.2])),
+        ("tablo", (["Karar No", "Karar", "Dayanak", "Sorumlu", "Termin", "Kaynak İhtiyacı", "Durum"],
+                   [[""] * 7 for _ in range(6)], [1.8, 4.6, 2.4, 2.4, 1.8, 2.2, 1.6])),
         ("h1", "6. Sonraki toplantı ve onay"),
         ("tablo", (["Alan", "Bilgi"], [["Sonraki toplantı tarihi", ""], [f"Onay ({baskan}), tarih ve imza", ""]],
                    [6.4, 10.4])),
     ]
     kimlik = Kimlik(kurulus=profil["firma"]["unvan"], ad=d.plan[kod], kod=kod, tarih=cevap["tarih"],
-                    standart=d.alan["standartlar"], hazirlayan=cevap["hazirlayan"], onaylayan=cevap["onaylayan"])
+                    standart=d.alan["standartlar"], hazirlayan=cevap["hazirlayan"], kontrol_eden=cevap["kontrol_eden"], onaylayan=cevap["onaylayan"])
     ek = {"logo": bilgi["logo"]} if bilgi.get("logo") else {}
     standart_belge(kimlik, bolumler, saha=True, tema=ys_kimlik.docx_temasi(ys_kimlik.profil_paleti(profil)),
                    **ek).kaydet(yol)
+
+
+# ------------------------------------------------------------------ YS-FR-05 ve form kunyeleri
+_TUR = {"EK": "El Kitabı", "PL": "Politika", "PR": "Prosedür", "TL": "Talimat", "PN": "Plan", "FR": "Form", "LS": "Liste"}
+
+
+def _kayit_bilgisi(d: taslak._Doldurucu) -> dict[str, tuple[str, str]]:
+    """{form kodu: (sahip unvan, saklama suresi)} — prosedurlerin kayit tablosuyla ayni."""
+    sonuc: dict[str, tuple[str, str]] = {}
+    for kod in taslak.KODLAR:
+        for k in taslak.taslak_oku(kod)[0]["kayitlar"]:
+            if form := d.bag(k["bag"]):
+                sonuc[form] = (d.rol(k["sorumlu"]), k["saklama_suresi"])
+    return sonuc
+
+
+def _kaynak_kimlikleri(kok: str) -> dict[str, dict[str, Any]]:
+    """{kod: kimlik} — _kaynak altindaki belgelerin kunyesi; sahip ve saklama suresi oradan gelir."""
+    sonuc = {}
+    for yol in sorted(glob.glob(os.path.join(glob.escape(kok), "03_YS_DOKUMANLARI", "_kaynak", "**", "*.json"), recursive=True)):
+        veri = taslak._json_oku(yol)
+        kimlik = veri.get("kimlik") if isinstance(veri, dict) else None
+        if isinstance(kimlik, dict) and kimlik.get("kod"):
+            sonuc[kimlik["kod"]] = kimlik
+    return sonuc
+
+
+def ana_liste_satirlari(profil: dict[str, Any], cevap: dict[str, Any], kok: str) -> list[dict[str, Any]]:
+    """Plandaki her dokuman bir satirdir. Onay kaydi olmadigi icin durum Taslak, yururluk tarihi bostur."""
+    d = taslak._Doldurucu(profil, cevap)
+    kayit, kimlikler = _kayit_bilgisi(d), _kaynak_kimlikleri(kok)
+    sistem = next((s["ad"] for s in profil.get("sistemler") or [] if isinstance(s, dict) and s.get("tur") == "dokuman"), "")
+    maddeler: dict[str, list[str]] = {}
+    for std, surum in madde_matrisi._standartlar(profil).items():
+        for m in madde_matrisi.maddeler_yukle(std, surum):
+            for dok in m["dokuman"]:
+                maddeler.setdefault(dok, []).append(m["no"])
+    satirlar = []
+    for kod, ad in d.plan.items():
+        k = kimlikler.get(kod, {})
+        sahip, saklama = kayit.get(kod, (cevap["roller"]["sistem_sorumlusu"], "5 yıl"))
+        tur = next((v for p, v in _TUR.items() if p in kod.split("-")), "Form")
+        if ad == "Kapsam Beyanı" or tur in ("Form", "Liste"):
+            erisim = sahip if kod == d.bag("yetkinlik") else "Süreç sahipleri"
+        else:
+            erisim = k.get("erisim_grubu") or "Tüm Çalışanlar"
+        erisim = f"{erisim} ({sistem})" if sistem else erisim
+        satirlar.append({
+            "kod": kod, "ad": ad, "tur": tur, "sahip": k.get("sahip_rol") or sahip, "revizyon": k.get("revizyon") or "00",
+            "erisim": erisim, "saklama": k.get("saklama_suresi") or saklama, "gizlilik": k.get("gizlilik") or "İç Kullanım",
+            "madde": ", ".join(dict.fromkeys(maddeler.get(kod, []))), "hazirlayan": k.get("hazirlayan") or cevap["hazirlayan"],
+            "onaylayan": k.get("onaylayan") or cevap["onaylayan"], "durum": "Taslak", "ortam": "Elektronik"})
+    return satirlar
+
+
+# Uretecler ayni bilgiye farkli baslik verir
+_ANA_LISTE_BASLIKLARI = {
+    "Doküman Kodu": "kod", "Doküman No": "kod", "Doküman Adı": "ad", "Tür": "tur", "Tip": "tur", "Sahibi": "sahip",
+    "Revizyon No": "revizyon", "Revizyon": "revizyon", "Dağıtım": "erisim", "Dağıtım / Erişim": "erisim",
+    "Saklama Süresi": "saklama", "Gizlilik": "gizlilik", "İlgili Madde": "madde", "İlgili Madde/Kontrol": "madde",
+    "Hazırlayan": "hazirlayan", "Onaylayan": "onaylayan", "Durum": "durum", "Ortam": "ortam"}
+
+
+def _kunye_yaz(wb: Any, cevap: dict[str, Any], sahip: str, saklama: str) -> bool:
+    """Bilgi sayfasindaki bos sahip, saklama suresi ve onay hucrelerini doldurur."""
+    alanlar = {"Sahip (Rol)": sahip, "Saklama Süresi": saklama, "Hazırlayan": cevap["hazirlayan"],
+               "Kontrol Eden": cevap["kontrol_eden"], "Onaylayan": cevap["onaylayan"]}
+    degisti = False
+    for satir in wb.worksheets[0].iter_rows(min_row=1, max_row=30, min_col=2, max_col=3):
+        deger = alanlar.get(satir[0].value)
+        if deger and not satir[1].value:
+            satir[1].value, degisti = deger, True
+    return degisti
+
+
+def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, klasor: str) -> list[str]:
+    """Kayit ureteclerinin bastigi formlarin kunyesini ve YS-FR-05'in ic dokuman satirlarini yazar."""
+    from openpyxl import load_workbook
+    d = taslak._Doldurucu(profil, cevap)
+    ana, notlar = d.bag("dokuman_listesi"), []
+    for kod, (sahip, saklama) in _kayit_bilgisi(d).items():
+        for yol in sorted(glob.glob(os.path.join(glob.escape(klasor), f"{kod} *.xlsx"))):
+            wb = load_workbook(yol)
+            degisti = _kunye_yaz(wb, cevap, sahip, saklama)
+            if kod == ana:
+                ad, (ws, satir) = next(iter(form_doldur._veri_sayfalari(wb).items()))
+                if not form_doldur.oku(ws, satir):
+                    basliklar = form_doldur.basliklar(ws, satir)
+                    veri = [{b: x[_ANA_LISTE_BASLIKLARI[b]] for b in basliklar if b in _ANA_LISTE_BASLIKLARI}
+                            for x in ana_liste_satirlari(profil, cevap, kok)]
+                    _, atlanan = form_doldur.yaz(ws, satir, veri)
+                    for r, _x in form_doldur.oku(ws, satir):
+                        form_doldur._yukseklik_ver(ws, r)
+                    notlar.append(f"{kod}: {ad} sayfasına {len(veri)} doküman yazıldı"
+                                  + (f"; yazılamayan başlık: {', '.join(sorted(atlanan))}" if atlanan else ""))
+                    degisti = True
+            if degisti:
+                wb.save(yol)
+    if ana and not glob.glob(os.path.join(glob.escape(klasor), f"{ana} *.xlsx")):
+        notlar.append(f"{ana}: form henüz yok; kayıt üretecini çalıştırdıktan sonra bu komutu yeniden çalıştırın")
+    return notlar
 
 
 URETICI = {"YS-FR-02": (soru_listesi, ".xlsx"), "YS-FR-03": (ygg_tutanagi, ".docx")}
@@ -182,8 +307,13 @@ def main(argv: list[str] | None = None) -> int:
         if os.path.exists(yol):
             print(f"{kod}: korundu, dosya var ({yol})")
             continue
-        uret(profil, cevap, bilgi, yol)
+        try:
+            uret(profil, cevap, bilgi, yol)
+        except ValueError as exc:
+            print(f"HATA: {kod}: {exc}", file=sys.stderr)
+            return 1
         print(f"{kod}: {yol}")
+    print("\n".join(formlari_tamamla(profil, cevap, str(hafiza.proje_koku(a.profil)), a.cikti)))
     return 0
 
 

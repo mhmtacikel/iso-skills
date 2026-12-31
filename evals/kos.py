@@ -60,7 +60,8 @@ _AGY_AYARI = json.dumps({"permissions": {"allow": [f"command(regex:{AGY_KOMUT_DE
 AGY_ORTAM_NOTU = (
     "Ortam kuralı: terminalde yalnız `py <betik> ...` ve basit okuma komutları (ls, Get-ChildItem, Get-Content, "
     "Select-String, head, tail) çalışır. `{ }` blokları, `$` değişkenleri, `>` yönlendirmesi, silme ve kurulum "
-    "komutları kapalıdır. Dosya okumak ve yazmak için dosya araçlarını kullan.\n\n"
+    "komutları kapalıdır. Dosya okumak ve yazmak için dosya araçlarını kullan. Skill dosyalarını yalnız bu çalışma "
+    "klasöründeki .agents/skills altından oku; bilgisayarda kurulu başka kopyayı açma.\n\n"
 )
 IZIN_DEVAM_ISTEMI = (
     "Son komut izin verilmediği için çalışmadı; aynı komutu yeniden deneme. "

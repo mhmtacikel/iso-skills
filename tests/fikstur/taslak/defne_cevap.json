@@ -25,7 +25,7 @@
       "yedek_koruma": "GitLab ve müşteri veritabanının yedeği AWS'de her gece ayrı bir hesaba alınır. Yazılım Ekip Lideri üç ayda bir yedekten geri yükleme yapar ve süreyi Jira'ya yazar."
     },
     "YS-PR-07": {
-      "tetkik_oncelikleri": "Erişim yetkileri ve sürüm yayımlama yılda iki kez tetkik edilir. Geçen yıl işten ayrılan iki kişinin GitLab hesabı 12 gün açık kaldı. AWS'ye geçiş temmuzda bittiği için bulut yapılandırması ilk kez bu yılın programına girer.",
+      "tetkik_oncelikleri": "Erişim yetkileri ve sürüm yayımlama yılda iki kez tetkik edilir. 2026'da işten ayrılan iki kişinin GitLab hesabı 12 gün açık kaldı. AWS'ye geçiş temmuzda bittiği için bulut yapılandırması ilk kez 2026'nın programına girer.",
       "tetkikci_tarafsizlik": "Destek Ekip Lideri iç tetkikçi eğitimi almıştır ve yazılım süreçleri ile Bilgi Güvenliği Sorumlusunun yürüttüğü işleri tetkik eder. Destek sürecini Bilgi Güvenliği Sorumlusu tetkik eder.",
       "ornekleme": "GitLab'da son üç ayın 10 birleştirme isteği seçilir ve onaylayan kişinin kodu yazandan farklı olduğuna bakılır. Jira'dan 5 güvenlik olayı alınır, açılış ve kapanış saatleri karşılaştırılır. Uzaktan çalışan 4 kişinin dizüstü bilgisayarında disk şifrelemesi ekran paylaşımıyla görülür."
     },
@@ -70,5 +70,11 @@
       "soru": "Deneme oltalama e-postasına tıklayan kişilerle Bilgi Güvenliği Sorumlusu aynı hafta görüştü mü?",
       "kanit": "Oltalama sonucu, görüşme kaydı"
     }
+  ],
+  "birim_yoneticileri": [
+    "Bilgi Güvenliği Sorumlusu",
+    "Yazılım Ekip Lideri",
+    "Destek Ekip Lideri",
+    "Ofis Yöneticisi"
   ]
 }

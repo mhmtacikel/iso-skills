@@ -6,7 +6,8 @@
   "degerler": {
     "kontrol_is_gunu": 5,
     "duyuru_is_gunu": 2,
-    "gozden_gecirme_ay": 12
+    "gozden_gecirme_ay": 12,
+    "basili_kontrol_ay": 3
   },
   "alanlar": {
     "dokuman_ortami": {
@@ -15,12 +16,12 @@
       "guclu": "Güncel dokümanlar Netsis doküman modülündedir. Yazma yetkisi Kalite Şefindedir. Gebze deposunda bilgisayar olmadığı için talimatlar rampadaki panoya basılı asılır; Lojistik Şefi yeni sürümü asarken eskisini aynı anda alıp yırtar."
     },
     "dis_dokumanlar": {
-      "ne": "İşi yöneten dış belgeler hangileridir (müşteri çizimi, şartname, mevzuat, kılavuz), nereden gelir, güncelliğini kim, ne sıklıkta kontrol eder?",
+      "ne": "İşi yöneten dış belgeler hangileridir (müşteri çizimi, şartname, mevzuat, kılavuz), nereden gelir, güncelliğini kim, ne sıklıkta kontrol eder? Sıklık ve sorumlu, ana listenin dış kaynaklı bölümündeki satırla aynı olmalı.",
       "zayif": "Dış kaynaklı dokümanlar takip edilir.",
       "guclu": "Müşteri paketleme şartnameleri e-postayla gelir. Müşteri Temsilcisi şartnameyi aynı gün Netsis sipariş kartına ekler ve eski sürümü pasife alır. Taşıma mevzuatını Lojistik Şefi üç ayda bir kontrol eder."
     },
     "yedek_koruma": {
-      "ne": "Kayıtlar hangi sistemlerde durur, yedeği ne sıklıkta alınır, geri yükleme nasıl denenir, basılı kayıt nerede kilitlidir?",
+      "ne": "Kayıtlar hangi sistemlerde durur, yedeği ne sıklıkta alınır, geri yükleme nasıl denenir, basılı kayıt nerede kilitlidir? Bir sistemden diğerine elle aktarım varsa kimin yaptığını yazın.",
       "zayif": "Kayıtlar güvenli şekilde yedeklenir.",
       "guclu": "Netsis veritabanının yedeği her gece 02.00'de ikinci sunucuya alınır. Bilgi İşlem Uzmanı üç ayda bir rastgele bir irsaliyeyi yedekten geri yükler. İmzalı teslim tutanakları Gebze ofisinde kilitli dolaptadır."
     }
@@ -116,7 +117,7 @@
   "olcutler": [
     {
       "ad": "Sahada bulunan geçersiz doküman sayısı",
-      "deger": "<= 0",
+      "deger": "0",
       "birim": "adet",
       "siklik": "Üç ayda bir"
     },

@@ -72,5 +72,13 @@
       "soru": "2026'da uygunsuzluk çıkan 4 satın alma işinden sonra Satın Alma Sorumlusu tedarikçi puanını değiştirdi mi?",
       "kanit": "Tedarikçi değerlendirme kaydı"
     }
+  ],
+  "birim_yoneticileri": [
+    "Kalite Müdürü",
+    "Üretim Müdürü",
+    "Satın Alma Sorumlusu",
+    "Depo Sorumlusu",
+    "İnsan Kaynakları Uzmanı",
+    "Satış Sonrası Hizmetler Sorumlusu"
   ]
 }

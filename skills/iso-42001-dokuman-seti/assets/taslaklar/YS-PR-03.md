@@ -28,7 +28,7 @@ Birim yöneticisi, her görev için gereken öğrenimi, deneyimi, belgeyi ve eğ
 
 1. Birim yöneticisi, çalışanın mevcut yetkinliğini yılda bir kez matristeki gerekle karşılaştırır. Yeni başlayan ve görevi değişen çalışan için karşılaştırma ilk {{deger:ise_baslama_is_gunu}} iş günü içinde yapılır.
 2. Eksik varsa yapılacak iş yazılır: eğitim, usta yanında çalışma, belge alma veya görev değişikliği.
-3. Eksik kapanana kadar çalışan o işi yetkin bir kişinin yanında yapar.
+3. Belge veya yetki isteyen işte eksik kapanana kadar çalışan o işi yapmaz. Diğer işlerde yetkin bir kişinin yanında çalışır.
 
 ### Eğitim planı ve kayıtları
 

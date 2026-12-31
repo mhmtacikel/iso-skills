@@ -18,7 +18,7 @@ Prosedür {{profil:unvan}} içinde {{profil:standartlar}} kapsamındaki bütün 
 
 ### Uygunsuzluğun bildirilmesi
 
-Uygunsuzluğu gören çalışan aynı gün yöneticisine bildirir. {{profil:rol.sistem_sorumlusu}} bildirimi {{deger:dof_acma_is_gunu}} iş günü içinde düzeltici faaliyet listesine{{dok:dof}} yazar ve numara verir.
+Uygunsuzluğu gören çalışan aynı gün yöneticisine bildirir. {{profil:rol.sistem_sorumlusu}} bildirimi {{deger:dof_acma_is_gunu}} iş günü içinde düzeltici faaliyet listesine{{dok:dof}} yazar ve numara verir. Tanımın başına uygunsuzluğun sınıfı (majör, minör veya gözlem) yazılır.
 
 [FİRMAYA ÖZEL: uygunsuzluk_kaynaklari]
 
@@ -34,7 +34,7 @@ Süreç sahibi hatanın yayılmasını aynı gün durdurur. Yapılan geçici ön
 
 ### Nedenin bulunması
 
-Majör uygunsuzlukta ve son {{deger:tekrar_izleme_ay}} ay içinde tekrarlayan her uygunsuzlukta kök neden araştırması yapılır. Araştırmayı süreç sahibi, işi yapan çalışanla birlikte yürütür. "Dikkatsizlik" veya "personel hatası" kök neden olarak kabul edilmez; kişinin neden hata yapabildiği sorulur.
+Her majör ve minör uygunsuzlukta neden bulunur ve listeye yazılır. Majör uygunsuzlukta ve son {{deger:tekrar_izleme_ay}} ay içinde tekrarlayan uygunsuzlukta neden, aşağıdaki kök neden yöntemiyle araştırılır. Araştırmayı süreç sahibi, işi yapan çalışanla birlikte yürütür. "Dikkatsizlik" veya "personel hatası" kök neden olarak kabul edilmez; kişinin neden hata yapabildiği sorulur.
 
 [FİRMAYA ÖZEL: kok_neden]
 
@@ -48,11 +48,13 @@ Süreç sahibi nedeni ortadan kaldıracak işi, sorumlusunu ve bitiş tarihini y
 
 Süre uzatma isteğini {{profil:rol.ust_yonetim}} gerekçesiyle birlikte onaylar. Bir kayıtta süre en fazla bir kez uzatılır.
 
-### Sonucun doğrulanması ve kapatma
+### Kapatma ve etkinlik kontrolü
 
-{{profil:rol.sistem_sorumlusu}}, faaliyet bittikten sonra en az {{deger:dogrulama_gun}} gün bekler ve aynı hatanın tekrarlayıp tekrarlamadığına kayıt üzerinden bakar. Hata tekrarlamadıysa kayıt kapatılır. Tekrarladıysa neden yeniden araştırılır ve yeni faaliyet yazılır.
+Süreç sahibi faaliyeti bitirip kanıtını eklediğinde {{profil:rol.sistem_sorumlusu}} kanıta bakar ve kapanış tarihini yazar. Süreler bu tarihe göre izlenir.
 
 Kapanışta iki soru cevaplanır: risk listesinde değişmesi gereken satır var mı, değişmesi gereken doküman var mı? Cevap "evet" ise değişiklik yapılmadan kayıt kapanmaz.
+
+Faaliyetin işe yarayıp yaramadığına kapanıştan en az {{deger:dogrulama_gun}}, en fazla {{deger:dogrulama_son_gun}} gün sonra bakılır. {{profil:rol.sistem_sorumlusu}} bu sürede aynı hatanın tekrarlayıp tekrarlamadığını kayıttan kontrol eder ve sonucu listeye yazar. Hata tekrarladıysa kayıt yeniden açılır ve neden yeniden araştırılır. Kontrol eden kişi, kendi yürüttüğü faaliyetin sonucunu kendisi değerlendirmez; bunu {{profil:rol.ust_yonetim}} yapar.
 
 ### Sürekli iyileştirme
 

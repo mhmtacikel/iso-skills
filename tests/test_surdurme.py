@@ -1166,10 +1166,13 @@ def test_ortak_formlarla_uretilen_soru_listesi_ornege_donusur(proje):
     ad = "İç Tetkik Soru Listesi ve Bulgu Formu"
     profil["dokumanlar"] = [d for d in profil.get("dokumanlar") or [] if d["kod"] != "YS-FR-02"] + [
         {"kod": "YS-FR-02", "ad": ad, "tur": "form", "rev": "00", "durum": "planlandi"}]
-    cevap = {"tarih": "2026-12-01", "hazirlayan": ROLLER[1], "onaylayan": ROLLER[0], "tetkik_sorulari": []}
+    cevap = {"tarih": "2026-12-01", "hazirlayan": ROLLER[1], "kontrol_eden": ROLLER[2],
+             "onaylayan": ROLLER[0], "tetkik_sorulari": [], "birim_yoneticileri": [ROLLER[2]],
+             "roller": {"ust_yonetim": ROLLER[0], "sistem_sorumlusu": ROLLER[1], "egitim_sorumlusu": ROLLER[1],
+                        "bt_sorumlusu": ROLLER[3]}}
     for eski in (kok / "03_Kayitlar").glob("YS-FR-02*"):
         eski.unlink()
-    ortak_formlar.soru_listesi(profil, cevap, {}, str(kok / "03_Kayitlar" / f"YS-FR-02 {ad}.xlsx"))
+    ortak_formlar.soru_listesi(profil, cevap, {"proje_koku": str(kok)}, str(kok / "03_Kayitlar" / f"YS-FR-02 {ad}.xlsx"))
     assert _calistir("ornek", kok) == 0
     wb = load_workbook(_ornek(kok, "FR-02"))
     assert {"Tetkik Bilgisi", "Sorular", "Bulgular"} <= set(wb.sheetnames) and "Bulgular (örnek)" not in wb.sheetnames

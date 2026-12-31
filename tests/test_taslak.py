@@ -200,3 +200,41 @@ def test_alanlar_bos_iskelet_basar_ve_ingilizce_projede_durur(tmp_path, capsys):
     yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
     assert taslak.main(["alanlar", "--profil", str(yol)]) == 0
     assert "yalnız Türkçe" in capsys.readouterr().out
+
+
+def _cinarli() -> tuple[dict, dict]:
+    k = Path(__file__).parent / "fikstur" / "taslak"
+    return tuple(json.loads((k / f"cinarli_{a}.json").read_text(encoding="utf-8")) for a in ("profil", "cevap"))
+
+
+def test_hazirlayan_kendini_kontrol_edemez():
+    profil, cevap = _cinarli()
+    assert not taslak.cevap_hatalari(profil, cevap)
+    cevap["kontrol_eden"] = cevap["hazirlayan"]
+    assert any(h.startswith("kontrol_eden") for h in taslak.cevap_hatalari(profil, cevap))
+
+
+@pytest.mark.parametrize("deger", [None, [], ["Olmayan Unvan"]])
+def test_birim_yoneticileri_profilden_gelir(deger):
+    profil, cevap = _cinarli()
+    cevap["birim_yoneticileri"] = deger
+    assert any(h.startswith("birim_yoneticileri") for h in taslak.cevap_hatalari(profil, cevap))
+
+
+def test_goreli_yil_reddedilir():
+    profil, cevap = _cinarli()
+    cevap["alanlar"]["YS-PR-07"]["tetkik_oncelikleri"] += " Depo bu yıl ilk kez tetkik edilir."
+    assert any("yılı rakamla" in h for h in taslak.cevap_hatalari(profil, cevap))
+
+
+def test_rol_tablosunda_gercek_unvanlar_var():
+    profil, cevap = _cinarli()
+    for kod in taslak.KODLAR:
+        roller = " ".join(r["rol"] for r in taslak.belge_kur(profil, cevap, kod, [])[0]["roller"])
+        assert "Satın Alma Sorumlusu" in roller, kod
+
+
+def test_belge_isteyen_is_gozetimle_yapilamaz():
+    profil, cevap = _cinarli()
+    assert "çalışan o işi yapmaz" in taslak.belge_kur(profil, cevap, "YS-PR-03", [])[1]
+    assert "stratejik yön" in taslak.belge_kur(profil, cevap, "YS-PR-08", [])[1]

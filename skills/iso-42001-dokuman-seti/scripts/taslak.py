@@ -48,6 +48,7 @@ DURUM_DOSYASI = "taslak_durumu.json"
 # Egitim prosedurunu mikro kademede YS-PR-05'e birlestiren standartlar; digerlerinde ayri belge istenmez
 _EGITIM_STANDARTLARI = {"iso-9001", "iso-14001", "iso-45001", "iso-10002"}
 _BENZERLIK = 0.9
+_GORELI_YIL_RE = re.compile(r"\b(?:bu|geçen|önümüzdeki|gelecek) yıl\w*")
 _GENEL_YER = {"fabrika", "fabrikası", "deposu", "merkez", "merkezi", "ofis", "ofisi", "şube", "şubesi", "tesis",
               "tesisi", "ortam", "ortamı", "çalışma", "uzaktan", "genel", "müdürlük", "binası", "sahası", "organize",
               "sanayi", "bölgesi", "atölye", "atölyesi", "mağaza", "mağazası"}
@@ -177,7 +178,14 @@ def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
             hatalar.append(f"roller.{rol}: boş ({aciklama})")
         elif roller[rol] not in unvanlar:
             hatalar.append(f"roller.{rol}: '{roller[rol]}' profildeki unvanlardan değil")
-    for alan in ("tarih", "hazirlayan", "onaylayan"):
+    if not isinstance(cevap.get("birim_yoneticileri"), list) or not cevap["birim_yoneticileri"]:
+        hatalar.append("birim_yoneticileri: süreç yöneten unvanların listesi boş")
+    else:
+        hatalar += [f"birim_yoneticileri: '{u}' profildeki unvanlardan değil"
+                    for u in cevap["birim_yoneticileri"] if u not in unvanlar]
+    if cevap.get("kontrol_eden") and cevap["kontrol_eden"] == cevap.get("hazirlayan"):
+        hatalar.append("kontrol_eden: hazırlayan kendi belgesini kontrol edemez; başka bir unvan yazın")
+    for alan in ("tarih", "hazirlayan", "kontrol_eden", "onaylayan"):
         if not str(cevap.get(alan) or "").strip():
             hatalar.append(f"{alan}: boş")
 
@@ -207,6 +215,8 @@ def cevap_hatalari(profil: dict[str, Any], cevap: Any) -> list[str]:
             if duz in gorulen:
                 hatalar.append(f"{yer}: cevap {gorulen[duz]} ile aynı")
             gorulen.setdefault(duz, yer)
+            if m := _GORELI_YIL_RE.search(duz):
+                hatalar.append(f"{yer}: '{m.group()}' yerine yılı rakamla yazın")
             hatalar += [f"{yer}: ölçülemez ifade '{x}' (sayı veya sıklık verin)" for x in OLCULEMEZ if x in duz]
     if "YS-FR-02" in _plan(profil):
         hatalar += _soru_hatalari(profil, cevap.get("tetkik_sorulari"), terimler)
@@ -277,7 +287,11 @@ class _Doldurucu:
         return veri
 
     def rol(self, ad: str) -> str:
-        return ad[1:] if ad.startswith("=") else self.alan[f"rol.{ad}"]
+        if not ad.startswith("="):
+            return self.alan[f"rol.{ad}"]
+        if ad[1:] in ("Süreç sahibi", "Birim yöneticisi"):
+            return f"{ad[1:]} ({', '.join(self.cevap['birim_yoneticileri'])})"
+        return ad[1:]
 
 
 def standarda_uyan(ogeler: list[Any], stdlar: list[str]) -> list[Any]:
@@ -432,21 +446,30 @@ def alan_metni(profil: dict[str, Any]) -> str:
             degerler.update(t.get("degerler", {}))
     satirlar += ["", "Roller profildeki unvanlardan seçilir; bir unvan birden çok role yazılabilir:"]
     satirlar += [f"  {k}: {v}" for k, v in ortak()["roller"].items()]
-    satirlar += ["", "Hazır değerler (firma farklı uyguluyorsa cevap dosyasında \"degerler\" altına yazılır): "
+    satirlar += ["", "birim_yoneticileri: süreç yöneten bütün unvanlar (metindeki \"süreç sahibi\" ve \"birim yöneticisi\").",
+                 "kontrol_eden, hazırlayandan farklı bir unvandır.",
+                 "Hazır değerler (firma farklı uyguluyorsa cevap dosyasında \"degerler\" altına yazılır): "
                  + ", ".join(f"{k}={v}" for k, v in degerler.items()),
                  "Bu belgelere giren başka başlık varsa \"ek_bolumler\": {\"<KOD>\": \"### Başlık\\n\\nmetin\"}.", ""]
     satirlar += notlar
     ek_iskelet: dict[str, Any] = {}
     if "YS-FR-02" in _plan(profil):
         satirlar += [f"YS-FR-02 için firmaya özel {ASGARI_SORU}-10 soru yazın (tetkik_sorulari). Her maddenin genel sorusu "
-                     "hazırdır, tekrar etmeyin; görüşmede çıkan sorunu, makineyi veya kaydı sorun.",
+                     "hazırdır, tekrar etmeyin; görüşmede çıkan her sorunun ve önceki bulgunun giderilip giderilmediğini sorun.",
                      "  zayıf: Bakımlar yapılıyor mu?",
                      "  güçlü: Gebze deposundaki üç forkliftin aylık bakımı yapıldı mı? Netsis'teki son kaydı "
                      "araçtaki etiketle karşılaştırın."]
         ek_iskelet["tetkik_sorulari"] = [{"madde": f"{(_standartlar(profil) or ['iso-9001'])[0]}:7.2", "surec": "",
                                           "soru": "", "kanit": ""}]
+    if "YS-FR-01" in _plan(profil):
+        satirlar += ["", "YS-FR-01 doldururken: matrise profildeki her unvanı ve cevaplarda geçen her kritik görevi ayrı "
+                     "satır yazın. Görüşmede söylenmeyen öğrenim ve deneyim şartı [DOLDURULACAK: ...] kalır. Yıllık plana "
+                     "bilinen eğitimleri ve bütün çalışanların yıllık farkındalık eğitimini yazın."]
+    if "YS-FR-05" in _plan(profil):
+        satirlar += ["YS-FR-05'in iç doküman satırlarını ortak_formlar.py yazar. Siz yalnız dış kaynaklı satırları ekleyin: "
+                     "standart, mevzuat ve müşteri belgeleri; sorumlu ve sıklık dis_dokumanlar cevabıyla aynı olsun."]
     iskelet = {"tarih": "", "hazirlayan": "", "kontrol_eden": "", "onaylayan": "",
-               "roller": dict.fromkeys(ortak()["roller"], ""), "alanlar": alan_iskeleti,
+               "roller": dict.fromkeys(ortak()["roller"], ""), "birim_yoneticileri": [], "alanlar": alan_iskeleti,
                **ek_iskelet}
     return "\n".join([*satirlar, "Dosya biçimi:", json.dumps(iskelet, ensure_ascii=False)])
 

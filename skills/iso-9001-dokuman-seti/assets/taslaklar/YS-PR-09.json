@@ -10,7 +10,8 @@
     "minor_kapanis_gun": 60,
     "gozlem_gun": 90,
     "dogrulama_gun": 30,
-    "analiz_ay": 3
+    "analiz_ay": 3,
+    "dogrulama_son_gun": 90
   },
   "alanlar": {
     "uygunsuzluk_kaynaklari": {
@@ -173,18 +174,18 @@
       "basliklar": [
         "Sınıf",
         "Kapanma süresi",
-        "Kök neden araştırması"
+        "Neden araştırması"
       ],
       "satirlar": [
         [
           "Majör",
           "{{deger:major_kapanis_gun}} gün",
-          "Her zaman yapılır"
+          "Kök neden yöntemiyle yapılır"
         ],
         [
           "Minör",
           "{{deger:minor_kapanis_gun}} gün",
-          "Tekrarlıyorsa yapılır"
+          "Neden yazılır; tekrarlıyorsa kök neden yöntemi kullanılır"
         ],
         [
           "Gözlem",
