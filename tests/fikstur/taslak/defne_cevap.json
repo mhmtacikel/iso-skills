@@ -39,6 +39,10 @@
       "kok_neden": "Olaydan sonraki üç iş günü içinde Yazılım Ekip Lideri ve olayı çözen kişi zaman çizelgesi çıkarır ve 5 Neden sorar. Örnek: hesap açık kaldı, çünkü Ofis Yöneticisi ayrılışı e-postayla bildirdi ve e-posta görülmedi. Çözüm, Jira'da zorunlu ayrılış kaydı açmak oldu."
     }
   },
+  "tetkik_plani": [
+    {"surec": "SR-01", "ay": "2027-03", "tetkikci": "Destek Ekip Lideri"},
+    {"surec": "SR-02", "ay": "2027-10", "tetkikci": "Bilgi Güvenliği Sorumlusu"}
+  ],
   "tetkik_sorulari": [
     {
       "madde": "iso-27001:A.5.18",

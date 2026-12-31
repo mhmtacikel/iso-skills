@@ -3,6 +3,7 @@
 """Test fiksturleri ve ortak yol kurulumu."""
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -70,6 +71,20 @@ def ornek_set(tmp_path: Path) -> str:
     d2.kaydet(str(tmp_path / k2.dosya_adi()))
 
     return str(tmp_path)
+
+
+def surec_kartlari_yaz(kok: Path, profil: dict) -> None:
+    """Profildeki surec dizini icin surec.ornek.json'dan gecerli kartlar yazar."""
+    klasor = Path(kok) / "00_HAFIZA" / "surecler"
+    klasor.mkdir(parents=True, exist_ok=True)
+    std = profil["standartlar"][0]["kod"]
+    for kayit in profil.get("surecler") or []:
+        s = json.loads((ORTAK_SCRIPTS / "surec.ornek.json").read_text(encoding="utf-8"))
+        s.update(kayit, onceki=[], sonraki=[])
+        s["standart"] = [{"std": std, "maddeler": ["8.1"], "nasil": "Kayıtla yürür."}]
+        for i, k in enumerate(s["kpi"], start=1):
+            k["no"] = f"KPI-{kayit['no'][3:]}-{i}"
+        (klasor / f"{kayit['no']}.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- motor v3

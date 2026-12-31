@@ -15,6 +15,7 @@ import form_doldur
 import madde_matrisi
 import ortak_formlar
 import taslak
+from conftest import surec_kartlari_yaz
 
 FIKSTUR = Path(__file__).parent / "fikstur" / "taslak"
 
@@ -28,6 +29,7 @@ def _calistir(tmp_path: Path, profil: dict, cevap: dict) -> tuple[int, Path]:
     h.mkdir(exist_ok=True)
     (h / "proje_profili.json").write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
     (h / taslak.CEVAP_DOSYASI).write_text(json.dumps(cevap, ensure_ascii=False), encoding="utf-8")
+    surec_kartlari_yaz(tmp_path, profil)
     cikti = tmp_path / "03_YS_DOKUMANLARI" / "04_Formlar_ve_Listeler"
     return ortak_formlar.main(["--profil", str(h / "proje_profili.json"), "--cikti", str(cikti)]), cikti
 

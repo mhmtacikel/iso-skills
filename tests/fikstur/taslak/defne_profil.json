@@ -71,6 +71,10 @@
       "tur": "bulut"
     }
   ],
+  "surecler": [
+    {"no": "SR-01", "ad": "Yazılım geliştirme", "tur": "Ana süreç", "sahip_rol": "Yazılım Ekip Lideri", "kart": "YS-SK-01"},
+    {"no": "SR-02", "ad": "Müşteri desteği", "tur": "Ana süreç", "sahip_rol": "Destek Ekip Lideri", "kart": "YS-SK-02"}
+  ],
   "dokumanlar": [
     {
       "kod": "YS-EK-01",
