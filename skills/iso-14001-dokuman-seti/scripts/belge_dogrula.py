@@ -37,6 +37,8 @@ _ISKELETLER_YOL = os.path.join(_BU_KLASOR, "iskeletler.json")
 _BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
 _YER_TUTUCU_RE = re.compile(r"\{\{\s*tablo\s*:\s*([^}]*?)\s*\}\}")
 _YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo", re.IGNORECASE)
+# Taslaktan gelen, cevaplanmadan veya cozulmeden kalmis isaret (taslak.py)
+_ACIK_ISARET_RE = re.compile(r"\[FİRMAYA ÖZEL[^\]]*\]?|\{\{\s*(?:profil|dok|deger|ek)\s*:[^}]*\}?\}?")
 _DOSYA_KOD_RE = hafiza.DOKUMAN_KOD_RE
 _SAYI_RE = re.compile(r"\d")
 
@@ -253,6 +255,10 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     ek_alanlar = kimlik.get("ek_alanlar")
     if ek_alanlar is not None and not isinstance(ek_alanlar, dict):
         hatalar.append(f"{kod}: 'kimlik.ek_alanlar' nesne olmalı")
+
+    for isaret in dict.fromkeys(m.group(0) for metin in (govde, *_tum_metinler(sozlesme)) if isinstance(metin, str)
+                                for m in _ACIK_ISARET_RE.finditer(metin)):
+        hatalar.append(f"{kod}: doldurulmamış taslak işareti kaldı: {isaret}")
 
     iskeletler = _iskeletleri_yukle()
     if kod != "<kodsuz>" and not _DOSYA_KOD_RE.fullmatch(kod):

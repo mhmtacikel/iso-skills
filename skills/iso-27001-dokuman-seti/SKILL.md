@@ -2,7 +2,7 @@
 name: iso-27001-dokuman-seti
 description: "Kullanıcı \"ISO 27001 dokümanları hazırla\", \"BGYS kur\", \"bilgi güvenliği politikası yaz\", \"Uygulanabilirlik Bildirgesi\" veya \"SoA oluştur\", \"risk envanteri hazırla\", \"27001 belgelendirmeye hazırlan\", \"bilgi güvenliği prosedürü\", \"BGYS doküman seti\" dediğinde; ISO/IEC 27001:2022 (TS EN ISO/IEC 27001:2023) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile bilgi güvenliği yönetim sistemi (ISMS) dokümantasyonu ve bilgi güvenliği sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # ISO/IEC 27001:2022 Doküman Seti Üretimi
@@ -67,13 +67,27 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 ### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra diğer iki komutu çalıştır. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan `references/madde-4-10.md`, `references/annex-a-kontroller.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma).
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-BG-PL-00` `PL`/`tek_sayfa`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
@@ -86,7 +100,7 @@ python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `soa, risk, varlik, hedef, dokuman, yetkinlik, dof, tetkik`.
    - `--profil` kuruluş unvanını, `kapsam.metin` ve `mikro` kademede `sade=True` (`SADE_ESLEME`) kod eşlemesini otomatik uygular. `YS-LS-03`'teki (93 kontrol) gerekçe, risk numarası ve hariç tutma gerekçesi profildeki `madde_kaydi[]` listesinden gelir; jenerik "standart gereği" yazılmaz. `soa` anahtarı `YS-LS-03`'ü yazar; profildeki bütün standartlar aynı dosyadadır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla eşle, "Dış Kaynaklı Dokümanlar" sorumlu unvanlarını profille hizala.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03`, `YS-BG-FR-09` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27001.py` dışındaki Excel kayıtlar (`YS-BG-LS-03`, `YS-FR-02`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, `Denetçi Soru Listesi.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-BG-FR-09` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27001.py` dışındaki Excel kayıtlar (`YS-BG-LS-03`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, `Denetçi Soru Listesi.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur). `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir.
 
 4. **27001 zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `YS-BG-PL-00`, `YS-EK-01`, `YS-BG-PL-01` ve `YS-LS-03`'te kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.

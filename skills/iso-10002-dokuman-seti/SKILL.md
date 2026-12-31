@@ -2,7 +2,7 @@
 name: iso-10002-dokuman-seti
 description: "Kullanıcı \"10002 dokümanları hazırla\", \"müşteri memnuniyeti yönetim sistemi kur\", \"şikâyet yönetimi prosedürü yaz\", \"müşteri şikâyet formu\", \"şikâyet takip listesi\", \"müşteri memnuniyeti anketi\", \"davranış kodu / 10001 hazırla\", \"şikâyet doküman setimi incele/yenile\", \"10002 belgelendirmeye hazırlan\" dediğinde; ISO 10002:2018 müşteri memnuniyeti ve şikâyet yönetimi (isteğe bağlı ISO 10001:2018 davranış kodu modülü), 6502 sayılı Tüketici Kanunu, KVKK ve düzenlenmiş sektör (BDDK, BTK, EPDK, sigorta, sağlık, kamu) şikâyet süreçleri kapsamlı dokümantasyon, boşluk analizi veya belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # ISO 10002:2018 Müşteri Memnuniyeti ve Şikâyet Yönetim Sistemi (MMYS) Doküman Seti
@@ -67,13 +67,27 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 ### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra diğer iki komutu çalıştır. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan `references/ilkeler-ve-maddeler.md`, `references/sikayet-sureci.md`, `references/mevzuat-ve-sektor.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; modül seçildiyse `references/davranis-kodu-10001.md` dahil).
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-MM-PL-01` `PL`/`tek_sayfa` 1 sayfa, müşteriye yayımlanabilir; talimat `TL` otomatik `saha` profilinde basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
@@ -86,7 +100,7 @@ python scripts/kayitlar_10002.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `sikayet, kanal, yetki, yasal, riskfirsat, kpi, memnuniyet, kod, baglam, dof, dokuman, hedef, egitim, tetkik`.
    - `kod` (ISO 10001) yalnız modülde üretilir: profilde `iso-10001` varsa veya `--kod-modulu` verilirse `--hangi` boşken dahil edilir. Öncelik, hedef alındı bildirimi ve yanıt tarihi (iş günü), süre durumu (yasal süre aşımı dahil), gösterge oranları, memnuniyet ortalaması ve kod taahhüdü karşılanma **formülle** kurulur; öncelik kuralları `YS-MM-LS-01` "Öncelik Kuralları" sayfasından okunur. Özel kod için `--onek` / `--kodlar '{"sikayet":"..."}'`. **Dikkat (`mikro` / `SADE_DISI`):** `--profil` `mikro` kademede `kanal, yetki` anahtarlarını `--hangi` içinde verilse bile düşürür (tablolar `YS-MM-PR-03` içinde yazılır).
-   - **Word `FR` formları ve yol göstericiler:** Word formları (`YS-MM-FR-01..07`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. Excel `YS-FR-02` (İç Tetkik Soru Listesi ve Bulgu Formu; soru listesi Ek J ve `references/ilkeler-ve-maddeler.md` tablolarından) `scripts/ys_xlsx.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
+   - **Word `FR` formları ve yol göstericiler:** Word formları (`YS-MM-FR-01..07`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
 
 4. **Şikâyet zinciri, mevzuat doğruluğu ve kayıt dürüstlüğü (`references/sikayet-sureci.md`, `references/mevzuat-ve-sektor.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **Kanal → kayıt → yanıt → iyileştirme zinciri:** her kanal (`YS-MM-LS-02`) tek kayıt listesine (`YS-MM-LS-01`) aynı gün aktarılır → formüllü öncelik ve hedef süre → yetki matrisine (`YS-MM-LS-03`) göre yanıt → karar bildirimi ve dış yol bilgisi (`YS-MM-FR-03`) → memnuniyet (`YS-MM-LS-07`) → trend ve kök neden (`YS-MM-LS-06`) → DÖF (`YS-FR-04`) → YGG'de ürün/hizmet iyileştirme kararı (`YS-FR-03`).

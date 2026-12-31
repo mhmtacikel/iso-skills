@@ -1,0 +1,202 @@
+{
+  "ad": "Uygunsuzluk ve Düzeltici Faaliyet Prosedürü",
+  "sahip": "sistem_sorumlusu",
+  "saklama_suresi": "5 yıl",
+  "erisim_grubu": "Tüm Çalışanlar",
+  "degerler": {
+    "dof_acma_is_gunu": 2,
+    "tekrar_izleme_ay": 6,
+    "major_kapanis_gun": 30,
+    "minor_kapanis_gun": 60,
+    "gozlem_gun": 90,
+    "dogrulama_gun": 30,
+    "analiz_ay": 3
+  },
+  "alanlar": {
+    "uygunsuzluk_kaynaklari": {
+      "ne": "Firmada uygunsuzluk en çok nerede çıkar, kim fark eder, hangi kanaldan gelir? Son dönemden rakam varsa yazın.",
+      "zayif": "Uygunsuzluklar çeşitli kaynaklardan gelir.",
+      "guclu": "Kayıtların çoğu iki yerden gelir: Gebze deposunda sayım farkı ve müşteriden gelen hasarlı koli bildirimi. 2025'te 42 hasarlı koli bildirildi. Bildirimi Müşteri Temsilcisi Netsis'e girer, Lojistik Şefi aynı gün görür."
+    },
+    "acil_duzeltme": {
+      "ne": "Hatalı ürün, hizmet veya kayıt nasıl ayrılır ve durdurulur? İşi durdurma yetkisi kimdedir?",
+      "zayif": "Gerekli önlemler hemen alınır.",
+      "guclu": "Hasarlı koli sarı bantlı alana alınır ve Netsis'te \"bloke\" durumuna geçirilir. Vardiya Amiri sevkiyatı kimseye sormadan durdurabilir ve Lojistik Şefini telefonla arar."
+    },
+    "kok_neden": {
+      "ne": "Kök neden hangi yöntemle, kiminle araştırılır? Firmadan gerçek veya olası bir örnekle anlatın.",
+      "zayif": "Kök neden analizi yapılır.",
+      "guclu": "Vardiya Amiri ve ilgili iki çalışan 5 Neden yöntemini depoda uygular. Örnek: koli ezildi, çünkü palet yüksekti; yükseklik sınırı rafta yazmıyordu. Faaliyet, raflara yükseklik çizgisi çekmek oldu."
+    }
+  },
+  "ekler": [
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-9001",
+        "iso-10002"
+      ],
+      "metin": "Müşteri şikâyeti ve iadesi de uygunsuzluk kaynağıdır. Aynı konuda tekrarlayan şikâyet için düzeltici faaliyet açılır."
+    },
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "İş kazası, meslek hastalığı ve ramak kala olayları da bu prosedüre göre araştırılır. Yasal bildirim süreleri bu prosedürdeki sürelerden önce gelir."
+    },
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-27001",
+        "iso-27701"
+      ],
+      "metin": "Bilgi güvenliği olayı ve kişisel veri ihlali önce olay kurallarına göre yönetilir. Olayın nedeni bir kuralın uygulanmaması ise ayrıca düzeltici faaliyet açılır."
+    },
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-20000-1"
+      ],
+      "metin": "Hizmet seviyesi hedefinin kaçırılması ve tekrarlayan olaylar da uygunsuzluk kaynağıdır."
+    },
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-22301"
+      ],
+      "metin": "Tatbikatta hedef sürede tamamlanamayan adım uygunsuzluk olarak yazılır."
+    },
+    {
+      "yer": "kaynak",
+      "standartlar": [
+        "iso-42001"
+      ],
+      "metin": "Yapay zekâ sisteminin hatalı, taraflı veya izin verilen kullanım dışındaki çıktısı uygunsuzluk olarak yazılır."
+    },
+    {
+      "yer": "mudahale",
+      "standartlar": [
+        "iso-14001"
+      ],
+      "metin": "Döküntü, sızıntı veya sınır değer aşımında önce çevreye yayılma durdurulur. Yapılan temizlik ve bertaraf kaydı listeye eklenir."
+    },
+    {
+      "yer": "mudahale",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "Kazadan sonra iş, tehlike giderilene kadar durdurulur. Araştırmaya olayı gören çalışan ve çalışan temsilcisi katılır. Risk değerlendirmesinin ilgili satırı faaliyetten önce gözden geçirilir."
+    },
+    {
+      "yer": "iyilestirme",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "Faaliyetlerin sonucu çalışanlara ve çalışan temsilcisine duyurulur."
+    },
+    {
+      "yer": "iyilestirme",
+      "standartlar": [
+        "iso-10002"
+      ],
+      "metin": "Şikâyeti iyi yöneten çalışanın uygulaması diğer birimlere örnek olarak anlatılır."
+    }
+  ],
+  "roller": [
+    {
+      "rol": "ust_yonetim",
+      "sorumluluk": "Süre uzatmayı onaylar ve düzeltici faaliyet için kaynak verir."
+    },
+    {
+      "rol": "sistem_sorumlusu",
+      "sorumluluk": "Kaydı açar, süreleri izler, sonucu doğrular ve kaydı kapatır."
+    },
+    {
+      "rol": "=Süreç sahibi",
+      "sorumluluk": "Hatayı durdurur, nedeni araştırır ve düzeltici faaliyeti yapar."
+    },
+    {
+      "rol": "=Bütün çalışanlar",
+      "sorumluluk": "Gördüğü uygunsuzluğu aynı gün bildirir."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Süresinde kapanan düzeltici faaliyet oranı",
+      "deger": ">= 90",
+      "birim": "%",
+      "siklik": "Üç ayda bir"
+    },
+    {
+      "ad": "Aynı nedenle tekrarlayan uygunsuzluk sayısı",
+      "deger": "<= 2",
+      "birim": "adet",
+      "siklik": "Yılda iki kez"
+    }
+  ],
+  "kayitlar": [
+    {
+      "bag": "dof",
+      "ad": "Uygunsuzluk ve düzeltici faaliyet kayıtları",
+      "saklama_suresi": "5 yıl",
+      "sorumlu": "sistem_sorumlusu"
+    }
+  ],
+  "ilgili": [
+    "dof",
+    "risk_proseduru",
+    "tetkik_proseduru",
+    "ygg_proseduru",
+    "dokuman_proseduru"
+  ],
+  "tanimlar": [
+    [
+      "Uygunsuzluk",
+      "Standardın, mevzuatın, müşterinin veya firmanın kendi kuralının karşılanmaması."
+    ],
+    [
+      "Düzeltme",
+      "Ortaya çıkan hatanın giderilmesi. Örnek: hatalı parçanın değiştirilmesi."
+    ],
+    [
+      "Düzeltici faaliyet",
+      "Hatanın nedenini ortadan kaldıran iş. Örnek: hataya yol açan ayarın kilitlenmesi."
+    ],
+    [
+      "Kök neden",
+      "Giderildiğinde hatanın tekrarlamayacağı asıl neden."
+    ]
+  ],
+  "tablolar": {
+    "sureler": {
+      "basliklar": [
+        "Sınıf",
+        "Kapanma süresi",
+        "Kök neden araştırması"
+      ],
+      "satirlar": [
+        [
+          "Majör",
+          "{{deger:major_kapanis_gun}} gün",
+          "Her zaman yapılır"
+        ],
+        [
+          "Minör",
+          "{{deger:minor_kapanis_gun}} gün",
+          "Tekrarlıyorsa yapılır"
+        ],
+        [
+          "Gözlem",
+          "{{deger:gozlem_gun}} gün içinde önlem veya gerekçe yazılır",
+          "İstenmez"
+        ]
+      ],
+      "genislikler": [
+        3.4,
+        7.0,
+        6.4
+      ]
+    }
+  }
+}

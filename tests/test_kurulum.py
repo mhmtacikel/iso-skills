@@ -528,3 +528,20 @@ def test_baglanti_mi_yalniz_symlink_ve_junction_reparse_etiketlerini_sayar(
     ):
         monkeypatch.setattr(kurulum.os, "lstat", lambda _p, tag=etiket: SimpleNamespace(st_reparse_tag=tag))
         assert kurulum._baglanti_mi(hedef) is beklenen, f"reparse tag {hex(etiket)} hatali siniflandirildi"
+
+
+def test_senkron_taslaklari_kopyalar_ve_sapmayi_bulur(tmp_path):
+    senkron = _modul_yukle("senkron_taslak_test", KOK / "_ortak" / "senkron.py")
+    for alt in ("scripts", "taslaklar"):
+        (tmp_path / "_ortak" / alt).mkdir(parents=True)
+    for ad in senkron.ORTAK:
+        (tmp_path / "_ortak" / "scripts" / ad).write_text(ad, encoding="utf-8")
+    (tmp_path / "_ortak" / "taslaklar" / "YS-PR-07.md").write_text("govde", encoding="utf-8")
+    (tmp_path / "skills" / "iso-9999-dokuman-seti" / "scripts").mkdir(parents=True)
+    kopya = tmp_path / "skills" / "iso-9999-dokuman-seti" / "assets" / "taslaklar" / "YS-PR-07.md"
+
+    assert senkron.senkronla(str(tmp_path), kontrol=False)[0] == 0
+    assert kopya.read_text(encoding="utf-8") == "govde"
+    kopya.write_text("elle degisti", encoding="utf-8")
+    sapma, satirlar = senkron.senkronla(str(tmp_path), kontrol=True)
+    assert sapma == 1 and any("YS-PR-07.md" in s for s in satirlar)

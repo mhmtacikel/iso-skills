@@ -1,0 +1,123 @@
+{
+  "dosyalar": [
+    "cikti/02_Prosedurler/YS-PR-03 Yetkinlik, Eğitim ve Farkındalık.docx",
+    "cikti/02_Prosedurler/YS-PR-05 Dokümante Bilginin Kontrolü.docx",
+    "cikti/02_Prosedurler/YS-PR-07 İç Tetkik.docx",
+    "cikti/02_Prosedurler/YS-PR-08 Yönetimin Gözden Geçirmesi.docx",
+    "cikti/02_Prosedurler/YS-PR-09 Uygunsuzluk, Düzeltici Faaliyet ve Sürekli İyileştirme.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-02 İç Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-03 Yönetimin Gözden Geçirme Toplantı Tutanağı.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-04 Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-05 Doküman Ana Listesi.xlsx",
+    "cikti/05_Planlar/YS-FR-01 Yıllık Eğitim Planı ve Yetkinlik Matrisi.xlsx"
+  ],
+  "kodlar": [
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-PR-03",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-08",
+    "YS-PR-09"
+  ],
+  "basliklar": {
+    "YS-FR-03": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları",
+      "3. Sonuç ve Onay"
+    ],
+    "YS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-08": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 7,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [],
+  "token": {
+    "girdi": 167785,
+    "cikti": 44073,
+    "onbellek_yazma": 0,
+    "onbellek_okuma": 2028469,
+    "cagri": 19
+  },
+  "dis_skill": [],
+  "ajan_durumu": {
+    "status": "SUCCESS",
+    "izin_notlari": []
+  }
+}

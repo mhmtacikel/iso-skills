@@ -2,7 +2,7 @@
 name: iso-9001-dokuman-seti
 description: "Kullanıcı \"9001 dokümanları hazırla\", \"kalite yönetim sistemi kur\", \"KYS prosedürü yaz\", \"kalite el kitabı\", \"kalite politikası\", \"süreç haritası\", \"risk ve fırsat tablosu\", \"tedarikçi değerlendirme formu\", \"kalibrasyon takip listesi\", \"müşteri memnuniyeti anketi\", \"uygun olmayan ürün prosedürü\", \"9001 doküman setimi incele/yenile\", \"9001:2026 geçişi\", \"kalite belgelendirmeye hazırlan\" dediğinde; ISO 9001:2026 veya ISO 9001:2015 (+Amd 1:2024, TS EN ISO 9001) kalite yönetim sistemi dokümantasyonu, 2015→2026 boşluk analizi, mevcut kalite klasörünü yenileme veya KYS belgelendirme hazırlığı bağlamı olduğunda kullan — standart açıkça anılmasa bile kalite güvence, süreç yönetimi veya müşteri şartı uygunluğu dokümantasyonu geçiyorsa devreye gir."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # ISO 9001 Kalite Yönetim Sistemi (KYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -67,13 +67,27 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 ### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra diğer iki komutu çalıştır. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan `references/madde-4-10.md`, `references/surec-ve-risk.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; 2015 sertifikalı kuruluşta veya hedef `2015` ise `references/gecis-2015-2026.md` dahil).
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-KY-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` otomatik `saha` profilinde basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
@@ -86,7 +100,7 @@ python scripts/kayitlar_9001.py --profil <proje_klasoru>/00_HAFIZA/proje_profili
 
    - Betik anahtarları: `surec, riskfirsat, yasal, musteri, tasarim, tedarikci, kalibrasyon, altyapi, bilgi, mulkiyet, memnuniyet, uygunsuz, serbest, degisiklik, baglam, dof, dokuman, hedef, kontrol, izleme, egitim, tetkik`.
    - `--surum 2015|2026` kimlik şeridini, değişiklik kaydı açıklamasını, analiz konularını (9.1.3), farkındalık satırlarını ve iç tetkik madde satırlarını belirler (boşsa profildeki `iso-9001` `surum` alanı, o da yoksa `2026`); özel kod için `--onek` / `--kodlar '{"surec":"..."}'`. Risk ve fırsat skoru, taahhüde uygunluk, tedarikçi ağırlıklı puanı ve sonraki değerlendirme, kalibrasyon kalan gün ve geçerlilik, şikâyet hedef tarihi ve süre durumu, sevke uygunluk, gösterge yıllık ortalaması ve hedefe ulaşma **formülle** kurulur. **Dikkat (`mikro` / `SADE_DISI`):** `--profil` `mikro` kademede `altyapi, bilgi` anahtarlarını `--hangi` içinde verilse bile düşürür; diğer `B→` kalemleri `--hangi` dışında bırakılır.
-   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`YS-KY-FR-*`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. Excel `YS-FR-02` (İç Tetkik Soru Listesi ve Bulgu Formu) `scripts/ys_xlsx.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, 2015 sertifikalı geçişte `ISO 9001 2026 Geçiş Boşluk Analizi.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
+   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`YS-KY-FR-*`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, 2015 sertifikalı geçişte `ISO 9001 2026 Geçiş Boşluk Analizi.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
 
 4. **KYS zinciri, sürüm doğruluğu ve kayıt dürüstlüğü (`references/surec-ve-risk.md`, `references/mevzuat-kesisimi.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **Süreç → sonuç zinciri:** `YS-KY-LS-01` süreçler ve etkileşim → `YS-KY-LS-02` riskler ve fırsatlar (ayrı sayfalar, sürece entegre aksiyon) → `YS-FR-06` kalite hedefleri ve göstergeler → `YS-FR-03` YGG (9.1.3 analiz dahil).

@@ -1,0 +1,163 @@
+{
+  "ad": "Dokümante Bilginin Kontrolü Prosedürü",
+  "sahip": "sistem_sorumlusu",
+  "saklama_suresi": "5 yıl",
+  "erisim_grubu": "Tüm Çalışanlar",
+  "degerler": {
+    "kontrol_is_gunu": 5,
+    "duyuru_is_gunu": 2,
+    "gozden_gecirme_ay": 12
+  },
+  "alanlar": {
+    "dokuman_ortami": {
+      "ne": "Güncel dokümanlar nerede durur, kim yazar, kim okur? Bilgisayarı olmayan çalışan güncel sürüme nasıl ulaşır, eski çıktı nasıl toplanır?",
+      "zayif": "Dokümanlar ortak alanda yayımlanır.",
+      "guclu": "Güncel dokümanlar Netsis doküman modülündedir. Yazma yetkisi Kalite Şefindedir. Gebze deposunda bilgisayar olmadığı için talimatlar rampadaki panoya basılı asılır; Lojistik Şefi yeni sürümü asarken eskisini aynı anda alıp yırtar."
+    },
+    "dis_dokumanlar": {
+      "ne": "İşi yöneten dış belgeler hangileridir (müşteri çizimi, şartname, mevzuat, kılavuz), nereden gelir, güncelliğini kim, ne sıklıkta kontrol eder?",
+      "zayif": "Dış kaynaklı dokümanlar takip edilir.",
+      "guclu": "Müşteri paketleme şartnameleri e-postayla gelir. Müşteri Temsilcisi şartnameyi aynı gün Netsis sipariş kartına ekler ve eski sürümü pasife alır. Taşıma mevzuatını Lojistik Şefi üç ayda bir kontrol eder."
+    },
+    "yedek_koruma": {
+      "ne": "Kayıtlar hangi sistemlerde durur, yedeği ne sıklıkta alınır, geri yükleme nasıl denenir, basılı kayıt nerede kilitlidir?",
+      "zayif": "Kayıtlar güvenli şekilde yedeklenir.",
+      "guclu": "Netsis veritabanının yedeği her gece 02.00'de ikinci sunucuya alınır. Bilgi İşlem Uzmanı üç ayda bir rastgele bir irsaliyeyi yedekten geri yükler. İmzalı teslim tutanakları Gebze ofisinde kilitli dolaptadır."
+    }
+  },
+  "ekler": [
+    {
+      "yer": "erisim",
+      "standartlar": [
+        "iso-27001",
+        "iso-27701"
+      ],
+      "metin": "Her dokümanda gizlilik sınıfı yazar. \"Gizli\" sınıfındaki belgeye yalnız ana listede yazan erişim grubu ulaşır. Yetkiler {{deger:gozden_gecirme_ay}} ayda bir gözden geçirilir."
+    },
+    {
+      "yer": "erisim",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "İSG talimatları ve acil durum bilgileri, çalışanın işini yaptığı yerde ve anlayacağı dilde bulunur."
+    },
+    {
+      "yer": "erisim",
+      "standartlar": [
+        "iso-20000-1"
+      ],
+      "metin": "Hizmet kataloğu, hizmet seviyesi anlaşmaları ve destek bilgi kayıtları da bu kurallara göre yayımlanır."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-27701"
+      ],
+      "metin": "Kişisel veri içeren kayıtta saklama süresi, verinin işlenme amacına göre belirlenir. Süre dolduğunda kayıt silinir, yok edilir veya anonim hâle getirilir."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-14001"
+      ],
+      "metin": "Atık, emisyon ve ölçüm raporları yasal saklama süresi boyunca denetime hazır tutulur."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "Sağlık kayıtlarına yalnız iş yeri hekimi ve yetkili sağlık personeli ulaşır."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-42001"
+      ],
+      "metin": "Yapay zekâ sistemlerinin eğitim verisi, sürüm ve test kayıtları sistemin kullanıldığı süre boyunca saklanır."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-22301"
+      ],
+      "metin": "İş sürekliliği planlarının güncel bir kopyası, ana sistem çalışmadığında da ulaşılabilen ikinci bir yerde tutulur."
+    },
+    {
+      "yer": "kayit",
+      "standartlar": [
+        "iso-10002"
+      ],
+      "metin": "Şikâyet kayıtlarında müşterinin kimlik ve iletişim bilgisini yalnız şikâyeti çözen kişiler görür."
+    }
+  ],
+  "roller": [
+    {
+      "rol": "ust_yonetim",
+      "sorumluluk": "Politika, el kitabı ve prosedürleri onaylar."
+    },
+    {
+      "rol": "sistem_sorumlusu",
+      "sorumluluk": "Kod verir, ana listeyi günceller, yeni sürümü duyurur ve eski sürümü kaldırır."
+    },
+    {
+      "rol": "bt_sorumlusu",
+      "sorumluluk": "Doküman ortamının erişim yetkilerini ve yedeğini yönetir."
+    },
+    {
+      "rol": "=Süreç sahibi",
+      "sorumluluk": "Kendi dokümanını günceller, talimat ve formları onaylar."
+    },
+    {
+      "rol": "=Bütün çalışanlar",
+      "sorumluluk": "Yalnız güncel sürümü kullanır, yanlış veya eski dokümanı bildirir."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Sahada bulunan geçersiz doküman sayısı",
+      "deger": "<= 0",
+      "birim": "adet",
+      "siklik": "Üç ayda bir"
+    },
+    {
+      "ad": "Süresi içinde gözden geçirilen doküman oranı",
+      "deger": ">= 95",
+      "birim": "%",
+      "siklik": "Yılda bir"
+    }
+  ],
+  "kayitlar": [
+    {
+      "bag": "dokuman_listesi",
+      "ad": "Doküman ana listesi ve dış kaynaklı dokümanlar",
+      "saklama_suresi": "Sistem yürürlükte olduğu sürece + 5 yıl",
+      "sorumlu": "sistem_sorumlusu"
+    }
+  ],
+  "ilgili": [
+    "dokuman_listesi",
+    "yetkinlik",
+    "tetkik_proseduru",
+    "dof_proseduru"
+  ],
+  "tanimlar": [
+    [
+      "Doküman",
+      "İşin nasıl yapılacağını anlatan belge: politika, prosedür, talimat, boş form."
+    ],
+    [
+      "Kayıt",
+      "Yapılmış işin kanıtı: doldurulmuş form, tutanak, ölçüm sonucu, sistem kaydı."
+    ],
+    [
+      "Dış kaynaklı doküman",
+      "Firmanın yazmadığı ama işini yaparken uyduğu belge."
+    ],
+    [
+      "Ana liste",
+      "Bütün dokümanların kodunu, güncel sürümünü, yerini ve saklama süresini gösteren liste."
+    ]
+  ],
+  "tablolar": {}
+}

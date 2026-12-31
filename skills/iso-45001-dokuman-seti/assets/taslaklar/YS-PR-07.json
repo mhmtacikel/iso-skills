@@ -1,0 +1,78 @@
+{
+  "ad": "İç Tetkik Prosedürü",
+  "sahip": "sistem_sorumlusu",
+  "saklama_suresi": "5 yıl",
+  "erisim_grubu": "Tüm Çalışanlar",
+  "degerler": {
+    "program_ayi": "aralık",
+    "tetkik_sikligi_ay": 12,
+    "bildirim_is_gunu": 5,
+    "rapor_is_gunu": 5,
+    "dof_acma_is_gunu": 2,
+    "major_kapanis_gun": 30,
+    "minor_kapanis_gun": 60,
+    "gozlem_gun": 90
+  },
+  "alanlar": {
+    "tetkik_oncelikleri": {
+      "ne": "Programda hangi süreç veya lokasyon öne alınır, hangisi daha sık tetkik edilir ve neden? Önceki bulguya, yeni işe veya hiç bakılmamış yere dayandırın.",
+      "zayif": "Önemli süreçler öncelikli olarak tetkik edilir.",
+      "guclu": "Kaynak hattı yılda iki kez tetkik edilir, çünkü son yıldaki 18 uygunsuzluğun 11'i oradan çıktı. Gebze deposu ilk kez bu yıl programa girer ve mart ayında tetkik edilir."
+    },
+    "tetkikci_tarafsizlik": {
+      "ne": "Tetkiki kim yapar, kendi işini tetkik etmemesi nasıl sağlanır? Tetkikçi sayısı azsa çözümü yazın.",
+      "zayif": "Tetkikçiler tarafsız olarak atanır.",
+      "guclu": "Üretim Müdürü ve Lojistik Şefi iç tetkikçidir. Üretimi Lojistik Şefi, sevkiyatı Üretim Müdürü tetkik eder. Kalite sürecini ikisi de yönetmediği için o süreci sırayla üstlenirler."
+    },
+    "ornekleme": {
+      "ne": "Tetkikçi hangi sistemde hangi kayda bakar, kaç örnek alır? En az iki süreç için yazın.",
+      "zayif": "Yeterli sayıda kayıt incelenir.",
+      "guclu": "Satın almada Netsis'ten son üç ayın 10 siparişi seçilir ve onaylı tedarikçi listesiyle karşılaştırılır. Bakımda son iki ayın 5 iş emri sahadaki tezgâh kartıyla eşleştirilir."
+    }
+  },
+  "ekler": [
+    {"yer": "program", "standartlar": ["iso-9001"], "metin": "Müşteri şikâyeti veya iadesi alan süreç, izleyen programda ilk yarıya alınır."},
+    {"yer": "program", "standartlar": ["iso-14001"], "metin": "Önemli çevre boyutu olan faaliyetler ve yıl içinde değişen tesis veya proses programa ayrıca yazılır."},
+    {"yer": "program", "standartlar": ["iso-22301"], "metin": "Tatbikatta aksayan süreklilik planı izleyen programa yazılır."},
+    {"yer": "program", "standartlar": ["iso-20000-1"], "metin": "Son bir yılda hizmet seviyesi hedefini kaçıran hizmetler programda önce gelir."},
+    {"yer": "program", "standartlar": ["iso-10002"], "metin": "Şikâyet sürecinin tetkikinde şikâyetin alınması, yanıtlanması ve kapatılması aynı kayıt üzerinden uçtan uca izlenir."},
+    {"yer": "tetkikci", "standartlar": ["iso-42001"], "metin": "Yapay zekâ sistemlerini tetkik eden kişi, sistemin hangi veriyle çalıştığını ve çıktısının nerede kullanıldığını okuyup sorgulayabilecek eğitimi almış olur."},
+    {"yer": "uygulama", "standartlar": ["iso-27001"], "metin": "Uygulanabilirlik Beyanında{{dok:beyan}} \"uygulanıyor\" yazan Ek A kontrollerinden her tetkikte örnek seçilir. Uygulanan kontrollerin tamamına en geç 3 yılda bakılmış olur."},
+    {"yer": "uygulama", "standartlar": ["iso-27701"], "metin": "Tetkikçi en az bir kişisel veri işleme faaliyetini toplama anından silmeye kadar izler ve envanterdeki satırla karşılaştırır."},
+    {"yer": "uygulama", "standartlar": ["iso-45001"], "metin": "Tetkikçi sahada işi yapan en az iki çalışanla ve çalışan temsilcisiyle görüşür. Kullanılan koruyucu donanımı ve makine koruyucusunu yerinde görür."},
+    {"yer": "raporlama", "standartlar": ["iso-45001"], "metin": "Tetkik sonuçları rapor tarihinden sonra 5 iş günü içinde çalışanlara ve çalışan temsilcisine duyurulur. Duyuruyu {{profil:rol.sistem_sorumlusu}} yapar."}
+  ],
+  "roller": [
+    {"rol": "ust_yonetim", "sorumluluk": "Yıllık tetkik programını onaylar, tetkik sonuçlarını yönetimin gözden geçirmesinde değerlendirir."},
+    {"rol": "sistem_sorumlusu", "sorumluluk": "Programı hazırlar, tetkikçiyi görevlendirir, bulguları düzeltici faaliyet listesine yazar ve kapanışı izler."},
+    {"rol": "=Tetkikçi", "sorumluluk": "Soru listesini hazırlar, tetkiki yapar, gördüğü kanıtı ve bulguyu yazar. Kendi işini tetkik etmez."},
+    {"rol": "=Süreç sahibi", "sorumluluk": "İstenen kayıtları hazır eder, bulgunun nedenini araştırır ve düzeltici faaliyeti süresinde tamamlar."}
+  ],
+  "olcutler": [
+    {"ad": "Programdaki tetkiklerin yapılma oranı", "deger": ">= 95", "birim": "%", "siklik": "Yılda bir"},
+    {"ad": "Majör bulgunun kapanma süresi", "deger": "<= {{deger:major_kapanis_gun}}", "birim": "gün", "siklik": "Her tetkik sonrası"}
+  ],
+  "kayitlar": [
+    {"bag": "tetkik_programi", "ad": "İç tetkik programı", "saklama_suresi": "5 yıl", "sorumlu": "sistem_sorumlusu"},
+    {"bag": "tetkik_formu", "ad": "Tetkik soru listesi, bulgular ve sonuç", "saklama_suresi": "5 yıl", "sorumlu": "sistem_sorumlusu"},
+    {"bag": "dof", "ad": "Bulgular için açılan düzeltici faaliyetler", "saklama_suresi": "5 yıl", "sorumlu": "sistem_sorumlusu"}
+  ],
+  "ilgili": ["tetkik_programi", "yetkinlik", "tetkik_formu", "dof", "beyan", "dof_proseduru", "ygg_proseduru"],
+  "tanimlar": [
+    ["İç tetkik", "Kuralların işte uygulanıp uygulanmadığının kayda, sahaya ve çalışanın anlattığına bakılarak kontrol edilmesi."],
+    ["Tetkik kanıtı", "Tetkikçinin gördüğü ve yerini yazabildiği kayıt, saha durumu veya görüşme bilgisi."],
+    ["Bulgu", "Görülen kanıtın kuralla karşılaştırılması sonucunda yazılan sonuç: majör, minör veya gözlem."],
+    ["DÖF", "Düzeltici faaliyet kaydı. Uygunsuzluğun nedenini ortadan kaldırarak tekrarını engelleyen işin yazıldığı satır."]
+  ],
+  "tablolar": {
+    "bulgu_siniflari": {
+      "basliklar": ["Sınıf", "Ne zaman yazılır", "Ne yapılır"],
+      "satirlar": [
+        ["Majör", "Bir kural hiç uygulanmıyor veya aksama müşteriyi, çalışanı, veriyi ya da çevreyi doğrudan etkiliyor.", "Aynı gün geçici önlem alınır. Düzeltici faaliyet {{deger:major_kapanis_gun}} gün içinde kapanır."],
+        ["Minör", "Kural uygulanıyor, tek bir kayıtta veya yerde aksama var.", "Düzeltici faaliyet {{deger:minor_kapanis_gun}} gün içinde kapanır."],
+        ["Gözlem", "Kural karşılanıyor, önlem alınmazsa ileride aksayabilir.", "Süreç sahibi {{deger:gozlem_gun}} gün içinde önlem alır veya neden almadığını yazar."]
+      ],
+      "genislikler": [2.4, 7.4, 7.0]
+    }
+  }
+}

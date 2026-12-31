@@ -95,19 +95,14 @@ bildirim cümlesi kalıbı, hakem heyeti kararına uyum ve kaydı.
 aylık üst yönetim), şikâyetçinin kayıt talebine yanıt kriterleri (8.1 d), kişisel
 veri içermeyen istatistiğin yayımlanması (8.1 e) ve onayı.
 
-**YS-PR-03 Yetkinlik:** temas eden personel eğitimi (iletişim, öfke yönetimi, kayıt
-sistemi, yetki sınırları, KVKK), işe girişte ve yıllık; etkinlik değerlendirmesi
-(çağrı dinleme, gizli müşteri); Ek I.3.2 göstergesi: eğitimli personel oranı.
+**YS-PR-03, YS-PR-05, YS-PR-07, YS-PR-08, YS-PR-09:** `scripts/taslak.py` ile üretilir; 10002 ekleri
+(temas eden personel eğitimi, 8.6.2 girdileri, ürün ve hizmet iyileştirme önerileri) taslaktadır.
 
 **YS-PR-04 İletişim:** 7.1 bilgilendirme listesi ve yayımlandığı yerler
 (`YS-MM-LS-02`), personel farkındalığı (5.4.5), politika duyurusu.
 
 **YS-PR-06 İzleme ve Analiz:** Ek I.3.2–I.3.3 göstergeleri, hedef değerler, aylık
 trend ve kök neden; veri yorumu uyarısı (Ek I.3.3).
-
-**YS-PR-07 İç Tetkik / YS-PR-08 YGG / YS-PR-09 DÖF:** Ek J; YGG girdileri 8.6.2'nin
-tamamı, çıktılarda **ürün ve hizmet iyileştirme önerileri** (8.6.3); 8.7 en iyi
-uygulama ve örnek davranışın takdiri.
 
 ## 4. Talimatlar
 

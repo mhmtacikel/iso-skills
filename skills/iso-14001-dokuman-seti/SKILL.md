@@ -2,7 +2,7 @@
 name: iso-14001-dokuman-seti
 description: "Kullanıcı \"14001 dokümanları hazırla\", \"çevre yönetim sistemi kur\", \"ÇYS prosedürü yaz\", \"çevre boyutları tablosu\", \"çevresel etki değerlendirmesi formu\", \"atık yönetim prosedürü\", \"uygunluk yükümlülükleri listesi\", \"çevre doküman setimi incele/yenile\", \"14001:2026 geçişi\", \"çevre belgelendirmeye hazırlan\" dediğinde; ISO 14001:2015 (+Amd 1:2024, TS EN ISO 14001) veya ISO 14001:2026 ve Türk çevre mevzuatı (2872, Çevre İzin ve Lisans, Atık Yönetimi, Sıfır Atık, ÇED) kapsamlı çevre dokümantasyonu, boşluk analizi, mevcut çevre klasörü yenileme veya çevre yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # ISO 14001 Çevre Yönetim Sistemi (ÇYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -67,13 +67,27 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 ### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra diğer iki komutu çalıştır. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan `references/madde-4-10.md`, `references/cevre-boyutlari.md`, `references/mevzuat-kesisimi.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; hedef sürüm `2026` ise `references/gecis-2026.md` dahil).
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-ÇY-PL-01` `PL`/`tek_sayfa` 1 sayfa panoya asılabilir; talimat `TL` otomatik `saha` profilinde basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
@@ -86,7 +100,7 @@ python scripts/kayitlar_14001.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `boyut, riskfirsat, baglam, yasal, izin, atik, kaynak, kimyasal, acil, tedarikci, iletisim, degisiklik, dof, dokuman, hedef, izleme, egitim, tetkik`.
    - `--yontem puanlama|filtre` önemlilik kuralını, `--surum 2015|2026` kimlik şeridini belirler (boşsa profildeki `iso-14001` `surum` alanı, o da yoksa `2015`); özel kod için `--onek` / `--kodlar '{"boyut":"..."}'`. Önemlilik, izin kalan gün/uyarı, yıllık atık toplamı, kaynak yoğunluğu, amaç ilerlemesi, sonraki ölçüm tarihi ve tedarikçi puanı **formülle** kurulur. **Dikkat (`mikro` / `SADE_DISI`):** `--profil` `mikro` kademede `degisiklik, tedarikci` anahtarlarını `--hangi` içinde verilse bile düşürür; diğer `B→` kalemleri `--hangi` dışında bırakılır.
-   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`YS-ÇY-FR-01..07`, `YS-FR-03`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. Excel `YS-FR-02` (İç Tetkik Soru Listesi ve Bulgu Formu) `scripts/ys_xlsx.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, 2026 geçişinde `ISO 14001 2026 Geçiş Boşluk Analizi.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
+   - **Word `FR` formları ve yol göstericiler:** Saha Word formları (`YS-ÇY-FR-01..07`) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir. `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle; `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, 2026 geçişinde `ISO 14001 2026 Geçiş Boşluk Analizi.xlsx`, varsa `Kod Geçiş Tablosu.xlsx`) `scripts/ys_xlsx.py` ile `YSKayit(..., kod="Yol Gösterici")` vererek üretilir.
 
 4. **ÇYS zinciri, mevzuat doğruluğu ve kayıt dürüstlüğü (`references/cevre-boyutlari.md`, `references/mevzuat-kesisimi.md`, `references/olcek-ve-bayraklar.md` §4–5):**
    - **Boyut → saha zinciri:** `YS-ÇY-LS-01` (yaşam döngüsü bakış açısı; normal/anormal/acil; kontrol edilen ve etki edilebilen boyutlar; formüllü önemlilik) → operasyonel kontrol ve talimatlar (`YS-ÇY-PR-07`, `YS-ÇY-TL-*`) → izleme (`YS-ÇY-PN-03`) → amaçlar (`YS-FR-06`) veya risk/fırsat (`YS-ÇY-LS-02`) → eğitim (`YS-FR-01`) → acil durum (`YS-ÇY-PR-12`, `YS-ÇY-LS-09`).

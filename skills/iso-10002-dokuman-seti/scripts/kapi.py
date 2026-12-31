@@ -34,6 +34,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from typing import Any
 
 _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -45,6 +46,7 @@ import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
 import risk_aday  # noqa: E402
 import surec  # noqa: E402
+import taslak  # noqa: E402
 import tutarlilik_tarama  # noqa: E402
 import ys_dil  # noqa: E402
 
@@ -231,6 +233,10 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
     for anahtar in sorted(sonuclar):
         for h in sonuclar[anahtar]:
             ret.append(h)
+    if profil:
+        kok = next((str(k) for k in Path(klasor).resolve().parents if (k / "00_HAFIZA").is_dir()), None)
+        if kok:
+            ret += taslak.proje_cevap_hatalari(profil, kok)
     return ret
 
 

@@ -98,6 +98,7 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
     konular = [s if isinstance(s, list) else s["satir"] for s in
                taslak.standarda_uyan(taslak.taslak_oku("YS-PR-08")[0]["tablolar"]["girdiler"]["satirlar"], d.stdlar)]
     baskan = cevap["roller"]["ust_yonetim"]
+    kaynaklar = ((cevap.get("alanlar") or {}).get("YS-PR-08") or {}).get("gosterge_kaynaklari")
     unvanlar = [baskan, *(r["unvan"] for r in profil["roller"] if r["unvan"] != baskan)]
     bolumler = [
         ("h1", "1. Toplantı bilgisi"),
@@ -108,17 +109,20 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
         ("h1", "2. Katılımcılar"),
         ("tablo", (["Unvan", "Katıldı (E/H)", "İmza"], [[u, "", ""] for u in unvanlar], [7.0, 3.4, 6.4])),
         ("h1", "3. Girdiler"),
-        ("p", "Değişiklik olmayan konuda \"değişiklik yok\" yazılır. Özet sütununa rakam ve kayıt numarası girilir."),
+        ("p", f"{baskan}, her konunun ele alındığını kontrol eder. Değişiklik olmayan konuda \"değişiklik yok\" yazılır. "
+              "Özet sütununa rakam ve kayıt numarası girilir."),
+        *([("p", kaynaklar)] if kaynaklar else []),
         ("tablo", (["Girdi", "Bakılan bilgi", "Kaynak", "Özet"],
                    [[a, b, (d.bag(_KONU_KAYNAGI[a]) or "") if a in _KONU_KAYNAGI else "", ""] for a, b in konular],
                    [4.0, 4.8, 2.4, 5.6])),
         ("h1", "4. Sistemin değerlendirilmesi"),
+        ("p", f"Aşağıdaki üç soruyu {baskan} cevaplar."),
         ("tablo", (["Soru", "Cevap (E/H)", "Gerekçe"],
                    [["Sistem firmanın bugünkü işine uyuyor mu?", "", ""],
                     ["Kurallar ve kaynaklar yeterli mi?", "", ""],
                     ["Sistem hedeflenen sonucu veriyor mu?", "", ""]], [6.4, 2.6, 7.8])),
         ("h1", "5. Kararlar"),
-        ("p", "Her karar iyileştirme, sistem değişikliği veya kaynak kararlarından biridir ve bir girdiye dayanır."),
+        ("p", f"{baskan}; iyileştirme, sistem değişikliği ve kaynak konularında karar verir. Her karar bir girdiye dayanır."),
         ("tablo", (["Karar No", "Karar", "Dayanak", "Sorumlu", "Termin", "Kaynak İhtiyacı"], [[""] * 6 for _ in range(6)],
                    [2.0, 5.4, 2.6, 2.6, 2.0, 2.2])),
         ("h1", "6. Sonraki toplantı ve onay"),

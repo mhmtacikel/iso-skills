@@ -1,4 +1,30 @@
-# 4.2.0 değişiklikleri
+# 4.3.0 değişiklikleri
+
+Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan üretilir. 4.2 ile üretilmiş setlerde bir şey değiştirmek gerekmez.
+
+## Taslaklar
+
+- `YS-PR-03` eğitim, `YS-PR-05` doküman kontrolü, `YS-PR-07` iç tetkik, `YS-PR-08` YGG ve `YS-PR-09` DÖF prosedürleri `scripts/taslak.py` ile üretilir. Standart farkları ve Mikro kademedeki birleştirme kendiliğinden yapılır.
+- Ajan yalnız firmaya özel alanları cevaplar. Cevaplar `00_HAFIZA/taslak_cevaplari.json` dosyasında durur.
+- Elle değiştirilen kaynak dosyanın üzerine yazılmaz.
+- `YS-FR-02` iç tetkik soru listesi ve `YS-FR-03` YGG tutanağı `scripts/ortak_formlar.py` ile üretilir.
+
+## K3
+
+- Cevaplanmamış `[FİRMAYA ÖZEL: …]` alanı kalırsa K3 geçmez.
+- Firmanın unvanını, sistemini, yerini veya sürecini anmayan, örneği kopyalayan ya da iki yerde aynen kullanılan cevap reddedilir.
+
+## Excel formları
+
+- `scripts/form_doldur.py` ile formun başlıkları görülür, satırlar JSON dosyasından yazılır. Bütün Excel formlarında çalışır.
+- Yazılamayan bir değer varsa dosya hiç değişmez.
+
+## Bilinen sınırlar
+
+- Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
+- Risk yöntemi, politikalar ve standarda özgü dokümanlar taslak kapsamında değildir.
+
+# 4.2.0 değişiklikleri (2026-12-30)
 
 Yeni skill: `iso-surdurme`. Set teslim edildikten sonraki işleri yürütür. 4.1 ile üretilmiş setlerde bir şey değiştirmek gerekmez.
 

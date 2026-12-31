@@ -2,7 +2,7 @@
 name: iso-entegre-yonetim-sistemi
 description: "Kullanıcı \"entegre yönetim sistemi kur\", \"EYS\", \"IMS\", \"çoklu standart\", \"27001 ve 22301'i birlikte kur\", \"birden fazla ISO sertifikasyonuna hazırlan\", \"Annex SL\", \"mevcut sistemlerimi birleştir\" dediğinde ya da ISO 9001, 27001, 20000-1, 22301, 27701, 42001, 45001, 14001, 10002 (ve kurulu diğer iso-*-dokuman-seti skill'leri) arasından iki veya daha fazla ISO yönetim sistemi standardını tek çatı altında kurmak, birleştirmek veya denetime hazırlamak istediğinde kullan."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # Entegre Yönetim Sistemi Kurulumu — Annex SL Orkestrasyonu
@@ -65,6 +65,20 @@ python <alt skill taban dizini>/scripts/kapi.py K2 --profil <proje_klasoru>/00_H
 
 ### 3 — Üretim: Katman 1 (`YS-`), alt skill motorlarıyla Katman 2–3 ve `K3`
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python <alt skill taban dizini>/scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python <alt skill taban dizini>/scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python <alt skill taban dizini>/scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra diğer iki komutu çalıştır. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python <alt skill taban dizini>/scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python <alt skill taban dizini>/scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan `references/annex-sl-cekirdek-haritasi.md`, `references/entegrasyon-kod-ve-klasor-semasi.md`, `references/ghost-writer-tutarlilik-rehberi.md`, `references/kaynak-yazimi.md`, `references/ideal-sablon.md` ve kapsamdaki her alt skill'in kendi teknik referanslarını baştan sona oku.
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; tüm Katman 1 (`YS-`) ve Katman 2–3 (standarda özgü önekli) anlatı belgelerini tek `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla `<KOD>.json` + `<KOD>.md` çifti olarak yaz (`references/kaynak-yazimi.md`). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
@@ -73,14 +87,14 @@ python <alt skill taban dizini>/scripts/kapi.py K2 --profil <proje_klasoru>/00_H
 2. K3 kapısını geçir ve anlatı Word belgelerini en güncel ortak motoru (`MOTOR_SURUM`) taşıyan alt skill'den bas (K3 çıkış kodu `2` ise `render.py` çalıştırma):
 
 ```bash
-python <alt skill taban dizini>/scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python <alt skill taban dizini>/scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python <alt skill taban dizini>/scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
 3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
    - **Standarda özgü Excel üreteçleri:** Her seçilen standart için ilgili alt skill'in doküman listesinden seçili kademede `✓` olan standarda özgü kayıt anahtarlarını çıkar ve hedef klasör başına `<alt skill taban dizini>/scripts/kayitlar_<std>.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<hedef_klasor> --tarih YYYY-AA-GG --hazirlayan "<unvan>" --onaylayan "<unvan>" --hangi <o klasördeki anahtarlar>` betiğini çalıştır (`20000-1` için betik adı `kayitlar_20000.py`, diğerleri `kayitlar_9001.py`, `kayitlar_27001.py`, `kayitlar_22301.py`, `kayitlar_27701.py`, `kayitlar_42001.py`, `kayitlar_45001.py`, `kayitlar_14001.py`, `kayitlar_10002.py`; 45001'de `--yontem l-matris|fine-kinney` ve `--tehlike-sinifi`, 14001'de `--yontem puanlama|filtre` ve `--surum 2015|2026`, 9001'de `--surum 2026|2015`, 10002'de modül seçildiyse `--kod-modulu`, 27701'de `--surum <2019|2025>` ve `--rol <sorumlu|isleyen|her-ikisi>` geçir). **Üreteç tuzakları:** 45001 `mikro`da `katilim, degisiklik, kimyasal, ekipman` anahtarlarını `--hangi`'de verilse bile düşürür (gerekirse `ys_xlsx.py` ile üret); 14001 `mikro`da `degisiklik, tedarikci`, 9001 `mikro`da `altyapi, bilgi`, 10002 `mikro`da `kanal, yetki` anahtarlarını düşürür; 10002 `kod` anahtarı yalnız 10001 modülünde üretilir; `20000-1`, `22301` ve `42001`'in `zincir` anahtarı kodlu (`YS-HY-FR-15`, `YS-İS-FR-16`, `YS-YZ-FR-15`) dosya basar — bunu `07_Denetim_Hazirlik/` içine koyma, ilgili alt skill'in `SKILL.md` kuralını izle; `22301` dosya adları `YS-İS-` ile üretilir (ASCII `ISYS-` sorunu yoktur).
    - Ortak `YS-FR-01`..`YS-FR-06` ve `YS-LS-01`..`YS-LS-02` kayıtları tek kopya üretilir; tek `YS-FR-05` Doküman Ana Listesi üretilen tüm kodlu dosyaları "İlgili Standart(lar)" sütunuyla kapsar.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-FR-03` ve standarda özgü Word `FR` formları) `<alt skill taban dizini>/scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_<std>.py` dışındaki Excel kayıtlar ile `07_Denetim_Hazirlik/` içine konacak "Bilinen Boşluklar" sekmesini içeren tek kodsuz `Öz Değerlendirme.xlsx` `<alt skill taban dizini>/scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur).
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (standarda özgü Word `FR` formları) `<alt skill taban dizini>/scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_<std>.py` dışındaki Excel kayıtlar ile `07_Denetim_Hazirlik/` içine konacak "Bilinen Boşluklar" sekmesini içeren tek kodsuz `Öz Değerlendirme.xlsx` `<alt skill taban dizini>/scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur). `YS-FR-02` ve `YS-FR-03` `<alt skill taban dizini>/scripts/ortak_formlar.py` ile üretilir.
 4. **Özgüllük, Türkçe terimler ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - `kapsam.metin` `YS-PL-00`, `YS-EK-01`, `YS-PL-01` ve kapsamdaki tüm Beyan/kapsam eklerinde çekirdek olarak birebir aynıdır; her `##` bölümünde profildeki onaylı unvan, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade yasaktır; kişi adı yazılmaz; K1 büyük harf ve K3 Türkçe terim kuralları korunur.
    - **Kanıt sınırı:** Boş şablonun kuruluşa kurgulanmış hâli (gündem, soru listesi, tatbikat senaryosu) üretilebilir; gerçekleşmemiş tetkik, YGG, eğitim katılımı, tatbikat sonucu, olay veya başvuru kaydı **asla** dolu/imzalı üretilmez. En fazla 1–2 `[ÖRNEK]` satırı; `[TEYİT GEREKLİ]` teslimde 0; bilinmeyenler açıklamalı `[DOLDURULACAK]` bırakılır.

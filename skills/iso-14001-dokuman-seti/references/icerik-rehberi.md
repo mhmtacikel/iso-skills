@@ -140,12 +140,8 @@ operasyonel kontroller, amaçlar), yöntem, ölçüm laboratuvarının yetkinli�
 akredite laboratuvar), sıklık (`YS-ÇY-PN-03`), kalibrasyon, sonuçların değerlendirilmesi
 ve iletilmesi (9.1.1).
 
-**YS-PR-07 İç Tetkik / YS-PR-08 YGG / YS-PR-09 DÖF:** ortak Annex SL içeriği;
-YGG girdilerinde 9.3 c (boyutlar, uygunluk yükümlülükleri, riskler), 9.3 d (amaçlara
-ulaşma), 9.3 e (uygunsuzluk, izleme, uygunluk yükümlülüklerinin yerine getirilmesi,
-tetkik) ve 9.3 f (ilgili tarafların şikâyetleri dahil iletişim) açıkça; çıktılarda
-**stratejik yönle bütünleşme** ve iş süreçlerine entegrasyon fırsatları. DÖF'te çevre
-olayı (döküntü, limit aşımı) ve sonuçlarının hafifletilmesi (10.2 a 2).
+**YS-PR-03, YS-PR-05, YS-PR-07, YS-PR-08, YS-PR-09:** `scripts/taslak.py` ile üretilir; 14001 ekleri (YGG'de
+boyutlar ve uygunluk yükümlülükleri, DÖF'te çevre olayı) taslaktadır.
 
 ## 4. Planlar
 

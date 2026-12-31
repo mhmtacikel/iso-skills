@@ -1156,3 +1156,23 @@ def test_word_ciktilari_firma_paletini_kullanir(proje):
             xml = z.read("word/document.xml").decode("utf-8") + z.read("word/styles.xml").decode("utf-8")
         assert "1D5C4A" in xml, belge.name
         assert "1F4E79" not in xml, belge.name
+
+
+def test_ortak_formlarla_uretilen_soru_listesi_ornege_donusur(proje):
+    """Set formu ortak_formlar.py'den gelince ornek ayni sayfalara yazilir, ek sayfa acilmaz."""
+    import ortak_formlar
+    kok = proje("iso-9001")
+    profil = json.loads((kok / "00_HAFIZA" / "proje_profili.json").read_text(encoding="utf-8"))
+    ad = "İç Tetkik Soru Listesi ve Bulgu Formu"
+    profil["dokumanlar"] = [d for d in profil.get("dokumanlar") or [] if d["kod"] != "YS-FR-02"] + [
+        {"kod": "YS-FR-02", "ad": ad, "tur": "form", "rev": "00", "durum": "planlandi"}]
+    cevap = {"tarih": "2026-12-01", "hazirlayan": ROLLER[1], "onaylayan": ROLLER[0], "tetkik_sorulari": []}
+    for eski in (kok / "03_Kayitlar").glob("YS-FR-02*"):
+        eski.unlink()
+    ortak_formlar.soru_listesi(profil, cevap, {}, str(kok / "03_Kayitlar" / f"YS-FR-02 {ad}.xlsx"))
+    assert _calistir("ornek", kok) == 0
+    wb = load_workbook(_ornek(kok, "FR-02"))
+    assert {"Tetkik Bilgisi", "Sorular", "Bulgular"} <= set(wb.sheetnames) and "Bulgular (örnek)" not in wb.sheetnames
+    ws = wb["Sorular"]
+    assert _hucre(ws, 5, "Görülen Kanıt").value and _hucre(ws, 5, "Sonuç").value in surdurme.SONUCLAR
+    assert str(wb["Tetkik Bilgisi"]["B5"].value).startswith("[ÖRNEK]")

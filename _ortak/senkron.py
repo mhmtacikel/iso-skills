@@ -4,6 +4,7 @@
 senkron.py — Ortak motoru (_ortak/scripts) tum iso-*-dokuman-seti skill'lerine ve
 ortak referanslari (_ortak/references/*.md) tum iso-*-dokuman-seti +
 iso-entegre-yonetim-sistemi skill'lerine kopyalar; sapma olup olmadigini dogrular.
+Taslaklari (_ortak/taslaklar) betik alan butun skill'lerin assets/taslaklar klasorune kopyalar.
 iso-surdurme ortak motoru, kendi betiklerini (SURDURME) ve iki ortak referansi alir.
 Bu dosya skill paketine girmez; bakim aracidir.
 
@@ -54,8 +55,11 @@ ORTAK = [
     "ceviri_ortak_en.json",
     "dil.json",
     "surec.ornek.json",
+    "form_doldur.py",
+    "taslak.py",
+    "ortak_formlar.py",
 ]
-SURDURME = ["form_doldur.py", "surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
+SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")
 
 
@@ -107,6 +111,19 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
                     satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
             elif not ayni:
                 os.makedirs(h, exist_ok=True)
+                shutil.copy2(src, dst)
+                satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+
+    for src in sorted(glob.glob(os.path.join(kok, "_ortak", "taslaklar", "*"))):
+        for h in betik_hedefleri:
+            dst = os.path.join(os.path.dirname(h), "assets", "taslaklar", os.path.basename(src))
+            if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
+                continue
+            if kontrol:
+                sapma += 1
+                satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
+            else:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(src, dst)
                 satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
 
