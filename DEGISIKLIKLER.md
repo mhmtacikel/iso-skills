@@ -15,7 +15,7 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 
 - Cevaplanmamış `[FİRMAYA ÖZEL: …]` alanı kalırsa K3 geçmez.
 - Firmanın unvanını, sistemini, yerini veya sürecini anmayan, örneği kopyalayan ya da iki yerde aynen kullanılan cevap reddedilir.
-- Risk yöntemini anlatan belge olasılık, etki, seviye ve kabul tablolarını risk formuyla aynı kaynaktan basar. Formla çelişen tablo, seviye adı veya etki 5 kuralı reddedilir.
+- Risk yöntemini anlatan belge olasılık, etki, seviye ve kabul tablolarını risk formuyla aynı kaynaktan basar. Elle yazılmış risk seviyesi tablosu, farklı seviye adı ve farklı etki 5 kuralı reddedilir. Denetim sözcük kalıbına bakar, her çelişkiyi yakalamaz.
 
 ## Tetkik programı
 
@@ -31,6 +31,7 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 
 - Süreci ve tetkik programı olan projede `taslak_cevaplari.json` dosyasına `tetkik_plani` eklenir.
 - Risk yöntemi belgesindeki elle yazılmış tablolar silinir, yerine `{{tablo:risk_…}}` işaretleri konur.
+- Birden çok risk standardı olan projede her standardın kendi yöntem belgesi planda bulunur (ör. `YS-BG-PR-23`, `YS-KV-PR-22`). Eksikse K3 kodunu yazar.
 
 ## Ölçüm
 
@@ -52,6 +53,8 @@ Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için
 - Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
 - Risk yöntemi, politikalar ve standarda özgü dokümanlar taslak kapsamında değildir.
 - Tetkik programı yalnız kendi program dosyası olan setlerde dolar: 9001, 14001, 27001, 45001, 10002. 22301, 20000-1, 27701, 42001 ve entegre projede (`YS-PN-03`) dosya hazır üretilmez.
+- İngilizce projede tetkik programı doldurulmaz; komut bunu bildirir.
+- `taslak_cevaplari.json` içindeki `tarih` yeni yıla geçince önceki yılın `tetkik_plani` satırları reddedilir; plan yeni yıla göre yazılır.
 - 9001, 14001, 45001 ve 10002 program formunda ölçüt ve kapsam sütunu yoktur; komut bunu bildirir.
 - `YS-PR-01` başka bir dokümanla birleştirildiyse risk tabloları denetlenmez. Hiçbir belge denetlenemezse K3 uyarı yazar.
 - İngilizce entegre projede risk tabloları her zaman basılamayabilir; K3 bunu uyarı olarak yazar.
