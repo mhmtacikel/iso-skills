@@ -711,7 +711,8 @@ def _risk_celiskileri(sozlesme: dict[str, Any], govde: str, dil: str) -> list[st
                 kural.append(c[:90])
 
     seviye = "silin, seviyeler için '{{tablo:risk_seviye}}' yeterlidir"
-    hatalar = [f"elle yazılmış risk seviyesi tablosu var; {seviye}"] if tablo_var else []
+    hatalar = ["elle yazılmış risk seviyesi tablosu var. Seviye tanımı ise tabloyu silip '{{tablo:risk_seviye}}' "
+               "işaretini kullanın. Önlem süresi, aksiyon gibi ek bilgi ise madde listesi olarak yazın"] if tablo_var else []
     if aralik_var or aralik_sayisi >= 2:
         hatalar.append(f"seviyeler puan aralığıyla yazılmış; form puan çarpmaz. O metni veya tabloyu {seviye}")
     hatalar += [f"'{a}' risk seviyesi olamaz; seviyeler {', '.join(_SEVIYE_ADI[dil])}. O cümleyi {seviye}"
@@ -724,7 +725,7 @@ def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[l
     """(hatalar, uyarilar). Risk yontemini anlatan belge hazir tablolari icermeli ve formla celismemeli.
 
     Denetlenecek belge plandan bulunur: standardin yontem belgesi (planda yoksa YS-PR-01) ve her
-    durumda plandaki YS-PR-01. Klasorde olmayan belge denetlenmez; hicbiri yoksa uyari yazilir.
+    durumda plandaki YS-PR-01. Klasorde olmayan belge denetlenmez, koduyla uyariya yazilir.
     """
     standartlar = standart_kodlari(profil)
     riskli = [s for s in standartlar if s in ys_risk.YONTEM_BELGESI]
@@ -749,12 +750,12 @@ def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[l
         hatalar.append(f"risk yöntemi: birden çok risk standardında ayrı yöntem belgesi gerekir. "
                        f"{', '.join(eksik_belge)} belgelerini plana ekleyin ve yöntemi orada yazın")
 
-    denetlenen = False
+    bulunan: set[str] = set()
     for anahtar, yollar in ciftleri_tara(klasor).items():
         kod = os.path.basename(anahtar)
         if kod not in gerekli or not (yollar["json"] and yollar["md"]):
             continue
-        denetlenen = True
+        bulunan.add(kod)
         try:
             with open(yollar["json"], encoding="utf-8-sig") as f:
                 sozlesme = json.load(f)
@@ -779,7 +780,10 @@ def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[l
                     for a in ys_risk.RISK_TABLOLARI if a in gerekli[kod] - yazili]
         hatalar += [f"{kod}: {h}" for h in _risk_celiskileri(sozlesme, govde, dil)]
 
-    if not denetlenen and not hatalar:
+    if bulunan and set(gerekli) - bulunan:
+        uyarilar.append(f"risk yöntemi denetlenmedi: {', '.join(sorted(set(gerekli) - bulunan))} kaynak "
+                        "klasöründe yok. Belgeyi yazınca K3'ü yeniden çalıştırın")
+    if not bulunan and not hatalar:
         aranan = dict.fromkeys(["YS-PR-01", *(ys_risk.YONTEM_BELGESI[s] for s in riskli)])
         uyarilar.append(f"risk yöntemi denetlenmedi: planda ve kaynak klasöründe yöntemi anlatan belge "
                         f"bulunamadı (aranan: {', '.join(aranan)})")

@@ -312,3 +312,26 @@ def test_k3_denetim_yapildiysa_uyari_yok(tmp_path):
     _yaz(tmp_path, "YS-PR-01")
     assert belge_dogrula.risk_yontemi_uyarilari(str(tmp_path), _profil("iso-27001")) == []
     assert belge_dogrula.risk_yontemi_uyarilari(str(tmp_path), _profil("iso-9001")) == []
+
+
+# ------------------------------------------------------------------ tur 3
+def test_k3_tablo_iletisi_ne_yapilacagini_soyler(tmp_path):
+    _yaz(tmp_path, "YS-PR-01", f"{TABLOLAR}\n\n| Risk Seviyesi | Süre |\n|---|---|\n| Yüksek | 30 gün |\n| Orta | 90 gün |")
+    ileti, = _risk(tmp_path, _profil("iso-27001"))
+    for parca in ("Seviye tanımı ise", "{{tablo:risk_seviye}}", "süre", "aksiyon", "madde listesi"):
+        assert parca in ileti, parca
+    _yaz(tmp_path, "YS-PR-01",
+         f"{TABLOLAR}\n\n- Yüksek risk: plan 30 gün içinde açılır.\n- Orta risk: plan 90 gün içinde açılır.")
+    assert _risk(tmp_path, _profil("iso-27001")) == []
+
+
+@pytest.mark.parametrize("yazilan, eksik", [("YS-İS-PR-03", "YS-PR-01"), ("YS-PR-01", "YS-İS-PR-03")])
+def test_k3_yazilmamis_yontem_belgesi_uyarida_koduyla_gecer(tmp_path, yazilan, eksik):
+    profil = _profil("iso-22301", plan=("YS-PR-01", "YS-İS-PR-03"))
+    _yaz(tmp_path, yazilan)
+    hatalar, uyarilar = belge_dogrula.risk_yontemi_denetimi(str(tmp_path), profil)
+    assert hatalar == []
+    uyari, = uyarilar
+    assert uyari.startswith("risk yöntemi denetlenmedi:") and eksik in uyari and yazilan not in uyari
+    _yaz(tmp_path, eksik)
+    assert belge_dogrula.risk_yontemi_denetimi(str(tmp_path), profil) == ([], [])
