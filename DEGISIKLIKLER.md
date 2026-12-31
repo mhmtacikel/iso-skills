@@ -32,13 +32,15 @@ Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için
 | Denetim bulgusu (set başına) | 24–29 | 20–21 |
 | Yüksek önemde bulgu (set başına) | 1–4 | 0 |
 
-- Kazanç yalnız bu dokümanlar için ölçüldü; tam setteki pay daha küçüktür.
+- **Tam sette kazanç gösterilemedi.** ISO 27001 tam seti her sürümle birer kez üretildi. İlk denetim paketine kadar çıktı token 4.2.0'da 106.915, 4.3'te 120.030 oldu. Tek koşu iki yönde de kanıt değildir.
+- Aynı iki tam sette toplam bulgu 25'ten 29'a çıktı, yüksek önemde bulgu 5'ten 3'e indi. Yalnız ortak dokümanlarda bulgu 11'e karşı 10'dur.
 - Denetimde çıkan ortak taslak hataları ölçümden sonra düzeltildi, düzeltilmiş metin yeniden koşulmadı.
 
 ## Bilinen sınırlar
 
 - Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
 - Risk yöntemi, politikalar ve standarda özgü dokümanlar taslak kapsamında değildir.
+- ISO 27001 setinde hem 4.2.0 hem 4.3 koşusunda iki kusur görüldü, bu sürümde düzeltilmedi: `YS-PR-01` ile risk envanterinin seviye tablosu farklı olabiliyor, `YS-BG-PN-03` tetkik programı boş kalabiliyor. Teslimden önce ikisini de kontrol edin.
 
 # 4.2.0 değişiklikleri (2026-12-30)
 
