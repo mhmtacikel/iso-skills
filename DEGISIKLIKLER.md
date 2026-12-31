@@ -19,7 +19,7 @@ Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan
 
 ## Tetkik programı
 
-- Yıllık iç tetkik programı ve kapsam matrisi `tetkik_plani` alanından ve süreç kartlarından dolar. Kendi sürecini tetkik eden kişi reddedilir.
+- Yıllık iç tetkik programı ve kapsam matrisi `tetkik_plani` alanından ve süreç kartlarından dolar. Sürecin sahibi ve süreç kartında adım yürüten kişi o sürece tetkikçi yazılamaz. Uygun unvan yoksa `Dış tetkikçi` yazılır.
 - Gerçekleşen tarih, bulgu, rapor no ve tarafsızlık beyanı boş kalır; tetkikten sonra yazılır.
 
 ## Excel formları
@@ -43,15 +43,24 @@ Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için
 | Önbellekten okuma (ortalama) | 2,04 M | 0,77 M |
 | Denetim bulgusu (set başına) | 24–29 | 20–21 |
 | Yüksek önemde bulgu (set başına) | 1–4 | 0 |
+| Tarama blokeri (koşu başına) | 7 | 19 |
+
+- Blokerlerin hepsi, bu senaryoda üretilmesi istenmeyen 7 dokümana verilen atıftır (`YS-PR-01`, `YS-LS-03` gibi). 4.3 metinleri bu dokümanlara daha çok yerde atıf verir. İki sürümün tam setinde bloker yoktur.
 
 - **Tam sette kazanç gösterilemedi.** ISO 27001 tam seti her sürümle birer kez üretildi. İlk denetim paketine kadar çıktı token 4.2.0'da 106.915, 4.3'te 120.030 oldu. Tek koşu iki yönde de kanıt değildir.
 - Aynı iki tam sette toplam bulgu 25'ten 29'a çıktı, yüksek önemde bulgu 5'ten 3'e indi. Yalnız ortak dokümanlarda bulgu 11'e karşı 10'dur.
-- Denetimde çıkan ortak taslak hataları ölçümden sonra düzeltildi, düzeltilmiş metin yeniden koşulmadı.
+- Risk tabloları ve tetkik programı eklendikten sonra her senaryo birer kez daha koşuldu. Çıktı token tam sette 132.486, dar senaryoda 25.250 oldu.
+- Son tam sette bloker 0'dır. Risk prosedürü ile formun tabloları aynı çıktı, 8 sürecin hepsi programda yer aldı. Denetimde 31 bulgu yazıldı: ortak dokümanlarda 10 (yüksek 0), diğerlerinde 21 (yüksek 5).
+- Beş yüksek bulgudan biri, süreçte adım yürüten kişinin tetkikçi yazılmasıydı. Bu koşudan sonra düzeltildi, set yeniden üretilmedi. Diğer dördü "Bilinen sınırlar" bölümündedir.
 
 ## Bilinen sınırlar
 
 - Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
-- Risk yöntemi, politikalar ve standarda özgü dokümanlar taslak kapsamında değildir.
+- Politikalar, risk yönteminin tablolar dışındaki metni ve standarda özgü dokümanlar taslak kapsamında değildir. Son 27001 denetiminde bu metinlerde dört yüksek bulgu çıktı, teslimden önce bakılmalıdır:
+  - Risk formundaki etki puanı, prosedürde yazılan Etki 5 eşiğine uymayabiliyor.
+  - İhlal prosedüründe ilgili kişiye bildirim eksik kalabiliyor.
+  - Değişiklik kaydı için `YS-FR-05` formunda olmayan bir sekmeye atıf verilebiliyor.
+  - Varlık envanterinde "Son Karşılaştırma" tarihi, karşılaştırma yapılmadan doldurulabiliyor.
 - Tetkik programı yalnız kendi program dosyası olan setlerde dolar: 9001, 14001, 27001, 45001, 10002. 22301, 20000-1, 27701, 42001 ve entegre projede (`YS-PN-03`) dosya hazır üretilmez.
 - İngilizce projede tetkik programı doldurulmaz; komut bunu bildirir.
 - `taslak_cevaplari.json` içindeki `tarih` yeni yıla geçince önceki yılın `tetkik_plani` satırları reddedilir; plan yeni yıla göre yazılır.
