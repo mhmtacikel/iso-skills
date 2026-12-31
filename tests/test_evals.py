@@ -1182,6 +1182,8 @@ def test_dis_skill_okumasi_bulunur():
     dis = json.dumps({"p": r"C:\Users\X\.agents\skills\iso-9001-dokuman-seti\SKILL.md"})
     assert kos_mod.dis_skill_okumalari([ic], r"C:\Temp\is") == []
     assert len(kos_mod.dis_skill_okumalari([ic, dis, dis], r"C:\Temp\is")) == 1
+    listeleme = json.dumps({"output": "Command output:\r\n\r\n> .agents\\skills\\iso-9001-dokuman-seti\r\n"})
+    assert kos_mod.dis_skill_okumalari([listeleme], r"C:\Temp\is") == []     # goreli yol, calisma klasorunde
 
 
 def test_p6_hazir_projesi_k1_ve_k2_gecer():

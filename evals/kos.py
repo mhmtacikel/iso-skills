@@ -403,13 +403,25 @@ def hazirlik_kopyala(senaryo: dict[str, Any], senaryo_yolu: str | os.PathLike[st
     shutil.copytree(kaynak, calisma, dirs_exist_ok=True)
 
 
+def _metinler(veri: Any) -> list[str]:
+    if isinstance(veri, str):
+        return [veri]
+    if isinstance(veri, dict):
+        veri = list(veri.values())
+    return [m for x in veri for m in _metinler(x)] if isinstance(veri, list) else []
+
+
 def dis_skill_okumalari(satirlar: Iterable[str], calisma: str | os.PathLike[str]) -> list[str]:
     """Calisma klasoru disindaki (bilgisayarda kurulu) ISO skill yollari. Dolu ise kosum o surumu olcmez."""
     ic = os.fspath(calisma).replace("\\", "/").rstrip("/").lower()
     bulunan: list[str] = []
     for satir in satirlar:
-        duz = re.sub(r"\\+", "/", satir)
-        for yol in re.findall(r"[A-Za-z]:/[^\"'<>|*?\n]*?/skills/iso-[a-z0-9-]+", duz):
+        try:                                  # kacis dizileri cozulmeden "\\n.agents" bir yol gibi gorunur
+            metinler = _metinler(json.loads(satir))
+        except ValueError:
+            metinler = [satir]
+        duz = "\n".join(re.sub(r"\\+", "/", m) for m in metinler)
+        for yol in re.findall(r"(?<![A-Za-z])[A-Za-z]:/[^\"'<>|*?\r\n]*?/skills/iso-[a-z0-9-]+", duz):
             if not yol.lower().startswith(ic + "/") and yol not in bulunan:
                 bulunan.append(yol)
     return bulunan

@@ -1,0 +1,23 @@
+{
+  "tarih": "2026-12-28",
+  "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+  "kontrol_eden": "Yazılım Ekip Lideri",
+  "onaylayan": "Kurucu Ortak",
+  "roller": {
+    "ust_yonetim": "Kurucu Ortak",
+    "sistem_sorumlusu": "Bilgi Güvenliği Sorumlusu",
+    "egitim_sorumlusu": "Ofis Yöneticisi",
+    "bt_sorumlusu": "Yazılım Ekip Lideri"
+  },
+  "degerler": {
+    "program_ayi": "ocak",
+    "major_kapanis_gun": 20
+  },
+  "alanlar": {
+    "YS-PR-07": {
+      "tetkik_oncelikleri": "Erişim yetkileri ve sürüm yayımlama yılda iki kez tetkik edilir. Geçen yıl işten ayrılan iki kişinin GitLab hesabı 12 gün açık kaldı. AWS'ye geçiş temmuzda bittiği için bulut yapılandırması ilk kez bu yılın programına girer.",
+      "tetkikci_tarafsizlik": "Destek Ekip Lideri iç tetkikçi eğitimi almıştır ve yazılım süreçleri ile Bilgi Güvenliği Sorumlusunun yürüttüğü işleri tetkik eder. Destek sürecini Bilgi Güvenliği Sorumlusu tetkik eder.",
+      "ornekleme": "GitLab'da son üç ayın 10 birleştirme isteği seçilir ve onaylayan kişinin kodu yazandan farklı olduğuna bakılır. Jira'dan 5 güvenlik olayı alınır, açılış ve kapanış saatleri karşılaştırılır. Uzaktan çalışan 4 kişinin dizüstü bilgisayarında disk şifrelemesi ekran paylaşımıyla görülür."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "tarih": "2026-12-28",
+  "hazirlayan": "Kalite Müdürü",
+  "kontrol_eden": "Üretim Müdürü",
+  "onaylayan": "Genel Müdür",
+  "roller": {
+    "ust_yonetim": "Genel Müdür",
+    "sistem_sorumlusu": "Kalite Müdürü",
+    "egitim_sorumlusu": "İnsan Kaynakları Uzmanı",
+    "bt_sorumlusu": "Kalite Müdürü"
+  },
+  "alanlar": {
+    "YS-PR-07": {
+      "tetkik_oncelikleri": "Kaynak hattı 2027'de şubat ve eylül aylarında olmak üzere iki kez tetkik edilir, çünkü 2026'da 11 uygunsuzluk bu hatta çıktı. Satın alma 4 uygunsuzlukla ikinci sıradadır ve mart ayında tetkik edilir. İzmir Kemalpaşa Deposu bugüne kadar hiç tetkik edilmediği için nisan programına yerinde tetkik olarak yazılır.",
+      "tetkikci_tarafsizlik": "İç tetkikçi eğitimi almış iki kişi vardır: Kalite Müdürü ve Satın Alma Sorumlusu. Kalite sürecini Satın Alma Sorumlusu, satın almayı Kalite Müdürü tetkik eder. Diğer süreçler ikisi arasında paylaşılır.",
+      "ornekleme": "Satın almada Logo Tiger ERP'den son üç ayın 10 siparişi seçilir ve tedarikçi değerlendirme kaydıyla karşılaştırılır. Test hattında Test Bankosu Yazılımından 8 silindirin basınç sonucu alınır, SharePoint'teki kayıtla eşleştirilir. Kaynak hattında o gün çalışan 3 kaynakçının belgesi vardiya listesiyle karşılaştırılır."
+    }
+  }
+}
