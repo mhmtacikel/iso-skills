@@ -19,7 +19,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from ys_xlsx import GRI, ILK_VERI, KIRMIZI, SARI, YESIL, YSKayit, satir_sayisi, tarih_bicimi_sec
+from ys_xlsx import GRI, ILK_VERI, KIRMIZI, SARI, YESIL, Cevirmen, YSKayit, satir_sayisi, tarih_bicimi_sec
 
 DUSUK, ORTA, YUKSEK, EKSIK = "Düşük", "Orta", "Yüksek", "EKSİK"
 MATRIS: dict[int, tuple[str, ...]] = {      # etki: olasilik 1..5
@@ -241,7 +241,92 @@ ETKI_KISI = ["Can güvenliği, özgürlük, geçim veya geri döndürülemez hak
              "Ayrımcılık, kimlik hırsızlığı, ciddi maddi veya itibar kaybı",
              "Belirgin sıkıntı, düzeltilmesi emek isteyen zarar", "Kısa süreli rahatsızlık, kolay düzeltilir",
              "Fark edilmez veya önemsiz"]
+KESINTI_ETKISI = ["Kesinti MTPD süresini aşar veya can güvenliği tehlikeye girer",
+                  "RTO aşılır, kesinti MTPD süresine yaklaşır; yasal süre veya önemli müşteri kaybedilir",
+                  "RTO aşılır, asgari hizmet (MBCO) elle veya yedekle sürdürülür",
+                  "Kesinti RTO içinde giderilir, hizmet kısa süre aksar", "Faaliyet durmaz, aksama dışarıdan fark edilmez"]
+HIZMETE_ETKI = ["Hizmet uzun süre verilemez; müşteri sözleşmeyi bitirir veya can güvenliği tehlikeye girer",
+                "SLA hedefi tutmaz; ceza ödenir veya yazılı müşteri şikâyeti gelir",
+                "SLA hedefi zorlanır, birden çok kullanıcı grubu etkilenir", "Kısa aksama olur, SLA hedefi tutar",
+                "Kullanıcı aksamayı fark etmez"]
 Sutun = tuple[str, float, "Sequence | None"]      # (baslik, genislik, acilir liste)
+
+
+# ------------------------------------------------------- yontem belgesine basilan hazir tablolar
+YONTEM_BELGESI = {"iso-27001": "YS-BG-PR-23", "iso-27701": "YS-KV-PR-22", "iso-42001": "YS-YZ-PR-17",
+                  "iso-20000-1": "YS-HY-PR-18", "iso-22301": "YS-İS-PR-03"}
+MAKAM_YZ = ("Belirlenen yönetim", "Üst yönetim")      # 42001 6.1.3
+RISK_TABLOLARI = ("risk_olasilik", "risk_etki", "risk_seviye", "risk_kabul")
+
+
+def belge_standardi(kod: str, standartlar: Sequence[str]) -> str | None:
+    """Yontem belgesi kendi standardinindir; YS-PR-01 projedeki tek risk standardinindir."""
+    for standart, belge in YONTEM_BELGESI.items():
+        if belge == kod:
+            return standart
+    riskli = [s for s in standartlar if s in YONTEM_BELGESI]
+    return riskli[0] if len(riskli) == 1 else None
+
+
+def etki_sutunlari(standart: str | None, standartlar: Sequence[str]) -> dict[str, list[str]]:
+    """Risk formundaki etki sutunlari; standart bilinmiyorsa bos doner."""
+    kurulus = {"Kuruluşa Etki": ETKI_KURULUS}
+    if standart == "iso-27001":          # 27701 varsa kisiye etki onun formundadir
+        return kurulus if "iso-27701" in standartlar else {**kurulus, "Kişiye Etki": ETKI_KISI}
+    if standart == "iso-27701":
+        return {**kurulus, "Kişiye Etki": ETKI_KISI}
+    if standart == "iso-42001":
+        return {**kurulus, "Bireye / Gruba Etki": ETKI_KISI, "Topluma Etki": ETKI_TOPLUM}
+    if standart == "iso-22301":
+        return {"Kesinti Etkisi": KESINTI_ETKISI}
+    if standart == "iso-20000-1":
+        return {"Hizmete Etki": HIZMETE_ETKI}
+    return {}
+
+
+def hazir_tablo(ad: str, kod: str, standartlar: Sequence[str], dil: str = "tr",
+                ust_roller: Sequence[str] = ()) -> tuple[list, list, list]:
+    """{{tablo:risk_*}} icin (basliklar, satirlar, genislikler); formdaki metin ve ceviriyle aynidir."""
+    c = Cevirmen(dil)
+    standart = belge_standardi(kod, standartlar)
+    puanlar = range(5, 0, -1)
+    if ad == "risk_olasilik":
+        tablo = (["Olasılık", "Olasılık tanımı"], [[str(p), OLASILIK_TANIMI[p]] for p in puanlar], [2.5, 14.3])
+    elif ad == "risk_etki":
+        etkiler = etki_sutunlari(standart, standartlar)
+        if not etkiler:
+            raise ValueError(f"{kod}: '{{{{tablo:risk_etki}}}}' bu belgede basılamaz. Ortak belgeye etki ölçütü "
+                             "yazılmaz; işareti silip standardın yöntem belgesine yazın. Tek standartlı projede "
+                             "--profil verin.")
+        tablo = (["Etki", *etkiler], [[str(p), *(t[5 - p] for t in etkiler.values())] for p in puanlar],
+                 [1.5, *[15.3 / len(etkiler)] * len(etkiler)])
+    elif ad == "risk_seviye":
+        tablo = (["Etki / Olasılık", "1", "2", "3", "4", "5"], [[str(e), *MATRIS[e]] for e in puanlar],
+                 [3.8, *[2.6] * 5])
+    else:
+        # Cok standartli projede YS-PR-01 ortaktir: 42001 makami ayri sutunda durur.
+        ortak = kod == "YS-PR-01" and len(standartlar) > 1
+        makamlar = [MAKAM_YZ if standart == "iso-42001" and not ortak else MAKAM]
+        basliklar = ["Seviye", "Kabul Makamı"]
+        if ortak and "iso-42001" in standartlar:
+            makamlar.append(MAKAM_YZ)
+            basliklar.append(f"{c('Kabul Makamı')} (42001)")
+        artik = f"{c('Artık Etki')} 5"
+        satirlar = [[seviye, *(m[ust] for m in makamlar)]
+                    for seviye, ust in ((YUKSEK, 1), (ORTA, 0), (DUSUK, 0), (artik, 1))]
+        ek = [artik, *basliklar[2:]]
+        if ust_roller:                            # formdaki kural: kendi riskini tek basina kabul edemez
+            roller = " veya ".join(ust_roller)
+            ek.append(f"Risk sahibi {roller} ise" if dil == "tr" else f"{c('Risk sahibi')}: {', '.join(ust_roller)}")
+            satirlar.append([ek[-1], *(m[1] for m in makamlar)])
+        c.serbest.update(ek)                      # ceviriden sonra birlesen metin ikinci kez aranmaz
+        tablo = (basliklar, satirlar, [6.0, *[10.8 / len(makamlar)] * len(makamlar)])
+    basliklar, satirlar, genislikler = tablo
+    sonuc = [c(b) for b in basliklar], [[c(h) for h in s] for s in satirlar], genislikler
+    if c.eksik:
+        raise ValueError(f"{kod}: '{{{{tablo:{ad}}}}}' İngilizce basılamıyor, karşılığı yok: "
+                         f"{', '.join(list(c.eksik)[:3])}. Belgeyi bu standardın skill'indeki render.py ile basın.")
+    return sonuc
 
 
 def ozel_uyarilar(seviye_basligi: str = "Risk Seviyesi", kirilgan: str = "Kırılgan Grup") -> list[tuple[str, str]]:

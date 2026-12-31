@@ -234,6 +234,7 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
         for h in sonuclar[anahtar]:
             ret.append(h)
     if profil:
+        ret += belge_dogrula.risk_yontemi_hatalari(klasor, profil)
         kok = next((str(k) for k in Path(klasor).resolve().parents if (k / "00_HAFIZA").is_dir()), None)
         if kok:
             ret += taslak.proje_cevap_hatalari(profil, kok)
@@ -488,6 +489,8 @@ def main(argv: list[str] | None = None) -> int:
         for x in kapi_uyarilari(kapi, profil, proje_koku(a.profil)):
             print(f"UYARI: {x}", file=sys.stderr)
         if kapi == "K3":
+            for x in belge_dogrula.risk_yontemi_uyarilari(a.kaynak, profil):
+                print(f"UYARI: {x}", file=sys.stderr)
             return _ret_yaz(kapi, kapi_k3(a.kaynak, profil))
         if kapi == "K1":
             return _ret_yaz(kapi, kapi_k1(profil, proje_koku(a.profil)))

@@ -193,12 +193,6 @@ def cmdb(bilgi: dict, cikti: str) -> str:
 
 
 # ----------------------------------------------------------------------- risk
-HIZMETE_ETKI = ["Hizmet uzun süre verilemez; müşteri sözleşmeyi bitirir veya can güvenliği tehlikeye girer",
-                "SLA hedefi tutmaz; ceza ödenir veya yazılı müşteri şikâyeti gelir",
-                "SLA hedefi zorlanır, birden çok kullanıcı grubu etkilenir", "Kısa aksama olur, SLA hedefi tutar",
-                "Kullanıcı aksamayı fark etmez"]
-
-
 def risk(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
     """ornek_satirlar: {baslik: deger} sozlukleri."""
     k = _kayit(bilgi, "Hizmet Riski Envanteri ve Risk İşleme Planı", bilgi.get("kod_risk", "YS-HY-FR-16"))
@@ -208,7 +202,7 @@ def risk(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> s
         kullanim_notu=("Yılda en az bir kez, yeni veya değişen hizmetten önce ve büyük olaydan sonra güncellenir. "
                        "Soldaki sütunlar basılır; ayrıntı sağda ve Risk Kartı sayfasındadır."))
     ys_risk.risk_sayfasi(
-        k, "Risk Envanteri", {"Hizmete Etki": HIZMETE_ETKI}, satirlar=ornek_satirlar or [],
+        k, "Risk Envanteri", {"Hizmete Etki": ys_risk.HIZMETE_ETKI}, satirlar=ornek_satirlar or [],
         orta=[("Risk Konusu", 13, ["Kuruluş", "Hizmet gereksinimi", "Dış taraf"])],
         sag=[("Müşteriye Etkisi", 32, None), ("İlgili KÖ", 14, None)], kontrol="Planlanan Önlemler",
         notlar={"Kaynak No": "Hizmet kataloğundaki numara (HZ-01). Birden çoksa virgülle ayrılır.",

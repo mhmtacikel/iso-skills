@@ -294,7 +294,7 @@ def risk(bilgi: dict, cikti: str, satirlar: list[dict] | None = None) -> str:
         kontrol="Planlanan Kontroller (Ek A)", yukselt=f"OR({kirilgan},{donmez})", eksik=f'AND([{geri}]{{r}}="",{agir})',
         nedenler=[(kirilgan, "Kırılgan grup. "), (donmez, "Zarar geri çevrilemez. ")],
         uyarilar=[(f'AND([{geri}]{{r}}="",{agir})', "Zararın geri çevrilip çevrilemeyeceği yazılmamış."), *ys_risk.ozel_uyarilar()],
-        makam=("Belirlenen yönetim", "Üst yönetim"),
+        makam=ys_risk.MAKAM_YZ,
         notlar={**ys_risk.OZEL_NOTLAR,
                 geri: "Bireye veya topluma etki 4 ya da 5 ise yanıtlanır. Hayır seçilirse seviye bir basamak yükselir; "
                       "kırılgan grupla birlikte de toplam bir basamaktır.",

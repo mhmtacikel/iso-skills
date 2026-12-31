@@ -133,6 +133,8 @@ diğerinin yerine geçmez; aynı metin iki yere kopyalanmaz.
 
 En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümüdür.
 
+Tablolar elle yazılmaz: `{{tablo:risk_olasilik}}`, `{{tablo:risk_etki}}`, `{{tablo:risk_seviye}}`, `{{tablo:risk_kabul}}` (`risk-cercevesi.md` §2).
+
 1. **Değerlendirme birimi:** YZ sistemi (`YZ`) ve kullanım amacı; amaç değişince yeniden değerlendirme.
 2. **Üç etki ölçeği:** kuruluş, birey veya grup, toplum; 1–5 her basamak için firmanın sistemlerinden örnek.
 3. **Kırılgan grup ve geri çevrilemez zarar:** seviyenin en çok bir basamak yükselmesi. Kırılgan grup, zarar taraflar arasındaki güç farkından doğuyorsa seçilir. Geri çevrilemez zarar kuralı risk formunda bireye veya topluma etki 4 ve üstünde, etki değerlendirmesinde şiddet 4 ve üstünde uygulanır.
