@@ -56,7 +56,7 @@ Her bulgu üç sınıftan birine yazılır. Bulgu cümlesinde uyulmayan kural, g
 
 ### Raporlama ve izleme
 
-Tetkikçi raporu tetkikin bitiminden sonra {{deger:rapor_is_gunu}} iş günü içinde tamamlar. Rapor süreç sahibine ve {{profil:rol.ust_yonetim}} bilgisine gönderilir. Sonuçlar yönetimin gözden geçirmesinde{{dok:ygg_proseduru}} ele alınır.
+Tetkikçi raporu tetkikin bitiminden sonra {{deger:rapor_is_gunu}} iş günü içinde tamamlar. Rapor süreç sahibine ve üst yönetime ({{profil:rol.ust_yonetim}}) gönderilir. Sonuçlar yönetimin gözden geçirmesinde{{dok:ygg_proseduru}} ele alınır.
 
 {{ek:raporlama}}
 

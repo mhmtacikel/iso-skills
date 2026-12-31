@@ -13,18 +13,14 @@ import pytest
 import belge_dogrula
 import kapi
 import taslak
+from tutarlilik_tarama import OLCULEMEZ
 
 FIKSTUR = Path(__file__).parent / "fikstur" / "taslak"
-HAZIR = sorted(p.stem for p in Path(taslak._klasor()).glob("YS-*.json"))
+HAZIR = sorted(taslak.KODLAR)
 
 
 def _oku(ad: str) -> dict:
     return json.loads((FIKSTUR / ad).read_text(encoding="utf-8"))
-
-
-@pytest.fixture(autouse=True)
-def _yazilan_taslaklar(monkeypatch):
-    monkeypatch.setattr(taslak, "KODLAR", tuple(HAZIR))
 
 
 @pytest.fixture(params=["cinarli", "defne"])
@@ -53,6 +49,7 @@ def test_taslak_yapisi(kod):
     assert sorted(kullanilan) == sorted(t["alanlar"])
     assert all({"ne", "zayif", "guclu"} <= set(a) for a in t["alanlar"].values())
     assert {e["yer"] for e in t["ekler"]} <= set(taslak._EK_RE.findall(govde))
+    assert not [x for a in t["alanlar"].values() for x in OLCULEMEZ if x in taslak._duz(a["guclu"])]
     ham = govde + json.dumps(t, ensure_ascii=False)
     assert {m[1] for m in taslak._ISARET_RE.findall(ham) if m[0] == "deger"} == set(t["degerler"])
     baglar = taslak.ortak()["dokuman_baglari"]
@@ -91,8 +88,11 @@ def test_her_standart_tek_basina_gecerli(std, olcek):
     profil["standartlar"] = [{"kod": std, "surum": "2018", "durum": "planlandi"}]
     profil["olcek"] = olcek
     if olcek == "mikro":
-        profil["dokumanlar"] = [d for d in profil["dokumanlar"] if d["kod"] not in ("YS-PR-03", "YS-PR-08")]
+        profil["dokumanlar"] = [d for d in profil["dokumanlar"] if d["kod"] not in ("YS-PR-03", "YS-PR-07", "YS-PR-08", "YS-PR-09")]
     hedefler, _ = taslak.plan_coz(profil)
+    if olcek == "mikro":                                     # tek belge, dort konu Uygulama'da alt baslik
+        egitim = ["YS-PR-03"] if std in taslak._EGITIM_STANDARTLARI else []
+        assert hedefler == {"YS-PR-05": [*egitim, "YS-PR-07", "YS-PR-08", "YS-PR-09"]}
     for kod, birlesen in hedefler.items():
         s, govde = taslak.belge_kur(profil, cevap, kod, birlesen)
         assert belge_dogrula.dogrula_belge(s, govde, isg=std == "iso-45001") == []
@@ -156,6 +156,26 @@ def test_elle_degisen_kaynak_korunur(tmp_path, capsys):
     assert "YS-PR-07: korundu" in capsys.readouterr().out and "Ek satır." in md.read_text(encoding="utf-8")
     assert _uret(yol, kaynak, "--uzerine-yaz", "YS-PR-07") == 0
     assert "Ek satır." not in md.read_text(encoding="utf-8")
+
+
+def test_birlesen_belgede_uygulama_ve_roller_tek():
+    profil, cevap = _oku("cinarli_profil.json"), _oku("cinarli_cevap.json")
+    s, govde = taslak.belge_kur(profil, cevap, "YS-PR-05", ["YS-PR-07", "YS-PR-08", "YS-PR-09"])
+    uygulama = taslak._bolum(govde, "Uygulama")
+    for baslik in ("### İç Tetkik\n", "### Yönetimin Gözden Geçirmesi\n", "### Uygunsuzluk ve Düzeltici Faaliyet\n"):
+        assert baslik in uygulama
+    assert "kaynak hattı" in uygulama.lower() and govde.count("{{tablo:olcutler}}") == 1
+    roller = [r["rol"] for r in s["roller"]]
+    assert len(roller) == len(set(roller))
+    assert "ISO 9001:2026 — 9.3" in s["kimlik"]["standart_maddeleri"]
+
+
+def test_45001_dof_prosedurunun_baska_belgede_olmasi_soylenir():
+    profil = _oku("cinarli_profil.json")
+    profil["dokumanlar"] = [d for d in profil["dokumanlar"] if d["kod"] != "YS-PR-09"] + [
+        {"kod": "YS-İG-PR-16", "ad": "Olay", "tur": "prosedur", "rev": "00", "durum": "planlandi"}]
+    hedefler, notlar = taslak.plan_coz(profil)
+    assert "YS-PR-09" not in hedefler and any("YS-İG-PR-16" in n for n in notlar)
 
 
 def test_ek_bolum_ve_deger_degisikligi_govdeye_girer():
