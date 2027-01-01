@@ -125,6 +125,8 @@ UNVAN_ANAHTAR_KELIMELER = frozenset({
     "asistan", "asistanı",
     "operatör", "operatörü",
     "teknisyen", "teknisyeni",
+    "amir", "amiri", "ustası", "ustabaşı",   # yalin "usta" soyadi oldugu icin yok
+    "memur", "memuru", "şoför", "şoförü",
     # Ingilizce setlerdeki unvanlar
     "manager", "director", "lead", "leader", "head", "officer", "owner", "auditor", "administrator", "engineer",
     "specialist", "analyst", "coordinator", "supervisor", "representative", "president", "chief", "executive",

@@ -250,6 +250,13 @@ def test_dogrula_kisi_adi_ve_unvan():
         )
 
 
+def test_amir_usta_memur_sofor_unvandir_kisi_adi_yine_yakalanir():
+    for unvan in ("Vardiya Amiri", "Nöbetçi Amir", "Bakım Ustası", "Muhasebe Memuru", "Servis Şoförü"):
+        assert not hafiza._kisi_adi_mi(unvan), unvan
+    for ad in ("Ali Yılmaz", "Hasan Usta"):     # Usta yaygin bir soyadidir
+        assert hafiza._kisi_adi_mi(ad), ad
+
+
 def test_dogrula_enum_ve_zorunlu_alanlar():
     p = _temel_profil()
     p["sema_surum"] = ""
