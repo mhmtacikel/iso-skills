@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,7 +58,7 @@ def test_ornek_veri_hatasizdir(veri):
     ("Veri Kategorileri", "Kimlik", "açıkça"),
     ("Toplama Yöntemi", "", "Toplama Yöntemi"),
     ("Özel Nitelikli Var mı", "Var", "m.6/3"),
-    ("Veri Kategorileri", "Biyometrik (parmak izi)", "biyometrik"),
+    ("Veri Kategorileri", "Biyometrik (parmak izi)", "ölçülülük"),
 ])
 def test_hatali_envanter_satiri_reddedilir(veri, alan, deger, beklenen):
     veri["envanter"][0][alan] = deger
@@ -92,7 +93,7 @@ def test_aydinlatma_envanterle_ayni_bilgiyi_verir(veri, tmp_path):
     yol = _uret(veri, tmp_path, "YS-KV-FR-01-01")["YS-KV-FR-01-01"]
     tablo = next(t for t in Document(str(yol)).tables if t.cell(0, 0).text == "İşleme amacı")
     beklenen = [s for s in veri["envanter"] if "Çalışan" in hm.parcala(s["İlgili Kişi Grubu"])
-                and s["Kuruluşun Rolü"] != "Veri işleyen"]
+                and s["Kuruluşun Rolü"] != "Veri işleyen" and s["İF No"] != "İF-16"]
     assert [r.cells[0].text for r in tablo.rows[1:]] == [s["İşleme Amacı"] for s in beklenen]
     assert [r.cells[1].text for r in tablo.rows[1:]] == [s["Veri Kategorileri"] for s in beklenen]
     assert all("KVKK m." in r.cells[2].text for r in tablo.rows[1:])
@@ -127,6 +128,7 @@ def test_riza_yalniz_riza_dayanakli_faaliyeti_icerir(veri, tmp_path):
 
 def test_riza_dayanagi_yoksa_riza_metni_uretilmez(veri, tmp_path):
     veri["envanter"] = [s for s in veri["envanter"] if not hm.riza_mi(s)]
+    veri["cevap"]["cerezler"] = []
     assert not any(k.startswith("YS-KV-FR-02") for k in _uret(veri, tmp_path))
 
 
@@ -168,7 +170,7 @@ def test_antet_var_kapak_ve_kontrolsuz_kopya_ibaresi_yok(veri, tmp_path):
         alt = "".join(t.text or "" for t in s.footer._element.iter(qn("w:t")))
         assert kod in antet and not s.different_first_page_header_footer
         assert "kontrolsüz" not in alt and "Sayfa" in alt
-        assert ("Halka Açık" in alt) == kod.startswith("YS-KV-FR-01")
+        assert ("Halka Açık" in alt) == kod.startswith(("YS-KV-FR-01", "YS-KV-FR-16"))
 
 
 # ------------------------------------------------------------- yasak kalip
@@ -193,3 +195,152 @@ def test_imza_alani_son_maddeden_ayrilmaz_ve_bos_sayfa_acmaz(veri, tmp_path):
         d = Document(str(yol))
         if d.element.body[-2].getprevious().tag == qn("w:tbl"):
             assert d.paragraphs[-1].paragraph_format.line_spacing.pt <= 1
+
+
+# ------------------------------------------------------- sonraki metinler
+EGE = json.loads((KOK / "tests" / "fikstur" / "hukuki" / "egedokum.json").read_text(encoding="utf-8"))
+HEPSI = {f"YS-KV-FR-{k}" for k in (
+    "01-01 01-02 01-03 01-04 01-05 01-06 01-07 01-11 02-01 02-02 02-06 08-01 09-01 11-01 "
+    "13-01 13-02 13-03 13-04 14-01 15 16").split()}
+
+
+def test_firmanin_butun_metinleri_uretilir_ve_isaret_kalmaz(veri, tmp_path):
+    yollar = _uret(veri, tmp_path)
+    assert set(yollar) == HEPSI
+    for kod, yol in yollar.items():
+        metin = _metin(yol)
+        assert "{{" not in metin and "}}" not in metin and "DOLDURULACAK" not in metin, kod
+        tur = hm.metinler(veri["cevap"], veri["envanter"])[kod]["tur"]
+        assert hm.metin_hatalari(metin, tur) == [], kod
+
+
+def test_uretilen_metinler_k4_taramasinda_bloker_vermez(veri, tmp_path):
+    import tutarlilik_tarama as tt
+    _uret(veri, tmp_path)
+    bloker = tt.tara(str(tmp_path), {"unvan": veri["profil"]["firma"]["unvan"]})["bloker"]
+    # Yalniz hukuki metinler basildi; envanter gibi baska dosyalara atiflar bu klasorde cozulemez.
+    assert not {k: v for k, v in bloker.items() if not k.startswith(("5 ", "6 "))}, bloker
+
+
+def test_tarama_elle_yazilmis_hukuka_aykiri_metni_bloker_yapar(tmp_path):
+    import tutarlilik_tarama as tt
+    d = Document()
+    d.add_paragraph("Aydınlatma metnini okudum ve kabul ediyorum.")
+    d.save(str(tmp_path / "YS-KV-FR-01-01 Çalışan Aydınlatma Metni.docx"))
+    assert any(k.startswith("29 ") for k in tt.tara(str(tmp_path), {})["bloker"])
+
+
+def test_iki_firmanin_metni_birbirinin_kopyasi_degildir(veri, tmp_path):
+    kb, ege = _uret(veri, tmp_path / "a"), _uret(copy.deepcopy(EGE), tmp_path / "b")
+    assert set(ege) == {f"YS-KV-FR-{k}" for k in ("01-01", "01-05", "01-09", "13-01", "14-01", "15", "16")}
+    a, b = _metin(kb["YS-KV-FR-01-01"]), _metin(ege["YS-KV-FR-01-01"])
+    assert "Döküm hattında" in b and "Döküm" not in a and "KuzeyBulut" not in b
+
+
+def test_ayri_metne_alinan_faaliyet_genel_metinde_tekrarlanmaz(veri, tmp_path):
+    yollar = _uret(veri, tmp_path, "YS-KV-FR-01-01", "YS-KV-FR-01-11")
+    amac = next(s for s in veri["envanter"] if s["İF No"] == "İF-16")["İşleme Amacı"]
+    genel = _metin(yollar["YS-KV-FR-01-01"])
+    assert amac not in genel and "YS-KV-FR-01-11" in genel
+    ayri = _metin(yollar["YS-KV-FR-01-11"])
+    assert amac in ayri and "içeriğe erişimin zorunlu olduğu istisnai" in ayri and "Somut" in ayri or "somut" in ayri
+
+
+def test_iletisim_denetimi_genel_metinde_kalamaz_ve_rizaya_dayanamaz(veri):
+    v = copy.deepcopy(veri)
+    v["cevap"]["ek_aydinlatmalar"].pop("YS-KV-FR-01-11")
+    assert "2026/2035" in _hatalar(v)
+    veri["envanter"][15]["Hukuki Sebep"] = "m.5/1 Açık rıza"
+    assert "açık rıza esas alınmaz" in _hatalar(veri)
+    veri["cevap"]["iletisim_denetimi"] = {}
+    assert "iletisim_denetimi.icerik_halleri" in _hatalar(veri)
+
+
+@pytest.mark.parametrize("sebep,nitelik", [("m.6/3-a Açık rıza (özel nitelikli)", "Var"), ("m.5/2-ç Hukuki yükümlülük", "Yok")])
+def test_biyometrik_mesai_takibi_riza_olsa_da_reddedilir(veri, sebep, nitelik):
+    veri["envanter"][0].update({"Faaliyet Adı": "Mesai takibi", "Hukuki Sebep": sebep, "Özel Nitelikli Var mı": nitelik,
+                                "Veri Kategorileri": "Biyometrik (parmak izi)"})
+    assert "2026/921" in _hatalar(veri)
+
+
+def test_cerez_kurallari(veri):
+    v = copy.deepcopy(veri)
+    v["cevap"].pop("cerezler")
+    assert "çerez listesi yazılmamış" in _hatalar(v)
+    veri["cevap"]["cerezler"][1].update({"tur": "reklam", "riza": False})
+    assert "reklam çerezi açık rıza gerektirir" in _hatalar(veri)
+    veri["cevap"]["cerezler"][1]["riza"] = True
+    veri["envanter"] = [s for s in veri["envanter"] if s["İF No"] != "İF-14"]
+    assert "dayanaklı faaliyet yok" in _hatalar(veri)
+
+
+def test_sozlesmede_rol_uyusmazligi_reddedilir(veri):
+    veri["cevap"]["musteriler"][0]["faaliyetler"] = ["İF-02"]
+    veri["cevap"]["ortak_sorumlular"][0]["aydinlatan"] = "Başkası"
+    h = _hatalar(veri)
+    assert "Veri işleyen olmalı" in h and "iki taraftan birinin unvanı" in h
+
+
+def test_hicbir_metne_girmeyen_faaliyet_uyari_verir(veri):
+    veri["envanter"][10]["İlgili Kişi Grubu"] = "Hissedar/ortak"
+    assert any("İF-11" in u for u in hm.uyarilar(veri["envanter"], veri["aktarim"], veri["cevap"]))
+    assert hm.uyarilar(ORNEK["envanter"], ORNEK["aktarim"], ORNEK["cevap"]) == []
+
+
+def test_ortak_sorumlu_ve_alt_isleyen_metne_yansir(veri, tmp_path):
+    y = _uret(veri, tmp_path, "YS-KV-FR-01-03", "YS-KV-FR-11-01")
+    assert "Örnek Eğitim Danışmanlık A.Ş." in _metin(y["YS-KV-FR-01-03"])
+    assert "EK 2" in _metin(y["YS-KV-FR-11-01"]) and "Örnek Veri Merkezi" in _metin(y["YS-KV-FR-11-01"])
+
+
+def test_taahhut_ve_is_sozlesmesi_eki_riza_yerine_gecmez(veri, tmp_path):
+    y = _uret(veri, tmp_path, "YS-KV-FR-13-01", "YS-KV-FR-13-04")
+    assert "açık rıza niteliği taşımaz" in _metin(y["YS-KV-FR-13-01"])
+    assert "açık rıza verdiği anlamına gelmez" in _metin(y["YS-KV-FR-13-04"])
+
+
+def test_ihlal_bildirimi_kurulun_asgari_unsurlarini_tasir(veri, tmp_path):
+    metin = _metin(_uret(veri, tmp_path, "YS-KV-FR-14-01")["YS-KV-FR-14-01"])
+    for unsur in ("İhlalin başladığı tarih", "Kişisel veriler", "Özel nitelikli kişisel veriler", "doğabilecek sonuçlar",
+                  "aldığı tedbirler", "alabileceğiniz tedbirler", "İrtibat kişisi"):
+        assert unsur in metin
+
+
+def test_komut_satiri_gercek_envanter_dosyasini_okur(tmp_path):
+    """Envanter Excel'i uretecten cikar, doldurulur ve metin ondan basilir; sutun adi degisirse burada kirilir."""
+    import form_doldur
+    v = copy.deepcopy(EGE)
+    kok = tmp_path / "proje"
+    (kok / "00_HAFIZA").mkdir(parents=True)
+    profil = kok / "00_HAFIZA" / "proje_profili.json"
+    profil.write_text(json.dumps(v["profil"], ensure_ascii=False), encoding="utf-8")
+    (kok / "00_HAFIZA" / hm.CEVAP_DOSYASI).write_text(json.dumps(v["cevap"], ensure_ascii=False), encoding="utf-8")
+    satirlar = kok / "satirlar.json"
+    satirlar.write_text(json.dumps({"İşleme Envanteri": v["envanter"]}, ensure_ascii=False), encoding="utf-8")
+    subprocess.run([sys.executable, str(SKILL / "scripts" / "kayitlar_27701.py"), "--profil", str(profil), "--cikti", str(kok),
+                    "--tarih", "2027-01-05", "--hazirlayan", "Personel Şefi", "--onaylayan", "Şirket Müdürü",
+                    "--hangi", "envanter"], check=True, capture_output=True)
+    envanter = next(kok.glob("YS-KV-LS-01*.xlsx"))
+    assert form_doldur.main(["doldur", str(envanter), "--veri", str(satirlar), "--ornekleri-sil"]) == 0
+    assert hm.main(["uret", "--profil", str(profil), "--envanter", str(envanter), "--cikti", str(kok / "set")]) == 0
+    assert len(list((kok / "set").glob("YS-KV-FR-*.docx"))) == 7
+    assert hm.main(["kontrol", *map(str, (kok / "set").glob("*.docx"))]) == 0
+
+
+def test_imza_alani_beklenen_metinlerde_vardir(veri, tmp_path):
+    imzasiz = {"YS-KV-FR-01-03", "YS-KV-FR-01-04", "YS-KV-FR-01-05", "YS-KV-FR-01-06", "YS-KV-FR-01-07",
+               "YS-KV-FR-02-06", "YS-KV-FR-14-01", "YS-KV-FR-15"}
+    for kod, yol in _uret(veri, tmp_path).items():
+        assert ("Ad Soyad:" in _metin(yol)) == (kod not in imzasiz), kod
+
+
+def test_birden_cok_fikrali_maddede_butun_fikralar_numaralidir(veri, tmp_path):
+    for kod, yol in _uret(veri, tmp_path).items():
+        if kod.startswith(("YS-KV-FR-08", "YS-KV-FR-09", "YS-KV-FR-11", "YS-KV-FR-13")):
+            madde: list[str] = []
+            for p in Document(str(yol)).paragraphs:
+                if p.text.startswith("MADDE "):
+                    madde = []
+                elif p.text and p.style.name in ("YS Fikra", "YS Govde") and not p.text.startswith("\t"):
+                    madde.append(p.text)
+                    assert len(madde) == 1 or all(f.startswith("(") for f in madde), (kod, madde)

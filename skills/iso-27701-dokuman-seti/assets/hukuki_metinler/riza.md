@@ -7,4 +7,6 @@ Açık rıza vermek zorunda değilsiniz. Her amaç için ayrı karar verebilirsi
 
 {{rizalar}}
 
+{{?cevrimici}}Bu metin, internet sitemizdeki tercih panelinde gösterilir. Seçenekler önceden işaretli gelmez; kabul ve ret seçenekleri aynı büyüklükte ve renkte sunulur.
+
 {{imza:ilgili_kisi}}

@@ -8,7 +8,7 @@ ISO yönetim sistemi skill'leri (Agent Skills formatı):
 | `iso-27001-dokuman-seti` | BGYS doküman seti |
 | `iso-20000-1-dokuman-seti` | HYYS doküman seti |
 | `iso-22301-dokuman-seti` | İSYS doküman seti |
-| `iso-27701-dokuman-seti` | KVYS doküman seti (2019 ve 2025) |
+| `iso-27701-dokuman-seti` | KVYS doküman seti (2019 ve 2025); KVKK aydınlatma, açık rıza, sözleşme ve taahhütname metinleri |
 | `iso-42001-dokuman-seti` | YZYS doküman seti ve sürdürme |
 | `iso-45001-dokuman-seti` | İSGYS doküman seti (6331 entegre) |
 | `iso-14001-dokuman-seti` | ÇYS doküman seti (çevre mevzuatı entegre, 2026 geçişi) |

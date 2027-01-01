@@ -89,7 +89,7 @@ Veri İşleyen, ilgili kişilerden doğrudan kendisine ulaşan KVKK'nın 11. mad
 
 Veri Sorumlusu, en az on iş günü önce yazılı bildirimde bulunmak kaydıyla, bu Ek Protokole uyumu denetleyebilir veya bağımsız bir denetçiye denetletebilir. Veri İhlali veya ihlal şüphesi hâlinde bu süre aranmaz.
 
-Veri İşleyen, denetim için gerekli bilgi ve belgeleri sunmakla ve tespit edilen aykırılıkları Veri Sorumlusunun belirleyeceği makul sürede gidermekle yükümlüdür.
+Veri İşleyen, denetim için gerekli bilgi ve belgeleri sunmakla ve tespit edilen aykırılıkları Veri Sorumlusunun belirleyeceği sürede gidermekle yükümlüdür.
 
 ## Sona Erme, İade ve İmha {#iade}
 

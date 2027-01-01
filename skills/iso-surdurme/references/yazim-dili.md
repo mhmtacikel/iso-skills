@@ -2,6 +2,8 @@
 
 Bu kurallar üretilen her metin için geçerlidir: Word belgesi, form açıklaması, sütun notu, sunum, müşteriye verilen dosya. İngilizce belgede de aynı kurallar uygulanır.
 
+**İstisna:** İmzalanan veya ilgili kişiye sunulan KVKK metinleri (`YS-KV-FR-01`, `02`, `08`, `09`, `11`, `13`) hukuki metindir. Bunlar hazır hükümlerden basılır, dilleri `iso-27701-dokuman-seti` skill'indeki `hukuki-metinler.md` §3'te tanımlıdır. Sözleşme dili başka belgeye taşınmaz.
+
 Ölçü şudur: işe yeni başlayan bir çalışan paragrafı bir kez okuduğunda ne yapacağını söyleyebilmelidir.
 
 ## İçindekiler

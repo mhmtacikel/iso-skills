@@ -2,7 +2,7 @@
 name: iso-entegre-yonetim-sistemi
 description: "Kullanıcı \"entegre yönetim sistemi kur\", \"EYS\", \"IMS\", \"çoklu standart\", \"27001 ve 22301'i birlikte kur\", \"birden fazla ISO sertifikasyonuna hazırlan\", \"Annex SL\", \"mevcut sistemlerimi birleştir\" dediğinde ya da ISO 9001, 27001, 20000-1, 22301, 27701, 42001, 45001, 14001, 10002 (ve kurulu diğer iso-*-dokuman-seti skill'leri) arasından iki veya daha fazla ISO yönetim sistemi standardını tek çatı altında kurmak, birleştirmek veya denetime hazırlamak istediğinde kullan."
 metadata:
-  surum: "4.3.0"
+  surum: "4.4.0"
 ---
 
 # Entegre Yönetim Sistemi Kurulumu — Annex SL Orkestrasyonu

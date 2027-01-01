@@ -9,11 +9,31 @@ Kişisel verileriniz, veri sorumlusu sıfatıyla Şirket tarafından işlenmekte
 
 {{tablo:iletisim}}
 
+{{?ortak}}Aşağıdaki işlemelerde Şirket, belirtilen kuruluşla birlikte ortak veri sorumlusudur. Haklarınızı iki kuruluşa karşı da kullanabilirsiniz.
+
+{{liste:ortak}}
+
 ## İşlenen Kişisel Veriler, İşleme Amacı ve Hukuki Sebebi
 
 Hangi verinizin hangi amaçla ve hangi hukuki sebebe dayanılarak işlendiği aşağıda gösterilmiştir.
 
 {{tablo:isleme}}
+
+{{?ek_metin}}Aşağıdaki işlemeler için size ayrı bir aydınlatma metni sunulur:
+
+{{liste:ek_metin}}
+
+{{?cerez}}İnternet sitemizde kullanılan çerezler aşağıda gösterilmiştir.
+
+{{tablo:cerez}}
+
+{{?cerez_riza}}Açık rızanıza bağlı çerezler, siz izin vermedikçe cihazınıza yerleştirilmez. Tercihinizi çerez panelindeki aynı büyüklükte ve renkte sunulan "Kabul et", "Reddet" ve "Tercihler" düğmeleriyle bildirir, sayfadaki çerez simgesinden dilediğiniz zaman değiştirebilirsiniz.
+
+{{?denetim}}Denetimin kapsamı ve yöntemi aşağıda gösterilmiştir.
+
+{{tablo:denetim}}
+
+{{?denetim}}Denetim sürekli ve aralıksız yapılmaz. Önce trafik kayıtları incelenir. İçeriğe ancak trafik kayıtlarının yetersiz kaldığı, somut bir şüphenin bulunduğu ve içeriğe erişimin zorunlu olduğu istisnai hâllerde, iddiayla sınırlı olarak erişilir. Özel yazışmalarınız, kişisel e-posta ve mesajlaşma hesaplarınız denetlenmez.
 
 {{?menfaat}}Meşru menfaate dayanan işlemelerde gözetilen menfaat şudur:
 
@@ -43,7 +63,7 @@ Kişisel verileriniz, {{toplama_bicimi}} şu kanallardan toplanır: {{kanallar}}
 
 KVKK'nın 11. maddesi kapsamındaki haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak yazılı şekilde veya kayıtlı elektronik posta (KEP) adresi, güvenli elektronik imza, mobil imza ya da Şirkete daha önce bildirdiğiniz ve sistemimizde kayıtlı elektronik posta adresiniz üzerinden 1. bölümdeki adreslere iletebilirsiniz.
 
-Talebiniz, niteliğine göre en kısa sürede ve en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Başvurunuzun reddedilmesi, verilen cevabı yetersiz bulmanız veya süresinde cevap verilmemesi hâlinde KVKK'nın 14. maddesi uyarınca Kurula şikâyette bulunabilirsiniz.
+Başvuru için İlgili Kişi Başvuru Formu'nu (YS-KV-FR-16) kullanabilirsiniz; formu kullanmak zorunlu değildir. Talebiniz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Başvurunuzun reddedilmesi, verilen cevabı yetersiz bulmanız veya süresinde cevap verilmemesi hâlinde KVKK'nın 14. maddesi uyarınca Kurula şikâyette bulunabilirsiniz.
 
 Güncelleme tarihi: {{tarih_tr}}
 

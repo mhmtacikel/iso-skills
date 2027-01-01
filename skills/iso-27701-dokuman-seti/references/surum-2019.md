@@ -172,6 +172,9 @@ beyan dosyası açılmaz.
 | YS-KV-FR-12 | Müşteri Bilgilendirme Formu *(işleyen)* | Word | 8.2.5 | İ | B→YS-EK-01 *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
 | YS-KV-FR-13 | Gizlilik Taahhütnamesi | Word | Madde 6 (İK) | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
 | YS-KV-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | Madde 6 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| YS-KV-FR-14-01 | Veri İhlali İlgili Kişi Bildirimi | Word | Madde 6 | M (KVKK m.12/5) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| YS-KV-FR-15 | Kısa Aydınlatma Metinleri ve Klozlar | Word | 7.3.3 | İ | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| YS-KV-FR-16 | İlgili Kişi Başvuru Formu | Word | 7.3.9 | İ | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
 
 ### 07 — Denetim hazırlık
 

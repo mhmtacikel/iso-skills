@@ -50,6 +50,7 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 | Plan (`PN`) | `kapakli` | `Amaç ve Kapsam` · `Roller` · `Takvim ve Senaryolar` · `Kaynaklar` · `İzleme ve Güncelleme` · `İlgili Kayıtlar` | Uzun teorik anlatı |
 | Talimat (`TL`) | `talimat` | `Amaç` · `Ön Koşullar` (ISO 45001 kapsamdaysa çıktıda `Ön Koşullar ve KKD`; kaynakta iki biçim de geçer) · `Adımlar` · `Acil ve Hata Durumu` · `İlgili Formlar` | Kapak, içindekiler, uzun politika tekrarı |
 | Form (`FR`) | `saha` | `Kayıt Üst Bilgisi` · `Veri Alanları` · `Sonuç ve Onay` | Amaç, kapsam, tanımlar bölümleri |
+| KVKK hukuki metni (`YS-KV-FR-01`, `02`, `08` …) | `hukuki` | `hukuki_metin.py` şablonundan gelir | Kapak, içindekiler, iç onay bloğu, "Basılı kopya kontrolsüzdür" ibaresi |
 | Süreç Kartı (`SK`) | `surec_karti` | `Kimlik` · `Akış` · `Standart karşılığı` · `Risk, fırsat ve kontrol` · `Ölçüm` · `Kanıt` · `İlgili dokümanlar` | Kapak, içindekiler; `SR-NN.json` dosyasından basılır, elle yazılmaz |
 | Liste / Envanter (`LS`) | `xlsx` (`ys_xlsx.py`) | Üst bilgi şeridi (kod, revizyon, sahip rol, gizlilik, saklama) + formüllü/filtreli ana tablo | Serbest uzun anlatı metni |
 | Yol gösterici (`tur="yol_gosterici"`) | `yol_gosterici` (kodsuz) | Amaç + kontrol listesi / hazırlık adımları | Doküman kodu, Geçerli Doküman Listesi kaydı, resmi onay bloğu; "yönetim sistemi dokümanı değildir" notu zorunludur |
@@ -66,6 +67,7 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
 | `talimat` | Yok | Yok | Var | Belge sonunda tek satır (`son_satir`) |
 | `saha` | Yok | Yok | Var | Formda yazmaz; `YS-FR-05`'te tutulur |
 | `yol_gosterici` | Yok | Yok | Var | Yok (onaysız; uyarı kutusu otomatik eklenir) |
+| `hukuki` | Yok | Yok | Var | Yok; tarafların imza alanı metnin sonundadır |
 
 ## 4. Kodlama ve Sürümleme Kuralı
 

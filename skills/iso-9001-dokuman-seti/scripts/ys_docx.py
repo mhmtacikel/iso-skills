@@ -68,7 +68,7 @@ import ys_dil
 from hafiza import kod_coz
 from ys_sablon import sablon_temasi, yabanci_unvan, yer_tutucu_doldur  # noqa: F401
 
-MOTOR_SURUM = "4.3.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "4.4.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 SAYFA = {"en": 21.0, "boy": 29.7, "sol": 2.2, "sag": 2.0, "ust": 2.5, "alt": 2.0}   # cm, A4
 GENISLIK_CM = 16.8      # kullanilabilir metin genisligi = 21.0 - 2.2 - 2.0
 ANTET_LOGO_CM = (2.8, 1.3)
@@ -892,12 +892,12 @@ class YSBelge:
         satir = " | ".join(f"{a}: {b}" for a, b in alanlar + self._onay_alanlari())
         return self.p(satir, stil="YS Not") if satir else self
 
-    def bilgi_tablosu(self, satirlar: Sequence[Sequence[str]]) -> "YSBelge":
+    def bilgi_tablosu(self, satirlar: Sequence[Sequence[str]], etiket_cm: float = 2.6) -> "YSBelge":
         """Basliksiz 'etiket | deger | etiket | deger' tablosu; 2 ogeli satirda deger tam genisliktir."""
         self._tablo_oncesi()
         t = self.doc.add_table(rows=len(satirlar), cols=4)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        _tablo_bicim(t, baslik_satiri=False, genislikler=[2.6, 5.8, 2.6, 5.8])
+        _tablo_bicim(t, baslik_satiri=False, genislikler=[etiket_cm, GENISLIK_CM / 2 - etiket_cm] * 2)
         for satir, hucreler in zip(satirlar, (r.cells for r in t.rows)):
             if len(satir) == 2:
                 hucreler = [hucreler[0], hucreler[1].merge(hucreler[3])]
@@ -1058,7 +1058,8 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
         elif tip == "imza":
             d.imza_alani(*veri)
         elif tip == "bilgi":
-            d.bilgi_tablosu(veri)
+            # Uzun etiket dar sutunda hece hece bolunur; sutun etikete gore genisler.
+            d.bilgi_tablosu(veri, 5.6 if max(len(s[0]) for s in veri) > 16 else 2.6)
         elif tip == "sayfa":
             d.sayfa_sonu()
     return _onay_ekle(d)
