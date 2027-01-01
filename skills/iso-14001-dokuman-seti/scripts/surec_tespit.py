@@ -130,7 +130,8 @@ def organizasyon_kur(birimler: list[dict[str, Any]], surecler: list[dict[str, An
 
 _HER_KURULUSTA = "Her kuruluşta"
 # Iki surec adini benzer yapmayan sozcukler
-_ORTAK_SOZCUKLER = frozenset("ve veya ile süreç süreci işi işleri işlemi işlemleri yönetim yönetimi".split())
+_ORTAK_SOZCUKLER = frozenset("ve veya ile süreç süreci işi işleri işlemi işlemleri yönetim yönetimi "
+                             "alınır yapılır edilir hazırlanır verilir kontrol müşteri ürün".split())
 
 
 def surec_adaylari(akis: list[dict[str, Any]], birimler: list[dict[str, Any]],
@@ -152,7 +153,7 @@ def surec_adaylari(akis: list[dict[str, Any]], birimler: list[dict[str, Any]],
             a["kaynak"].append(kaynak)
         if birim and not a["birim"]:
             a["birim"] = birim
-        elif birim and _sade(birim) != _sade(a["birim"]) and birim not in a.get("ek_birimler", []):
+        elif birim and _sade(birim) not in {_sade(x) for x in [a["birim"], *a.get("ek_birimler", [])]}:
             a.setdefault("ek_birimler", []).append(birim)
         return a
 
@@ -206,7 +207,7 @@ def kutuphane_girdileri(surec_kaydi: dict[str, Any],
 
 # ---------------------------------------------------------------- birlestirme
 
-_BOSTA_DOLAN = ("tur", "birim", "sahip_rol", "gerekce")
+_BOSTA_DOLAN = ("tur", "birim", "gerekce")
 
 
 def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> list[dict[str, Any]]:
@@ -228,8 +229,8 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
     for alan, liste in (kaynak.get("birlesen_cevaplar") or {}).items():
         sakli.setdefault(alan, []).extend(liste)
 
-    def sakla(alan: str, cevap: dict[str, Any]) -> None:
-        sakli.setdefault(alan, []).append({**cevap, "ad": ad})
+    def sakla(alan: str, cevap: dict[str, Any], kaynak_adi: str = ad) -> None:
+        sakli.setdefault(alan, []).append({**cevap, "ad": kaynak_adi})
 
     for alan, cevap in (kaynak.get("cevaplar") or {}).items():
         mevcut = cevaplar.get(alan)
@@ -238,7 +239,7 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
         elif mevcut is None:
             cevaplar[alan] = cevap
         elif mevcut.get("durum") == "bilmiyor" and cevap.get("durum") != "bilmiyor":   # bilmiyorum cevap degil
-            sakla(alan, mevcut)
+            sakla(alan, mevcut, _yazi(hedef.get("ad")))
             cevaplar[alan] = cevap
         else:
             sakla(alan, cevap)
@@ -248,6 +249,21 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
     for alan in _BOSTA_DOLAN:
         if not _yazi(hedef.get(alan)):
             hedef[alan] = _yazi(kaynak.get(alan))
+    if diger_sahip and not _sahip(hedef):       # cevapla verilen sahip de sahiptir
+        hedef["sahip_rol"] = diger_sahip
+
+    standart: dict[str, dict[str, Any]] = {}    # standart basina tek baglanti
+    for g in copy.deepcopy([*(hedef.get("standart") or []), *(kaynak.get("standart") or [])]):
+        onceki = standart.setdefault(g.get("std"), g)
+        if onceki is g:
+            continue
+        onceki["maddeler"] = _birlikte(onceki.get("maddeler"), g.get("maddeler"))
+        if not _yazi(onceki.get("nasil")):
+            onceki["nasil"] = g.get("nasil") or ""
+        elif _yazi(g.get("nasil")) and _yazi(g["nasil"]) != _yazi(onceki["nasil"]):
+            sakla("standart", {"durum": "cevap", "deger": g})
+    if standart:
+        hedef["standart"] = list(standart.values())
     if not sakli:
         del hedef["birlesen_cevaplar"]
 
@@ -258,13 +274,16 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
     for std, adlar in (kaynak.get("kutuphane") or {}).items():
         birlesik = _birlikte(_liste(kutuphane.get(std)), _liste(adlar))
         kutuphane[std] = birlesik[0] if len(birlesik) == 1 else birlesik
-    if standart := _birlikte(hedef.get("standart"), kaynak.get("standart")):
-        hedef["standart"] = standart
     hedef["birlesen"] = _birlikte(hedef.get("birlesen"), [ad], kaynak.get("birlesen"))
     hedef["birlesen_no"] = _birlikte(hedef.get("birlesen_no"), [kaynak_no], kaynak.get("birlesen_no"))
-    birimler = _birlikte(hedef.get("ek_birimler"), [kaynak.get("birim")], kaynak.get("ek_birimler"))
-    if ek := [b for b in birimler if _sade(b) and _sade(b) != _sade(hedef["birim"])]:
-        hedef["ek_birimler"] = ek
+    ek: dict[str, str] = {}
+    for b in [*(hedef.get("ek_birimler") or []), kaynak.get("birim"), *(kaynak.get("ek_birimler") or [])]:
+        if _sade(b) and _sade(b) != _sade(hedef["birim"]):
+            ek.setdefault(_sade(b), b)
+    if ek:
+        hedef["ek_birimler"] = list(ek.values())
+    else:
+        hedef.pop("ek_birimler", None)
 
     sonuc.remove(kaynak)
     for s in sonuc:
@@ -307,6 +326,7 @@ def liste_birlestir(eski: list[dict[str, Any]], yeni: list[dict[str, Any]]) -> l
 # ---------------------------------------------------------------- surec sorulari
 
 LISTEDEN_GELEN = ("no", "kart", "ad", "tur", "birim")      # surec listesinden gelir, sorulmaz
+TURETILEN = ("musteri",)        # ciktilar.kime'den cikar, sorulmaz; kayitta acik cevap varsa o gecerli
 
 
 def _soru(no: str, alanlar: tuple[str, ...], soru: str, neden: str, ornek: str,
@@ -322,7 +342,7 @@ SUREC_SORULARI: list[dict[str, Any]] = [
     _soru("P-02", ("baslangic", "bitis"), "Bu iş ne zaman başlar, ne zaman bitmiş sayılır?",
           "Sürecin nerede başlayıp bittiği belli olunca iki süreç arasında sahipsiz iş kalmaz.",
           "Başlar: müşteri teklif ister. Biter: sipariş onaylanır."),
-    _soru("P-03", ("girdiler", "ciktilar", "musteri"), "Bu işe kimden ne gelir, bu işten kime ne gider?",
+    _soru("P-03", ("girdiler", "ciktilar"), "Bu işe kimden ne gelir, bu işten kime ne gider?",
           "Süreçlerin birbirine nasıl bağlandığı bu tablodan çıkar.",
           "Gelen: teklif talebi, müşteriden. Giden: onaylı sipariş, Üretim Planlama sürecine.",
           girdiler=("ne", "kimden"), ciktilar=("ne", "kime")),
@@ -330,15 +350,13 @@ SUREC_SORULARI: list[dict[str, Any]] = [
           "Kartın akış şeması ve sorumlulukları buradan çizilir. Kişi adı yazılmaz.",
           "Teklif ver: Satış Uzmanı fiyatı ve teslim süresini yazar.", adimlar=("ad", "kim", "is")),
     _soru("P-05", ("sahip_rol", "lokasyon"), "Sonuçtan hangi unvan sorumlu ve iş nerede yapılır?",
-          "Her sürecin tek sorumlusu olur.", "Satış Müdürü, Gebze fabrika."),
-    _soru("P-06", ("kaynak", "dis_kaynak", "yetkinlik"),
-          "Hangi program, makine veya dış firma kullanılır? Bu işi yapmak için hangi eğitim şart?",
-          "Kaynak, dış hizmet ve yetkinlik şartları karta yazılır.",
-          "ERP programı; nakliye dış firmada; ürün eğitimi."),
-    _soru("P-07", ("riskler",), "Bu işte en son ne ters gitti ve nasıl önleniyor?",
+          "Her sürecin tek sorumlusu olur; işin yapıldığı yer de karta yazılır.", "Satış Müdürü, Gebze fabrika."),
+    _soru("P-06", ("kaynak", "dis_kaynak"), "Hangi program, makine veya dış firma kullanılır?",
+          "Kullanılan kaynak ve dış firma karta yazılır.", "ERP programı; nakliye dış firmada."),
+    _soru("P-07", ("riskler",), "Bu işte en son ne ters gitti, nasıl önleniyor ve kabul edilemez sınır ne?",
           "Risk listesi firmanın yaşadığı olaylardan kurulur.",
-          "Yetişmeyecek tarih verildi. Önlem: teklif öncesi kapasite kontrolü. Ölçü: geciken sipariş 0.",
-          riskler=("tur", "ne", "kontrol", "olcut")),
+          "Yetişmeyecek tarih verildi. Önlem: teklif öncesi kapasite kontrolü. Sınır: geciken sipariş olmamalı.",
+          riskler=("ne", "kontrol", "olcut")),
     _soru("P-08", ("kpi",), "İyi gittiğini hangi rakamlardan anlıyorsunuz ve bugünkü değerleri ne?",
           "Hedef ve gösterge takibi bu rakamlardan kurulur.",
           "Siparişe dönen teklif, kabul edilen / verilen teklif, %, yüksek iyi, hedef 40, bugün 28, aylık, "
@@ -347,10 +365,14 @@ SUREC_SORULARI: list[dict[str, Any]] = [
     _soru("P-09", ("kanitlar",), "Yapıldığını hangi kayıt gösterir, kayıt nerede ve ne kadar saklanır?",
           "Denetimde sürecin işlediği bu kayıtlarla gösterilir.", "Teklif kaydı, ERP, 5 yıl.",
           kanitlar=("kayit", "yer", "saklama")),
+    _soru("P-10", ("yetkinlik",), "Bu işi yapmak için hangi eğitim veya belge şart?",
+          "Yetkinlik şartı karta ve eğitim planına yazılır.", "Ürün eğitimi."),
 ]
 
 
 # ---------------------------------------------------------------- kart taslagi
+
+_RISK_TURLERI = ("Risk", "Fırsat")
 
 # 40, "32,5", "%95" okunur; "1.000" ve "yaklasik 80" okunmaz
 _SAYI_RE = re.compile(r"-?\d+(,\d+)?|-?\d+\.\d{1,2}")
@@ -367,10 +389,14 @@ def _sayi(deger: Any) -> int | float | None:
 
 
 def _surec_haritasi(surecler: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Surec adi ve numarasi -> surec kaydi; birlestirilen ad ve numara da hedef surece gider."""
+    """Surec adi ve numarasi -> surec kaydi; birlestirilen ad ve numara da hedef surece gider.
+
+    Ayni adli kayitlardan 'var' olan kazanir.
+    """
     harita = {_sade(x): s for s in surecler
               for x in [*(s.get("birlesen") or []), *(s.get("birlesen_no") or [])] if _sade(x)}
-    harita.update({_sade(s.get(a)): s for a in ("no", "ad") for s in surecler if _sade(s.get(a))})
+    sirali = sorted(surecler, key=lambda s: _karar(s) == "var")
+    harita.update({_sade(s.get(a)): s for a in ("no", "ad") for s in sirali if _sade(s.get(a))})
     return harita
 
 
@@ -446,7 +472,7 @@ def _firma_kpi(r: dict[str, Any], adaylar: list[tuple[str, dict[str, Any]]], sah
         "yon": yon, **sinir,
         "siklik": _yazi(r.get("siklik")) or es.get("siklik", ""),
         "kaynak": _yazi(r.get("kaynak")),
-        "sorumlu": _unvan(r.get("sorumlu")) if _yazi(r.get("sorumlu")) else sahip,
+        "sorumlu": _unvan(r.get("sorumlu"), birim=False) if _yazi(r.get("sorumlu")) else sahip,
         "madde": list(maddeler),
         "baslangic": _sayi(r.get("baslangic")),
         "hedef_onay": r.get("hedef_onay") is True and _sayi(r.get("hedef")) is not None,
@@ -520,7 +546,8 @@ def kart_taslagi(surec_kaydi: dict[str, Any], kutuphane: dict[str, dict[str, Any
         r["kim"] = _unvan(r["kim"])
     riskler = [{a: _yazi(r.get(a)) for a in surec._LISTELER["riskler"]} for r in _satirlar(kayit, "riskler")]
     for r in riskler:       # soru "ne ters gitti" diye sorar; turu yazilmayan satir risktir
-        r["tur"] = r["tur"] or "Risk"
+        tur = _secenek(r["tur"] or "Risk", _RISK_TURLERI)
+        r["tur"] = tur if tur in _RISK_TURLERI else ""      # taninmayan tur eksik sayilir
     kanitlar = [{**{a: _yazi(r.get(a)) for a in surec._LISTELER["kanitlar"]},
                  **({"maddeler": r["maddeler"]} if r.get("maddeler") else {})}
                 for r in _satirlar(kayit, "kanitlar")]
@@ -530,7 +557,7 @@ def kart_taslagi(surec_kaydi: dict[str, Any], kutuphane: dict[str, dict[str, Any
 
     kart = {
         "no": no, "kart": kayit.get("kart") or f"YS-SK-{no[3:]}", "ad": _yazi(kayit.get("ad")),
-        "tur": _yazi(kayit.get("tur")), "sahip_rol": sahip, "birim": _yazi(kayit.get("birim")),
+        "tur": _yazi(kayit.get("tur")), "sahip_rol": sahip, "birim": _unvan(kayit.get("birim")),
         "lokasyon": metin("lokasyon"),
         **{a: _yazi(_cevap(kayit, a)) for a in ("amac", "baslangic", "bitis")},
         **akis,
@@ -560,7 +587,7 @@ _ALAN_ADLARI = {
     "satin_alma": "Satın alma", "operasyon": "Operasyon", "satis": "Satış", "isg": "İş sağlığı ve güvenliği",
     "cevre": "Çevre", "hukuk": "Hukuk", "finans": "Finans",
 }
-_UNVAN_AYRACI = re.compile(r"\s*(?:/|,|&|\+|\bve\b)\s*")
+_UNVAN_AYRACI = re.compile(r"\s*(?:/|,|&|\+|\bve\b)\s*", re.IGNORECASE)
 _EN_COK_MADDE_ADI = 5
 
 
@@ -625,7 +652,8 @@ def tamlik(on_bilgi: dict[str, Any], kutuphaneler: dict[str, dict[str, Any]],
                 if ad not in adlar:
                     adlar.append(ad)
     for grup in gruplar.values():
-        yazilan = list(dict.fromkeys((_sahip(s), _yazi(s.get("birim"))) for s in grup))
+        yazilan = list({(_anahtar(_sahip(s)), _sade(s.get("birim"))): (_sahip(s), _yazi(s.get("birim")))
+                        for s in grup}.values())
         if len(yazilan) > 1:
             ad = _yazi(grup[0].get("ad"))
             kimler = "; ".join(", ".join(x for x in cift if x) or "sahipsiz" for cift in yazilan)
@@ -636,17 +664,24 @@ def tamlik(on_bilgi: dict[str, Any], kutuphaneler: dict[str, dict[str, Any]],
     harita = _surec_haritasi(tum)
     for s in var:
         ad = _yazi(s.get("ad"))
-        for alan, yan, tur, soru in (
-                ("ciktilar", "kime", "alicisiz_cikti", "çıktısını kim alıyor?"),
-                ("girdiler", "kimden", "kaynaksiz_girdi", "girdisi nereden geliyor?")):
+        for alan, yan, tur, soru, yon in (
+                ("ciktilar", "kime", "alicisiz_cikti", "çıktısını kim alıyor?", "çıktısını alan olarak"),
+                ("girdiler", "kimden", "kaynaksiz_girdi", "girdisi nereden geliyor?", "girdisini veren olarak")):
             for r in _satirlar(s, alan):
                 ne = _yazi(r.get("ne"))
+                if not ne:
+                    continue
                 taraflar = _taraflar(r.get(yan), harita)
                 kopuk = not taraflar or any(_karar(hedef) == "yok" if hedef else hafiza.SUREC_NO_RE.fullmatch(metin)
                                             for metin, hedef in taraflar)
-                if ne and kopuk:
+                teyitsiz = [h["ad"] for _, h in taraflar if h and _karar(h) != "var"]
+                if kopuk:
                     sor(tur, f"{ad}: {ne}",
                         f"\"{ad}\" sürecinin \"{ne}\" {soru} Bir süreç, müşteri veya başka bir taraf yazın.")
+                elif teyitsiz:
+                    sor(tur, f"{ad}: {ne}",
+                        f"\"{ad}\" sürecinin \"{ne}\" {yon} \"{teyitsiz[0]}\" süreci yazılmış; bu süreç henüz teyit "
+                        "edilmedi. Sizde var mı?")
 
     for unvan, adlar in yabanci.values():
         sor("semada_olmayan_unvan", unvan,

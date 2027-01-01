@@ -192,7 +192,7 @@ def test_dokuz_kutuphane_birlikte_sigar_ve_onerilen_gostergeler_tamdir():
 def test_surec_sorulari_kartin_alanlarini_kapsar():
     sorulan = [a for s in st.SUREC_SORULARI for a in s["alanlar"]]
     gereken = {*surec._ZORUNLU_METIN, *surec._ISTEGE_BAGLI_METIN, *surec._LISTELER, "kpi"} - {"standart"}
-    assert gereken <= set(sorulan) | set(st.LISTEDEN_GELEN)
+    assert gereken <= set(sorulan) | set(st.LISTEDEN_GELEN) | set(st.TURETILEN)
     assert len(sorulan) == len(set(sorulan)) and not set(sorulan) & set(st.LISTEDEN_GELEN)
     assert 0 < len(st.SUREC_SORULARI) <= 10
     assert len({s["no"] for s in st.SUREC_SORULARI}) == len(st.SUREC_SORULARI)
@@ -593,6 +593,7 @@ def test_birlestir_cevaplari_kaybetmez():
     sakli = h["birlesen_cevaplar"]
     assert [(x["ad"], x["deger"]) for x in sakli["amac"]] == [("Sipariş Alma", "Sipariş almak")]
     assert sakli["bitis"][0]["durum"] == "bilmiyor"
+    assert sakli["bitis"][0]["ad"] == "Teklif Hazırlama"               # saklanan kayit hedefindir
 
 
 def test_birlestirmede_farkli_sahip_ve_birim_saklanir():
@@ -691,3 +692,117 @@ def test_yeniden_kurulan_listede_eski_korunur_yeni_ad_sona_eklenir():
     assert ilk["benzer"] == ["Bakım"]                   # birlesen ad benzer listesine donmez
     assert sonuc[1]["kaynak"] == ["akis", "birim"]      # dolu alan ezilmez
     assert sonuc[2]["benzer"] == ["Teklif Hazırlama"]
+
+
+# ---------------------------------------------------------------- benzer adlar
+
+def test_genel_sozcukler_tek_basina_benzerlik_saymaz():
+    akis = [{"is": ad, "birim": "Satış"} for ad in
+            ("sipariş alınır", "müşteri şikâyeti alınır", "ürün kontrol edilir", "ürün hazırlanır",
+             "belge verilir", "bakım yapılır", "kayıt verilir", "sayım yapılır", "kontrol yapılır")]
+    adaylar = st.surec_adaylari(akis, [], {})
+    assert [a["benzer"] for a in adaylar] == [[]] * len(akis)
+
+
+def test_ozgul_sozcuk_benzerligi_surer():
+    akis = [{"is": "malzeme satın alınır", "birim": "Satış"}, {"is": "Satın Alma ve Dış Kaynak", "birim": "Satış"}]
+    ilk, _ = st.surec_adaylari(akis, [], {})
+    assert ilk["benzer"] == ["Satın Alma ve Dış Kaynak"]
+
+
+# ---------------------------------------------------------------- denetim bulgulari
+
+@pytest.mark.parametrize("alan,yan,tur", [("ciktilar", "kime", "alicisiz_cikti"),
+                                          ("girdiler", "kimden", "kaynaksiz_girdi")])
+def test_teyit_edilmemis_surece_giden_baglanti_sorulur(alan, yan, tur):
+    veri = _temiz()
+    veri["surecler"].append({"no": "SR-03", "ad": "Tasarım ve Geliştirme", "birim": "Üretim", "karar": "aday",
+                             "ne_zaman": "Tasarım yapılıyorsa", "cevaplar": {}})
+    veri["surecler"][1]["cevaplar"][alan] = _c([{"ne": "Şartname", yan: "Tasarım ve Geliştirme"}])
+    (satir,) = _tamlik(veri, tur)
+    assert "\"Tasarım ve Geliştirme\"" in satir["soru"] and "teyit edilmedi" in satir["soru"]
+
+
+def test_birlestirmede_cevapla_verilen_sahip_kaynagin_sahibiyle_ezilmez():
+    surecler = _liste()
+    surecler[0]["cevaplar"]["sahip_rol"] = _c("Satış Müdürü")
+    surecler[1].update(sahip_rol="Üretim Müdürü")
+    h = st.birlestir(surecler, "SR-02", "SR-01")[0]
+    assert h["sahip_rol"] == "" and h["cevaplar"]["sahip_rol"]["deger"] == "Satış Müdürü"
+    assert [x["deger"] for x in h["birlesen_cevaplar"]["sahip_rol"]] == ["Üretim Müdürü"]
+
+
+def test_gosterge_sorumlusunda_kisi_adi_birim_kokuyle_gecmez_adimda_birim_adi_kalir():
+    kayit = _tam_kayit()
+    kayit["cevaplar"]["kpi"]["deger"][0]["sorumlu"] = "Deniz Kaynak"
+    kayit["cevaplar"]["adimlar"]["deger"][0]["kim"] = "Kalite Kontrol"
+    kart, eksik = st.kart_taslagi(kayit, _girdiler(kayit), SURECLER)
+    assert "Deniz" not in json.dumps(kart, ensure_ascii=False) and "kpi.sorumlu" in eksik
+    assert kart["adimlar"][0]["kim"] == "Kalite Kontrol"
+
+
+def test_risk_sorusunda_tur_sutunu_yok_olcu_sorulur():
+    (soru,) = [s for s in st.SUREC_SORULARI if "riskler" in s["alanlar"]]
+    assert soru["sutunlar"]["riskler"] == ["ne", "kontrol", "olcut"] and "sınır" in soru["soru"]
+
+
+@pytest.mark.parametrize("yazilan,beklenen", [("", "Risk"), ("risk", "Risk"), ("FIRSAT", "Fırsat"), ("Tehlike", "")])
+def test_risk_turu_risk_veya_firsattir(yazilan, beklenen):
+    kayit = _tam_kayit()
+    kayit["cevaplar"]["riskler"]["deger"][0]["tur"] = yazilan
+    kart, eksik = st.kart_taslagi(kayit, _girdiler(kayit), SURECLER)
+    assert kart["riskler"][0]["tur"] == beklenen
+    assert ("riskler.tur" in eksik) == (beklenen == "")
+
+
+def test_on_soru_yetkinlik_ayri_musteri_sorulmaz():
+    sorular = {s["no"]: s for s in st.SUREC_SORULARI}
+    assert len(sorular) == 10 and sorular["P-10"]["alanlar"] == ["yetkinlik"]
+    assert sorular["P-06"]["alanlar"] == ["kaynak", "dis_kaynak"] and "eğitim" not in sorular["P-06"]["soru"]
+    assert "yer" in sorular["P-05"]["neden"]
+    assert sorular["P-03"]["alanlar"] == ["girdiler", "ciktilar"] and st.TURETILEN == ("musteri",)
+
+
+def test_ayni_standardin_iki_baglantisi_tek_satirda_birlesir():
+    surecler = _liste()
+    surecler[0]["standart"] = [{"std": "iso-9001", "maddeler": ["8.2.3"], "nasil": "A"}]
+    surecler[1]["standart"] = [{"std": "iso-9001", "maddeler": ["8.5.5"], "nasil": "B"},
+                               {"std": "iso-45001", "maddeler": ["8.1"], "nasil": "C"}]
+    h = st.birlestir(surecler, "SR-02", "SR-01")[0]
+    assert h["standart"] == [{"std": "iso-9001", "maddeler": ["8.2.3", "8.5.5"], "nasil": "A"},
+                             {"std": "iso-45001", "maddeler": ["8.1"], "nasil": "C"}]
+    assert h["birlesen_cevaplar"]["standart"][0]["deger"]["nasil"] == "B"
+    assert surecler[0]["standart"][0]["maddeler"] == ["8.2.3"]            # girdi degismez
+
+
+def test_ayni_adli_yok_kaydi_etkin_sureci_ezmez():
+    surecler = SURECLER + [{"no": "SR-04", "ad": "Üretim Planlama", "karar": "yok"}]
+    kart, _ = st.kart_taslagi(_tam_kayit(), None, surecler)
+    assert kart["sonraki"] == ["SR-02"]
+    veri = _temiz()
+    veri["surecler"].append({"no": "SR-03", "ad": "Üretim", "karar": "yok"})
+    assert _tamlik(veri) == []
+
+
+def test_ek_birimler_harf_farkiyla_yinelenmez():
+    akis = [{"is": "Sevkiyat", "birim": b} for b in ("Satış", "Üretim", "üretim")]
+    (aday,) = st.surec_adaylari(akis, [], {})
+    assert aday["ek_birimler"] == ["Üretim"]
+    surecler = [{"no": "SR-01", "ad": "Sevk", "birim": "", "ek_birimler": ["Satış"], "cevaplar": {}},
+                {"no": "SR-02", "ad": "Teslim", "birim": "Satış", "ek_birimler": ["satış"], "cevaplar": {}}]
+    h = st.birlestir(surecler, "SR-02", "SR-01")[0]
+    assert h["birim"] == "Satış" and "ek_birimler" not in h
+
+
+def test_buyuk_harfle_yazilan_ve_iki_unvandir_harf_farki_cift_sahip_degildir():
+    veri = _temiz()
+    veri["surecler"][0]["sahip_rol"] = "Satış Müdürü VE Üretim Müdürü"
+    assert [s["tur"] for s in _tamlik(veri)] == ["cift_sahip"]
+    veri = _temiz()
+    veri["surecler"].append(dict(veri["surecler"][1], no="SR-03", birim="üretim", sahip_rol="üretim müdürü"))
+    assert _tamlik(veri, "cift_sahip") == []
+
+
+def test_karttaki_birimde_kisi_adi_yazilmaz():
+    kart, _ = st.kart_taslagi({"no": "SR-01", "ad": "Satış", "tur": "Ana süreç", "birim": "Ali Yılmaz"}, None)
+    assert kart["birim"] == ""
