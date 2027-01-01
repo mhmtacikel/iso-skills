@@ -58,6 +58,7 @@ ORTAK = [
     "form_doldur.py",
     "taslak.py",
     "ortak_formlar.py",
+    "envanter.py",
 ]
 SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")

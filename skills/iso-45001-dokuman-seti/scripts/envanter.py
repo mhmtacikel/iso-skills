@@ -1,34 +1,39 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-envanter.py — Mevcut bir İSG doküman klasörünün envanterini ve doküman kontrolü
-bulgularını tek Excel'de çıkarır.
+envanter.py — Mevcut bir dokuman klasorunun envanterini ve dokuman kontrolu
+bulgularini tek Excel'de cikarir.
 
-Neden var: gerçek kuruluş klasörleri yıllar içinde birikir — aynı dokümanın üç
-revizyonu yan yana, iki farklı kodlama düzeni, "Kopya ..." dosyaları, Word geçici
-dosyaları (~$), Thumbs.db, ARŞİV klasörleri, adında yıl geçen formlar. Yüzlerce
-dosyayı tek tek açmak yerine bu script dosya adlarından ve (docx/xlsx için)
-antet tablolarından kod/revizyon/tarih toplar, bulguları sınıflandırır.
+Neden var: gercek kurulus klasorleri yillar icinde birikir: ayni dokumanin uc
+revizyonu yan yana, iki farkli kodlama duzeni, "Kopya ..." dosyalari, Word gecici
+dosyalari (~$), Thumbs.db, ARSIV klasorleri, adinda yil gecen formlar. Bu betik
+dosya adlarindan ve (docx/xlsx icin) antet tablolarindan kod/revizyon/tarih
+toplar, bulgulari siniflandirir.
 
-Kullanıcının bilgisayarında (device_bash) çalıştırılmak üzere yazıldı; yalnız
-python-docx, openpyxl ve (varsa) xlrd gerekir. .doc/.xls antetleri okunmaz,
-yalnız dosya adı analiz edilir — gerekirse önce soffice ile dönüştür.
+Taranan klasor yalniz okunur; cikti o klasorun disina yazilir ve var olan
+dosyanin uzerine yazilmaz. .doc/.xls antetleri okunmaz, yalniz dosya adi
+incelenir; gerekirse once soffice ile donusturun.
 
-Kullanım:
-    python3 envanter.py "<klasör>" "<çıktı.xlsx>"
+Kullanim:
+    python envanter.py "<klasor>" "<cikti.xlsx>" [--kurulus "<unvan>"] [--standart "<standart ve madde>"]
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
 from collections import defaultdict
 
+import hafiza
+
 COP = re.compile(r"(^~\$|^thumbs\.db$|\.tmp$|^debug\.log$|^plot\.log$|^desktop\.ini$|\.bak$)", re.I)
 ARSIV = re.compile(r"(ar[sş][iı]v|eski|old|iptal|orijinal)", re.I)
 KOPYA = re.compile(r"(^kopya|\bcopy\b|\(\d\)|_?filigran)", re.I)
 TUR = r"(PO|PR|TA|PL|LS|FR|SM|ŞM|TN|ŞR|ŞT|ST|GT|KK|EK|YSEK|TD|SZ|MSDS)"
+# YS-PR-03 | YS-BG-PR-09 (hafiza'daki dokuman kodu; alt cizgiden sonra da taninir)
+YS_KOD = re.compile(rf"(?<![^\W_])(?=YS[-.])({hafiza.DOKUMAN_KOD_PARCA})(?!\d)", re.I)
 # 1000-11-PR-014 | 01-PR-004 | 11-ŞT-002 | İSG-PR-01 | 1000-11-04-TA-020
 KOD = re.compile(rf"\b((?:\d{{2,4}}-){{1,3}}{TUR}-[0-9X]{{2,4}}x*|[A-ZÇĞİÖŞÜ]{{2,5}}-{TUR}-\d{{2,3}})", re.I)
 REV = re.compile(r"(?:rev(?:izyon)?\.?\s*|r\.)(\d{1,2}(?:\.\d)?)", re.I)
@@ -36,7 +41,9 @@ YIL = re.compile(r"\b(19|20)\d{2}\b")
 
 
 def _kod_duzeni(kod: str) -> str:
-    parca = kod.split("-")
+    parca = re.split(r"[-.]", kod)
+    if parca[0] == "YS":
+        return "YS (yönetim sistemi kodu)"
     if parca[0].isdigit() and len(parca[0]) == 4:
         return "FFFF-BB-TT-SSS (firma kodlu)"
     if parca[0].isdigit():
@@ -92,7 +99,26 @@ def _antet(yol: str) -> dict:
     return sonuc
 
 
+def _klasor_denetle(kok: str) -> None:
+    if not os.path.isdir(kok):
+        raise ValueError(f"Klasör bulunamadı: {kok}")
+
+
+def cikti_denetle(kok: str, cikti: str) -> None:
+    """Cikti taranan klasorun kendisi ya da icindeyse ValueError (bag ve harf farki dahil)."""
+    _klasor_denetle(kok)
+    yol = os.path.realpath(cikti)
+    while True:
+        if os.path.exists(yol) and os.path.samefile(yol, kok):
+            raise ValueError(f"Çıktı dosyası taranan klasörün içinde olamaz: {cikti}")
+        ust = os.path.dirname(yol)
+        if ust == yol:
+            return
+        yol = ust
+
+
 def tara(kok: str):
+    _klasor_denetle(kok)
     kayitlar, bulgular = [], []
     for dizin, _, dosyalar in os.walk(kok):
         goreli_dizin = os.path.relpath(dizin, kok)
@@ -103,8 +129,8 @@ def tara(kok: str):
                 bulgular.append(["Çöp / geçici dosya", goreli, "Doküman değildir; envantere alınmaz, temizlenir."])
                 continue
             kok_ad, uzanti = os.path.splitext(ad)
-            m = KOD.search(kok_ad)
-            kod = m.group(1).upper().replace("ŞM", "ŞM") if m else ""
+            m = YS_KOD.search(kok_ad) or KOD.search(kok_ad)
+            kod = m.group(1).upper() if m else ""
             rv = REV.search(kok_ad)
             arsivde = bool(ARSIV.search(goreli_dizin)) or bool(re.search(r"\biptal\b", kok_ad, re.I))
             kayit = {
@@ -153,11 +179,20 @@ def tara(kok: str):
     return kayitlar, bulgular, cakisma, duzenler
 
 
-def yaz(kayitlar, bulgular, cakisma, duzenler, cikti):
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+def _varsayilan_standart() -> str:
+    """45001 setindeki kopya, --standart verilmeden de bugunku standart satirini basar."""
+    set_adi = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return "ISO 45001:2018 Madde 7.5" if set_adi == "iso-45001-dokuman-seti" else ""
+
+
+def yaz(kayitlar, bulgular, cakisma, duzenler, cikti, kurulus="[KURULUŞ]", standart=""):
+    """Envanter Excel'ini yazar ve yolunu dondurur; dosya varsa adina (2), (3) ... eklenir."""
+    klasor = os.path.dirname(os.path.abspath(__file__))
+    if klasor not in sys.path:
+        sys.path.insert(0, klasor)
     from ys_xlsx import YSKayit
-    k = YSKayit("[KURULUŞ]", "Mevcut Doküman Envanteri ve Doküman Kontrolü Bulguları", "YOL GÖSTERİCİ",
-                standart="ISO 45001:2018 Madde 7.5")
+    k = YSKayit(kurulus, "Mevcut Doküman Envanteri ve Doküman Kontrolü Bulguları", "YOL GÖSTERİCİ",
+                standart=standart or _varsayilan_standart())
     ozet = "; ".join(f"{a}: {b}" for a, b in sorted(duzenler.items()))
     k.bilgi_sayfasi(aciklama=f"Toplam {len(kayitlar)} doküman dosyası, {len(bulgular)} bulgu, "
                              f"{len(cakisma)} çakışma satırı. Kod düzenleri — {ozet}.",
@@ -171,14 +206,38 @@ def yaz(kayitlar, bulgular, cakisma, duzenler, cikti):
                    ["Çöp / geçici dosya", "Kodsuz doküman", "Dosya adı ↔ antet kod farkı",
                     "Kopya / varyant dosya", "Adında yıl geçen form", "Eski dosya biçimi",
                     "Formül hatası", "Okunamayan dosya", "Revizyon bilgisi yok"])
+    govde, uzanti = os.path.splitext(cikti)
+    n = 2
+    while os.path.isfile(cikti):
+        cikti, n = f"{govde} ({n}){uzanti}", n + 1
     return k.kaydet(cikti)
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        sys.exit(__doc__)
-    r = tara(sys.argv[1])
-    print(yaz(*r, sys.argv[2]))
+def main(argv: list[str] | None = None) -> int:
+    for akis in (sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            akis.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(prog="envanter.py", description="Mevcut dokuman klasorunun envanteri.")
+    ap.add_argument("klasor")
+    ap.add_argument("cikti")
+    ap.add_argument("--kurulus", default="[KURULUŞ]")
+    ap.add_argument("--standart", default="")
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as exc:
+        return 1 if exc.code else 0
+    try:
+        cikti_denetle(a.klasor, a.cikti)
+        r = tara(a.klasor)
+        print(yaz(*r, a.cikti, kurulus=a.kurulus, standart=a.standart))
+    except (OSError, ValueError) as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        return 2
     print(f"{len(r[0])} dosya, {len(r[1])} bulgu, {len(r[2])} çakışma satırı")
-    for a, b in sorted(r[3].items()):
-        print(f"  {a}: {b}")
+    for ad, adet in sorted(r[3].items()):
+        print(f"  {ad}: {adet}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
