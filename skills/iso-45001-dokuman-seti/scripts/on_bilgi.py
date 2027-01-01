@@ -99,7 +99,7 @@ def _kayit(proje: str | os.PathLike[str]) -> dict[str, Any]:
     """Kayit; yoksa bos iskelet. Eksik anahtarlar tamamlanir."""
     kayit = oku_kayit(proje) or {}
     bos = {"sema_surum": "1", "cevaplar": {}, "alan_cevaplari": {}, "alan_birim": {}, "birimler": [],
-           "surecler": [], "surec_listesi_onayi": None, "farklar": [], "birim_formu_okundu": None}
+           "surecler": [], "surec_listesi_onayi": None, "farklar": [], "okunan_surecler": []}
     return {**bos, **kayit}
 
 
@@ -121,7 +121,11 @@ def kutuphaneler(profil: dict[str, Any]) -> dict[str, dict[str, Any]]:
         if not std:
             continue
         for yol in _kutuphane_adaylari(std):
-            veri = _json_oku(yol) if yol.is_file() else {}
+            try:
+                veri = _json_oku(yol) if yol.is_file() else {}
+            except ValueError as exc:
+                print(f"UYARI: {yol} okunamadı, atlandı: {exc}", file=sys.stderr)
+                continue
             if veri.get("std") == std:
                 sonuc[std] = veri
                 break
@@ -191,9 +195,9 @@ _KISI_HATASI = "kişi adı yazılmış gibi görünüyor; unvan yazın"
 # serbest metinde acik kisi isareti: "Sayin X", "X Bey", "X Hanim"; yakalanan parca kayda yazilmaz
 _AD = r"[A-ZÇĞİÖŞÜ][^\W\d_]*"                            # buyuk harfle baslayan sozcuk
 _AD_DEGIL = r"(?!(?:ve|ile|veya|sonra)\b)"                # "urunleri sayin ve ..."
-_SAYIN_RE = re.compile(rf"\b(?:[Ss]ayın|SAYIN)[ \t]+(?:{_AD}(?:[ \t]+{_AD}){{0,3}}"
+_SAYIN_RE = re.compile(rf"\b(?:[Ss]ayın|SAYIN)[ \t]+(?:{_AD}(?:[ \t]+{_AD})*"
                        rf"|{_AD_DEGIL}[^\W\d_]{{2,}}(?:[ \t]+{_AD_DEGIL}[^\W\d_]{{2,}})?)")
-_BEY_RE = re.compile(rf"(?:\b{_AD}[ \t]+){{0,2}}\b[^\W\d_]{{2,}}[ \t]+(?:[Bb]ey|BEY|[Hh]anım|HANIM)\b")
+_BEY_RE = re.compile(rf"(?:\b{_AD}[ \t]+)*\b[^\W\d_]{{2,}}[ \t]+(?:[Bb]ey|BEY|[Hh]anım|HANIM)\b")
 _KISI_YERINE = "[unvan yazın]"
 _KISI_UYARISI = f"kişi adı olabilir; ad kayda alınmadı, yerine \"{_KISI_YERINE}\" yazıldı; unvana çevirin."
 
@@ -202,18 +206,19 @@ def _unvan_sozcugu(sozcuk: str) -> bool:
     return hafiza._tr_lower(sozcuk) in hafiza.UNVAN_ANAHTAR_KELIMELER
 
 
-def _cumle_basi(eslesme: re.Match) -> bool:
-    oncesi = eslesme.string[:eslesme.start()].rstrip()
-    return not oncesi or oncesi[-1] in ".!?:;"
+def _korunur(sozcuk: str) -> bool:
+    """Unvan ve birim sozcugu adin parcasi sayilmaz."""
+    return _unvan_sozcugu(sozcuk) or hafiza._birim_sozcugu_mu(sozcuk)
 
 
 def _sayin_yerine(eslesme: re.Match) -> str:
-    """'Sayin Genel Mudur' ad degildir. Kucuk harfli ad yalniz cumle basinda sayilir ('malzemeyi sayin ve')."""
+    """'Sayin Satis Muduru' ad degildir. Kucuk harfli ad yalniz cumle basinda sayilir ('malzemeyi sayin ve')."""
     sayin, *sozcukler = eslesme.group(0).split()
-    if not sozcukler[0][0].isupper() and not _cumle_basi(eslesme):
+    oncesi = eslesme.string[:eslesme.start()].rstrip()
+    if not sozcukler[0][0].isupper() and oncesi and oncesi[-1] not in ".!?:;":
         return eslesme.group(0)
     i = 0
-    while i < len(sozcukler) and _unvan_sozcugu(sozcukler[i]):
+    while i < len(sozcukler) and _korunur(sozcukler[i]):
         i += 1
     if i == len(sozcukler):
         return eslesme.group(0)
@@ -221,16 +226,13 @@ def _sayin_yerine(eslesme: re.Match) -> str:
 
 
 def _bey_yerine(eslesme: re.Match) -> str:
-    """'Genel Mudur Bey' ad degildir; addan onceki unvan ve birim sozcukleri kalir."""
+    """'Genel Mudur Bey' ad degildir. Ada bitisik buyuk harfli sozcukler, unvan veya birim sozcugune kadar adin
+    parcasi sayilir: emin olunamayan durumda fazla silmek, ad sizdirmaktan iyidir."""
     sozcukler = eslesme.group(0).split()
-    ad = len(sozcukler) - 2                                  # "Bey" oncesindeki sozcuk
-    if _unvan_sozcugu(sozcukler[ad]):
+    i = len(sozcukler) - 2                                   # "Bey" oncesindeki sozcuk
+    if _unvan_sozcugu(sozcukler[i]):
         return eslesme.group(0)
-    cumle_basi = _cumle_basi(eslesme)
-    i = ad
-    while i and not _unvan_sozcugu(sozcukler[i - 1]) and not hafiza._birim_sozcugu_mu(sozcukler[i - 1]):
-        if i == 1 and ad - i == 1 and cumle_basi:            # "Onayi Ahmet Yilmaz Bey": ilk sozcuk ad degil
-            break
+    while i and not _korunur(sozcukler[i - 1]):
         i -= 1
     return " ".join([*sozcukler[:i], _KISI_YERINE])
 
@@ -427,7 +429,8 @@ def _hedef(kayit: dict[str, Any], anahtar: str) -> tuple[dict[str, Any], str]:
 
 def _birlestir_cevap(kayit: dict[str, Any], anahtar: str, durum: str, deger: Any, kaynak: str,
                      sonuc: dict[str, list[Any]]) -> None:
-    """Kaynak onceligi: gorusme cevabi formla ezilmez, farkli olan farklar'a yazilir."""
+    """Kaynak onceligi: gorusme cevabi formla ezilmez, gercek cevap formdaki "Bilmiyorum" ile ezilmez;
+    farkli olan farklar'a yazilir."""
     sozluk, ad = _hedef(kayit, anahtar)
     eski = sozluk.get(ad)
     yeni = {"durum": durum, "deger": deger, "kaynak": kaynak, "tarih": _bugun()}
@@ -437,7 +440,8 @@ def _birlestir_cevap(kayit: dict[str, Any], anahtar: str, durum: str, deger: Any
         sozluk[ad] = yeni
         sonuc["yeni"].append(anahtar)
         return
-    korunur = eski.get("kaynak") == "gorusme" and kaynak != "gorusme"
+    korunur = kaynak != "gorusme" and (eski.get("kaynak") == "gorusme"
+                                       or (durum == "bilmiyor" and eski.get("durum") == "cevap"))
     fark = {"soru": anahtar, "eski": eski.get("deger") if eski.get("durum") == "cevap" else eski.get("durum"),
             "yeni": deger if durum == "cevap" else durum, "kaynak": kaynak, "tarih": _bugun()}
     if korunur and any(f["soru"] == anahtar and f["yeni"] == fark["yeni"] for f in kayit["farklar"]):
@@ -523,7 +527,7 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
     if kaynak not in KAYNAKLAR:
         raise ValueError(f"kaynak şunlardan biri olmalı: {', '.join(KAYNAKLAR)}")
     profil = _profil(proje)
-    asama, satirlar = fm.satirlari_oku(yol)
+    satirlar = fm.satirlari_oku(yol)
     kayit = _kayit(proje)
     once = copy.deepcopy(kayit)
     sorular = {s["no"]: s for s in soru_bankasi.yukle()}
@@ -539,7 +543,8 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
             hata(r, "cevap yeri dışına yazılmış; sorunun karşısındaki cevap hücresine yazın")
 
     gruplar: dict[str, dict[str, Any]] = {}
-    acik: tuple[str, str] | None = None          # (sayfa, tablo anahtari): eklenen satir buraya gider
+    acik: tuple[str, str] | None = None          # (sayfa, tablo anahtari): bitisik eklenen satir buraya gider
+    formdaki: set[str] = set()                   # sayfasi bu formda olan surecler
 
     def tablo_satiri(r: dict[str, Any], grup: dict[str, Any]) -> None:
         """Birlestirilmis grubun herhangi bir hucresine yazilan o sutunundur (eklenen satirda birlestirme olmaz)."""
@@ -557,14 +562,17 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
 
     for r in satirlar:
         if not r["anahtar"]:
-            if acik and acik[0] == r["sayfa"]:
-                if not _bos_satir(r) or r["yabanci"]:
-                    tablo_satiri(r, gruplar[acik[1]])
+            if _bos_satir(r) and not r["yabanci"]:
+                acik = None              # araya bos satir girdi: altina yazilan tablo satiri degildir
+            elif acik and acik[0] == r["sayfa"]:
+                tablo_satiri(r, gruplar[acik[1]])
             else:
                 disarida(r)
             continue
         kok, _, ek = r["anahtar"].partition("#")
         tanim = None if kok == "-" else _tanim(kok, sorular, kayit)
+        if tanim and "." in kok and not kok.startswith("alan."):
+            formdaki.add(kok.partition(".")[0])
         if tanim is None:
             acik = None
             if kok == "-":
@@ -596,8 +604,8 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
     sonuc = _uygula(kayit, cozulen, kaynak)
     if any(a.startswith("alan.") or a in sorular for a in cozulen):
         _alan_anahtarlari(kayit, profil)
-    if asama == "birim" and not kayit["birim_formu_okundu"]:
-        kayit["birim_formu_okundu"] = _bugun()      # bos surec sayfasi ancak bundan sonra "bos dondu"
+    # bos surec sayfasi ancak sayfasi okunan surec icin "bos dondu"
+    kayit["okunan_surecler"] = sorted({*kayit["okunan_surecler"], *formdaki})
     if kayit != once:
         yaz_kayit(proje, kayit)
     return {**sonuc, "hatali": hatali, "uyari": _kisi_uyarilari(gruplar, cozulen)}
@@ -946,11 +954,13 @@ def _kart_eksikleri(proje, kayit: dict[str, Any], kitapliklar) -> tuple[list[dic
                 ajanin.append(e)
         if ajanin:
             ajan.append({"no": no, "soru": f"{no} {ad} kartında tamamlanacak: {', '.join(ajanin)}"})
-    # bos surecler gorusme listesini doldurmaz: form donmeden tek satir, sonra ucten fazlasi tek satirda
-    if bos and not kayit["birim_formu_okundu"]:
-        firma.append({"no": ", ".join(s["no"] for s in bos), "tur": "kart",
-                      "soru": "Süreç bilgileri için birim formu bekleniyor."})
-    elif len(bos) > 3:
+    # bos surecler gorusme listesini doldurmaz: formu donmeyenler tek satir, bos donen ucten fazlaysa tek satir
+    if bekleyen := [s for s in bos if s["no"] not in kayit["okunan_surecler"]]:
+        birimler = ", ".join(dict.fromkeys(s.get("birim") or "birimi belirsiz" for s in bekleyen))
+        firma.append({"no": ", ".join(s["no"] for s in bekleyen), "tur": "kart",
+                      "soru": f"Süreç bilgileri için {birimler} birim formu bekleniyor."})
+    bos = [s for s in bos if s["no"] in kayit["okunan_surecler"]]
+    if len(bos) > 3:
         firma.append({"no": ", ".join(s["no"] for s in bos), "tur": "kart",
                       "soru": f"{len(bos)} süreç sayfası boş döndü: {', '.join(s['ad'] for s in bos)}. "
                               "Bu süreçlerde sırayla neler yapılıyor?"})
@@ -1011,13 +1021,16 @@ def eksikler(proje: str | os.PathLike[str]) -> dict[str, Any]:
         sonuc[s["onem"]].append({"no": s["no"], "soru": s["soru"], "asama": s["asama"]})
     if not kayit["surec_listesi_onayi"]:
         sonuc["temel"].append({"no": ONAY_EKSIGI, "asama": "birim",
-                               "soru": "Süreç listesi henüz onaylanmadı. Listeyi firmayla gözden geçirip onaylayın."})
+                               "soru": "Süreç listesi işinizi doğru anlatıyor mu, eksik veya fazla süreç var mı?"})
     for liste in (sonuc["temel"], sonuc["dokuman"], sonuc["yararli"]):
         liste.sort(key=lambda x: soru_bankasi.ASAMALAR.index(x["asama"]))
     kitapliklar = kutuphaneler(profil) if kayit["surecler"] or kayit["birimler"] else {}
     firma, ajan = _kart_eksikleri(proje, kayit, kitapliklar)
     sorular = {s["no"]: s for s in soru_bankasi.yukle()}
     sonuc["tamlik"] = _tamlik_satirlari(profil, kayit, kitapliklar) + _fark_sorulari(kayit, sorular) + firma
+    if not kayit["surec_listesi_onayi"]:
+        ajan.append({"no": ONAY_EKSIGI, "soru": "Süreç listesini firmayla gözden geçirip `surecler --onayla` ile "
+                                               "onaylayın"})
     if not kayit["birimler"] and _cevapli(kayit["cevaplar"], fm.SEMA_SORUSU):
         ajan.insert(0, {"no": fm.SEMA_SORUSU, "soru": "Organizasyon şemasını okuyup birimleri `birimler` komutuyla "
                                                       "kayda işleyin"})
@@ -1085,7 +1098,11 @@ def _profile_cevaplar(proje, profil: dict[str, Any], kayit: dict[str, Any], rapo
             continue
         if eski in (None, "", [], 0, False):        # bos veya varsayilan
             hedef[son] = deger
-            rapor.append(f"EKLE: {yol} = {json.dumps(deger, ensure_ascii=False)}")
+            if eski in (0, False):      # varsayilan mi bilincli mi ayirt edilemez: eski deger de gorunsun
+                goster = lambda x: {True: "evet", False: "hayır"}[x] if isinstance(x, bool) else x
+                rapor.append(f"DEĞİŞİR {yol}: {goster(eski)} → {goster(deger)}")
+            else:
+                rapor.append(f"EKLE: {yol} = {json.dumps(deger, ensure_ascii=False)}")
         else:
             rapor.append(f"FARK: {yol} profilde {json.dumps(eski, ensure_ascii=False)}, formda "
                          f"{json.dumps(deger, ensure_ascii=False)}; profil değiştirilmedi")

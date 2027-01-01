@@ -765,6 +765,79 @@ def test_cevaplanan_surec_bos_sayilmaz(proje):
     assert len(_bos_donen(proje)) == 3 and not any(no in x["no"] for x in _bos_donen(proje))
 
 
+def test_tek_birimlik_formda_yalniz_okunan_surecler_bos_doner(proje):
+    var = [s for s in onayli_liste(proje)["surecler"] if s["karar"] == "var"]
+    satis = [s["no"] for s in var if s["birim"] == "Satış"]
+    (uretim,) = [s["no"] for s in var if s["birim"] == "Üretim"]
+    ob.form_oku(proje, ob.form_uret(proje, "birim", "Satış"))
+    assert [x["no"] for x in _bos_donen(proje)] == satis
+    (bekleyen,) = [x for x in ob.eksikler(proje)["tamlik"] if "birim formu bekleniyor" in x["soru"]]
+    assert bekleyen["no"] == uretim and "Üretim" in bekleyen["soru"] and "Satış" not in bekleyen["soru"]
+    ob.form_oku(proje, ob.form_uret(proje, "birim", "Üretim"))       # ikinci form oncekini silmez
+    assert not any("bekleniyor" in x["soru"] for x in ob.eksikler(proje)["tamlik"])
+    (hepsi,) = _bos_donen(proje)
+    assert uretim in hepsi["no"] and all(no in hepsi["no"] for no in satis)
+
+
+# ---------------------------------------------------------------- bilmiyorum gercek cevabi ezmez
+
+def test_formdaki_bilmiyorum_gercek_cevabi_ezmez(proje):
+    ob.form_oku(proje, doldur(ob.form_uret(proje, "baslangic"), {"S-002": "Metal parça"}))
+    ikinci = doldur(ob.form_uret(proje, "baslangic"), durumlar={"S-002": "Bilmiyorum"})
+    for _ in range(2):                                              # ayni form iki kez: tek fark
+        ob.form_oku(proje, ikinci)
+    k = ob.oku_kayit(proje)
+    assert k["cevaplar"]["S-002"]["deger"] == "Metal parça" and k["cevaplar"]["S-002"]["durum"] == "cevap"
+    assert [(f["soru"], f["eski"], f["yeni"]) for f in k["farklar"]] == [("S-002", "Metal parça", "bilmiyor")]
+    ob.cevapla(proje, "S-002", durum="bilmiyor")                    # danismanin acik karari gecerlidir
+    assert ob.oku_kayit(proje)["cevaplar"]["S-002"]["durum"] == "bilmiyor"
+
+
+# ---------------------------------------------------------------- onizlemede eski ve yeni deger
+
+def test_onizleme_degisen_varsayilani_eski_ve_yeni_degerle_gosterir(proje):
+    assert profil(proje)["firma"]["regule"] is False
+    ob.cevapla(proje, "S-006", "Evet")
+    satirlar = ob.isle(proje)
+    assert "DEĞİŞİR firma.regule: hayır → evet" in satirlar
+    assert not any(s.startswith("EKLE:") and "firma.regule" in s for s in satirlar)
+
+
+# ---------------------------------------------------------------- tablonun altina yazilan not
+
+def test_tablodan_kopuk_satir_cevap_yeri_disi_hatasidir(proje):
+    kayit = onayli_liste(proje)
+    no = surec_bul(kayit, "Satış ve Sözleşme")["no"]
+    yol = doldur(ob.form_uret(proje, "birim"), tablolar={f"{no}.kanitlar": [["Teklif kaydı", "ERP", "5 yıl"]]})
+    wb = load_workbook(yol)
+    ws, ilk = satir_bul(wb, f"{no}.kanitlar#1")
+    son = ilk
+    while str(ws.cell(son + 1, 1).value).startswith(f"{no}.kanitlar#"):
+        son += 1
+    for _ in range(3):
+        satir_ekle(ws, son + 1)
+    ws.cell(son + 1, 4).value = "Sözleşme"                           # bitisik: yeni tablo satiri
+    ws.cell(son + 3, 4).value = "Not: arşiv taşınıyor"               # araya bos satir girdi
+    wb.save(yol)
+    (hata,) = ob.form_oku(proje, yol)["hatali"]
+    assert hata["satir"] == son + 3 and "cevap yeri dışına" in hata["neden"]
+    s = surec_bul(ob.oku_kayit(proje), "Satış ve Sözleşme")
+    assert [r["kayit"] for r in s["cevaplar"]["kanitlar"]["deger"]] == ["Teklif kaydı", "Sözleşme"]
+
+
+# ---------------------------------------------------------------- surec listesi onayi
+
+def test_onay_eksigi_firmaya_soru_danismana_is_olarak_yazilir(proje):
+    e = ob.eksikler(proje)
+    (soru,) = [x["soru"] for x in e["temel"] if x["no"] == "SUREC-ONAYI"]
+    assert soru == "Süreç listesi işinizi doğru anlatıyor mu, eksik veya fazla süreç var mı?"
+    (is_,) = [x["soru"] for x in e["ajan"] if x["no"] == "SUREC-ONAYI"]
+    assert "--onayla" in is_
+    onayli_liste(proje)
+    e = ob.eksikler(proje)
+    assert not any(x["no"] == "SUREC-ONAYI" for x in [*e["temel"], *e["ajan"]])
+
+
 # ---------------------------------------------------------------- firmada olmayan gorev alani
 
 def test_bizde_yok_alaninin_sorusu_eksik_sayilmaz_tanimsiz_alaninki_sorulur(proje):
@@ -777,6 +850,17 @@ def test_bizde_yok_alaninin_sorusu_eksik_sayilmaz_tanimsiz_alaninki_sorulur(proj
     ws, r = satir_bul(wb, "S-015")
     assert ws.title == "Genel Müdürlük"
     assert any("belli olmayan" in str(ws.cell(i, 2).value) for i in range(1, r))
+
+
+def test_bizde_yok_alaninin_temel_sorusu_kendi_notuyla_basilir(proje, banka, monkeypatch):
+    ek = _soru("S-904", "temel", asama="birim", alan="bilgi_islem")
+    monkeypatch.setattr(soru_bankasi, "yukle", lambda: banka + [ek])
+    onayli_liste(proje)                                       # bilgi_islem: Bizde yok
+    wb = load_workbook(ob.form_uret(proje, "birim"))
+    ws, r = satir_bul(wb, "S-904")
+    assert ws.title == "Genel Müdürlük"
+    assert not any("belli olmayan" in str(ws.cell(i, 2).value) for i in range(1, r))
+    assert str(ws.cell(r + 1, 4).value).startswith("Bu işin sizde yapılmadığını yazdınız; yine de cevaplayın.")
 
 
 def test_bizde_yok_alaninda_temel_soru_yine_sorulur(proje, banka, monkeypatch):
@@ -813,7 +897,13 @@ def test_serbest_metinde_kisi_isareti_uyari_olur(proje, capsys):
 
 
 @pytest.mark.parametrize("yazilan,kalan", [
-    ("Onayı Ahmet Yılmaz Bey verir", "Onayı [unvan yazın] verir"),
+    ("Onayı Ahmet Yılmaz Bey verir", "[unvan yazın] verir"),     # emin degil: fazla silmek sizdirmaktan iyi
+    ("Ayşe Nur Kaya Hanım onaylar", "[unvan yazın] onaylar"),
+    ("formu Ayşe Nur Kaya Demir Hanım imzalar", "formu [unvan yazın] imzalar"),
+    ("İnsan Kaynakları Ayşe Nur Kaya Hanım", "İnsan Kaynakları [unvan yazın]"),
+    ("Sayın Ayşe Nur Kaya Demir imzalar", "[unvan yazın] imzalar"),
+    ("Sayın Satış Müdürü onaylar", "Sayın Satış Müdürü onaylar"),
+    ("Sayın Satış Müdürü Ayşe Kaya onaylar", "Sayın Satış Müdürü [unvan yazın] onaylar"),
     ("Deniz Kaynak Hanım'a sorulur", "[unvan yazın]'a sorulur"),
     ("SAYIN AHMET YILMAZ imzalar", "[unvan yazın] imzalar"),
     ("Sayın Ahmet Yılmaz Bey", "[unvan yazın]"),
@@ -987,6 +1077,19 @@ def test_surec_adi_degistirme_reddi(proje, no, ad, capsys):
 
 
 # ---------------------------------------------------------------- kutuphaneler
+
+def test_bozuk_kutuphane_dosyasi_uyari_verir_sonraki_adaya_gecer(tmp_path, monkeypatch, capsys):
+    betik = tmp_path / "skills" / "iso-on-analiz" / "scripts"
+    kopya = betik.parent / "assets" / "surec_kutuphaneleri"
+    for klasor in (betik, kopya):
+        klasor.mkdir(parents=True)
+    (kopya / "iso-9001.json").write_text('{"std": "iso-9001", yarım', encoding="utf-8")
+    (kopya.parent / "surec_kutuphanesi.json").write_text('{"std": "iso-9001", "surum": "2026", "surecler": []}',
+                                                         encoding="utf-8")
+    monkeypatch.setattr(ob, "KLASOR", betik)
+    assert set(ob.kutuphaneler({"standartlar": [{"kod": "iso-9001"}]})) == {"iso-9001"}
+    uyari = capsys.readouterr().err
+    assert "UYARI:" in uyari and "iso-9001.json" in uyari
 
 def test_kutuphane_skill_kopyasinda_bulunur(tmp_path, monkeypatch, capsys):
     betik = tmp_path / "skills" / "iso-on-analiz" / "scripts"

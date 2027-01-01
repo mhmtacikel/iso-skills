@@ -26,7 +26,11 @@ import re
 import sys
 from collections import defaultdict
 
-import hafiza
+_BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
+if _BU_KLASOR not in sys.path:
+    sys.path.insert(0, _BU_KLASOR)
+
+import hafiza  # noqa: E402
 
 COP = re.compile(r"(^~\$|^thumbs\.db$|\.tmp$|^debug\.log$|^plot\.log$|^desktop\.ini$|\.bak$)", re.I)
 ARSIV = re.compile(r"(ar[sş][iı]v|eski|old|iptal|orijinal)", re.I)
@@ -187,9 +191,6 @@ def _varsayilan_standart() -> str:
 
 def yaz(kayitlar, bulgular, cakisma, duzenler, cikti, kurulus="[KURULUŞ]", standart=""):
     """Envanter Excel'ini yazar ve yolunu dondurur; dosya varsa adina (2), (3) ... eklenir."""
-    klasor = os.path.dirname(os.path.abspath(__file__))
-    if klasor not in sys.path:
-        sys.path.insert(0, klasor)
     from ys_xlsx import YSKayit
     k = YSKayit(kurulus, "Mevcut Doküman Envanteri ve Doküman Kontrolü Bulguları", "YOL GÖSTERİCİ",
                 standart=standart or _varsayilan_standart())

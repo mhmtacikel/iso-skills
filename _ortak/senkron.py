@@ -64,6 +64,7 @@ ORTAK = [
     "surec_tespit.py",
     "on_bilgi.py",
     "on_bilgi_form.py",
+    "gap_analizi.py",
 ]
 SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")

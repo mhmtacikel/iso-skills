@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import docx
@@ -146,6 +149,27 @@ def test_cikti_buyuk_kucuk_harf_farkiyla_da_ret(ev, tmp_path):
         pytest.skip("dosya sistemi büyük-küçük harfe duyarlı")
     with pytest.raises(ValueError):
         ev.cikti_denetle(str(kok), str(tmp_path / "SET" / "envanter.xlsx"))
+
+
+def test_cikti_klasore_isaret_eden_bagdan_ret(ev, tmp_path):
+    kok = _ornek_klasor(tmp_path / "set")
+    bag = tmp_path / "bag"
+    try:
+        bag.symlink_to(kok, target_is_directory=True)
+    except OSError:
+        pytest.skip("simgesel bağ açma yetkisi yok")
+    with pytest.raises(ValueError, match="içinde"):
+        ev.cikti_denetle(str(kok), str(bag / "envanter.xlsx"))
+
+
+def test_scripts_yolda_degilken_yuklenir(tmp_path):
+    kod = ("import importlib.util, sys\n"
+           "t = importlib.util.spec_from_file_location('ev', sys.argv[1])\n"
+           "t.loader.exec_module(importlib.util.module_from_spec(t))\n")
+    ortam = {a: d for a, d in os.environ.items() if a != "PYTHONPATH"}
+    r = subprocess.run([sys.executable, "-c", kod, str(ORTAK_SCRIPTS / "envanter.py")], cwd=tmp_path, env=ortam,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stderr
 
 
 def test_cikti_disaridaysa_kabul(ev, tmp_path):

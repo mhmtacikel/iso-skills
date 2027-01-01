@@ -184,6 +184,9 @@ def _surec_sayfasi(s: dict[str, Any], kutuphaneler: dict[str, dict[str, Any]]) -
             "aciklama": ". ".join(ustbilgi) + ". Kişi adı yazmayın, unvan yazın.", "bloklar": bloklar}
 
 
+_YOK_NOTU = "Bu işin sizde yapılmadığını yazdınız; yine de cevaplayın."
+
+
 def birim_sayfalari(kayit: dict[str, Any], sorular: list[dict[str, Any]],
                     kutuphaneler: dict[str, dict[str, Any]], birim: str | None = None) -> list[dict[str, Any]]:
     """Birim formunun sayfalari: her birim, ardindan o birimin surecleri; sonda belgeler."""
@@ -203,12 +206,19 @@ def birim_sayfalari(kayit: dict[str, Any], sorular: list[dict[str, Any]],
         ad = b["birim"]
         kendi = [s for s in sorular if adlar.get(sade(alan_birim.get(s["alan"]))) == ad]
         belirsiz = [s for s in sorular if sade(alan_birim.get(s["alan"])) not in adlar] if b is tepe else []
+        # "Bizde yok" alaninin temel sorusu belirsiz degildir: tepe birimin kendi sorulari arasinda, notuyla
+        yok = [s for s in belirsiz if sade(alan_birim.get(s["alan"])) == "bizde yok"]
+        belirsiz = [s for s in belirsiz if s not in yok]
         bloklar = [_soru_blogu(s, hepsi) for s in kendi if s["tur"] != "dosya"]
+        for s in yok:
+            if s["tur"] != "dosya":
+                blok = _soru_blogu(s, hepsi)
+                bloklar.append({**blok, "not": f"{_YOK_NOTU} {blok['not']}".strip()})
         if acik := [s for s in belirsiz if s["tur"] != "dosya"]:
             bloklar.append(_baslik("Hangi birime ait olduğu belli olmayan sorular",
                                    "Bilen birime iletin veya \"Bilmiyorum\" seçin."))
             bloklar += [_soru_blogu(s, hepsi) for s in acik]
-        belge_sorulari += kendi + belirsiz
+        belge_sorulari += kendi + yok + belirsiz
         surecler = [s for s in kayit.get("surecler") or []
                     if s.get("karar") == "var" and sade(s.get("birim")) == sade(ad)]
         sorusuz = not bloklar            # bos soru tablosu basligi yerine kisa cumle
@@ -439,8 +449,8 @@ def ciz(asama: str, unvan: str, sayfalar: list[dict[str, Any]], ana: str, zemin:
 
 # ---------------------------------------------------------------- okuma
 
-def satirlari_oku(yol: str | os.PathLike[str]) -> tuple[str, list[dict[str, Any]]]:
-    """(asama, doldurulmus formun satirlari: {'sayfa','satir','anahtar','soru','durum','degerler','yabanci'}).
+def satirlari_oku(yol: str | os.PathLike[str]) -> list[dict[str, Any]]:
+    """Doldurulmus formun satirlari: {'sayfa','satir','anahtar','soru','durum','degerler','yabanci'}.
 
     'yabanci': B ve sonrasinda bizim basmadigimiz bir sey yazan sutun numaralari. Hangisinin cevap
     hucresi oldugunu cagiran bilir. Bozuk veya on bilgi formu olmayan dosyada ValueError.
@@ -477,7 +487,7 @@ def satirlari_oku(yol: str | os.PathLike[str]) -> tuple[str, list[dict[str, Any]
                              "soru": ws.cell(r, 2).value, "durum": deger(ws.cell(r, 3)),
                              "degerler": [deger(ws.cell(r, c)) for c in range(4, son + 1)],
                              "yabanci": [c for c in range(2, son + 1) if yabanci(ws.cell(r, c))]})
-    return str(wb["_form"]["B1"].value), satirlar
+    return satirlar
 
 
 def bankadan_alanlar(sorular: list[dict[str, Any]], standartlar: list[str],
