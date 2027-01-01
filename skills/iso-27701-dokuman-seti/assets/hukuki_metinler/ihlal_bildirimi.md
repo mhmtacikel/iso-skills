@@ -1,7 +1,7 @@
 # {{unvan}}
 # VERİ İHLALİ İLGİLİ KİŞİ BİLDİRİMİ
 
-Sayın ilgili,
+Sayın İlgili,
 
 {{unvan}} ("Şirket") tarafından işlenen kişisel verilerinizin, kanuni olmayan yollarla başkaları tarafından elde edildiğini öğrendik. Bu bildirim, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 12. maddesinin beşinci fıkrası uyarınca sizi bilgilendirmek amacıyla gönderilmiştir.
 
@@ -33,7 +33,7 @@ Sayın ilgili,
 | Telefon | {{telefon}} |
 | İnternet sitesi | {{web}} |
 
-KVKK'nın 11. maddesi kapsamındaki taleplerinizi yukarıdaki adreslere iletebilirsiniz.
+İhlale ilişkin bilgi almak için yukarıdaki kanalları kullanabilirsiniz. Kanunun 11. maddesi kapsamındaki taleplerinizi {{basvuru_yollari}} iletebilirsiniz.
 
 | Bildirim tarihi | |
 | İhlal kayıt no | |

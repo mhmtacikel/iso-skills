@@ -28,6 +28,8 @@ python scripts/hukuki_metin.py uret --profil <proje_klasoru>/00_HAFIZA/proje_pro
 
 Çıkış kodu `2` ise hiçbir dosya yazılmaz. Sorunu envanterde veya cevap dosyasında düzelt. Envanter değişince metinleri yeniden bas; Word dosyasını elle değiştirme. Kullanıcının elindeki eski metni `python scripts/hukuki_metin.py kontrol <dosya.docx>` ile tara.
 
+`aktarim_amaci` alanına her alıcı için ayrı amaç yaz. Banka ücreti hesaplamaz; amacı "Ücretin ödenmesi" olur. İşleme amacını buraya kopyalama.
+
 ## 2. Metinler ve ne zaman üretildikleri
 
 | Kod | Metin | Koşul |
@@ -41,7 +43,7 @@ python scripts/hukuki_metin.py uret --profil <proje_klasoru>/00_HAFIZA/proje_pro
 | `YS-KV-FR-13-01` | Çalışan gizlilik taahhütnamesi | Her zaman |
 | `YS-KV-FR-13-02` … `04` | Yüklenici çalışanı, işyeri hekimi, iş sözleşmesi ek protokolü | `istege_bagli` alanında seçilirse |
 | `YS-KV-FR-14-01` | İhlalin ilgili kişiye bildirimi (boş form) | Her zaman. Kurula bildirimde Kurumun kendi formu kullanılır |
-| `YS-KV-FR-15` | Kısa metinler ve klozlar: levha, e-posta, eğitim formu, tutanak, zimmet, ilan | Her zaman |
+| `YS-KV-FR-15` | Kısa metinler ve klozlar: levha, e-posta, eğitim formu, tutanak, zimmet, ilan | Her zaman. Eğitim, tutanak ve zimmet klozu yalnız çalışan envanterinde o faaliyet varsa basılır |
 | `YS-KV-FR-16` | İlgili kişi başvuru formu | Her zaman |
 
 Yurt dışına aktarımda standart sözleşmeyi yazma. Kurulun ilan ettiği metin değiştirilmeden kullanılır.
@@ -67,9 +69,19 @@ Yurt dışına aktarımda standart sözleşmeyi yazma. Kurulun ilan ettiği meti
 | Başka amaçla biyometrik veri | Hazır metin yoktur; önce ölçülülük değerlendirmesi ve hukuk görüşü alınır |
 | E-posta veya başka iletişim kanalının denetimi genel metinde ya da rızaya dayalı | 2026/2035 |
 | Reklam çerezi rızasız; rızalı çerezin envanterde karşılığı yok | Çerez Uygulamaları Hakkında Rehber |
+| İçeriğe erişilebilen denetimde envanterde ileti içeriği satırı yok | 2026/2035 |
+| Alıcıya aktarma amacı yazılmamış; ortak sorumlu kuruluş alıcılar arasında yok | KVKK m.10/1-c |
 | Meşru menfaat yazılmamış; rıza vermemenin sonucu yazılmamış | Denge değerlendirmesi ve rızanın bilgilendirmeye dayanması |
 
 Betik sözcük kalıbına ve alanların dolu olmasına bakar. Seçilen hukuki sebebin doğru olduğunu, sürenin makul olduğunu veya menfaat dengesinin kurulduğunu doğrulamaz. Bunları hukukçu değerlendirir.
+
+Envanteri doldururken şunlara dikkat et:
+
+- m.5/2-c yalnız sözleşmenin tarafı olan gerçek kişi için kullanılır. Müşteri veya tedarikçi şirketin yetkilisi için çoğu zaman m.5/2-f uygundur; ayrı satır aç.
+- Sözleşme bittikten sonraki saklama çoğu zaman m.5/2-ç veya m.5/2-e'ye dayanır.
+- Aynı hesap için iki metinde farklı saklama süresi yazma.
+
+Sözleşmelerde bulunmayan ve firmaya sorulacak ticari konular: sorumluluk üst sınırı, denetim sıklığı ve masrafı, alt işleyene itirazda fesih hakkı, idari para cezasında rücu. Firma isterse hukukçu ekler.
 
 SMS doğrulama koduyla onay alan firmada 2025/1072 sayılı ilke kararını ayrıca uygula: kodun sonucu baştan söylenir, farklı işlemlerin onayı tek kodla alınmaz, ticari ileti izni hizmet için zorunlu gösterilmez.
 

@@ -42,7 +42,7 @@ Veri İşleyen ile çalışanları, öğrendikleri Kişisel Verileri KVKK hükü
 
 Veri İşleyen, Kişisel Verilere erişen çalışanlarından yazılı gizlilik taahhüdü almakla ve bu çalışanlara kişisel verilerin korunması eğitimi vermekle yükümlüdür.
 
-## Veri Güvenliği {#guvenlik}
+## Veri Güvenliği
 
 KVKK'nın 12. maddesinin ikinci fıkrası uyarınca taraflar, aynı maddenin birinci fıkrasındaki teknik ve idari tedbirlerin alınması hususunda müştereken sorumludur.
 
@@ -66,17 +66,18 @@ Veri İşleyen, izin verilen Alt İşleyen ile bu Ek Protokoldekinden daha hafif
 
 Veri İşleyen, Veri Sorumlusunun önceden verilmiş yazılı talimatı olmadıkça Kişisel Verileri yurt dışına aktaramaz ve yurt dışından erişime açamaz.
 
-Talimat verilmesi hâlinde aktarım, ancak KVKK'nın 9. maddesinde öngörülen şartlardan birinin sağlanmasından sonra yapılır. Aktarımın standart sözleşmeye dayanması hâlinde, Kurul tarafından ilan edilen metin değiştirilmeden kullanılır ve sözleşme, imzalanmasından itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirilir.
+Talimat verilmesi hâlinde aktarım, ancak KVKK'nın 9. maddesinde öngörülen şartlardan birinin sağlanmasından sonra yapılır. Aktarımın standart sözleşmeye dayanması hâlinde, Kurul tarafından ilan edilen metin değiştirilmeden kullanılır. Sözleşmeyi veri aktaran sıfatıyla imzalayan taraf, imzadan itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirimde bulunur ve bildirim belgesini diğer tarafa iletir.
 
-## Veri İhlali {#ihlal}
+## Veri İhlali
 
 Veri İşleyen, Veri İhlalini öğrendiğinde Veri Sorumlusunu gecikmeksizin ve en geç {{taraf.ihlal_bildirim_saat}} saat içinde {{eposta}} adresine yazılı olarak ve ayrıca telefonla bilgilendirir.
 
 Bildirimde en az;
 - ihlalin ne zaman ve nasıl gerçekleştiği,
-- etkilenen Kişisel Veri kategorileri ile kişi ve kayıt sayısı,
+- etkilenen Kişisel Veri kategorileri, özel nitelikli olanlar ayrıca gösterilerek, ile kişi ve kayıt sayısı,
 - ihlalin olası sonuçları,
-- alınan ve alınması önerilen tedbirler
+- alınan ve alınması önerilen tedbirler,
+- bilgi alınabilecek irtibat kişisi
 yer alır. Bu bilgilerin aynı anda verilememesi bildirimi geciktirmez; eksik bilgiler elde edildikçe tamamlanır.
 
 Kurula ve ilgili kişilere bildirim Veri Sorumlusu tarafından yapılır. Veri İşleyen, Veri Sorumlusunun yazılı onayı olmadan ihlal hakkında üçüncü kişilere açıklama yapamaz; kanundan doğan bildirim yükümlülükleri saklıdır.
@@ -87,13 +88,13 @@ Veri İşleyen, ilgili kişilerden doğrudan kendisine ulaşan KVKK'nın 11. mad
 
 ## Denetim
 
-Veri Sorumlusu, en az on iş günü önce yazılı bildirimde bulunmak kaydıyla, bu Ek Protokole uyumu denetleyebilir veya bağımsız bir denetçiye denetletebilir. Veri İhlali veya ihlal şüphesi hâlinde bu süre aranmaz.
+Veri Sorumlusu, en az on iş günü önce yazılı bildirimde bulunmak kaydıyla, bu Ek Protokole uyumu denetleyebilir veya gizlilik yükümlülüğü altındaki bağımsız bir denetçiye denetletebilir. Denetim, Veri İşleyenin diğer müşterilerine ait verilere erişim hakkı vermez. Veri İhlali veya ihlal şüphesi hâlinde bu süre aranmaz.
 
 Veri İşleyen, denetim için gerekli bilgi ve belgeleri sunmakla ve tespit edilen aykırılıkları Veri Sorumlusunun belirleyeceği sürede gidermekle yükümlüdür.
 
-## Sona Erme, İade ve İmha {#iade}
+## Sona Erme, İade ve İmha
 
-Ana Sözleşmenin herhangi bir nedenle sona ermesi hâlinde Veri İşleyen, Kişisel Verileri Veri Sorumlusunun tercihine göre {{taraf.iade_gun}} gün içinde iade eder veya siler, yok eder ya da anonim hâle getirir ve bunu yazılı tutanakla belgelendirir.
+Ana Sözleşmenin herhangi bir nedenle sona ermesi hâlinde Veri İşleyen, Kişisel Verileri Veri Sorumlusunun tercihine göre {{taraf.iade_gun}} gün içinde iade eder veya imha eder. İade hâlinde elinde kalan bütün kopyaları da siler, yok eder ya da anonim hâle getirir. Yapılan işlemi yazılı tutanakla belgelendirir.
 
 Mevzuatın saklamayı zorunlu kıldığı Kişisel Veriler, yalnız bu zorunluluğun gerektirdiği süre ve amaçla saklanır. Veri İşleyen, sakladığı verileri ve hukuki dayanağını Veri Sorumlusuna yazılı olarak bildirir.
 
@@ -111,7 +112,7 @@ Bu Ek Protokolden doğan uyuşmazlıklarda Türk hukuku uygulanır ve {{mahkeme}
 
 ## Yürürlük
 
-Bu Ek Protokol, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve Ana Sözleşme süresince yürürlükte kalır. Madde {{madde:guvenlik}}, Madde {{madde:ihlal}} ve Madde {{madde:iade}} hükümleri, Veri İşleyen Kişisel Verileri elinde bulundurduğu sürece uygulanmaya devam eder.
+Bu Ek Protokol, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve Ana Sözleşme süresince yürürlükte kalır. Bu Ek Protokol hükümleri, Ana Sözleşme sona erse de Veri İşleyen Kişisel Verileri elinde bulundurduğu sürece uygulanır. Gizlilik ve sorumluluk hükümleri bundan sonra da devam eder.
 
 İki nüsha olarak düzenlenen bu Ek Protokolün birer nüshası taraflarda kalır.
 

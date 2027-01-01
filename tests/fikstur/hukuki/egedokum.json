@@ -43,7 +43,15 @@
     "İF-03"
    ]
   },
-  "yetkili_mahkeme": "İzmir"
+  "yetkili_mahkeme": "İzmir",
+  "aktarim_amaci": {
+   "İF-01": {
+    "Mali müşavir": "Ücret bordrosunun hazırlanması"
+   },
+   "İF-02": {
+    "Ortak sağlık ve güvenlik birimi": "Muayenenin yapılması"
+   }
+  }
  },
  "envanter": [
   {"İF No": "İF-01", "Faaliyet Adı": "Puantaj", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Kimlik (ad, soyad, sicil no), özlük (giriş ve çıkış saati)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Döküm hattında çalışma sürelerinin belgelenmesi", "Hukuki Sebep": "m.5/2-ç Hukuki yükümlülük", "Alıcı Grubu": "Mali müşavir", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "İşten ayrılmadan itibaren 10 yıl", "Toplama Yöntemi": "İmzalı puantaj çizelgesi; kartlı geçiş", "Durum": "Aktif"},
@@ -51,7 +59,5 @@
   {"İF No": "İF-03", "Faaliyet Adı": "Araç takibi", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Lokasyon (sevkiyat aracının konumu), kimlik (sürücünün adı, soyadı)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Sevkiyat araçlarının yerinin izlenmesi", "Hukuki Sebep": "m.5/2-f Meşru menfaat", "Alıcı Grubu": "Yok", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "3 ay", "Toplama Yöntemi": "Araç takip cihazı", "Durum": "Aktif"},
   {"İF No": "İF-04", "Faaliyet Adı": "Ziyaretçi defteri", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Ziyaretçi", "Veri Kategorileri": "Kimlik (ad, soyad), iletişim (geldiği firma)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Döküm sahasına girenlerin kaydedilmesi", "Hukuki Sebep": "m.5/2-f Meşru menfaat", "Alıcı Grubu": "Yok", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "1 yıl", "Toplama Yöntemi": "Ziyaretçi defteri", "Durum": "Aktif"}
  ],
- "aktarim": [
-  
- ]
+ "aktarim": []
 }

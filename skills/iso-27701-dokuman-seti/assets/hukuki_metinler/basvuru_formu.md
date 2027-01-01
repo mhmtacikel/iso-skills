@@ -36,14 +36,14 @@ Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 11. mad
 
 ☐  Kişisel verilerimin kanuna aykırı işlenmesi nedeniyle uğradığım zararın giderilmesini istiyorum.
 
-☐  Verdiğim açık rızayı geri alıyorum.
+☐  Verdiğim açık rızayı geri alıyorum. (Bu form zorunlu değildir; rıza metnindeki yol yeterlidir.)
 
 | Talebinizin açıklaması | |
 | Eklediğiniz belgeler | |
 
 ## Cevabın İletilme Yolu
 
-☐  Adresime gönderilsin          ☐  E-posta adresime gönderilsin          ☐  Elden teslim alacağım
+☐  Adresime gönderilsin          ☐  E-posta veya KEP adresime gönderilsin          ☐  Elden teslim alacağım
 
 ## Başvurunun İletilmesi
 
@@ -53,6 +53,6 @@ Bu form, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 11. mad
 
 Şirket, başvurunun size ait olduğunu doğrulamak için gerekli olduğu ölçüde ek bilgi isteyebilir. Kimlik belgesi fotokopisi göndermeniz gerekmez; gönderirseniz din ve kan grubu bilgisini kapatınız.
 
-Başvurunuz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Bu formdaki kişisel verileriniz yalnız başvurunuzun sonuçlandırılması amacıyla işlenir.
+Başvurunuz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Bu formdaki kişisel verileriniz yalnız başvurunuzun sonuçlandırılması ve sonuçlandırıldığının belgelenmesi amacıyla, KVKK m.5/2-ç ve m.5/2-e uyarınca işlenir; şikâyet veya uyuşmazlık hâlinde Kurula ve yetkili yargı mercilerine sunulabilir.
 
 {{imza:basvuru}}

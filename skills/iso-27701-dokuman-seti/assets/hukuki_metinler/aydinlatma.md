@@ -33,7 +33,11 @@ Hangi verinizin hangi amaçla ve hangi hukuki sebebe dayanılarak işlendiği a�
 
 {{tablo:denetim}}
 
-{{?denetim}}Denetim sürekli ve aralıksız yapılmaz. Önce trafik kayıtları incelenir. İçeriğe ancak trafik kayıtlarının yetersiz kaldığı, somut bir şüphenin bulunduğu ve içeriğe erişimin zorunlu olduğu istisnai hâllerde, iddiayla sınırlı olarak erişilir. Özel yazışmalarınız, kişisel e-posta ve mesajlaşma hesaplarınız denetlenmez.
+{{?denetim}}Denetim sürekli ve aralıksız yapılmaz. Önce trafik kayıtları incelenir. Özel yazışmalarınız, kişisel e-posta ve mesajlaşma hesaplarınız denetlenmez.
+
+{{?icerik}}İleti içeriğine ancak trafik kayıtlarının yetersiz kaldığı, somut bir şüphenin bulunduğu ve içeriğe erişimin zorunlu olduğu istisnai hâllerde, iddiayla sınırlı olarak erişilir.
+
+{{?iceriksiz}}İleti içeriğine erişilmez.
 
 {{?menfaat}}Meşru menfaate dayanan işlemelerde gözetilen menfaat şudur:
 
@@ -43,7 +47,7 @@ Hangi verinizin hangi amaçla ve hangi hukuki sebebe dayanılarak işlendiği a�
 
 ## Kişisel Verilerin Aktarılma Amacı ve Alıcı Grupları
 
-{{?aktarim}}Kişisel verileriniz, KVKK'nın 8. maddesine uygun olarak aşağıdaki alıcı gruplarına, yalnız karşısında yazılı amaçla aktarılır.
+{{?aktarim}}Kişisel verileriniz, KVKK'nın {{aktarim_maddesi}} uygun olarak aşağıdaki alıcı gruplarına, yalnız karşısında yazılı amaçla aktarılır.
 
 {{tablo:aktarim}}
 
@@ -61,9 +65,9 @@ Kişisel verileriniz, {{toplama_bicimi}} şu kanallardan toplanır: {{kanallar}}
 
 ## KVKK Kapsamındaki Haklarınız
 
-KVKK'nın 11. maddesi kapsamındaki haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak yazılı şekilde veya kayıtlı elektronik posta (KEP) adresi, güvenli elektronik imza, mobil imza ya da Şirkete daha önce bildirdiğiniz ve sistemimizde kayıtlı elektronik posta adresiniz üzerinden 1. bölümdeki adreslere iletebilirsiniz.
+KVKK'nın 11. maddesi kapsamındaki haklarınıza ilişkin taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ uyarınca {{basvuru_yollari}} iletebilirsiniz.
 
-Başvuru için İlgili Kişi Başvuru Formu'nu (YS-KV-FR-16) kullanabilirsiniz; formu kullanmak zorunlu değildir. Talebiniz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Başvurunuzun reddedilmesi, verilen cevabı yetersiz bulmanız veya süresinde cevap verilmemesi hâlinde KVKK'nın 14. maddesi uyarınca Kurula şikâyette bulunabilirsiniz.
+Başvuru için İlgili Kişi Başvuru Formu'nu (YS-KV-FR-16) kullanabilirsiniz; formu kullanmak zorunlu değildir. Talebiniz en geç otuz gün içinde ücretsiz olarak sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulunca belirlenen tarifedeki ücret alınabilir. Başvurunuzun reddedilmesi, verilen cevabı yetersiz bulmanız veya süresinde cevap verilmemesi hâlinde, KVKK'nın 14. maddesi uyarınca cevabı öğrendiğiniz tarihten itibaren otuz gün ve her hâlde başvuru tarihinden itibaren altmış gün içinde Kurula şikâyette bulunabilirsiniz.
 
 Güncelleme tarihi: {{tarih_tr}}
 

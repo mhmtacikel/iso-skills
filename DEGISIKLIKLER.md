@@ -19,6 +19,18 @@
 - Boş veya toplu hukuki sebep, rıza ile başka sebebin karışması, dayanaksız yurt dışı aktarım, ucu açık amaç ve biyometrik mesai takibi varsa metin basılmaz.
 - K4 taraması KVKK metinlerinde "okudum ve kabul ediyorum" gibi kalıpları ve 2024 öncesi hükümleri bloker sayar.
 
+## Bağımsız denetim
+
+Kurgusal bir firmanın 21 metnini, yazmayan ayrı bir model (Gemini) denetledi ve 30 bulgu yazdı. Düzeltilen başlıca noktalar:
+
+- Ortak sorumlu mutabakatında rücu cümlesi ters anlam veriyordu; ek tabloda hukuki sebep sütunu yoktu.
+- Aktarma amacı işleme amacından kopyalanıyordu. Artık her alıcı için ayrıca sorulur (`aktarim_amaci`).
+- İhlal bildirimi, telefonu geçerli başvuru yolu gibi gösteriyordu.
+- Kısa klozlar tam metinde olmayan amaçlara gönderme yapabiliyordu.
+- İade edilen veride kalan kopyaların imhası ve sözleşme bittikten sonraki koruma açık yazıldı.
+
+Ticari tercih olan öneriler (sorumluluk üst sınırı, denetim masrafı, itirazda fesih) metne konmadı; `references/hukuki-metinler.md` §4'te sorulacak konular olarak yazıldı. Model denetimi hukukçu incelemesinin yerine geçmez.
+
 ## Bilinen sınırlar
 
 - Metinler taslaktır, hukukçu incelemesi gerekir. Betik, seçilen hukuki sebebin doğru olup olmadığını denetlemez.

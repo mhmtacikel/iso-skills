@@ -44,7 +44,7 @@ yükümlüdür.
 
 Veri İşleyen, öğrendiği Kişisel Verileri KVKK hükümlerine aykırı olarak başkasına açıklayamaz ve işleme amacı dışında kullanamaz. Bu yükümlülük Sözleşmenin sona ermesinden sonra da devam eder.
 
-## Veri Güvenliği {#guvenlik}
+## Veri Güvenliği
 
 KVKK'nın 12. maddesinin ikinci fıkrası uyarınca taraflar, aynı maddenin birinci fıkrasındaki teknik ve idari tedbirlerin alınması hususunda müştereken sorumludur.
 
@@ -72,15 +72,17 @@ Veri İşleyen, Alt İşleyen ile bu Sözleşmedekinden daha hafif olmayan yük�
 
 Veri İşleyen, Veri Sorumlusunun önceden verilmiş yazılı talimatı olmadıkça Kişisel Verileri yurt dışına aktaramaz ve yurt dışından erişime açamaz. Talimat verilmesi hâlinde aktarım, ancak KVKK'nın 9. maddesinde öngörülen şartlardan birinin sağlanmasından sonra yapılır.
 
+Aktarımın standart sözleşmeye dayanması hâlinde, Kurul tarafından ilan edilen metin değiştirilmeden kullanılır. Sözleşmeyi veri aktaran sıfatıyla imzalayan taraf, imzadan itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumuna bildirimde bulunur ve bildirim belgesini diğer tarafa iletir.
+
 ## Resmî Makamların Talepleri
 
 Veri İşleyen, resmî bir makamın Kişisel Verilere ilişkin talebini, ilgili mevzuat yasaklamadıkça cevap vermeden önce Veri Sorumlusuna bildirir ve yalnız hukuken zorunlu olan veriyi açıklar.
 
-## Veri İhlali {#ihlal}
+## Veri İhlali
 
 Veri İşleyen, Veri İhlalini öğrendiğinde Veri Sorumlusunu gecikmeksizin ve en geç {{taraf.ihlal_bildirim_saat}} saat içinde yazılı olarak bilgilendirir.
 
-Bildirimde ihlalin zamanı, etkilenen Kişisel Veri kategorileri, etkilenen kişi ve kayıt sayısı, olası sonuçlar ve alınan tedbirler yer alır. Eksik bilgiler elde edildikçe tamamlanır. Kurula ve ilgili kişilere bildirim Veri Sorumlusu tarafından yapılır.
+Bildirimde ihlalin ne zaman ve nasıl gerçekleştiği, etkilenen Kişisel Veri kategorileri, özel nitelikli olanlar ayrıca gösterilerek, etkilenen kişi ve kayıt sayısı, olası sonuçlar, alınan ve alınması önerilen tedbirler ile irtibat kişisi yer alır. Eksik bilgiler elde edildikçe tamamlanır. Kurula ve ilgili kişilere bildirim Veri Sorumlusu tarafından yapılır.
 
 ## İlgili Kişi Başvuruları
 
@@ -88,11 +90,11 @@ Veri İşleyen, doğrudan kendisine ulaşan KVKK'nın 11. maddesi kapsamındaki 
 
 ## Denetim
 
-Veri Sorumlusu, en az on iş günü önce yazılı bildirimde bulunmak kaydıyla, bu Sözleşmeye uyumu denetleyebilir veya gizlilik yükümlülüğü altındaki bağımsız bir denetçiye denetletebilir. Denetim, Veri İşleyenin diğer müşterilerine ait verilere erişim hakkı vermez.
+Veri Sorumlusu, en az on iş günü önce yazılı bildirimde bulunmak kaydıyla, bu Sözleşmeye uyumu denetleyebilir veya gizlilik yükümlülüğü altındaki bağımsız bir denetçiye denetletebilir. Denetim, Veri İşleyenin diğer müşterilerine ait verilere erişim hakkı vermez. Veri İhlali veya ihlal şüphesi hâlinde on iş günlük süre aranmaz.
 
-## Sona Erme, İade ve İmha {#iade}
+## Sona Erme, İade ve İmha
 
-Ana Sözleşmenin sona ermesi hâlinde Veri İşleyen, Kişisel Verileri Veri Sorumlusunun tercihine göre {{taraf.iade_gun}} gün içinde yaygın kullanılan bir biçimde iade eder veya siler, yok eder ya da anonim hâle getirir ve bunu yazılı olarak belgelendirir.
+Ana Sözleşmenin sona ermesi hâlinde Veri İşleyen, Kişisel Verileri Veri Sorumlusunun tercihine göre {{taraf.iade_gun}} gün içinde yaygın kullanılan bir biçimde iade eder veya imha eder. İade hâlinde elinde kalan bütün kopyaları da siler, yok eder ya da anonim hâle getirir. Yapılan işlemi yazılı olarak belgelendirir.
 
 Mevzuatın saklamayı zorunlu kıldığı Kişisel Veriler, yalnız bu zorunluluğun gerektirdiği süre ve amaçla saklanır.
 
@@ -108,7 +110,7 @@ Bu Sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır ve {{mahkeme}}
 
 ## Yürürlük
 
-Bu Sözleşme, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve Ana Sözleşme süresince yürürlükte kalır. Madde {{madde:guvenlik}}, Madde {{madde:ihlal}} ve Madde {{madde:iade}} hükümleri, Veri İşleyen Kişisel Verileri elinde bulundurduğu sürece uygulanmaya devam eder.
+Bu Sözleşme, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve Ana Sözleşme süresince yürürlükte kalır. Bu Sözleşme hükümleri, Ana Sözleşme sona erse de Veri İşleyen Kişisel Verileri elinde bulundurduğu sürece uygulanır. Gizlilik ve sorumluluk hükümleri bundan sonra da devam eder.
 
 İki nüsha olarak düzenlenen bu Sözleşmenin birer nüshası taraflarda kalır.
 

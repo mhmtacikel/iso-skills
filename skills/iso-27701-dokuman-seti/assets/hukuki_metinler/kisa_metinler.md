@@ -15,17 +15,17 @@ Kısa metin, yerin dar olduğu levha, form, e-posta ve ekranlarda kullanılır; 
 
 Bu e-posta gönderildiği kişiye özeldir. Size yanlışlıkla ulaştıysa içeriğini kullanmayınız, paylaşmayınız; göndereni bilgilendirip iletiyi siliniz. {{unvan}} tarafından kişisel verilerin nasıl işlendiğine ilişkin bilgi: {{erisim}}
 
-{{?calisan}}## Eğitim Katılım Formu
+{{?egitim}}## Eğitim Katılım Formu
 
-{{?calisan}}Bu formdaki ad, soyad ve imza bilgileriniz, eğitime katıldığınızın belgelenmesi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
+{{?egitim}}Bu formdaki ad, soyad ve imza bilgileriniz, eğitime katıldığınızın belgelenmesi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
 
-{{?calisan}}## Tutanak
+{{?tutanak}}## Tutanak
 
-{{?calisan}}Bu tutanaktaki kişisel verileriniz, tutanağa konu olayın belgelenmesi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
+{{?tutanak}}Bu tutanaktaki kişisel verileriniz, tutanağa konu olayın belgelenmesi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
 
-{{?calisan}}## Zimmet Formu
+{{?zimmet}}## Zimmet Formu
 
-{{?calisan}}Bu formdaki ad, soyad, görev ve imza bilgileriniz, teslim edilen malzemenin takibi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
+{{?zimmet}}Bu formdaki ad, soyad, görev ve imza bilgileriniz, teslim edilen malzemenin takibi amacıyla işlenir. Ayrıntılı bilgi {{calisan_metni}} içinde yer alır.
 
 {{?aday}}## İş İlanı
 

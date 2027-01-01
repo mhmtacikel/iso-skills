@@ -14,11 +14,11 @@
 - öğrendiğim bilgileri kendi işverenim dâhil, işin gerektirmediği hiç kimseyle paylaşmayacağımı
 kabul, beyan ve taahhüt ederim.
 
-İş sırasında yetkim olmayan bir kişisel veriyle karşılaşırsam incelemeden ve kopyalamadan Şirket yetkilisine aynı gün haber veririm.
+İş sırasında yetkim olmayan bir kişisel veriyle karşılaşırsam incelemeden ve kopyalamadan durumu aşağıdaki maddede yazılı adrese gecikmeksizin bildiririm.
 
 ## İhlalin Bildirilmesi
 
-Kişisel verilerin yetkisiz kişilerce elde edildiğini veya bunun mümkün hâle geldiğini öğrendiğimde durumu gecikmeksizin ve en geç aynı iş günü içinde {{eposta}} adresine bildireceğimi kabul, beyan ve taahhüt ederim.
+Kişisel verilerin yetkisiz kişilerce elde edildiğini veya bunun mümkün hâle geldiğini öğrendiğimde durumu gecikmeksizin ve en geç yirmi dört saat içinde {{eposta}} adresine bildireceğimi kabul, beyan ve taahhüt ederim.
 
 ## Çalışmanın Sona Ermesi
 

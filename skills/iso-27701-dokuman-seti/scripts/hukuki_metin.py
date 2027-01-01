@@ -258,6 +258,10 @@ def hatalar(profil: dict[str, Any], cevap: dict[str, Any], envanter: Sequence[di
         satirlar = k["satirlar"]
         gorulen.update(dict.fromkeys(h for s in satirlar for h in _satir_hatalari(s, aktarim)))
         if k["tur"] == "aydinlatma":
+            sonuc += [f"aktarim_amaci.{s['İF No']}.{a}: bu alıcıya verinin neden aktarıldığı yazılmamış (KVKK m.10/1-c)"
+                      for s in satirlar for a in _alicilar(s) if not _aktarim_amaci(cevap, s, a)]
+            sonuc += [f"{s['İF No']}: ortak veri sorumlusu olan kuruluş Alıcı Grubu'nda görünmüyor"
+                      for s in satirlar if s.get("Kuruluşun Rolü") == "Ortak veri sorumlusu" and not _alicilar(s)]
             if (cevap.get("toplama_bicimi") or {}).get(kod) not in katalog()["toplama_bicimi"]:
                 sonuc.append(f"toplama_bicimi.{kod}: {', '.join(katalog()['toplama_bicimi'])} değerlerinden biri olmalı")
             sonuc += _ozel_hatalar(kod, k, cevap)
@@ -285,6 +289,13 @@ def hatalar(profil: dict[str, Any], cevap: dict[str, Any], envanter: Sequence[di
     return list(dict.fromkeys(sonuc)) + list(gorulen)
 
 
+_ICERIK_RE = re.compile(r"içerik|içeriğ", re.IGNORECASE)
+
+
+def _icerige_erisilir(cevap: dict[str, Any]) -> bool:
+    return not tr_lower((cevap.get("iletisim_denetimi") or {}).get("icerik_halleri") or "").startswith("erişilmez")
+
+
 _DENETIM_ALANLARI = {"kanallar": "Denetlenebilecek kanallar", "ozel_kullanim": "Özel amaçlı kullanım kuralı",
                      "trafik": "İncelenen trafik kayıtları", "icerik_halleri": "İçeriğe erişilebilecek hâller",
                      "yetkililer": "Verilere erişebilen görevliler", "ayrilma": "İşten ayrılanın hesabı"}
@@ -304,6 +315,9 @@ def _ozel_hatalar(kod: str, k: dict[str, Any], cevap: dict[str, Any]) -> list[st
     if k.get("denetim"):
         d = cevap.get("iletisim_denetimi") or {}
         hata += [f"iletisim_denetimi.{a}: boş ({b})" for a, b in _DENETIM_ALANLARI.items() if not d.get(a)]
+        if _icerige_erisilir(cevap) and not any(_ICERIK_RE.search(s.get("Veri Kategorileri") or "") for s in k["satirlar"]):
+            hata.append(f"{kod}: içeriğe erişilebiliyor, envanterde ileti içeriğini işleyen faaliyet yok; ayrı satır açın "
+                        f"veya iletisim_denetimi.icerik_halleri alanına 'Erişilmez' yazın")
     if k.get("cevrimici"):
         if "cerezler" not in cevap:
             return hata + ["cerezler: çerez listesi yazılmamış; çerez kullanılmıyorsa [] yazın"]
@@ -342,13 +356,21 @@ def _sebep_metni(s: dict[str, str]) -> str:
     return "; ".join(f"{adlar[x]} (KVKK {x})" for x in _sebepler(s))
 
 
-def _alici_tablosu(satirlar: Sequence[dict[str, str]]) -> list[list[str]]:
+def _alicilar(s: dict[str, str]) -> list[str]:
+    return [a for a in parcala(s.get("Alıcı Grubu")) if _dolu(a) and not _BEKLIYOR_RE.search(a)]
+
+
+def _aktarim_amaci(cevap: dict[str, Any], s: dict[str, str], alici: str) -> str:
+    """Aktarma amaci isleme amacindan ayridir: banka ucreti hesaplamaz, yalniz odemeyi yapar."""
+    amaclar = (cevap.get("aktarim_amaci") or {}).get(s["İF No"]) or {}
+    return next((str(v).strip() for a, v in amaclar.items() if tr_lower(a.strip()) == tr_lower(alici)), "")
+
+
+def _alici_tablosu(satirlar: Sequence[dict[str, str]], cevap: dict[str, Any]) -> list[list[str]]:
     gruplar: dict[str, list[str]] = {}
     for s in satirlar:
-        for alici in parcala(s.get("Alıcı Grubu")):
-            if _dolu(alici):
-                gruplar.setdefault(alici[0].upper() + alici[1:] if alici[0] != "i" else "İ" + alici[1:],
-                                   []).append(s["İşleme Amacı"])
+        for alici in _alicilar(s):
+            gruplar.setdefault(tr_upper(alici[0]) + alici[1:], []).append(_aktarim_amaci(cevap, s, alici))
     return [[a, "; ".join(dict.fromkeys(x))] for a, x in gruplar.items()]
 
 
@@ -361,7 +383,7 @@ def _tablolar(k: dict[str, Any], cevap: dict[str, Any], unvan: str, satirlar: Se
         "isleme": ("tablo", (["İşleme amacı", "İşlenen kişisel veriler", "Hukuki sebep", "Saklama süresi"],
                              [[*alan(s, "İşleme Amacı", "Veri Kategorileri"), _sebep_metni(s), s["Saklama Süresi"]]
                               for s in satirlar], [4.2, 5.2, 4.6, 2.8])),
-        "aktarim": ("tablo", (["Alıcı grubu", "Aktarılma amacı"], _alici_tablosu(satirlar), [6.0, 10.8])),
+        "aktarim": ("tablo", (["Alıcı grubu", "Aktarılma amacı"], _alici_tablosu(satirlar, cevap), [6.0, 10.8])),
         "yurtdisi": ("tablo", (["Alıcı", "Ülke", "Aktarılma amacı", "KVKK m.9 dayanağı"],
                                [alan(a, "Alıcı (unvan)", "Alıcı Ülke", "Aktarım Amacı", "Hukuki Dayanak (m.9)")
                                 for a in _aktarimlar(satirlar, aktarim)], [4.6, 2.8, 5.4, 4.0])),
@@ -373,7 +395,11 @@ def _tablolar(k: dict[str, Any], cevap: dict[str, Any], unvan: str, satirlar: Se
         "alt_isleyen": ("tablo", (["Alt İşleyen", "Verdiği hizmet", "Ülke"],
                                   [[a.get("unvan", ""), a.get("hizmet", ""), a.get("ulke", "")]
                                    for a in (k.get("taraf") or {}).get("alt_isleyenler") or []], [6.0, 7.6, 3.2])),
-        "ek_isleme": ("tablo", (["Faaliyet", "İşleme amacı", "Kişisel veriler", "İlgili kişi grubu", "Saklama süresi"],
+        "ek_isleme": ("tablo", (["Faaliyet", "İşleme amacı", "Kişisel veriler", "Hukuki sebep", "İlgili kişi grubu", "Saklama süresi"],
+                                [[*alan(s, "İF No", "İşleme Amacı", "Veri Kategorileri"), _sebep_metni(s),
+                                  *alan(s, "İlgili Kişi Grubu", "Saklama Süresi")] for s in satirlar],
+                                [1.5, 3.6, 4.0, 3.5, 2.0, 2.2])) if k.get("her") == "ortak_sorumlular" else
+                     ("tablo", (["Faaliyet", "İşleme amacı", "Kişisel veriler", "İlgili kişi grubu", "Veri Sorumlusunun saklama süresi"],
                                 [alan(s, "İF No", "İşleme Amacı", "Veri Kategorileri", "İlgili Kişi Grubu",
                                       "Saklama Süresi") for s in satirlar], [1.8, 4.2, 5.2, 2.8, 2.8])),
     }
@@ -382,7 +408,7 @@ def _tablolar(k: dict[str, Any], cevap: dict[str, Any], unvan: str, satirlar: Se
 def _riza_bloklari(satirlar: Sequence[dict[str, str]], cevap: dict[str, Any]) -> list[tuple[str, Any]]:
     ogeler: list[tuple[str, Any]] = []
     for i, s in enumerate(satirlar, 1):
-        alicilar = [a for a in parcala(s.get("Alıcı Grubu")) if _dolu(a)]
+        alicilar = _alicilar(s)
         bilgi = [["Amaç", s["İşleme Amacı"]], ["Veriler", s["Veri Kategorileri"]],
                  ["Alıcılar", "; ".join(alicilar) or "Aktarılmaz"], ["Saklama", s["Saklama Süresi"]],
                  ["Rıza vermezseniz", cevap["riza_sonucu"][s["İF No"]]]]
@@ -403,7 +429,8 @@ def _kisa_metinler(unvan: str, aydinlatmalar: dict[str, dict[str, Any]], erisim:
     for kod, k in aydinlatmalar.items():
         ogeler += [("h2", k["ad"].replace(" Aydınlatma Metni", "")),
                    ("p", f"{unvan}, kişisel verilerinizi veri sorumlusu olarak şu amaçlarla işler:"),
-                   ("madde", [s["İşleme Amacı"] for s in k["satirlar"]]),
+                   ("madde", [s["İşleme Amacı"] + (" (yalnız açık rıza verirseniz)" if riza_mi(s) else "")
+                              for s in k["satirlar"]]),
                    ("p", f"Hukuki sebep, alıcılar, saklama süresi ve haklarınız için {k['ad']} ({kod}): {erisim}")]
     return ogeler
 
@@ -485,6 +512,14 @@ def _belge(kod: str, k: dict[str, Any], profil: dict[str, Any], cevap: dict[str,
             "adres": il["adres"], "eposta": il["eposta"], "mahkeme": cevap.get("yetkili_mahkeme", ""),
             "erisim": il.get("web") or il["adres"],
             **{a: str(il.get(a) or "Kullanılmıyor") for a in ("telefon", "web", "kep")}}
+    alan["basvuru_yollari"] = (
+        f"yazılı olarak {il['adres']} adresine" + (f", KEP ile {il['kep']} adresine" if il.get("kep") else "")
+        + f" veya güvenli elektronik imza, mobil imza ya da sistemimizde kayıtlı elektronik posta adresinizi kullanarak "
+          f"{il['eposta']} adresine")
+    alan["aktarim_maddesi"] = "8. ve 9. maddelerine" if yurtdisi else "8. maddesine"
+    alan["her_amac"] = "Her amaç için ayrı karar verebilirsiniz. " if len(satirlar) > 1 else ""
+    alan["geri_alma"] = (f"sayfadaki çerez simgesinden veya {il['eposta']} adresine yazarak" if k.get("cevrimici") else
+                         f"{il['eposta']} adresine veya {il['adres']} adresine yazarak")
     hepsi = metinler(cevap, envanter)
     aydinlatmalar = {n: x for n, x in hepsi.items() if x["tur"] == "aydinlatma"}
     for a, n in (("calisan_metni", "YS-KV-FR-01-01"), ("aday_metni", "YS-KV-FR-01-02")):
@@ -501,8 +536,14 @@ def _belge(kod: str, k: dict[str, Any], profil: dict[str, Any], cevap: dict[str,
         alan[f"taraf.{a}"] = str(v)
     alan["taraf.ana_sozlesme_tarihi_tr"] = _tarih_tr(alan.get("taraf.ana_sozlesme_tarihi", ""))
     menfaat = [s for s in satirlar if "m.5/2-f" in _sebepler(s)]
-    kosul = {"menfaat": bool(menfaat), "riza": any(map(riza_mi, satirlar)),
-             "aktarim": bool(_alici_tablosu(satirlar)), "aktarimsiz": not _alici_tablosu(satirlar),
+    # Kloz yalniz tam metinde karsiligi olan amac icin basilir.
+    calisan = tr_lower(" ".join(f"{s.get('İşleme Amacı')} {s.get('Toplama Yöntemi')}" for s in
+                                aydinlatmalar.get("YS-KV-FR-01-01", {}).get("satirlar", [])))
+    kosul = {**{a: b in calisan for a, b in (("egitim", "eğitim"), ("tutanak", "tutanak"), ("zimmet", "zimmet"))},
+             "icerik": bool(k.get("denetim")) and _icerige_erisilir(cevap),
+             "iceriksiz": bool(k.get("denetim")) and not _icerige_erisilir(cevap),
+             "menfaat": bool(menfaat), "riza": any(map(riza_mi, satirlar)),
+             "aktarim": any(map(_alicilar, satirlar)), "aktarimsiz": not any(map(_alicilar, satirlar)),
              "yurtdisi": bool(yurtdisi), "yurtici": not yurtdisi,
              "ortak": bool(_ortaklar(satirlar, cevap)), "ek_metin": bool(k.get("ek_metinler")),
              "cerez": bool(k.get("cevrimici") and cevap.get("cerezler")),
@@ -511,7 +552,7 @@ def _belge(kod: str, k: dict[str, Any], profil: dict[str, Any], cevap: dict[str,
              "alt_isleyen": bool((k.get("taraf") or {}).get("alt_isleyenler")),
              "alt_isleyensiz": not (k.get("taraf") or {}).get("alt_isleyenler"),
              "alt_isleyen_eki": bool((k.get("taraf") or {}).get("alt_isleyenler")),
-             "calisan": "YS-KV-FR-01-01" in aydinlatmalar, "aday": "YS-KV-FR-01-02" in aydinlatmalar,
+             "aday": "YS-KV-FR-01-02" in aydinlatmalar,
              "kamera": any("kamera" in tr_lower(s.get("Toplama Yöntemi") or "") for s in _sorumlu_satirlari(envanter)),
              "ozel_nitelikli": any(s.get("Özel Nitelikli Var mı") == "Var" for s in satirlar)}
     ozel: dict[str, list[tuple[str, Any]]] = {f"tablo:{a}": [v] for a, v in
@@ -598,6 +639,7 @@ _CEVAP_BICIMI = {
     "iletisim": {"mersis": "", "adres": "zorunlu", "telefon": "", "eposta": "zorunlu", "kep": "", "web": ""},
     "toplama_bicimi": {"<aydınlatma kodu>": "otomatik | kismen | otomatik_olmayan"},
     "mesru_menfaat": {"<İF No>": "Şirketin menfaati ve kişiyi koruyan sınır. Yalnız m.5/2-f faaliyetleri."},
+    "aktarim_amaci": {"<İF No>": {"<alıcı grubu, envanterdeki yazımıyla>": "Bu alıcıya neden aktarıldığı"}},
     "riza_sonucu": {"<İF No>": "Rıza verilmezse ne olur. Yalnız rıza dayanaklı faaliyetler."},
     "yetkili_mahkeme": "<il veya adliye>",
     "ek_aydinlatmalar": {"YS-KV-FR-01-07 … 11": ["<bu metinde anlatılacak İF No>"]},

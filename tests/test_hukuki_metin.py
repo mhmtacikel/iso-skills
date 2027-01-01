@@ -93,7 +93,7 @@ def test_aydinlatma_envanterle_ayni_bilgiyi_verir(veri, tmp_path):
     yol = _uret(veri, tmp_path, "YS-KV-FR-01-01")["YS-KV-FR-01-01"]
     tablo = next(t for t in Document(str(yol)).tables if t.cell(0, 0).text == "İşleme amacı")
     beklenen = [s for s in veri["envanter"] if "Çalışan" in hm.parcala(s["İlgili Kişi Grubu"])
-                and s["Kuruluşun Rolü"] != "Veri işleyen" and s["İF No"] != "İF-16"]
+                and s["Kuruluşun Rolü"] != "Veri işleyen" and s["İF No"] not in ("İF-16", "İF-18")]
     assert [r.cells[0].text for r in tablo.rows[1:]] == [s["İşleme Amacı"] for s in beklenen]
     assert [r.cells[1].text for r in tablo.rows[1:]] == [s["Veri Kategorileri"] for s in beklenen]
     assert all("KVKK m." in r.cells[2].text for r in tablo.rows[1:])
@@ -243,7 +243,7 @@ def test_ayri_metne_alinan_faaliyet_genel_metinde_tekrarlanmaz(veri, tmp_path):
     genel = _metin(yollar["YS-KV-FR-01-01"])
     assert amac not in genel and "YS-KV-FR-01-11" in genel
     ayri = _metin(yollar["YS-KV-FR-01-11"])
-    assert amac in ayri and "içeriğe erişimin zorunlu olduğu istisnai" in ayri and "Somut" in ayri or "somut" in ayri
+    assert amac in ayri and "içeriğe erişimin zorunlu olduğu istisnai" in ayri and "somut" in ayri
 
 
 def test_iletisim_denetimi_genel_metinde_kalamaz_ve_rizaya_dayanamaz(veri):
@@ -344,3 +344,47 @@ def test_birden_cok_fikrali_maddede_butun_fikralar_numaralidir(veri, tmp_path):
                 elif p.text and p.style.name in ("YS Fikra", "YS Govde") and not p.text.startswith("\t"):
                     madde.append(p.text)
                     assert len(madde) == 1 or all(f.startswith("(") for f in madde), (kod, madde)
+
+
+# ------------------------------------------------------- bagimsiz denetimde bulunanlar
+def test_aktarma_amaci_isleme_amacindan_kopyalanmaz(veri, tmp_path):
+    metin = _metin(_uret(veri, tmp_path, "YS-KV-FR-01-01")["YS-KV-FR-01-01"])
+    assert "Ücretin ödenmesi" in metin and "8. ve 9. maddelerine" in metin
+    del veri["cevap"]["aktarim_amaci"]["İF-02"]["Bankalar"]
+    assert "aktarim_amaci.İF-02.Bankalar" in _hatalar(veri)
+
+
+def test_ortak_sorumlu_alici_olarak_gosterilir_ve_ekte_hukuki_sebep_vardir(veri, tmp_path):
+    metin = _metin(_uret(veri, tmp_path, "YS-KV-FR-09-01")["YS-KV-FR-09-01"])
+    assert "Hukuki sebep" in metin and "m.5/2-c" in metin and "diğer tarafın kusuruna düşen kısım" in metin
+    next(s for s in veri["envanter"] if s["İF No"] == "İF-17")["Alıcı Grubu"] = "Yok"
+    assert "Alıcı Grubu'nda görünmüyor" in _hatalar(veri)
+
+
+def test_icerik_incelemesi_envanterde_yoksa_denetim_metni_basilmaz(veri, tmp_path):
+    veri["cevap"]["ek_aydinlatmalar"]["YS-KV-FR-01-11"] = ["İF-16"]
+    veri["envanter"] = [s for s in veri["envanter"] if s["İF No"] != "İF-18"]
+    assert "ileti içeriğini işleyen faaliyet yok" in _hatalar(veri)
+    veri["cevap"]["iletisim_denetimi"]["icerik_halleri"] = "Erişilmez"
+    metin = _metin(_uret(veri, tmp_path, "YS-KV-FR-01-11")["YS-KV-FR-01-11"])
+    assert "İleti içeriğine erişilmez." in metin and "istisnai" not in metin
+
+
+def test_kloz_yalniz_tam_metinde_karsiligi_varsa_basilir(veri, tmp_path):
+    metin = _metin(_uret(veri, tmp_path, "YS-KV-FR-15")["YS-KV-FR-15"])
+    assert "EĞİTİM KATILIM FORMU" in metin and "ZİMMET FORMU" in metin and "TUTANAK" not in metin
+    assert "aday havuzunda tutulması (yalnız açık rıza verirseniz)" in metin
+
+
+def test_telefon_basvuru_yolu_olarak_gosterilmez(veri, tmp_path):
+    y = _uret(veri, tmp_path, "YS-KV-FR-01-01", "YS-KV-FR-14-01")
+    for yol in y.values():
+        assert "KEP ile kuzeybulut@hs01.kep.example adresine" in _metin(yol)
+    assert "yukarıdaki adreslere iletebilirsiniz" not in _metin(y["YS-KV-FR-14-01"])
+    assert "altmış gün" in _metin(y["YS-KV-FR-01-01"])
+
+
+def test_cerez_rizasi_siteden_geri_alinir_tek_amacta_her_amac_yazilmaz(veri, tmp_path):
+    y = _uret(veri, tmp_path, "YS-KV-FR-02-01", "YS-KV-FR-02-06")
+    assert "çerez simgesinden" in _metin(y["YS-KV-FR-02-06"]) and "Her amaç için" not in _metin(y["YS-KV-FR-02-06"])
+    assert "Her amaç için" in _metin(y["YS-KV-FR-02-01"]) and "çerez simgesinden" not in _metin(y["YS-KV-FR-02-01"])

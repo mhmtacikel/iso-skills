@@ -21,10 +21,10 @@ Bu Ek Protokolün imzalanması, Çalışanın kişisel verilerinin işlenmesine 
 - kişisel verileri yetkisi olmayan kişilere açıklamamakla,
 - İşverenin veri güvenliği kurallarına uymakla,
 - kişisel verilerin korunması eğitimlerine katılmakla,
-- veri ihlalini veya ihlal şüphesini en geç aynı iş günü içinde {{eposta}} adresine bildirmekle
+- veri ihlalini veya ihlal şüphesini en geç yirmi dört saat içinde {{eposta}} adresine bildirmekle
 yükümlüdür.
 
-KVKK'nın 12. maddesinin dördüncü fıkrası uyarınca bu yükümlülükler iş sözleşmesinin sona ermesinden sonra da devam eder.
+KVKK'nın 12. maddesinin dördüncü fıkrası uyarınca birinci fıkranın (a) ve (b) bentlerindeki yükümlülükler iş sözleşmesinin sona ermesinden sonra da devam eder.
 
 ## İletişim Araçları ve Cihazlar
 
@@ -32,11 +32,11 @@ KVKK'nın 12. maddesinin dördüncü fıkrası uyarınca bu yükümlülükler i�
 
 Bu araçların İşverene ait olması sınırsız denetim yetkisi vermez. İşveren, iletişim kanallarını ancak Çalışanı önceden ayrı bir aydınlatma metniyle bilgilendirdiği amaç, kapsam ve yöntemle sınırlı olarak denetleyebilir. Bu madde, söz konusu aydınlatmanın yerine geçmez.
 
-Amaca daha az müdahaleyle ulaşılabiliyorsa daha ağır denetim yöntemi uygulanamaz. Çalışanın kişisel hesaplarındaki ve özel nitelikteki yazışmaları denetlenemez.
+Denetim kademeli yapılır. Önce trafik kayıtları incelenir; ileti içeriğine yalnız somut bir şüphe hâlinde ve bu şüpheyle sınırlı olarak erişilir. Çalışanın kişisel hesapları ve özel yazışmaları denetlenemez.
 
 ## İş Sözleşmesinin Sona Ermesi
 
-Çalışan, iş sözleşmesi sona erdiğinde elindeki cihazları, belgeleri ve kişisel veri içeren kopyaları İşverene teslim eder. 
+Çalışan, iş sözleşmesi sona erdiğinde elindeki cihazları, belgeleri ve kişisel veri içeren kopyaları İşverene teslim eder.
 
 İşveren, Çalışanın e-posta hesabını son çalışma gününde kullanıma kapatır, gelen iletilerin ilgisiz kişilerce görülmesini önler ve saklama dayanağı kalmayan kişisel verileri imha eder. Yönlendirme veya otomatik cevap uygulanırsa süresi ve erişim yetkisi sınırlanır ve kayıt altına alınır.
 

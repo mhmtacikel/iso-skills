@@ -22,7 +22,7 @@ yükümlüdür.
 
 ## Aydınlatma
 
-İlgili kişilere KVKK'nın 10. maddesi uyarınca yapılacak aydınlatma {{taraf.aydinlatan}} tarafından yerine getirilir. Aydınlatma metninde iki tarafın kimliği ve ilgili kişinin hangi adrese başvurabileceği gösterilir.
+İlgili kişilere KVKK'nın 10. maddesi uyarınca yapılacak aydınlatma {{taraf.aydinlatan}} tarafından yerine getirilir. Aydınlatma metninde iki tarafın kimliği ve ilgili kişinin hangi adrese başvurabileceği gösterilir. Aydınlatmayı yapan taraf, aydınlatmanın yapıldığını gösteren kayıtları saklar ve talep hâlinde diğer tarafa sunar.
 
 Aydınlatma metnini hazırlayan taraf, metni ve değişikliklerini yayımlamadan önce diğer tarafa yazılı olarak bildirir. Diğer taraf, kendisine ilişkin bilgilerin doğru ve güncel olmasını sağlar.
 
@@ -32,21 +32,21 @@ Aydınlatma metnini hazırlayan taraf, metni ve değişikliklerini yayımlamadan
 
 Başvuruyu alan taraf, diğer tarafı ilgilendiren başvuruyu en geç iki iş günü içinde iletir. Bu bildirimler Şirket için {{eposta}}, Ortak Veri Sorumlusu için {{taraf.basvuru_adresi}} adresine yapılır.
 
-Başvuru, kanuni otuz günlük süre içinde başvuruyu alan tarafça sonuçlandırılır. Diğer taraf gerekli bilgiyi en geç on gün içinde verir.
+Başvuru, kanuni otuz günlük süre içinde başvuruyu alan tarafça sonuçlandırılır. Diğer taraf, başvurunun kendisine iletilmesinden itibaren en geç on gün içinde gerekli bilgiyi verir ve kendi ortamındaki verilere ilişkin düzeltme, silme veya yok etme işlemini yapar.
 
-## Veri İhlali {#ihlal}
+## Veri İhlali
 
 Taraflardan biri, ortak işlenen kişisel verilerin kanuni olmayan yollarla başkaları tarafından elde edildiğini öğrenirse diğer tarafı gecikmeksizin ve en geç {{taraf.ihlal_bildirim_saat}} saat içinde yazılı olarak bilgilendirir.
 
-Kurula ve ilgili kişilere bildirim, ihlalin gerçekleştiği ortamın sahibi olan tarafça yapılır. Bu düzenleme, diğer tarafın KVKK'nın 12. maddesinin beşinci fıkrasından doğan yükümlülüğünü ortadan kaldırmaz.
+Kurula ihlalin öğrenilmesinden itibaren en geç yetmiş iki saat içinde yapılacak bildirim ile ilgili kişilere bildirim, ihlalin gerçekleştiği ortamın sahibi olan tarafça yapılır. İki tarafın ortamı da etkilenmişse veya ortam belirlenemiyorsa taraflar bildirimi birlikte yapar. Bu düzenleme, diğer tarafın KVKK'nın 12. maddesinin beşinci fıkrasından doğan yükümlülüğünü ortadan kaldırmaz.
 
 ## Yurt Dışına Aktarım
 
-Taraflardan hiçbiri, diğer tarafı yazılı olarak bilgilendirmeden ve KVKK'nın 9. maddesinde öngörülen şartlardan birini sağlamadan ortak işlenen kişisel verileri yurt dışına aktaramaz.
+Taraflardan hiçbiri, diğer tarafın önceden verilmiş yazılı onayını almadan ve KVKK'nın 9. maddesinde öngörülen şartlardan birini sağlamadan ortak işlenen kişisel verileri yurt dışına aktaramaz.
 
 ## Sorumluluk
 
-Taraflar arasındaki iç ilişkide her taraf, kendi yükümlülüğüne aykırı davranışından doğan zarardan kusuru oranında sorumludur. İlgili kişiye tazminat ödeyen tarafın kusuru oranında diğer tarafa rücu hakkı saklıdır.
+Taraflar arasındaki iç ilişkide her taraf, kendi yükümlülüğüne aykırı davranışından doğan zarardan kusuru oranında sorumludur. İlgili kişiye tazminat ödeyen taraf, diğer tarafın kusuruna düşen kısım için ona rücu edebilir.
 
 ## Çeşitli Hükümler
 
@@ -56,7 +56,7 @@ Bu Mutabakattan doğan uyuşmazlıklarda Türk hukuku uygulanır ve {{mahkeme}} 
 
 ## Yürürlük
 
-Bu Mutabakat, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve ortak işleme devam ettiği sürece yürürlükte kalır. Madde {{madde:ihlal}} hükmü, taraflar ortak işlenen kişisel verileri elinde bulundurduğu sürece uygulanmaya devam eder.
+Bu Mutabakat, tarafların yetkili temsilcilerince imzalandığı tarihte yürürlüğe girer ve ortak işleme devam ettiği sürece yürürlükte kalır. Ortak işleme sona erse de bu Mutabakat hükümleri, taraflar ortak işlenen kişisel verileri elinde bulundurduğu sürece uygulanır. Sorumluluk hükmü bundan sonra da devam eder.
 
 İki nüsha olarak düzenlenen bu Mutabakatın birer nüshası taraflarda kalır.
 

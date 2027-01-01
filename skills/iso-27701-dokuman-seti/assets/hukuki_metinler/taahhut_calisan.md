@@ -33,11 +33,11 @@ Gizli Bilgiyi yalnız görevimin ifası için kullanacağımı ve Şirketin yaz�
 
 ## Hesap ve Cihaz Güvenliği
 
-Bana tanımlanan kullanıcı hesabını ve parolayı kimseyle paylaşmayacağımı, Şirketin verdiği cihazı kilitli tutacağımı ve cihazın kaybolması veya çalınması hâlinde Şirkete aynı gün haber vereceğimi kabul, beyan ve taahhüt ederim.
+Bana tanımlanan kullanıcı hesabını ve parolayı kimseyle paylaşmayacağımı, Şirketin verdiği cihazı kilitli tutacağımı ve cihazın kaybolması veya çalınması hâlinde Şirkete gecikmeksizin haber vereceğimi kabul, beyan ve taahhüt ederim.
 
 ## İhlalin Bildirilmesi
 
-Kişisel Verilerin yetkisiz kişilerce elde edildiğini veya bunun mümkün hâle geldiğini öğrendiğimde durumu gecikmeksizin ve en geç aynı iş günü içinde {{eposta}} adresine bildireceğimi kabul, beyan ve taahhüt ederim.
+Kişisel Verilerin yetkisiz kişilerce elde edildiğini veya bunun mümkün hâle geldiğini öğrendiğimde durumu gecikmeksizin ve en geç yirmi dört saat içinde {{eposta}} adresine bildireceğimi kabul, beyan ve taahhüt ederim.
 
 ## Görevin Sona Ermesi
 
