@@ -3,6 +3,7 @@
 """Butun soru bankasiyla duman testi: dokuz standartli projede form, okuma ve isleme (kurgusal firma)."""
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -47,13 +48,19 @@ def test_dokuz_standartta_baslangic_ve_birim_formu(proje):
 
 
 def test_profil_secenekleri_profile_gecerli_islenir(proje):
-    for no, deger in (("S-032", "Ek-2"), ("S-033", "ÇED Gerekli Değildir"), ("S-034", "Hayır"),
-                      ("S-044", "Çok Tehlikeli"), ("S-006", "Evet")):
-        ob.cevapla(proje, no, deger)
-    ob.isle(proje, uygula=True)
-    profil = hafiza.profil_oku(proje / "00_HAFIZA" / "proje_profili.json")
-    assert hafiza.profil_dogrula(profil) == []
-    firma = profil["firma"]
-    assert (firma["cevre_izin_sinifi"], firma["ced_karari"], firma["tehlike_sinifi"]) == (
-        "Ek-2", "ÇED Gerekli Değildir", "Çok Tehlikeli")
-    assert firma["atik_isleme_lisansi"] is False and firma["regule"] is True
+    yol = proje / "00_HAFIZA" / "proje_profili.json"
+    secenekli = [s for s in soru_bankasi.yukle() if s["profil"] and s["secenekler"]]
+    assert secenekli
+    for s in secenekli:
+        ust, son = s["profil"].split(".")
+        evet_hayir = s["secenekler"] == ["Evet", "Hayır"]
+        for secenek in s["secenekler"]:
+            profil = json.loads(yol.read_text(encoding="utf-8"))
+            profil[ust].pop(son, None)                  # isle dolu alani degistirmez
+            yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+            ob.cevapla(proje, s["no"], secenek)
+            ob.isle(proje, uygula=True)
+            profil = hafiza.profil_oku(yol)
+            assert hafiza.profil_dogrula(profil) == [], (s["no"], secenek)
+            beklenen = secenek == "Evet" if evet_hayir else secenek
+            assert profil[ust][son] == beklenen, (s["no"], secenek)

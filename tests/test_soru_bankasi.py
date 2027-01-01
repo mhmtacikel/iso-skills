@@ -14,6 +14,7 @@ import soru_bankasi as sb
 from conftest import KOK, ORTAK_SCRIPTS
 
 STANDARTLAR = list(hafiza.STANDART_KISALTMA.values())
+_FIRMA_ADI = "Firma adı (şahıs firmasıysa iş türü)"
 _CEVRE_ALANLARI = ("firma.cevre_izin_sinifi", "firma.ced_karari", "firma.atik_isleme_lisansi")
 
 
@@ -64,6 +65,8 @@ def test_yinelenen_numara():
     ({"maddeler": [None]}, "maddeler metin listesi"),
     ({"dokumanlar": [123]}, "dokumanlar metin listesi"),
     ({"std": [{}]}, "std metin listesi"),
+    ({"varsa": "true"}, "varsa true veya false"),
+    ({"varsa": 1}, "varsa true veya false"),
 ])
 def test_hatali_soru(ozel, beklenen):
     hatalar = sb.dogrula([{**_soru(), **ozel}])
@@ -142,7 +145,7 @@ def test_banka_duzeltme_1():
     assert {banka[n]["onem"] for n in ("S-012", "S-013", "S-015", "S-016")} == {"yararli"}
     assert "Yoksa" not in banka["S-013"]["soru"]
     assert banka["S-015"]["sutunlar"] == ["Program veya sistem", "Ne için kullanılıyor", "Kim yönetiyor (unvan)"]
-    assert banka["S-016"]["sutunlar"] == ["Dış firmanın yaptığı iş", "Firma adı", "Sözleşme var mı"]
+    assert banka["S-016"]["sutunlar"] == ["Dış firmanın yaptığı iş", _FIRMA_ADI, "Sözleşme var mı"]
     assert {banka[n]["tur"] for n in ("S-015", "S-016")} == {"tablo"}
     assert not any("iriminiz" in banka[n]["soru"] for n in ("S-015", "S-016"))
     assert "S-007" in _nolar(sb.form_sorulari(sorular, ["iso-9001"], "baslangic"))
@@ -217,14 +220,25 @@ def _set_kodlari(std: str) -> set[str]:
 def test_banka_dokuman_kodlari_listelerde_gecer():
     kodlar = {std: _set_kodlari(std) for std in STANDARTLAR}
     for s in sb.yukle():
-        if s["onem"] != "dokuman":
-            continue
-        assert s["dokumanlar"], s["no"]
+        assert s["dokumanlar"] or s["onem"] != "dokuman", s["no"]
         for kod in s["dokumanlar"]:
             if s["std"] == ["*"]:
                 assert all(kod in k for k in kodlar.values()), (s["no"], kod)
             else:
                 assert any(kod in kodlar[std] for std in s["std"]), (s["no"], kod)
+
+
+def test_banka_dokuman_sorusunda_her_standardin_kodu_var():
+    kodlar = {std: _set_kodlari(std) for std in STANDARTLAR}
+    ortak = set.intersection(*kodlar.values())
+    kisaltma = {std: k for k, std in hafiza.STANDART_KISALTMA.items()}
+    eksik = [(s["no"], std) for s in sb.yukle() if s["onem"] == "dokuman" and s["std"] != ["*"]
+             for std in s["std"]
+             if not any(k in ortak or (k in kodlar[std] and hafiza.kod_coz(k)["kisaltma"] == kisaltma[std])
+                        for k in s["dokumanlar"])]
+    # Tek istisna S-022: iki rehber de vardiyayi zorunlu sayiyor ama vardiyaya bagli kod yalniz 45001'de;
+    # projenin planinda olmayan kod kapida gosterilmez.
+    assert eksik == [("S-022", "iso-9001"), ("S-022", "iso-14001")]
 
 
 # (standart, gorusme-rehberi.md §1 satiri) -> satiri karsilayan sorular
@@ -269,21 +283,22 @@ ZORUNLU_SATIRLAR = {
     ("iso-20000-1", "3"): ["S-005", "S-018", "S-006"],
     ("iso-20000-1", "5"): ["S-008"],
 }
-_ZORUNLU_IZI = ("Zorunlu", "mutlaka sorulur", "teyit edilmeden üretime geçilmez")
+_ZORUNLU_IZI = re.compile(r"Zorunlu(?! değil)|mutlaka sorulur|teyit edilmeden üretime geçilmez")
 
 
 def _rehber_zorunlu_satirlari(std: str) -> set[str]:
     yol = KOK / "skills" / f"{std}-dokuman-seti" / "references" / "gorusme-rehberi.md"
     bolum = re.search(r"^## 1\..*?(?=^## )", yol.read_text(encoding="utf-8"), re.M | re.S).group(0)
     satirlar = [[h.strip() for h in x.strip().strip("|").split("|")] for x in bolum.splitlines() if x.startswith("|")]
-    return {h[0] for h in satirlar if any(iz in h[-1] for iz in _ZORUNLU_IZI)}
+    return {h[0] for h in satirlar if any(_ZORUNLU_IZI.search(x) for x in h)}
 
 
 @pytest.mark.parametrize("std", STANDARTLAR)
 def test_banka_rehberdeki_zorunlu_satirlar_karsilanir(std):
     banka = {s["no"]: s for s in sb.yukle()}
     zorunlu = _rehber_zorunlu_satirlari(std)
-    assert zorunlu and zorunlu <= {satir for s, satir in ZORUNLU_SATIRLAR if s == std}
+    # esitlik: rehberde zorunlu satir eklenir de azalir da ise tablo bilerek guncellenir
+    assert zorunlu == {satir for s, satir in ZORUNLU_SATIRLAR if s == std}
     karsiliklar = [nolar for (s, _), nolar in ZORUNLU_SATIRLAR.items() if s == std]
     for nolar in karsiliklar:
         assert all(no in banka and _ilgili([banka[no]], [std]) for no in nolar), nolar
@@ -321,6 +336,41 @@ def test_banka_kim_sorulan_sutunda_unvan_ve_vardiya_kapsam_bekletmez():
     for s in banka.values():
         assert all("unvan" in x.lower() for x in s["sutunlar"] if x.startswith("Kim ")), s["no"]
     assert not any(k.endswith("PL-00") for k in banka["S-022"]["dokumanlar"])
+
+
+def test_varsa_istege_bagli_mantiksal_alan():
+    assert sb.dogrula([_soru(1, varsa=True), _soru(2, varsa=False)]) == []
+
+
+def test_banka_varsa_isaretleri():
+    banka = {s["no"]: s for s in sb.yukle()}
+    assert all(banka[n].get("varsa") is True for n in ("S-024", "S-025", "S-081"))
+    assert not any(banka[n].get("varsa") for n in ("S-019", "S-027", "S-055"))
+
+
+def test_banka_secenekte_noktali_virgul_yok():
+    assert [s["no"] for s in sb.yukle() if any(";" in x for x in s["secenekler"])] == []
+
+
+def test_banka_bagimsiz_denetim_duzeltmeleri():
+    banka = {s["no"]: s for s in sb.yukle()}
+    assert banka["S-070"]["secenekler"] == ["Üçü ayrı", "Deneme ve canlı ayrı", "Ayrı deneme ortamı yok"]
+    assert banka["S-106"]["secenekler"] == ["Evet", "Hayır"] and banka["S-106"]["kosul"] == banka["S-070"]["kosul"]
+    assert banka["S-051"]["std"] == ["iso-22301", "iso-27001", "iso-20000-1"]
+    assert "bilgi güvenliği" in banka["S-051"]["soru"]
+    assert banka["S-107"]["std"] == ["iso-45001"] and "ramak kala" in banka["S-107"]["soru"]
+    assert not any("özet" in x.lower() for x in banka["S-107"]["sutunlar"])
+    assert {banka[n]["onem"] for n in ("S-051", "S-107")} == {"yararli"}
+    assert "Henüz sağlanmıyor" in banka["S-045"]["secenekler"]
+    assert "Çevre İzin ve Lisans Yönetmeliği" in banka["S-032"]["soru"]
+    for std, kod in (("iso-14001", "YS-ÇY-LS-04"), ("iso-45001", "YS-İG-LS-04"), ("iso-10002", "YS-MM-LS-04")):
+        assert std in banka["S-027"]["std"] and kod in banka["S-027"]["dokumanlar"]
+    assert banka["S-022"]["std"] == ["iso-9001", "iso-14001", "iso-45001"]
+    assert "bilgi teknolojisi" in banka["S-105"]["soru"] and "iş ve hizmet" in banka["S-052"]["soru"]
+    for no in ("S-016", "S-037", "S-057", "S-061", "S-075", "S-099"):
+        assert _FIRMA_ADI in banka[no]["sutunlar"], no
+    for no in ("S-083", "S-091"):
+        assert any("şahıs firmasıysa" in x for x in banka[no]["sutunlar"]), no
 
 
 def test_banka_duzeltme_2():

@@ -73,8 +73,10 @@ def dogrula(sorular: Any) -> list[str]:
             if alan not in s:
                 hata(f"{alan} alanı yok")
         for alan in s:
-            if alan not in (*ZORUNLU, "yerine"):
+            if alan not in (*ZORUNLU, "yerine", "varsa"):
                 hata(f"{alan}: tanınmayan alan")
+        if "varsa" in s and not isinstance(s["varsa"], bool):
+            hata("varsa true veya false olmalı")
         for alan in _LISTELER:
             if alan in s and not (isinstance(s[alan], list) and all(isinstance(x, str) for x in s[alan])):
                 hata(f"{alan} metin listesi olmalı")
