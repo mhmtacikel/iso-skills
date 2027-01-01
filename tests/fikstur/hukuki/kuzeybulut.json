@@ -1,0 +1,51 @@
+{
+ "profil": {
+  "firma": {"unvan": "KuzeyBulut Yazılım Teknolojileri A.Ş.", "kisa_ad": "KuzeyBulut"},
+  "standartlar": [{"kod": "iso-27701", "surum": "2025", "rol": "her-ikisi"}],
+  "roller": [{"unvan": "Genel Müdür"}, {"unvan": "İnsan Kaynakları Sorumlusu"}, {"unvan": "Bilgi Güvenliği Yöneticisi"}]
+ },
+ "cevap": {
+  "tarih": "2027-01-04",
+  "hazirlayan": "Bilgi Güvenliği Yöneticisi",
+  "onaylayan": "Genel Müdür",
+  "iletisim": {
+   "mersis": "0000000000000000",
+   "adres": "Örnek Mah. Deneme Cad. No: 1 Ataşehir / İstanbul",
+   "telefon": "0216 000 00 00",
+   "eposta": "kvkk@kuzeybulut.example",
+   "kep": "kuzeybulut@hs01.kep.example",
+   "web": "www.kuzeybulut.example"
+  },
+  "toplama_bicimi": {"YS-KV-FR-01-01": "kismen"},
+  "mesru_menfaat": {
+   "İF-05": "Şirket, ofisteki ekipmanın ve çalışanların güvenliğini sağlamakta menfaat sahibidir. Kamera yalnız giriş kapısını görür, çalışma masalarını görmez."
+  },
+  "riza_sonucu": {
+   "İF-06": "Rıza vermezseniz fotoğrafınız tanıtım sayfasına konmaz. Bu durum iş ilişkinizi ve haklarınızı etkilemez.",
+   "İF-07": "Rıza vermezseniz doğum gününüz ekip takviminde görünmez. Başka bir sonucu yoktur."
+  },
+  "yetkili_mahkeme": "İstanbul Anadolu",
+  "veri_isleyenler": [{
+   "unvan": "Örnek Bordro Hizmetleri Ltd. Şti.",
+   "adres": "Deneme Sok. No: 2 Kadıköy / İstanbul",
+   "ana_sozlesme": "Bordro Hizmet Sözleşmesi",
+   "ana_sozlesme_tarihi": "2026-11-02",
+   "faaliyetler": ["İF-02"],
+   "ihlal_bildirim_saat": 24,
+   "iade_gun": 30
+  }]
+ },
+ "envanter": [
+  {"İF No": "İF-01", "Faaliyet Adı": "Özlük dosyası", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Kimlik (ad, soyad, T.C. kimlik no, doğum tarihi), iletişim (adres, telefon, e-posta), özlük (işe giriş bildirgesi, izin kayıtları)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "İş Kanunu'na göre özlük dosyasının tutulması", "Hukuki Sebep": "m.5/2-a Kanunlarda açıkça öngörülme", "Alıcı Grubu": "Yetkili kamu kurum ve kuruluşları", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "İş ilişkisinin bitiminden itibaren 10 yıl", "Toplama Yöntemi": "İşe giriş formu", "Durum": "Aktif"},
+  {"İF No": "İF-02", "Faaliyet Adı": "Bordro", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Kimlik (ad, soyad, T.C. kimlik no), finans (IBAN, ücret, kesintiler)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Aylık ücretin hesaplanması ve ödenmesi", "Hukuki Sebep": "m.5/2-c Sözleşmenin kurulması/ifası; m.5/2-ç Hukuki yükümlülük", "Alıcı Grubu": "Bankalar; bordro hizmeti alınan firma; yetkili kamu kurum ve kuruluşları", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "İş ilişkisinin bitiminden itibaren 10 yıl", "Toplama Yöntemi": "İşe giriş formu; puantaj kaydı", "Durum": "Aktif"},
+  {"İF No": "İF-03", "Faaliyet Adı": "İşe giriş muayenesi", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Sağlık (işe uygunluk sonucu: uygun, uygun değil, şartlı uygun)", "Özel Nitelikli Var mı": "Var", "İşleme Amacı": "Çalışanın işe uygunluğunun iş sağlığı ve güvenliği mevzuatına göre belirlenmesi", "Hukuki Sebep": "m.6/3-f İstihdam / İSG / sosyal güvenlik yükümlülüğü (özel nitelikli)", "Alıcı Grubu": "İşyeri hekimi", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "İş ilişkisinin bitiminden itibaren 15 yıl", "Toplama Yöntemi": "İşyeri hekiminin sonuç yazısı", "Durum": "Aktif"},
+  {"İF No": "İF-04", "Faaliyet Adı": "Kurumsal e-posta", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Kimlik (ad, soyad, unvan), iletişim (kurumsal e-posta), işlem güvenliği (oturum açma kaydı, IP adresi)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Kurumsal e-posta hesabının açılması ve iş yazışmalarının yürütülmesi", "Hukuki Sebep": "m.5/2-c Sözleşmenin kurulması/ifası", "Alıcı Grubu": "Bulut e-posta hizmeti sağlayıcısı", "Yurt Dışına Aktarım": "Var", "Saklama Süresi": "Hesabın kapatılmasından itibaren 1 yıl", "Toplama Yöntemi": "E-posta sistemi", "Durum": "Aktif"},
+  {"İF No": "İF-05", "Faaliyet Adı": "Ofis kamerası", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan; Ziyaretçi", "Veri Kategorileri": "Görsel kayıt (ofis girişindeki kamera görüntüsü)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Ofis girişinin güvenliğinin sağlanması", "Hukuki Sebep": "m.5/2-f Meşru menfaat", "Alıcı Grubu": "Talep hâlinde yetkili adli makamlar", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "30 gün", "Toplama Yöntemi": "Güvenlik kamerası", "Durum": "Aktif"},
+  {"İF No": "İF-06", "Faaliyet Adı": "Tanıtım sayfası", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Görsel kayıt (portre fotoğrafı), kimlik (ad, soyad, unvan)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Ekibin Şirket internet sitesinde fotoğrafla tanıtılması", "Hukuki Sebep": "m.5/1 Açık rıza", "Alıcı Grubu": "İnternet sitesini ziyaret eden herkes", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "Rızanın geri alınmasına veya işten ayrılmaya kadar", "Toplama Yöntemi": "Fotoğraf çekimi", "Durum": "Aktif"},
+  {"İF No": "İF-07", "Faaliyet Adı": "Doğum günü takvimi", "Kuruluşun Rolü": "Veri sorumlusu", "İlgili Kişi Grubu": "Çalışan", "Veri Kategorileri": "Kimlik (ad, soyad, doğum günü ve ayı)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Doğum günlerinin ekip takviminde paylaşılması", "Hukuki Sebep": "m.5/1 Açık rıza", "Alıcı Grubu": "Yok", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "Rızanın geri alınmasına veya işten ayrılmaya kadar", "Toplama Yöntemi": "Çalışanın bildirimi", "Durum": "Aktif"},
+  {"İF No": "İF-08", "Faaliyet Adı": "Müşteri verisinin barındırılması", "Kuruluşun Rolü": "Veri işleyen", "İlgili Kişi Grubu": "Müşteri çalışanı (işleyen rolü)", "Veri Kategorileri": "Kimlik (ad, soyad), iletişim (e-posta)", "Özel Nitelikli Var mı": "Yok", "İşleme Amacı": "Müşterinin görev yönetimi platformunu kullanması için hesap verisinin barındırılması", "Hukuki Sebep": "m.5/2-c Sözleşmenin kurulması/ifası", "Alıcı Grubu": "Bulut altyapı sağlayıcısı", "Yurt Dışına Aktarım": "Yok", "Saklama Süresi": "Sözleşme süresince", "Toplama Yöntemi": "Platform", "Durum": "Aktif"}
+ ],
+ "aktarim": [
+  {"Aktarım No": "AK-01", "İF No": "İF-04", "Alıcı (unvan)": "Örnek Bulut E-posta Hizmeti", "Alıcı Ülke": "İrlanda", "Alıcının Rolü": "Veri işleyen", "Aktarım Amacı": "E-posta kutularının barındırılması", "Aktarım Sıklığı": "Sürekli", "Hukuki Dayanak (m.9)": "Standart sözleşme", "Kurul Bildirim/İzin Durumu": "Bildirildi", "Durum": "Aktif"}
+ ]
+}

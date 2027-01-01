@@ -1,0 +1,30 @@
+{
+ "metinler": {
+  "YS-KV-FR-01-01": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Çalışan Aydınlatma Metni", "grup": "Çalışan", "hitap": "çalışanlarımızın", "imza": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-02-01": {"tur": "riza", "sablon": "riza.md", "ad": "Çalışan Açık Rıza Metni", "grup": "Çalışan", "aydinlatma": "YS-KV-FR-01-01", "imza": true, "kontrol": {"2019": "7.2.3, 7.2.4, 7.3.4", "2025": "A.1.2.4, A.1.2.5, A.1.3.5"}},
+  "YS-KV-FR-08": {"tur": "sozlesme", "sablon": "veri_isleyen_eki.md", "ad": "Kişisel Verilerin İşlenmesine İlişkin Ek Protokol", "her": "veri_isleyenler", "imza": true, "kontrol": {"2019": "7.2.6", "2025": "A.1.2.7"}}
+ },
+ "toplama_bicimi": {
+  "otomatik": "tamamen otomatik yollarla",
+  "kismen": "kısmen otomatik yollarla, kısmen de bir veri kayıt sisteminin parçası olan otomatik olmayan yollarla",
+  "otomatik_olmayan": "bir veri kayıt sisteminin parçası olan otomatik olmayan yollarla"
+ },
+ "hukuki_sebepler": {
+  "m.5/1": "Açık rızanızın bulunması",
+  "m.5/2-a": "Kanunlarda açıkça öngörülmesi",
+  "m.5/2-b": "Fiili imkânsızlık nedeniyle rızasını açıklayamayan kişinin veya bir başkasının hayatının ya da beden bütünlüğünün korunması",
+  "m.5/2-c": "Bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması",
+  "m.5/2-ç": "Şirketin hukuki yükümlülüğünü yerine getirebilmesi için zorunlu olması",
+  "m.5/2-d": "Tarafınızca alenileştirilmiş olması",
+  "m.5/2-e": "Bir hakkın tesisi, kullanılması veya korunması için zorunlu olması",
+  "m.5/2-f": "Temel hak ve özgürlüklerinize zarar vermemek kaydıyla Şirketin meşru menfaati için zorunlu olması",
+  "m.6/3-a": "Açık rızanızın bulunması (özel nitelikli kişisel veri)",
+  "m.6/3-b": "Kanunlarda açıkça öngörülmesi (özel nitelikli kişisel veri)",
+  "m.6/3-c": "Rızasını açıklayamayan kişinin veya bir başkasının hayatının ya da beden bütünlüğünün korunması (özel nitelikli kişisel veri)",
+  "m.6/3-ç": "Alenileştirme iradenize uygun olması (özel nitelikli kişisel veri)",
+  "m.6/3-d": "Bir hakkın tesisi, kullanılması veya korunması için zorunlu olması (özel nitelikli kişisel veri)",
+  "m.6/3-e": "Sır saklama yükümlülüğü altındaki kişilerce sağlık hizmeti amacıyla gerekli olması (özel nitelikli kişisel veri)",
+  "m.6/3-f": "İstihdam, iş sağlığı ve güvenliği, sosyal güvenlik, sosyal hizmetler ve sosyal yardım alanlarındaki hukuki yükümlülüklerin yerine getirilmesi için zorunlu olması (özel nitelikli kişisel veri)",
+  "m.6/3-g": "Vakıf, dernek ve benzeri kuruluşların mevzuatlarına ve amaçlarına uygun olarak üye ve mensuplarına yönelik olması (özel nitelikli kişisel veri)"
+ }
+}

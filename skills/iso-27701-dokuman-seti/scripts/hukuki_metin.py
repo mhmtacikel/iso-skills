@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+hukuki_metin.py — KVKK hukuki metinlerini isleme envanterinden ve hazir hukumlerden uretir.
+
+Amac, veri, hukuki sebep, alici, saklama ve toplama bilgisi YS-KV-LS-01'den; yurt disi aktarim
+YS-KV-LS-04'ten gelir. Ajan metin yazmaz, yalniz 00_HAFIZA/hukuki_cevaplar.json dosyasini doldurur.
+
+Kullanim:
+    python hukuki_metin.py liste   --profil <proje_profili.json>
+        Uretilebilecek metinleri, kodlarini ve karsiladiklari kontrolleri basar.
+
+    python hukuki_metin.py alanlar --profil <proje_profili.json> --envanter <YS-KV-LS-01….xlsx>
+        Cevap dosyasinin bicimini ve eksik alanlari basar.
+
+    python hukuki_metin.py uret    --profil <proje_profili.json> --envanter <YS-KV-LS-01….xlsx>
+                                   [--aktarim <YS-KV-LS-04….xlsx>] --cikti <klasor> [--hangi KOD,KOD]
+
+    python hukuki_metin.py kontrol <dosya.docx> [<dosya.docx> ...]
+        Elle yazilmis veya degistirilmis metinde eski ve hukuka aykiri kaliplari arar.
+
+Cikis kodlari: 0 tamam; 2 hata var, dosya yazilmadi; 1 kullanim hatasi.
+Uretilen her metin taslaktir; kullanilmadan once hukukcu inceler.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from typing import Any, Sequence
+
+_BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
+if _BU_KLASOR not in sys.path:
+    sys.path.insert(0, _BU_KLASOR)
+
+import form_doldur  # noqa: E402
+import hafiza  # noqa: E402
+import ys_kimlik  # noqa: E402
+from ys_docx import Kimlik, standart_belge, tr_lower, tr_upper  # noqa: E402
+
+METIN_KLASORU = os.path.join(_BU_KLASOR, "..", "assets", "hukuki_metinler")
+CEVAP_DOSYASI = "hukuki_cevaplar.json"
+_HARFLER = "abcçdefgğhıijklmnoöprsştuüvyz"
+_ILETISIM = {"mersis": "MERSİS No", "adres": "Adres", "telefon": "Telefon", "eposta": "E-posta", "kep": "KEP",
+             "web": "İnternet sitesi"}
+_SEBEP_RE = re.compile(r"m\.?\s*(5/1|5/2-[a-fç]|6/3-[a-gç])(?![\w/-])", re.IGNORECASE)
+_RIZA = {"m.5/1", "m.6/3-a"}
+_ACIK_AMAC_RE = re.compile(r"benzeri|\bvb\b|\bvs\b|gibi amaç|diğer amaç|ileride|ve sair|her türlü", re.IGNORECASE)
+_BIYOMETRIK_RE = re.compile(r"biyometrik|parmak izi|yüz tanıma|avuç içi|iris|retina", re.IGNORECASE)
+_BEKLIYOR_RE = re.compile(r"\[(?:DOLDURULACAK|TEYİT)")
+_BOS_DEGER = {"", "yok", "-", "—"}
+
+#: (kalip, hangi turlerde, neden). "*" butun turler.
+_YASAK = [
+    (r"okudum\s*(?:,|ve)?\s*(?:anladım\s*(?:,|ve)\s*)?(?:kabul ediyorum|onaylıyorum|açık rıza veriyorum)", "*",
+     "aydınlatma için onay istenemez; yalnız 'okudum ve anladım' yazılır (2026/347 sayılı ilke kararı)"),
+    (r"açık rıza(?:m\w*)?\s+(?:veriyorum|gösteriyorum|göstermekteyim|bulunmaktadır)", "aydinlatma",
+     "açık rıza beyanı aydınlatma metninde yer alamaz; ayrı metin kullanılır (2026/347, Tebliğ m.5/1-f)"),
+    (r"sağlık ve cinsel hayat\w* dışındaki", "*", "KVKK m.6'nın 2024 öncesi metni; güncel şartlar m.6/3'tedir"),
+    (r"yeterli (?:veri )?koruma(?:sı)?(?:nın)? (?:bulunmayan|bulunmadığı)|güvenli ülke", "*",
+     "KVKK m.9'un 2024 öncesi düzeni; yeterlilik kararı, uygun güvence ve arızi hâl sırası uygulanır"),
+    (r"5(?:\.|[’']?\s?inci)? ve 6(?:\.|[’'n]?\s?ncı)? madde\w* (?:belirtilen|sayılan|yer alan|öngörülen)", "aydinlatma",
+     "hangi şarta dayanıldığı açıkça yazılır; genel atıf yetmez (2026/347, Tebliğ m.5/1-h)"),
+    (r"(?:ve|veya) benzeri amaç|diğer amaçlarla|ileride (?:doğabilecek|başka)", "aydinlatma",
+     "amaç belirli ve açık olmalı; ucu açık ifade kullanılmaz (Tebliğ m.5/1-g)"),
+]
+
+
+class MetinHatasi(ValueError):
+    def __init__(self, hatalar: list[str]):
+        super().__init__("\n".join(hatalar))
+        self.hatalar = hatalar
+
+
+# ------------------------------------------------------------------ okuma
+def katalog() -> dict[str, Any]:
+    with open(os.path.join(METIN_KLASORU, "katalog.json"), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _sayfa_oku(yol: str, sayfa: str, anahtar: str) -> list[dict[str, str]]:
+    from openpyxl import load_workbook
+    wb = load_workbook(yol, data_only=True)
+    if sayfa not in wb.sheetnames:
+        raise ValueError(f"{os.path.basename(yol)}: '{sayfa}' sayfası yok")
+    bulunan = form_doldur.baslik_bul(wb[sayfa], [anahtar, "Durum", "İF No"])
+    if not bulunan:
+        raise ValueError(f"{os.path.basename(yol)}: '{sayfa}' sayfasında '{anahtar}' sütunu yok")
+    satirlar = [{b: "" if v is None else str(v).strip() for b, v in s.items()}
+                for _, s in form_doldur.oku(wb[sayfa], bulunan[0])]
+    return [s for s in satirlar if s.get(anahtar) and not s[anahtar].startswith("ÖRNEK")]
+
+
+def envanter_oku(yol: str) -> list[dict[str, str]]:
+    return _sayfa_oku(yol, "İşleme Envanteri", "İF No")
+
+
+def aktarim_oku(yol: str) -> list[dict[str, str]]:
+    return _sayfa_oku(yol, "Yurt Dışı Aktarım", "Aktarım No")
+
+
+# ------------------------------------------------------------------ yardimci
+def parcala(metin: Any) -> list[str]:
+    """Hucredeki liste: ';' veya satir sonu ayirir; ikisi de yoksa parantez disindaki virgul."""
+    m = str(metin or "")
+    ayrac = r"[;\n]" if re.search(r"[;\n]", m) else r",(?![^()]*\))"
+    return [p.strip() for p in re.split(ayrac, m) if p.strip()]
+
+
+def bent_harfi(i: int) -> str:
+    return _HARFLER[i]
+
+
+def _sebepler(satir: dict[str, str]) -> list[str]:
+    return list(dict.fromkeys("m." + tr_lower(m) for m in _SEBEP_RE.findall(satir.get("Hukuki Sebep") or "")))
+
+
+def riza_mi(satir: dict[str, str]) -> bool:
+    return bool(_RIZA & set(_sebepler(satir)))
+
+
+def _dolu(deger: Any) -> bool:
+    return tr_lower(str(deger or "").strip()) not in _BOS_DEGER
+
+
+def _grup_satirlari(envanter: Sequence[dict[str, str]], grup: str) -> list[dict[str, str]]:
+    """Kurulusun veri sorumlusu oldugu, yururlukteki faaliyetler. Musteri adina islenen veri girmez."""
+    return [s for s in envanter if grup in parcala(s.get("İlgili Kişi Grubu"))
+            and s.get("Kuruluşun Rolü") != "Veri işleyen" and s.get("Durum") not in ("Sonlandırıldı", "Planlanan")]
+
+
+def _aktarimlar(satirlar: Sequence[dict[str, str]], aktarim: Sequence[dict[str, str]]) -> list[dict[str, str]]:
+    nolar = {s["İF No"] for s in satirlar if s.get("Yurt Dışına Aktarım") == "Var"}
+    return [a for a in aktarim if nolar & set(parcala(a.get("İF No"))) and a.get("Durum") not in ("Sonlandırıldı", "Planlanan")]
+
+
+def _tarih_tr(tarih: str) -> str:
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", tarih or "")
+    return f"{m[3]}.{m[2]}.{m[1]}" if m else tarih
+
+
+def dosya_kodu(yol: str | os.PathLike[str]) -> str:
+    return os.path.basename(os.fspath(yol)).split(" ", 1)[0]
+
+
+# ------------------------------------------------------------------ metin listesi
+def metinler(cevap: dict[str, Any], envanter: Sequence[dict[str, str]]) -> dict[str, dict[str, Any]]:
+    """{kod: kayit} — bu firmada uretilecek metinler. Riza dayanagi olmayan gruba riza metni cikmaz."""
+    sonuc: dict[str, dict[str, Any]] = {}
+    for kod, k in katalog()["metinler"].items():
+        if k.get("her"):
+            for i, taraf in enumerate(cevap.get(k["her"]) or [], 1):
+                sonuc[f"{kod}-{i:02d}"] = {**k, "taraf": taraf}
+            continue
+        satirlar = _grup_satirlari(envanter, k["grup"])
+        if any(map(riza_mi, satirlar)) if k["tur"] == "riza" else satirlar:
+            sonuc[kod] = k
+    return sonuc
+
+
+def _secilen(cevap: dict[str, Any], envanter: Sequence[dict[str, str]],
+             hangi: Sequence[str] | None) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    hepsi = metinler(cevap, envanter)
+    if hangi is None:
+        return hepsi, []
+    return {k: hepsi[k] for k in hangi if k in hepsi}, [
+        f"{k}: bu firmada üretilecek metinler arasında yok (olanlar: {', '.join(hepsi) or 'yok'})"
+        for k in hangi if k not in hepsi]
+
+
+def _satirlari(k: dict[str, Any], envanter: Sequence[dict[str, str]]) -> list[dict[str, str]]:
+    if k["tur"] == "sozlesme":
+        nolar = k["taraf"].get("faaliyetler") or []
+        return [s for s in envanter if s["İF No"] in nolar]
+    satirlar = _grup_satirlari(envanter, k["grup"])
+    return [s for s in satirlar if riza_mi(s)] if k["tur"] == "riza" else satirlar
+
+
+# ------------------------------------------------------------------ kontrol
+def _satir_hatalari(s: dict[str, str], aktarim: Sequence[dict[str, str]]) -> list[str]:
+    hata: list[str] = []
+    sebep, metin = _sebepler(s), (s.get("Hukuki Sebep") or "").strip()
+    genel, ozel = [x for x in sebep if x.startswith("m.5")], [x for x in sebep if x.startswith("m.6")]
+    if not metin or _BEKLIYOR_RE.search(metin):
+        hata.append("hukuki sebep boş")
+    elif not sebep:
+        hata.append(f"hukuki sebep '{metin}' bent göstermiyor; örnek: m.5/2-c")
+    if len(genel) > 2 or len(ozel) > 2:
+        hata.append(f"toplu dayanak yazılmış ({', '.join(sebep)}); gerçekten dayanılan şartı bırakın")
+    if _RIZA & set(sebep) and set(sebep) - _RIZA:
+        hata.append("açık rıza başka bir hukuki sebeple aynı satırda; rıza gerektiren işlemeyi ayrı faaliyet yapın")
+    if s.get("Özel Nitelikli Var mı") == "Var" and not ozel:
+        hata.append("özel nitelikli veri var, KVKK m.6/3 bendi yazılmamış")
+    if ozel and s.get("Özel Nitelikli Var mı") != "Var":
+        hata.append("m.6/3 dayanağı yazılmış, 'Özel Nitelikli Var mı' Var değil")
+    if m := _ACIK_AMAC_RE.search(s.get("İşleme Amacı") or ""):
+        hata.append(f"işleme amacı ucu açık ('{m.group()}'); amaçları tek tek yazın")
+    for alan in ("İşleme Amacı", "Veri Kategorileri", "Toplama Yöntemi", "Saklama Süresi", "Alıcı Grubu"):
+        if not (s.get(alan) or "").strip() or _BEKLIYOR_RE.search(s[alan]):
+            hata.append(f"{alan} boş")
+    hata += [f"veri kategorisi '{v}' altındaki veriler açıkça yazılmamış; örnek: Kimlik (ad, soyad)"
+             for v in parcala(s.get("Veri Kategorileri")) if "(" not in v]
+    if _BIYOMETRIK_RE.search(s.get("Veri Kategorileri") or ""):
+        hata.append("biyometrik veri için hazır metin üretilmez; önce ölçülülük değerlendirmesi ve hukuk görüşü alın")
+    if s.get("Yurt Dışına Aktarım") == "Var":
+        kayitlar = _aktarimlar([s], aktarim)
+        if not kayitlar:
+            hata.append("yurt dışına aktarım var, YS-KV-LS-04'te ülkesi ve KVKK m.9 dayanağı yok")
+        for a in kayitlar:
+            dayanak = a.get("Hukuki Dayanak (m.9)") or ""
+            if not dayanak or _BEKLIYOR_RE.search(dayanak):
+                hata.append(f"{a['Aktarım No']}: KVKK m.9 dayanağı boş")
+            elif dayanak == "İstisnai hâl" and a.get("Aktarım Sıklığı") in ("Sürekli", "Periyodik"):
+                hata.append(f"{a['Aktarım No']}: m.9/6 yalnız arızi aktarımda kullanılır, aktarım "
+                            f"{tr_lower(a['Aktarım Sıklığı'])} görünüyor")
+            hata += [f"{a['Aktarım No']}: {alan} boş" for alan in ("Alıcı Ülke", "Aktarım Amacı") if not a.get(alan)]
+    return [f"{s['İF No']}: {h}" for h in hata]
+
+
+def hatalar(profil: dict[str, Any], cevap: dict[str, Any], envanter: Sequence[dict[str, str]],
+            aktarim: Sequence[dict[str, str]], hangi: Sequence[str] | None = None) -> list[str]:
+    """Uretimi durduran nedenler; bos liste = uretilebilir."""
+    secilen, sonuc = _secilen(cevap, envanter, hangi)
+    if not secilen and not sonuc:
+        return ["envanterde metin üretilecek faaliyet yok"]
+    unvanlar = {r.get("unvan") for r in profil.get("roller") or []}
+    for alan in ("hazirlayan", "onaylayan"):
+        if cevap.get(alan) not in unvanlar:
+            sonuc.append(f"{alan}: '{cevap.get(alan) or ''}' profildeki unvanlardan değil")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(cevap.get("tarih") or "")):
+        sonuc.append("tarih: YYYY-AA-GG biçiminde olmalı")
+    iletisim = cevap.get("iletisim") or {}
+    sonuc += [f"iletisim.{a}: boş" for a in ("adres", "eposta") if not iletisim.get(a)]
+    gorulen: dict[str, None] = {}
+    for kod, k in secilen.items():
+        satirlar = _satirlari(k, envanter)
+        gorulen.update(dict.fromkeys(h for s in satirlar for h in _satir_hatalari(s, aktarim)))
+        if k["tur"] == "aydinlatma":
+            if (cevap.get("toplama_bicimi") or {}).get(kod) not in katalog()["toplama_bicimi"]:
+                sonuc.append(f"toplama_bicimi.{kod}: {', '.join(katalog()['toplama_bicimi'])} değerlerinden biri olmalı")
+            sonuc += [f"mesru_menfaat.{s['İF No']}: gözetilen menfaat ve kişiyi koruyan sınır yazılmamış"
+                      for s in satirlar if "m.5/2-f" in _sebepler(s)
+                      and not (cevap.get("mesru_menfaat") or {}).get(s["İF No"])]
+        elif k["tur"] == "riza":
+            sonuc += [f"riza_sonucu.{s['İF No']}: rıza verilmezse ne olacağı yazılmamış"
+                      for s in satirlar if not (cevap.get("riza_sonucu") or {}).get(s["İF No"])]
+        else:
+            taraf = k["taraf"]
+            sonuc += [f"{kod} {a}: boş" for a in ("unvan", "adres", "ana_sozlesme", "ana_sozlesme_tarihi",
+                                                  "ihlal_bildirim_saat", "iade_gun") if not taraf.get(a)]
+            if not cevap.get("yetkili_mahkeme"):
+                sonuc.append("yetkili_mahkeme: boş")
+            if isinstance(taraf.get("ihlal_bildirim_saat"), int) and taraf["ihlal_bildirim_saat"] >= 72:
+                sonuc.append(f"{kod} ihlal_bildirim_saat: 72 saatlik Kurul bildirimine süre kalmıyor; daha kısa yazın")
+            bilinen = {s["İF No"] for s in envanter}
+            eksik = [n for n in taraf.get("faaliyetler") or [] if n not in bilinen]
+            if eksik or not satirlar:
+                sonuc.append(f"{kod} faaliyetler: envanterde olmayan veya boş faaliyet ({', '.join(eksik) or 'liste boş'})")
+    return list(dict.fromkeys(sonuc)) + list(gorulen)
+
+
+def uyarilar(envanter: Sequence[dict[str, str]], aktarim: Sequence[dict[str, str]]) -> list[str]:
+    return [f"{a['Aktarım No']}: standart sözleşmenin imzadan itibaren beş iş günü içinde Kuruma bildirildiği görünmüyor "
+            f"(KVKK m.9/5)" for a in _aktarimlar(envanter, aktarim)
+            if a.get("Hukuki Dayanak (m.9)") == "Standart sözleşme" and a.get("Kurul Bildirim/İzin Durumu") != "Bildirildi"]
+
+
+def metin_hatalari(metin: str, tur: str) -> list[str]:
+    """Metindeki eski veya hukuka aykiri kaliplar. tur: aydinlatma, riza, sozlesme."""
+    return [f"'{m.group()}': {neden}" for kalip, turler, neden in _YASAK if turler in ("*", tur)
+            for m in [re.search(kalip, metin, re.IGNORECASE)] if m]
+
+
+# ------------------------------------------------------------------ uretim
+def _sebep_metni(s: dict[str, str]) -> str:
+    adlar = katalog()["hukuki_sebepler"]
+    return "; ".join(f"{adlar[x]} (KVKK {x})" for x in _sebepler(s))
+
+
+def _alici_tablosu(satirlar: Sequence[dict[str, str]]) -> list[list[str]]:
+    gruplar: dict[str, list[str]] = {}
+    for s in satirlar:
+        for alici in parcala(s.get("Alıcı Grubu")):
+            if _dolu(alici):
+                gruplar.setdefault(alici[0].upper() + alici[1:] if alici[0] != "i" else "İ" + alici[1:],
+                                   []).append(s["İşleme Amacı"])
+    return [[a, "; ".join(dict.fromkeys(x))] for a, x in gruplar.items()]
+
+
+def _tablolar(k: dict[str, Any], cevap: dict[str, Any], unvan: str, satirlar: Sequence[dict[str, str]],
+              aktarim: Sequence[dict[str, str]]) -> dict[str, tuple[str, Any]]:
+    il = cevap["iletisim"]
+    alan = lambda s, *ad: [s.get(a, "") for a in ad]  # noqa: E731
+    return {
+        "iletisim": ("bilgi", [["Unvan", unvan]] + [[b, str(il[a])] for a, b in _ILETISIM.items() if il.get(a)]),
+        "isleme": ("tablo", (["İşleme amacı", "İşlenen kişisel veriler", "Hukuki sebep", "Saklama süresi"],
+                             [[*alan(s, "İşleme Amacı", "Veri Kategorileri"), _sebep_metni(s), s["Saklama Süresi"]]
+                              for s in satirlar], [4.2, 5.2, 4.6, 2.8])),
+        "aktarim": ("tablo", (["Alıcı grubu", "Aktarılma amacı"], _alici_tablosu(satirlar), [6.0, 10.8])),
+        "yurtdisi": ("tablo", (["Alıcı", "Ülke", "Aktarılma amacı", "KVKK m.9 dayanağı"],
+                               [alan(a, "Alıcı (unvan)", "Alıcı Ülke", "Aktarım Amacı", "Hukuki Dayanak (m.9)")
+                                for a in _aktarimlar(satirlar, aktarim)], [4.6, 2.8, 5.4, 4.0])),
+        "ek_isleme": ("tablo", (["Faaliyet", "İşleme amacı", "Kişisel veriler", "İlgili kişi grubu", "Saklama süresi"],
+                                [alan(s, "İF No", "İşleme Amacı", "Veri Kategorileri", "İlgili Kişi Grubu",
+                                      "Saklama Süresi") for s in satirlar], [1.8, 4.2, 5.2, 2.8, 2.8])),
+    }
+
+
+def _riza_bloklari(satirlar: Sequence[dict[str, str]], cevap: dict[str, Any]) -> list[tuple[str, Any]]:
+    ogeler: list[tuple[str, Any]] = []
+    for i, s in enumerate(satirlar, 1):
+        alicilar = [a for a in parcala(s.get("Alıcı Grubu")) if _dolu(a)]
+        bilgi = [["Amaç", s["İşleme Amacı"]], ["Veriler", s["Veri Kategorileri"]],
+                 ["Alıcılar", "; ".join(alicilar) or "Aktarılmaz"], ["Saklama", s["Saklama Süresi"]],
+                 ["Rıza vermezseniz", cevap["riza_sonucu"][s["İF No"]]]]
+        ogeler += [("h1", f"{i}. {s['Faaliyet Adı']}"), ("bilgi", bilgi),
+                   ("p", "Yukarıda yazılı verilerimin, yalnız bu amaçla işlenmesine"
+                         + (" ve yazılı alıcılarla paylaşılmasına" if alicilar else "") + ";"),
+                   ("p", "☐  Açık rıza veriyorum          ☐  Açık rıza vermiyorum")]
+    return ogeler
+
+
+def _ogeler(k: dict[str, Any], alan: dict[str, str], kosul: dict[str, bool], ozel: dict[str, list[tuple[str, Any]]]
+            ) -> list[tuple[str, Any]]:
+    """Sablonu motor ogelerine cevirir. Sozlesmede '##' madde, paragraf fikra, '-' bent olur."""
+    with open(os.path.join(METIN_KLASORU, k["sablon"]), encoding="utf-8") as fh:
+        ham = fh.read()
+    sozlesme = k["tur"] == "sozlesme"
+    for no, m in enumerate(re.finditer(r"^## .*$", ham, re.M), 1):
+        if ad := re.search(r"\{#(\w+)\}", m.group()):
+            alan[f"madde:{ad[1]}"] = str(no)
+
+    def coz(metin: str) -> str:
+        metin = re.sub(r"\{\{([\w.:]+)\}\}", lambda m: alan[m[1]], metin)
+        return re.sub(r"\b(Ek|Madde) (\d)", "\\1\u00a0\\2", metin)      # satir sonunda bolunmez
+
+    bolumler = [b.strip() for b in re.split(r"\n\s*\n", ham) if b.strip()]
+    ogeler: list[tuple[str, Any]] = []
+    madde, fikra, tablo_gecerli = 0, 0, True
+    fikra_sayisi: list[int] = []
+    for b in bolumler:
+        if b.startswith("## "):
+            fikra_sayisi.append(0)
+        elif fikra_sayisi and not re.match(r"#|\{\{(?!\?)", b):
+            fikra_sayisi[-1] += 1
+    for b in bolumler:
+        if m := re.match(r"\{\{\?(\w+)\}\}", b):
+            tablo_gecerli = kosul[m[1]]         # kosul, hemen ardindaki tabloyu veya listeyi de kapsar
+            if not tablo_gecerli:
+                continue
+            b = b[m.end():]
+        elif m := re.fullmatch(r"\{\{(tablo:\w+|liste:\w+|imza:\w+|rizalar|sayfa)\}\}", b):
+            if tablo_gecerli:
+                ogeler += ozel[m[1]]
+            tablo_gecerli = True
+            continue
+        else:
+            tablo_gecerli = True
+        if b.startswith("## "):
+            madde, fikra = madde + 1, 0
+            baslik = re.sub(r"\s*\{#\w+\}", "", b[3:])
+            ogeler.append(("h1", f"MADDE {madde} – {tr_upper(baslik)}" if sozlesme else f"{madde}. {tr_upper(baslik)}"))
+            continue
+        if b.startswith("# "):
+            ogeler += [("metin_basligi", coz(x[2:])) for x in b.splitlines()]
+            continue
+        satirlar = b.splitlines()
+        if not sozlesme:
+            ogeler.append(("p", coz(" ".join(satirlar))))
+            continue
+        fikra += 1
+        metin = coz(satirlar[0])
+        # Tek fikrali maddede fikra numarasi yazilmaz.
+        ogeler.append(("fikra", (f"({fikra})", metin)) if fikra_sayisi[madde - 1] > 1 else ("p", metin))
+        bent = 0
+        for satir in satirlar[1:]:
+            if satir.startswith("- "):
+                ogeler.append(("bent", (f"{bent_harfi(bent)})", coz(satir[2:]))))
+                bent += 1
+            else:
+                ogeler.append(("fikra", ("", coz(satir))))
+    return ogeler
+
+
+def _belge(kod: str, k: dict[str, Any], profil: dict[str, Any], cevap: dict[str, Any],
+           envanter: Sequence[dict[str, str]], aktarim: Sequence[dict[str, str]],
+           logo: str | None = None, sablon: str | None = None) -> tuple[Kimlik, Any]:
+    kat, il, unvan = katalog(), cevap["iletisim"], profil["firma"]["unvan"]
+    satirlar = _satirlari(k, envanter)
+    ad = k["ad"]
+    yurtdisi = _aktarimlar(satirlar, aktarim)
+    alan = {"unvan": unvan, "ad_buyuk": tr_upper(k["ad"]), "hitap": k.get("hitap", ""),
+            "grup_buyuk": tr_upper(k.get("grup", "")), "tarih_tr": _tarih_tr(cevap["tarih"]),
+            "adres": il["adres"], "eposta": il["eposta"], "mahkeme": cevap.get("yetkili_mahkeme", "")}
+    if k["tur"] == "aydinlatma":
+        alan["toplama_bicimi"] = kat["toplama_bicimi"][cevap["toplama_bicimi"][kod]]
+        kanallar = [x for s in satirlar for x in parcala(s["Toplama Yöntemi"])]
+        alan["kanallar"] = ", ".join(dict.fromkeys(tr_lower(x[0]) + x[1:] for x in kanallar))
+        alan["riza_metni"] = next((f"{x['ad']} ({n})" for n, x in kat["metinler"].items()
+                                   if x.get("aydinlatma") == kod), "açık rıza metni")
+    if k["tur"] == "riza":
+        alan["aydinlatma_metni"] = f"{kat['metinler'][k['aydinlatma']]['ad']} ({k['aydinlatma']})"
+    for a, v in (k.get("taraf") or {}).items():
+        alan[f"taraf.{a}"] = str(v)
+    alan["taraf.ana_sozlesme_tarihi_tr"] = _tarih_tr(alan.get("taraf.ana_sozlesme_tarihi", ""))
+    menfaat = [s for s in satirlar if "m.5/2-f" in _sebepler(s)]
+    kosul = {"menfaat": bool(menfaat), "riza": any(map(riza_mi, satirlar)),
+             "aktarim": bool(_alici_tablosu(satirlar)), "aktarimsiz": not _alici_tablosu(satirlar),
+             "yurtdisi": bool(yurtdisi), "yurtici": not yurtdisi,
+             "ozel_nitelikli": any(s.get("Özel Nitelikli Var mı") == "Var" for s in satirlar)}
+    ozel: dict[str, list[tuple[str, Any]]] = {f"tablo:{a}": [v] for a, v in
+                                              _tablolar(k, cevap, unvan, satirlar, aktarim).items()}
+    ozel["liste:menfaat"] = [("madde", [f"{s['İşleme Amacı']}: {(cevap.get('mesru_menfaat') or {}).get(s['İF No'], '')}"
+                                        for s in menfaat])]
+    ozel["sayfa"] = [("sayfa", None)]
+    kisi = ["Ad Soyad", "Tarih", "İmza"]
+    ozel["imza:okudum"] = [("imza", ([("İlgili kişi", kisi)],
+                                     "Kişisel verilerimin işlenmesine yönelik aydınlatma metnini okudum ve anladım."))] \
+        if k["imza"] else []
+    ozel["imza:ilgili_kisi"] = [("imza", ([("İlgili kişi", kisi)],))]
+    if k["tur"] == "riza":
+        ozel["rizalar"] = _riza_bloklari(satirlar, cevap)
+    if k.get("taraf"):
+        yetkili = ["Ad Soyad", "Unvan", "Tarih", "Kaşe ve imza"]
+        ozel["imza:taraflar"] = [("imza", ([(f"Veri Sorumlusu\n{unvan}", yetkili),
+                                            (f"Veri İşleyen\n{k['taraf']['unvan']}", yetkili)],))]
+    kimlik = Kimlik(kurulus=unvan, ad=ad, kod=kod, sistem="KVYS", standart="ISO/IEC 27701", tarih=cevap["tarih"],
+                    hazirlayan=cevap["hazirlayan"], onaylayan=cevap["onaylayan"],
+                    gizlilik="Halka Açık" if k["tur"] == "aydinlatma" else "Gizli")
+    ogeler = _ogeler(k, alan, kosul, ozel)
+    kimlik_ayari = profil.get("kurumsal_kimlik") or {}
+    belge = standart_belge(kimlik, ogeler, profil="hukuki", terim_cevir=False, logo=logo, sablon=sablon,
+                           sablon_modu=kimlik_ayari.get("sablon_modu") or "karma",
+                           tema=ys_kimlik.docx_temasi(ys_kimlik.profil_paleti(profil)))
+    if k["tur"] == "riza":
+        # Amac, aciklama ve secim kutusu ayni sayfada kalir; kisi neye karar verdigini gorur.
+        for tablo in belge.doc.tables[:-1]:
+            for p in (p for h in tablo._cells for p in h.paragraphs):
+                p.paragraph_format.keep_with_next = True
+        for p in belge.doc.paragraphs:
+            if p.text.startswith("Yukarıda yazılı verilerimin"):
+                p.paragraph_format.keep_with_next = True
+    return kimlik, belge
+
+
+def uret(profil: dict[str, Any], cevap: dict[str, Any], envanter: Sequence[dict[str, str]],
+         aktarim: Sequence[dict[str, str]], cikti: str | os.PathLike[str], hangi: Sequence[str] | None = None,
+         logo: str | None = None, sablon: str | None = None) -> list[str]:
+    """Metinleri basar. Bir metinde bile hata varsa hicbir dosya yazilmaz."""
+    if sorun := hatalar(profil, cevap, envanter, aktarim, hangi):
+        raise MetinHatasi(sorun)
+    belgeler = []
+    for kod, k in _secilen(cevap, envanter, hangi)[0].items():
+        kimlik, belge = _belge(kod, k, profil, cevap, envanter, aktarim, logo, sablon)
+        sorun += [f"{kod}: {h}" for h in metin_hatalari(_docx_metni(belge.doc), k["tur"])]
+        belgeler.append((_dosya_adi(kimlik, k), belge))
+    if sorun:
+        raise MetinHatasi(sorun)
+    os.makedirs(cikti, exist_ok=True)
+    return [b.kaydet(os.path.join(os.fspath(cikti), ad)) for ad, b in belgeler]
+
+
+def _dosya_adi(kimlik: Kimlik, k: dict[str, Any]) -> str:
+    """Karsi tarafin unvani antete degil yalniz dosya adina eklenir."""
+    ad = kimlik.dosya_adi("")
+    if k.get("taraf"):
+        ad += " - " + re.sub(r'[<>:"/\\|?*]', "-", k["taraf"]["unvan"])
+    return ad.rstrip(". ") + ".docx"
+
+
+def _docx_metni(doc: Any) -> str:
+    from docx.oxml.ns import qn
+    return "\n".join("".join(t.text or "" for t in p.iter(qn("w:t"))) for p in doc.element.body.iter(qn("w:p")))
+
+
+def metin_turu(ad: str) -> str:
+    duz = tr_lower(ad)
+    return "aydinlatma" if "aydınlatma" in duz else "riza" if "rıza" in duz else "sozlesme"
+
+
+# ------------------------------------------------------------------ komut satiri
+_CEVAP_BICIMI = {
+    "tarih": "YYYY-AA-GG", "hazirlayan": "<profildeki unvan>", "onaylayan": "<profildeki unvan>",
+    "iletisim": {"mersis": "", "adres": "zorunlu", "telefon": "", "eposta": "zorunlu", "kep": "", "web": ""},
+    "toplama_bicimi": {"<aydınlatma kodu>": "otomatik | kismen | otomatik_olmayan"},
+    "mesru_menfaat": {"<İF No>": "Şirketin menfaati ve kişiyi koruyan sınır. Yalnız m.5/2-f faaliyetleri."},
+    "riza_sonucu": {"<İF No>": "Rıza verilmezse ne olur. Yalnız rıza dayanaklı faaliyetler."},
+    "yetkili_mahkeme": "<il veya adliye>",
+    "veri_isleyenler": [{"unvan": "", "adres": "", "ana_sozlesme": "<sözleşmenin adı>", "ana_sozlesme_tarihi": "YYYY-AA-GG",
+                         "faaliyetler": ["<İF No>"], "ihlal_bildirim_saat": 24, "iade_gun": 30}],
+}
+
+
+def _cevap_oku(profil_yolu: str, yol: str | None) -> dict[str, Any]:
+    yol = yol or os.path.join(hafiza.proje_koku(profil_yolu), "00_HAFIZA", CEVAP_DOSYASI)
+    if not os.path.isfile(yol):
+        return {}
+    with open(yol, encoding="utf-8-sig") as fh:
+        veri = json.load(fh)
+    if not isinstance(veri, dict):
+        raise ValueError(f"{CEVAP_DOSYASI}: JSON nesnesi olmalı")
+    return veri
+
+
+def main(argv: list[str] | None = None) -> int:
+    hafiza._utf8_konsol()
+    ap = argparse.ArgumentParser(description="KVKK hukuki metinlerini isleme envanterinden uretir.")
+    alt = ap.add_subparsers(dest="komut", required=True)
+    for ad in ("liste", "alanlar", "uret"):
+        p = alt.add_parser(ad)
+        p.add_argument("--profil", required=True)
+        if ad != "liste":
+            p.add_argument("--envanter", required=True)
+            p.add_argument("--aktarim")
+            p.add_argument("--cevap")
+            p.add_argument("--hangi")
+        if ad == "uret":
+            p.add_argument("--cikti", required=True)
+    alt.add_parser("kontrol").add_argument("dosyalar", nargs="+")
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit as exc:
+        return 1 if exc.code else 0
+    try:
+        if a.komut == "kontrol":
+            from docx import Document
+            bulunan = [f"{os.path.basename(y)}: {h}" for y in a.dosyalar
+                       for h in metin_hatalari(_docx_metni(Document(y)), metin_turu(os.path.basename(y)))]
+            print("\n".join(bulunan) or "Yasak kalıp yok.")
+            return 2 if bulunan else 0
+        profil = hafiza.profil_oku(a.profil)
+        if a.komut == "liste":
+            surum = next((str(s.get("surum")) for s in profil.get("standartlar") or []
+                          if s.get("kod") == "iso-27701"), "2025")
+            for kod, k in katalog()["metinler"].items():
+                print(f"{kod} | {k['ad']} | {k['kontrol'].get(surum, k['kontrol']['2025'])}")
+            return 0
+        envanter = envanter_oku(a.envanter)
+        aktarim = aktarim_oku(a.aktarim) if a.aktarim else []
+        cevap = _cevap_oku(a.profil, a.cevap)
+        hangi = [x.strip() for x in a.hangi.split(",") if x.strip()] if a.hangi else None
+        for u in uyarilar(envanter, aktarim):
+            print(f"UYARI: {u}")
+        if a.komut == "alanlar":
+            print(json.dumps(_CEVAP_BICIMI, ensure_ascii=False, indent=1))
+            print("\nEksikler:\n" + ("\n".join(hatalar(profil, cevap, envanter, aktarim, hangi)) or "yok"))
+            return 0
+        kk = profil.get("kurumsal_kimlik") or {}
+        kok = hafiza.proje_koku(a.profil)
+        yol = lambda d: os.path.join(kok, d) if d and not os.path.isabs(d) else d  # noqa: E731
+        for y in uret(profil, cevap, envanter, aktarim, a.cikti, hangi, yol(kk.get("logo")), yol(kk.get("sablon"))):
+            print(f"yazildi: {y}")
+        print("Metinler taslaktır; kullanılmadan önce hukukçu incelemelidir.")
+        return 0
+    except MetinHatasi as exc:
+        print("Metin basılmadı:\n" + "\n".join(f"- {h}" for h in exc.hatalar), file=sys.stderr)
+        return 2
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"HATA: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

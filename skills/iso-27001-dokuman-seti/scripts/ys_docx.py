@@ -343,7 +343,7 @@ class YSBelge:
                  terim_cevir: bool = True, sozluk: dict | None = None,
                  antet: str | None = None):
         """profil: iskeletler.json "profiller" anahtarlarindan biri (kapakli, tek_sayfa,
-        saha, talimat, surec_karti, yol_gosterici); kapak/icindekiler/onay/ilk sayfa anteti davranisini belirler.
+        saha, talimat, surec_karti, yol_gosterici, hukuki); kapak/icindekiler/onay/ilk sayfa anteti davranisini belirler.
         antet: v2 uyumu icin kabul edilir, yok sayilir (tek antet turu var)."""
         if antet is not None:
             warnings.warn("antet parametresi kaldirildi; tek antet turu kullanilir",
@@ -518,6 +518,15 @@ class YSBelge:
             "YS Sabit Baslik": dict(size=15, bold=True, color=t["ana_renk"], align="left",
                                     after=6, before=14, keep=True, font=t["baslik_font"]),
         }
+        if self.profil == "hukuki":
+            ozel.update({
+                "YS Metin Basligi": dict(size=13, bold=True, color=t["ana_renk"], align="center", after=10, before=8,
+                                         keep=True, font=t["baslik_font"]),
+                "YS Fikra": dict(size=t["govde_punto"], bold=False, color="000000", align="justify", after=5),
+                "YS Bent": dict(size=t["govde_punto"], bold=False, color="000000", align="justify", after=3),
+            })
+            if not self.sablon_kullanildi:
+                self.doc.styles["Heading 1"].font.size = Pt(11.5)
         for ad, cfg in ozel.items():
             st, yeni = self._stil(ad)
             if not yeni:
@@ -665,8 +674,9 @@ class YSBelge:
             r.font.color.rgb = _hex(self.tema["gri"])
             return r
 
-        run(f"{self._e('Gizlilik')}: {k.gizlilik} | {self._e('Basılı kopya kontrolsüzdür')}"
-            f"\t{self._e('Sayfa')} ")
+        # Imzalanan ve disari verilen hukuki metin kontrollu kopya degildir; uyari yazilmaz.
+        uyari = f" | {self._e('Basılı kopya kontrolsüzdür')}" if self.profil_ayar.get("kopya_uyarisi", True) else ""
+        run(f"{self._e('Gizlilik')}: {k.gizlilik}{uyari}\t{self._e('Sayfa')} ")
         _alan(p0, "PAGE").font.size = Pt(8)
         run(" / ")
         _alan(p0, "NUMPAGES").font.size = Pt(8)
@@ -915,6 +925,48 @@ class YSBelge:
             h.append(r._r)
         return self
 
+    # --------------------------------------------------------- hukuki metin
+    def metin_basligi(self, metin: str) -> "YSBelge":
+        self.doc.add_paragraph(metin, style=self._s("YS Metin Basligi"))
+        return self
+
+    def etiketli(self, etiket: str, metin: str, bent: bool = False) -> "YSBelge":
+        """Fikra "(1)" veya bent "a)": numara duz metindir, atiflar Word'de numara kaymasindan etkilenmez."""
+        p = self.doc.add_paragraph(f"{etiket}\t{metin}", style=self._s("YS Bent" if bent else "YS Fikra"))
+        sol = 1.6 if bent else 0.8
+        p.paragraph_format.left_indent = Cm(sol)
+        p.paragraph_format.first_line_indent = Cm(-0.8)
+        p.paragraph_format.tab_stops.add_tab_stop(Cm(sol))
+        return self
+
+    def imza_alani(self, taraflar: Sequence[tuple[str, Sequence[str]]], giris: str = "") -> "YSBelge":
+        """Yan yana imza sutunlari: (taraf basligi, [satir etiketi, ...]). Sayfa sonunda bolunmez."""
+        if giris:
+            self.p(giris)
+        # Imza, metinden ayri tek basina bir sayfada kalmaz: son maddeyle birlikte tasinir.
+        for p in reversed(self.doc.paragraphs):
+            p.paragraph_format.keep_with_next = True
+            onceki = p._p.getprevious()
+            if p.style.name == "Heading 1" or onceki is None or onceki.tag == qn("w:tbl"):
+                break
+        self._tablo_oncesi()
+        t = self.doc.add_table(rows=1, cols=len(taraflar))
+        t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        for hucre, (baslik, satirlar) in zip(t.rows[0].cells, taraflar):
+            p = hucre.paragraphs[0]
+            p.add_run(baslik).bold = True
+            for satir in satirlar:
+                p = hucre.add_paragraph(f"{satir}:")
+                p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(18)
+        _kenarlik(t, self.tema["acik_gri"])
+        _tablo_bicim(t, baslik_satiri=False, genislikler=[GENISLIK_CM / len(taraflar)] * len(taraflar))
+        # Word tablodan sonra paragraf ister; normal boyda olursa dolu sayfanin ardina bos sayfa acar.
+        son = self.doc.add_paragraph()
+        son.paragraph_format.space_before = son.paragraph_format.space_after = Pt(0)
+        son.paragraph_format.line_spacing = Pt(1)
+        return self
+
     def sayfa_sonu(self) -> "YSBelge":
         self.doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
         return self
@@ -999,6 +1051,14 @@ def standart_belge(kimlik: Kimlik, bolumler: Sequence[tuple], profil: str | None
         elif tip == "koprular":
             for metin, hedef in veri:
                 d.kopru(metin, hedef)
+        elif tip == "metin_basligi":
+            d.metin_basligi(veri)
+        elif tip in ("fikra", "bent"):
+            d.etiketli(*veri, bent=tip == "bent")
+        elif tip == "imza":
+            d.imza_alani(*veri)
+        elif tip == "bilgi":
+            d.bilgi_tablosu(veri)
         elif tip == "sayfa":
             d.sayfa_sonu()
     return _onay_ekle(d)
