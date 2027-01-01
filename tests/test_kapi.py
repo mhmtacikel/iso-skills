@@ -5,14 +5,19 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Callable
 
+import pytest
+
 import denetim_paketi
 import hafiza
 import kapi
+import on_bilgi
+import soru_bankasi
 from conftest import ORTAK_SCRIPTS, png
 from ys_docx import Kimlik, standart_belge
 
@@ -782,3 +787,114 @@ def test_denetim_paketi_rehberle_hizali_ikili_rubrik_ve_sert_ret(tmp_path: Path)
         "müşteri boşlukları sert ret değildir",
     ):
         assert ifade in metin
+
+
+# ---------------------------------------------------------------- on bilgi denetimi
+
+KAYIT_UYARISI = "ön bilgi kaydı yok; soru denetimi yapılmadı"
+GOREV_CEVABI = json.dumps([{"Görev": "İç denetim", "Unvan": "Kalite Müdürü"}], ensure_ascii=False)
+
+
+def _on_bilgi_kaydi(proje: Path, acik: tuple[str, ...] = (), onay: str | None = "2027-01-01") -> None:
+    """'acik' disindaki butun sorulari cevaplanmis kayit."""
+    cevaplar = {s["no"]: {"durum": "cevap", "deger": "x", "kaynak": "form", "tarih": "2027-01-01"}
+                for s in soru_bankasi.yukle() if s["no"] not in acik}
+    on_bilgi.yaz_kayit(proje, {"sema_surum": "1", "cevaplar": cevaplar, "surec_listesi_onayi": onay})
+
+
+def _gecer_proje(proje: Path) -> tuple[Path, dict]:
+    """K1 ve K2'den gecen proje; planda YS-PR-07 var, ayni soruyu bekleyen YS-FR-01 yok."""
+    def duzenle(p: dict) -> None:
+        p["kurumsal_kimlik"]["logo_yok_onayi"] = True
+        p["osint"]["durum"] = "atlandi"
+        p["kapsam"].update({"metin": "KuzeyBulut bulut yazılım hizmetleri.", "onay_tarihi": "2026-12-05"})
+        p["onaylar"]["plan"] = "2026-12-05"
+        p["dokumanlar"] = [{"kod": kod, "ad": ad, "tur": "PR", "rev": "00", "durum": "planlandi"}
+                           for kod, ad in (("YS.PR.07", "İç Tetkik"), ("YS-BG-PR-03", "Olay Yönetimi"))]
+
+    return _profil_hazirla(proje, duzenle)
+
+
+def _kaynak_klasoru(proje: Path) -> Path:
+    """Iki gecerli kaynak belge; YS-PR-07 S-019 cevabini bekler."""
+    kaynak = proje / "kaynak"
+    kaynak.mkdir()
+    for kod, ad, ilgili in (("YS-BG-PR-03", None, "YS-PR-07"), ("YS-PR-07", "İç Tetkik", "YS-BG-PR-03")):
+        sozlesme = json.loads((FIKSTUR_KAYNAK / "YS-BG-PR-03.json").read_text(encoding="utf-8-sig"))
+        sozlesme["kimlik"]["kod"] = kod
+        sozlesme["kimlik"]["ad"] = ad or sozlesme["kimlik"]["ad"]
+        sozlesme["ilgili_dokumanlar"] = [ilgili]
+        (kaynak / f"{kod}.json").write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+        shutil.copy(FIKSTUR_KAYNAK / "YS-BG-PR-03.md", kaynak / f"{kod}.md")
+    return kaynak
+
+
+def test_on_bilgi_kaydi_yoksa_kapi_sonuclari_ayni_yalniz_uyari(tmp_path: Path):
+    yol, p = _gecer_proje(tmp_path)
+    kaynak = _kaynak_klasoru(tmp_path)
+    assert kapi.kapi_k1(p, tmp_path) == []
+    assert kapi.kapi_k2(p, tmp_path) == []
+    assert kapi.kapi_k3(kaynak, p) == []
+    for ad in ("K1", "K2"):
+        assert KAYIT_UYARISI in kapi.kapi_uyarilari(ad, p, tmp_path)
+        assert KAYIT_UYARISI not in kapi.kapi_uyarilari(ad, p)      # proje koku yoksa denetim de uyari da yok
+    for ad in ("K3", "K4"):
+        assert KAYIT_UYARISI not in kapi.kapi_uyarilari(ad, p, tmp_path)
+    r = _cli(KAPI_PY, "K1", "--profil", str(yol))
+    assert r.returncode == 0 and f"UYARI: {KAYIT_UYARISI}" in r.stderr
+
+
+def test_k1_k2_temel_soru_acikken_ret(tmp_path: Path):
+    yol, p = _gecer_proje(tmp_path)
+    _on_bilgi_kaydi(tmp_path, acik=("S-001",), onay=None)
+    soru = next(s["soru"] for s in soru_bankasi.yukle() if s["no"] == "S-001")
+
+    k1 = kapi.kapi_k1(p, tmp_path)
+    assert len(k1) == 1 and "S-001" in k1[0] and soru in k1[0]            # surec onayi K1'i durdurmaz
+    k2 = kapi.kapi_k2(p, tmp_path)
+    assert len(k2) == 2 and "S-001" in k2[0] and "SUREC-ONAYI" in k2[1]
+    assert KAYIT_UYARISI not in kapi.kapi_uyarilari("K1", p, tmp_path)
+
+    r = _cli(KAPI_PY, "K1", "--profil", str(yol))
+    assert r.returncode == 2 and "S-001" in r.stderr
+
+    _on_bilgi_kaydi(tmp_path)
+    assert kapi.kapi_k1(p, tmp_path) == [] and kapi.kapi_k2(p, tmp_path) == []
+
+
+def test_k2_dokuman_eksiginde_gecer_ve_bekleyeni_bildirir(tmp_path: Path):
+    _, p = _gecer_proje(tmp_path)
+    _on_bilgi_kaydi(tmp_path, acik=("S-019",))
+    assert {"YS-PR-07", "YS-FR-01"} <= set(on_bilgi.bekleyen_dokumanlar(tmp_path))
+
+    assert kapi.kapi_k2(p, tmp_path) == []
+    bekleyen = [u for u in kapi.kapi_uyarilari("K2", p, tmp_path) if "bekliyor" in u]
+    assert len(bekleyen) == 1 and "YS-PR-07" in bekleyen[0] and "S-019" in bekleyen[0]   # planda olmayan yazilmaz
+
+
+def test_k3_yalniz_kaynagi_yazilmis_bekleyen_dokumanda_ret(tmp_path: Path):
+    _, p = _gecer_proje(tmp_path)
+    kaynak = _kaynak_klasoru(tmp_path)
+    _on_bilgi_kaydi(tmp_path, acik=("S-019",))
+
+    ret = kapi.kapi_k3(kaynak, p)
+    assert len(ret) == 1 and "YS-PR-07" in ret[0] and "S-019" in ret[0]
+
+    on_bilgi.cevapla(tmp_path, "S-019", GOREV_CEVABI)
+    assert kapi.kapi_k3(kaynak, p) == []
+
+    _on_bilgi_kaydi(tmp_path, acik=("S-019",))
+    on_bilgi.cevapla(tmp_path, "S-019", durum="yok")                     # "Bizde yok" bekletmez
+    assert kapi.kapi_k3(kaynak, p) == []
+
+
+@pytest.mark.parametrize("icerik", ["{bozuk", '{"cevaplar": []}'])
+def test_bozuk_on_bilgi_kapiyi_cokertmez(tmp_path: Path, icerik: str):
+    yol, p = _gecer_proje(tmp_path)
+    kaynak = _kaynak_klasoru(tmp_path)
+    (tmp_path / "00_HAFIZA" / "on_bilgi.json").write_text(icerik, encoding="utf-8")
+
+    for ret in (kapi.kapi_k1(p, tmp_path), kapi.kapi_k2(p, tmp_path), kapi.kapi_k3(kaynak, p)):
+        assert len(ret) == 1 and "ön bilgi kaydı okunamadı" in ret[0]
+    r = _cli(KAPI_PY, "K2", "--profil", str(yol))
+    assert r.returncode == 2 and "okunamadı" in r.stderr and "Traceback" not in r.stderr

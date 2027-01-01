@@ -6,6 +6,9 @@ kapi.py — K1–K4 kapilari (deterministik, platform bagimsiz).
 Kapi gecmeden sonraki adima gecilmez. Her kapi bir ret nedeni listesi doner;
 bos liste = kapi gecti.
 
+    On bilgi kaydi (00_HAFIZA/on_bilgi.json) olan projede K1 baslangic asamasinin, K2 butun
+    temel sorularin cevaplanmasini ister; K3 bilgi bekleyen dokumanin kaynagini reddeder.
+
     K1  profil gecerli; logo dosyasi var VEYA logo_yok_onayi; osint.durum tamam/atlandi
     K2  kapsam.metin, kapsam.onay_tarihi ve onaylar.plan gecerli; dokumanlar >= 1;
         surec kaydi varsa surecler gecerli (sahip, KPI) ve karsiliksiz madde yok
@@ -85,6 +88,35 @@ def _sozluk_al(deger: Any) -> dict[str, Any]:
 proje_koku = hafiza.proje_koku
 
 
+# ---------------------------------------------------------------- on bilgi
+
+
+def on_bilgi_denetimi(kok: str | os.PathLike[str] | None, islev: str) -> Any:
+    """on_bilgi.<islev>(kok). Proje koku veya on bilgi kaydi yoksa None, okunamazsa ValueError."""
+    if not kok or not os.path.isfile(os.path.join(os.fspath(kok), "00_HAFIZA", "on_bilgi.json")):
+        return None
+    try:
+        import on_bilgi          # kaydi olmayan projede form bagimliliklari gerekmesin
+        return getattr(on_bilgi, islev)(kok)
+    except Exception as exc:     # kapi cokmesin
+        raise ValueError(str(exc)) from exc
+
+
+def bekleyen_belgeler(kok: str | os.PathLike[str] | None) -> dict[str, list[str]]:
+    """{dokuman kodu (tireli): [cevapsiz soru]}; on bilgi kaydi yoksa bos."""
+    bekleyen = on_bilgi_denetimi(kok, "bekleyen_dokumanlar") or {}
+    return {k.replace(".", "-"): v for k, v in bekleyen.items()}
+
+
+def _temel_eksikler(kok: str | os.PathLike[str] | None, asama: str | None = None) -> list[str]:
+    try:
+        eksik = on_bilgi_denetimi(kok, "eksikler")
+    except ValueError as exc:
+        return [f"ön bilgi kaydı okunamadı: {exc}"]
+    return [f"ön bilgi: temel soru açık, {x['no']}: {x['soru']}"
+            for x in (eksik or {}).get("temel", []) if asama in (None, x["asama"])]
+
+
 # ---------------------------------------------------------------- K1
 
 
@@ -128,7 +160,7 @@ def kapi_k1(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
             "OSINT adımı tamamlanmadan veya bilinçli atlanmadan K1 geçilmez"
         )
 
-    return ret
+    return ret + _temel_eksikler(proje_koku, "baslangic")
 
 
 # ---------------------------------------------------------------- K2
@@ -156,7 +188,25 @@ def kapi_uyarilari(kapi: str, profil: dict[str, Any],
         ret.append("süreç kaydı yok; süreç ve madde karşılama denetimi yapılmadı")
     if kapi == "K2":
         ret += _plan_adi_uyarilari(profil)
+    if kapi in ("K1", "K2") and proje_koku:
+        ret += _on_bilgi_uyarilari(kapi, profil, proje_koku)
     return ret
+
+
+def _on_bilgi_uyarilari(kapi: str, profil: dict[str, Any], kok: str | os.PathLike[str]) -> list[str]:
+    """Kayit yoksa denetim yapilmadigini, K2'de planda olup bilgi bekleyen dokumanlari bildirir."""
+    if not os.path.isfile(os.path.join(os.fspath(kok), "00_HAFIZA", "on_bilgi.json")):
+        return ["ön bilgi kaydı yok; soru denetimi yapılmadı"]
+    if kapi != "K2":
+        return []
+    try:
+        bekleyen = bekleyen_belgeler(kok)
+    except ValueError:
+        return []          # okunamayan kayit ret nedenidir
+    planli = [str(d.get("kod", "")).replace(".", "-")
+              for d in profil.get("dokumanlar") or [] if isinstance(d, dict)]
+    return [f"dokumanlar: {kod} bilgi bekliyor, yazılıp basılamaz (cevapsız soru: {', '.join(bekleyen[kod])})"
+            for kod in dict.fromkeys(planli) if kod in bekleyen]
 
 
 def _plan_adi_uyarilari(profil: dict[str, Any]) -> list[str]:
@@ -207,7 +257,7 @@ def kapi_k2(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
 
     if not any(x.startswith("profil geçersiz") for x in ret):
         ret += _kapsama(profil, proje_koku)[1]
-    return ret
+    return ret + _temel_eksikler(proje_koku)
 
 
 # ---------------------------------------------------------------- K3
@@ -238,6 +288,14 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
         kok = next((str(k) for k in Path(klasor).resolve().parents if (k / "00_HAFIZA").is_dir()), None)
         if kok:
             ret += taslak.proje_cevap_hatalari(profil, kok)
+            try:
+                bekleyen = bekleyen_belgeler(kok)
+            except ValueError as exc:
+                return ret + [f"ön bilgi kaydı okunamadı: {exc}"]
+            for anahtar in sorted(belge_dogrula.ciftleri_tara(klasor)):
+                kod = os.path.basename(anahtar).replace(".", "-")
+                if kod in bekleyen:
+                    ret.append(f"{kod}: bilgi eksik, doküman bekliyor (cevapsız soru: {', '.join(bekleyen[kod])})")
     return ret
 
 

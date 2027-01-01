@@ -615,3 +615,23 @@ def test_belge_dizini_ayni_setteki_dosyayi_secer(tmp_path):
         cikti = tmp_path / s / "07_Denetim_Hazirlik"
         assert s in hafiza.belge_dizini(tmp_path, yakin=cikti)["YS-PR-01"]
     assert "Set_Rev01" in hafiza.belge_dizini(tmp_path)["YS-PR-01"]
+
+
+@pytest.mark.parametrize("ad", [
+    "Fabrika Müdürlüğü", "Genel Koordinatörlük", "Montaj Hattı", "Kesim Atölyesi", "Çağrı Merkezi", "Teknik Servis",
+    "Öğrenci İşleri", "Saha Operasyonları", "Merkez Mutfak", "Kalıp Atölyesi", "Kontrol Laboratuvarı", "Ana Şantiye"])
+def test_olagan_birim_adi_kisi_adi_sayilmaz(ad: str):
+    assert not hafiza._kisi_adi_mi(ad, birim=True)
+
+
+@pytest.mark.parametrize("unvan", [
+    "Kalite Kontrol Elemanı", "Ön Muhasebe Elemanı", "Yazılım Geliştirici", "Kalite Kontrolcü", "Montaj İşçisi",
+    "Mali Müşavir", "Kalite Laborantı", "Destek Personeli", "Sorumlu Hemşire", "Sınıf Öğretmeni", "Baş Aşçı",
+    "Veri Bilimci", "Arka Uç Geliştiricisi", "Depo Görevlisi", "Genel Sekreter", "Proje Mimarı"])
+def test_olagan_unvan_kisi_adi_sayilmaz(unvan: str):
+    assert not hafiza._kisi_adi_mi(unvan)
+
+
+@pytest.mark.parametrize("ad", ["Ayşe Yılmaz", "Deniz Örnek", "Ali Can Demir", "Fatma Usta", "Sayın Deniz Örnek"])
+def test_kisi_adi_yakalanmaya_devam_eder(ad: str):
+    assert hafiza._kisi_adi_mi(ad) and hafiza._kisi_adi_mi(ad, birim=True)

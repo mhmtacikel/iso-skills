@@ -9,8 +9,10 @@ Kullanim:
 
 Cikis kodlari:
     0  Tum belgeler dogrulandi ve .docx olarak uretildi
-    2  Herhangi bir belgede dogrulama hatasi var (hicbir .docx yazilmaz)
-    1  Kullanim, dosya veya profil okuma hatasi
+    2  Herhangi bir belgede dogrulama hatasi var veya butun belgeler bilgi bekliyor (hicbir .docx yazilmaz)
+    1  Kullanim, dosya, profil veya on bilgi kaydi okuma hatasi
+
+Profilin projesinde on bilgi kaydi varsa bilgi bekleyen belge basilmaz, digerleri basilir.
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza
+import kapi
 import surec as surec_tanimi
 import ys_dil
 import ys_kimlik
@@ -575,6 +578,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     ciftler = ciftleri_tara(args.kaynak_klasoru)
+    kok = hafiza.proje_koku(args.profil) if args.profil else None
+    try:
+        bekleyen = kapi.bekleyen_belgeler(kok)
+    except ValueError as exc:
+        print(f"HATA: Ön bilgi kaydı okunamadı: {exc}", file=sys.stderr)
+        return 1
+    atlanan = {a: os.path.basename(a).replace(".", "-") for a in ciftler
+               if os.path.basename(a).replace(".", "-") in bekleyen}
+    eski_kopya: dict[str, str] = {}      # atlanan belgenin onceden basilmis dosyasi
     hedefler_yol: dict[str, str] = {}
     hedefler_ad: dict[str, str] = {}
     bu_basim: dict[str, str] = {}
@@ -607,14 +619,30 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         hedefler_yol[hedef_yol] = anahtar
         hedefler_ad[ad_anahtar] = anahtar
-        bu_basim[kimlik_on.kod] = os.path.abspath(os.path.join(hedef_klasor, dosya_adi))
+        if anahtar not in atlanan:
+            bu_basim[kimlik_on.kod] = os.path.abspath(os.path.join(hedef_klasor, dosya_adi))
+        elif os.path.isfile(os.path.join(hedef_klasor, dosya_adi)):
+            eski_kopya[anahtar] = os.path.join(hedef_klasor, dosya_adi)
 
     # Kopru hedefi: once bu basimda yazilacak belge, sonra projede duran dosya.
-    dizin = {**(hafiza.belge_dizini(hafiza.proje_koku(args.profil), profil_ayar["dil"], args.cikti)
-                if args.profil else {}), **bu_basim}
+    dizin = {**(hafiza.belge_dizini(kok, profil_ayar["dil"], args.cikti) if kok else {}), **bu_basim}
+    for kod in [k for k in dizin if k.replace(".", "-") in atlanan.values()]:
+        eski = dizin.pop(kod)
+        for anahtar, atlanan_kod in atlanan.items():
+            if atlanan_kod == kod.replace(".", "-"):
+                eski_kopya.setdefault(anahtar, eski)
+    for anahtar, kod in atlanan.items():
+        ek = f"; eski kopya duruyor: {eski_kopya[anahtar]}" if anahtar in eski_kopya else ""
+        print(f"ATLANDI: {kod}: bilgi eksik, basılmadı (cevapsız soru: {', '.join(bekleyen[kod])}){ek}")
+    if len(atlanan) == len(ciftler):
+        print("HATA: Bütün belgeler bilgi bekliyor; hiçbir .docx yazılmadı.", file=sys.stderr)
+        return 2
+
     uretilenler: list[str] = []
     kitap = False
     for anahtar, yollar in ciftler.items():
+        if anahtar in atlanan:
+            continue
         if os.path.basename(anahtar) == hafiza.EL_KITABI_KODU:
             kitap = True
             continue

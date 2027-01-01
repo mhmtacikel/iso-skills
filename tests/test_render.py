@@ -15,7 +15,10 @@ import pytest
 from docx import Document
 
 import belge_dogrula
+import hafiza
+import on_bilgi
 import render
+import soru_bankasi
 from belge_dogrula import dogrula_belge, dogrula_klasor
 from conftest import KOK, ORTAK_SCRIPTS, antet_logo_cm, png
 from render import render_bir
@@ -675,3 +678,72 @@ def test_bosluklu_tablo_yer_tutucu_dogrulanir_ve_basilir(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match=r"\{\{tablo"):
         render_bir(str(j_yol), str(m_yol), str(cikti_guvence))
     assert not cikti_guvence.exists() or not list(cikti_guvence.glob("*.docx"))
+
+
+# ---------------------------------------------------------------- bilgi bekleyen belge
+
+def _bekleyen_proje(tmp_path: Path, kodlar: tuple[str, ...]) -> tuple[Path, Path, Path]:
+    """(proje, profil, kaynak). S-019 cevapsizdir; YS-PR-07 bu cevabi bekler."""
+    proje = tmp_path / "proje"
+    profil = Path(hafiza.profil_olustur(str(proje), "KuzeyBulut Yazılım A.Ş.", ["iso-27001"]))
+    cevaplar = {s["no"]: {"durum": "cevap", "deger": "x", "kaynak": "form", "tarih": "2027-01-01"}
+                for s in soru_bankasi.yukle() if s["no"] != "S-019"}
+    on_bilgi.yaz_kayit(proje, {"sema_surum": "1", "cevaplar": cevaplar, "surec_listesi_onayi": "2027-01-01"})
+    kaynak = tmp_path / "kaynak"
+    kaynak.mkdir()
+    sozlesme, _ = yukle("kaynak/YS-BG-PR-03")
+    for kod in kodlar:
+        sozlesme["kimlik"].update({"kod": kod, "ad": f"Belge {kod}"})
+        sozlesme["ilgili_dokumanlar"] = [k for k in ("YS-BG-PR-03", "YS-PR-07") if k != kod]
+        (kaynak / f"{kod}.json").write_text(json.dumps(sozlesme, ensure_ascii=False), encoding="utf-8")
+        shutil.copy(FIKSTUR / "kaynak/YS-BG-PR-03.md", kaynak / f"{kod}.md")
+    return proje, profil, kaynak
+
+
+def _bas(kaynak: Path, profil: Path, cikti: Path) -> subprocess.CompletedProcess:
+    return run_cli("render.py", str(kaynak), "--cikti", str(cikti), "--profil", str(profil))
+
+
+def _baglantilar(yol: Path) -> list[str]:
+    return [r.target_ref for r in Document(str(yol)).part.rels.values() if r.is_external]
+
+
+def test_bekleyen_belge_atlanir_digeri_basilir(tmp_path):
+    proje, profil, kaynak = _bekleyen_proje(tmp_path, ("YS-BG-PR-03", "YS-PR-07"))
+    cikti = proje / "set"
+    r = _bas(kaynak, profil, cikti)
+    assert r.returncode == 0, r.stderr
+    assert [p.name.split()[0] for p in cikti.glob("*.docx")] == ["YS-BG-PR-03"]
+    assert "ATLANDI: YS-PR-07" in r.stdout and "S-019" in r.stdout and "eski kopya" not in r.stdout
+    assert not any("PR-07" in b for b in _baglantilar(next(cikti.glob("*.docx"))))
+
+    on_bilgi.cevapla(proje, "S-019", '[{"Görev": "İç denetim", "Unvan": "Kalite Müdürü"}]')
+    r = _bas(kaynak, profil, cikti)
+    assert r.returncode == 0 and "ATLANDI" not in r.stdout
+    assert len(list(cikti.glob("*.docx"))) == 2
+
+
+def test_eski_kopya_silinmez_ve_ona_baglanti_verilmez(tmp_path):
+    proje, profil, kaynak = _bekleyen_proje(tmp_path, ("YS-BG-PR-03", "YS-PR-07"))
+    cikti = proje / "set"
+    cikti.mkdir()
+    eski = cikti / "YS-PR-07 Belge YS-PR-07.docx"
+    eski.write_bytes(b"eski")
+    r = _bas(kaynak, profil, cikti)
+    assert r.returncode == 0, r.stderr
+    assert eski.read_bytes() == b"eski" and "eski kopya" in r.stdout
+    assert not any("PR-07" in b for b in _baglantilar(next(cikti.glob("YS-BG-PR-03*.docx"))))
+
+
+def test_hepsi_bekliyorsa_hicbir_sey_basilmaz(tmp_path):
+    proje, profil, kaynak = _bekleyen_proje(tmp_path, ("YS-PR-07",))
+    r = _bas(kaynak, profil, proje / "set")
+    assert r.returncode == 2 and "S-019" in r.stdout and not (proje / "set").exists()
+
+
+def test_bozuk_on_bilgi_render_cikis_1(tmp_path):
+    proje, profil, kaynak = _bekleyen_proje(tmp_path, ("YS-BG-PR-03",))
+    (proje / "00_HAFIZA" / "on_bilgi.json").write_text("{bozuk", encoding="utf-8")
+    r = _bas(kaynak, profil, proje / "set")
+    assert r.returncode == 1 and "Ön bilgi kaydı okunamadı" in r.stderr
+    assert "Traceback" not in r.stderr and not (proje / "set").exists()
