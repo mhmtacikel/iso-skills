@@ -78,7 +78,8 @@ def dogrula(sorular: Any) -> list[str]:
         for alan in _LISTELER:
             if alan in s and not (isinstance(s[alan], list) and all(isinstance(x, str) for x in s[alan])):
                 hata(f"{alan} metin listesi olmalı")
-        liste = {a: s[a] if isinstance(s.get(a), list) else [] for a in _LISTELER}
+        # metin olmayan oge yukarida bildirildi; alttaki denetimler onu gormez
+        liste = {a: [x for x in s[a] if isinstance(x, str)] if isinstance(s.get(a), list) else [] for a in _LISTELER}
 
         if "no" in s and not re.fullmatch(r"S-\d{3}", no):
             hata("no S-001 biçiminde olmalı")

@@ -27,8 +27,8 @@ BIRIMLER = [
 
 @pytest.fixture(autouse=True)
 def banka(monkeypatch):
-    """Yalniz ortak sorular: standarda ozgu sorular eklendikce testler degismesin."""
-    ortak = [s for s in soru_bankasi.yukle() if s["std"] == ["*"]]
+    """Yalniz ilk ortak sorular (S-001..S-018): banka buyudukce testler degismesin."""
+    ortak = [s for s in soru_bankasi.yukle() if s["no"] <= "S-018"]
     monkeypatch.setattr(soru_bankasi, "yukle", lambda: list(ortak))
     return ortak
 
