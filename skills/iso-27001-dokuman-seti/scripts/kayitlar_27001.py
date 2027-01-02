@@ -177,15 +177,32 @@ def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None 
                   "önlemi paylaşan varlıklar tek grup satırıdır; tek tek liste Ayrıntılı Liste Yeri sütunundaki "
                   "kaynakta tutulur."),
         kullanim_notu=("Yeni varlık edinildiğinde eklenir, altı ayda bir ayrıntılı listeyle karşılaştırılır. "
-                       "Riskler YS-BG-FR-03'te VG numarasıyla bu listeye bağlanır."))
+                       "Riskler YS-BG-FR-03'te VG numarasıyla bu listeye bağlanır. Envanter ilk kez hazırlanırken "
+                       "Son Karşılaştırma tarihi boş kalır."))
     gbe = ["Gizlilik", "Bütünlük", "Erişilebilirlik"]
+    temiz_satirlar: list[dict] = []
+    tarihi_silinen: list[str] = []
+    for satir in ornek_satirlar or []:
+        satir = dict(satir)
+        tarih = satir.get("Son Karşılaştırma")
+        kayit = satir.get("Karşılaştırma Kaydı")
+        if tarih not in (None, "") and not str(kayit or "").strip():
+            satir["Son Karşılaştırma"] = ""
+            tarihi_silinen.append(str(satir.get("VG No") or "").strip())
+        temiz_satirlar.append(satir)
+    if tarihi_silinen:
+        vgler = ", ".join(vg for vg in tarihi_silinen if vg)
+        print(f"UYARI: {vgler or 'Varlık satırı'} için Son Karşılaştırma tarihi Karşılaştırma Kaydı olmadığı için "
+              "yazılmadı; kullanıcı karşılaştırmayı ve kaydı bildirdiğinde tarih ile kaydı birlikte doldurun.",
+              file=sys.stderr)
     sutunlar = [("VG No", 9), ("Ana Başlık", 15), ("Varlık Grubu", 30), ("Üye Sayısı", 8), ("Ayrıntılı Liste Yeri", 24),
                 ("Süreç No", 10), ("Varlık Sahibi", 17), ("Lokasyon / Ortam", 18), ("Barındırma", 14), ("Gizlilik", 9),
                 ("Bütünlük", 9), ("Erişilebilirlik", 13), ("Kritiklik", 10), ("Sınıflandırma", 13), ("Kişisel Veri", 12),
-                ("Dış Erişim", 10), ("Tedarikçi", 20), ("Son Karşılaştırma", 14), ("Risk Görülmedi Gerekçesi", 34)]
+                ("Dış Erişim", 10), ("Tedarikçi", 20), ("Son Karşılaştırma", 14),
+                ("Karşılaştırma Kaydı", 32), ("Risk Görülmedi Gerekçesi", 34)]
     bas = [b for b, _ in sutunlar]
     say = ",".join(f"[{x}]{{r}}" for x in gbe)
-    k.sayfa("Varlık Envanteri", bas, [[s.get(b, "") for b in bas] for s in ornek_satirlar or []],
+    k.sayfa("Varlık Envanteri", bas, [[s.get(b, "") for b in bas] for s in temiz_satirlar],
             genislikler=[g for _, g in sutunlar],
             listeler={"Ana Başlık": ["Bilgi/Veri", "Yazılım", "Donanım", "Hizmet", "Personel", "Fiziksel ortam",
                                      "Bulut hizmeti", "Maddi olmayan"],
@@ -198,7 +215,9 @@ def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None 
             bos_satir=60,
             notlar={"Varlık Grubu": "Sahibi, yeri, sınıfı veya önlemi farklı olan varlık ayrı gruba bölünür.",
                     "Ayrıntılı Liste Yeri": "Üyelerin tek tek göründüğü sistem veya dosya. Denetçi örneklemi buradan seçer.",
-                    "Son Karşılaştırma": "Ayrıntılı liste ile bu satırın en son karşılaştırıldığı tarih.",
+                    "Son Karşılaştırma": "Envanter ilk kez hazırlanırken boş kalır. Karşılaştırma yapılınca tarih ve "
+                                         "kayıt birlikte yazılır.",
+                    "Karşılaştırma Kaydı": "Kim, hangi dökümle karşılaştırdı.",
                     "Sınıflandırma": "YS-BG-PL-04 Bilgi Sınıflandırma Politikası'ndaki şemaya göre.",
                     "Varlık Sahibi": "Kişi adı yerine unvan yazılır; böylece çalışan değiştiğinde liste geçerli "
                                      "kalır.",
@@ -211,7 +230,7 @@ def varlik_envanteri(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None 
 
 
 # ------------------------------------------------------------- dokuman listesi
-def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None) -> str:
+def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None, sade: bool = False) -> str:
     k = _kayit(bilgi, "Doküman Ana Listesi", bilgi.get("kod_dok", "YS-FR-05"))
     k.bilgi_sayfasi(
         aciklama="Madde 7.5.3 gereği yürürlükteki dokümante bilgilerin kontrol listesi.",
@@ -236,6 +255,16 @@ def dokuman_listesi(bilgi: dict, cikti: str, dokumanlar: list | None = None) -> 
              ["2", "6698 sayılı KVKK ve ikincil mevzuat", "Resmî Gazete / KVKK",
               "[DOLDURULACAK]", "Yasal yükümlülük", "mevzuat.gov.tr", "Hukuk", "Altı aylık"]],
             genislikler=[7, 40, 26, 16, 30, 26, 18, 18], bos_satir=20)
+    if sade:
+        k.sayfa("Değişiklik Kayıtları",
+               ["Değişiklik No", "Talep Tarihi", "Değişiklik", "Nedeni",
+                "Etkilenen Sistem / Doküman", "Etki ve Risk Değerlendirmesi",
+                "Geri Dönüş Planı", "Onaylayan", "Onay Tarihi", "Uygulama Tarihi",
+                "Sonuç", "Durum"],
+               [],
+               genislikler=[14, 13, 30, 24, 26, 34, 34, 18, 13, 15, 24, 14],
+               listeler={"Durum": ["Talep", "Onaylandı", "Uygulandı", "Geri alındı", "Reddedildi"]},
+               durum_sutunu="Durum", bos_satir=40)
     return k.kaydet(cikti)
 
 
@@ -388,7 +417,7 @@ def main() -> None:
             print(f"  ! bilinmeyen: {ad}")
             continue
         fn, dosya = URETICILER[ad]
-        ek = {"sade": True} if (ad == "soa" and sade) else {}
+        ek = {"sade": True} if ((ad == "soa" or ad == "dokuman") and sade) else {}
         guvenli_uret(fn, bilgi, os.path.join(a.cikti, dosya_adi(dosya, bilgi.get("dil", "tr"))), **ek)
 
 
