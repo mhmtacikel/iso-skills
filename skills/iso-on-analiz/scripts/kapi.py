@@ -305,6 +305,29 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
         kod = os.path.basename(anahtar).replace(".", "-")
         if kod in bekleyen:
             ret.append(f"{kod}: bilgi eksik, doküman bekliyor (cevapsız soru: {', '.join(bekleyen[kod])})")
+    if kok and os.path.isfile(os.path.join(kok, "00_HAFIZA", "mevcut_belgeler.json")):
+        try:
+            import hukum_izi
+            hedefler: list[str] = []
+            gorulen: set[str] = set()
+            for kayit in revizyon._kayit(kok):
+                if kayit.get("yontem") != "yeniden":
+                    continue
+                hedef = kayit.get("hedef").strip() if isinstance(kayit.get("hedef"), str) else ""
+                anahtar = revizyon._kod_karsilastirma(hedef)
+                if hedef and anahtar not in gorulen:
+                    gorulen.add(anahtar)
+                    hedefler.append(hedef)
+            if hedefler:
+                adlar = {
+                    p.name for p in Path(klasor).rglob("*")
+                    if p.is_file() and p.suffix.lower() in (".json", ".md") and "_to_delete" not in p.parts
+                }
+                for hedef in hedefler:
+                    if f"{hedef}.json" in adlar or f"{hedef}.md" in adlar:
+                        ret += [f"{hedef}: {h}" for h in hukum_izi.dogrula(kok, hedef)]
+        except (OSError, ValueError) as exc:
+            ret.append(f"hüküm izi denetimi çalıştırılamadı: {exc}")
     return ret
 
 
