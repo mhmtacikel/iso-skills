@@ -758,3 +758,35 @@ def test_excel_risk_skor_ve_oncelik(tmp_path: Path):
     assert [x["Skor"] for x in satir] == ["15", "8", "6", "", ""]
     assert [x["Öncelik"] for x in satir[:3]] == ["Yüksek", "Orta", "Düşük"]
     assert satir[4]["Öncelik"] == ""
+
+
+@excel_gerekli
+def test_excel_yinelenen_gosterge_ve_metin_yil_sessizce_hesaplanmaz(tmp_path: Path):
+    cikti = tmp_path / "out"
+    r = _calistir("--kurulus", "Örnek A.Ş.", "--cikti", str(cikti), "--hangi", "gosterge,yasal")
+    assert r.returncode == 0, r.stderr
+    yol = cikti / BEKLENEN_DOSYALAR["gosterge"]
+    harita = _hucre_haritasi(yol, {
+        "Göstergeler": [{"Gösterge No": "G-01", "Yöntem": "Basit oran"}, {"Gösterge No": "G-01", "Yöntem": "Basit oran"}],
+        "Referans Verisi": [{"Gösterge No": "G-01", "Değişken": 10, "Tüketim": 20}] * 12,
+    })
+    assert [x["Durum"] for x in _excel_calistir(yol, "Model", [{}, {}, {}], harita)] == ["NO YİNELENİYOR"] * 2 + [""]
+
+    ys = cikti / BEKLENEN_DOSYALAR["yasal"]
+    tep = _hucre_haritasi(ys, {"TEP Hesabı": [
+        {"Yıl": 2025, "Enerji Türü": "Elektrik", "Miktar": 900, "TEP Katsayısı": 1},
+        {"Yıl": "2026 yılı", "Enerji Türü": "Elektrik", "Miktar": 1500, "TEP Katsayısı": 1},
+    ]})
+    (yuk,) = _excel_calistir(ys, "Yükümlülük", [{"Kuruluş Türü": "Endüstriyel işletme"}], tep)
+    assert yuk["Üç Yıllık Ortalama TEP"] == "" and yuk["Sonuç"] == "EKSİK"
+
+
+def test_hesap_sutunlari_okunur_bicimde(tmp_path: Path):
+    r = _calistir("--kurulus", "Örnek A.Ş.", "--cikti", str(tmp_path), "--hangi", "gozden,gosterge")
+    assert r.returncode == 0, r.stderr
+    for anahtar, sayfa, baslik, bicim in (("gozden", "Önemli Enerji Kullanımları", "Pay (%)", "0.0"),
+                                          ("gosterge", "Aylık İzleme", "Beklenen Tüketim", "#,##0"),
+                                          ("gosterge", "Model", "R²", "0.00")):
+        ws = load_workbook(tmp_path / BEKLENEN_DOSYALAR[anahtar])[sayfa]
+        sutun = [c.value for c in ws[BASLIK_SATIRI]].index(baslik) + 1
+        assert ws.cell(ILK_VERI, sutun).number_format == bicim

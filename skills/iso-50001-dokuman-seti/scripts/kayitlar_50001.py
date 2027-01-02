@@ -129,6 +129,15 @@ def _tarih_bicimi(k, sayfa, sutunlar):
     k.tarih_bicimi(sayfa, sutunlar)
 
 
+def _sayi_bicimi(k: YSKayit, sayfa: str, tam: str = "", oran: str = "") -> None:
+    """Hesap sütunları uzun kesirle görünmesin: `tam` binlik ayraçlı tam sayı, `oran` tek ondalık ("|" ile ayrılır)."""
+    ws, idx = k.sayfa_al(sayfa)
+    for liste, bicim in ((tam, "#,##0"), (oran, "0.0")):
+        for baslik in filter(None, liste.split("|")):
+            for r in range(ILK_VERI, ws.max_row + 1):
+                ws.cell(r, idx[baslik]).number_format = bicim
+
+
 def _sayfa_ref(sayfa: str) -> str:
     return sayfa if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", sayfa) else f"'{sayfa}'"
 
@@ -291,6 +300,10 @@ def gozden(bilgi, yol):
                 "Sıra": "Yasal zorunlular önce, sonra kısa geri ödeme gelir; eşitlikte aynı sıra verilir.",
             })
 
+    _sayi_bicimi(k, "Enerji Türleri", "Miktar|Tüketim (kWh)|Gelecek Yıl Tahmini", "Pay (%)")
+    _sayi_bicimi(k, "Önemli Enerji Kullanımları", "Yıllık Tüketim (kWh)", "Pay (%)|Daha Büyük Kullanımların Payı (%)")
+    _sayi_bicimi(k, "Fırsatlar", "Yıllık Tasarruf (kWh)|Yıllık Net Tasarruf (TL)|Yatırım (TL)", "Geri Ödeme (yıl)")
+
     # Sayfa sırası: Bilgi, Enerji Türleri, Önemli Enerji Kullanımları, Fırsatlar, Yöntem, Özet
     k.wb.move_sheet(k.sayfa_al("Yöntem")[0], offset=2)
     k.ozet_sayfasi("Özet", "Önemli Enerji Kullanımları", "Önem Kararı", ["Önemli", "Önemli değil", "EKSİK"])
@@ -348,6 +361,7 @@ def gosterge(bilgi, yol):
     ry = _aralik(k, "Referans Verisi", "Tüketim", ILK_VERI, ref_son)
     gos_no_ref = _hucre_ref(k, "Göstergeler", "Gösterge No")
     gos_yon_ref = _hucre_ref(k, "Göstergeler", "Yöntem")
+    gos_no_aralik = _aralik(k, "Göstergeler", "Gösterge No", ILK_VERI, gos_son)
 
     m_kosul = f"({rg}=[Gösterge No]{{r}})*ISNUMBER({rx})*ISNUMBER({ry})"
     sx = f"SUMPRODUCT({m_kosul},{rx})"
@@ -385,10 +399,11 @@ def gosterge(bilgi, yol):
                 ),
                 "Durum": (
                     f'=IF(OR([Gösterge No]{{r}}="",{n_ref}=0),"",'
+                    f'IF(COUNTIF({gos_no_aralik},[Gösterge No]{{r}})>1,"NO YİNELENİYOR",'
                     f'IF({n_ref}<12,"EKSİK VERİ",'
                     'IF([Katsayı]{r}="","MODEL KURULAMAZ",'
                     'IF([Katsayı]{r}<0,"VERİYİ KONTROL ET",'
-                    'IF(AND(ISNUMBER([R²]{r}),[R²]{r}<0.75),"MODEL ZAYIF","Uygun")))))'
+                    'IF(AND(ISNUMBER([R²]{r}),[R²]{r}<0.75),"MODEL ZAYIF","Uygun"))))))'
                 ),
             },
             durum_sutunu="Durum",
@@ -486,6 +501,14 @@ def gosterge(bilgi, yol):
             bos_satir=25,
             notlar={"Neden": "Statik faktör değişikliği, yeni hat, vardiya değişimi veya dönem yenilemesi yazılır."})
     _tarih_bicimi(k, "Çizgi Değişiklikleri", ["Tarih"])
+    _sayi_bicimi(k, "Model", "Sabit")
+    ws, idx = k.sayfa_al("Model")
+    for r in range(ILK_VERI, ws.max_row + 1):
+        ws.cell(r, idx["Katsayı"]).number_format = "#,##0.00"
+        ws.cell(r, idx["R²"]).number_format = "0.00"
+    _sayi_bicimi(k, "Referans Verisi", "Tüketim")
+    _sayi_bicimi(k, "Aylık İzleme", "Gerçekleşen Tüketim|Beklenen Tüketim|Fark", "Sapma (%)")
+    _sayi_bicimi(k, "Performans Özeti", "Beklenen Toplam|Gerçekleşen Toplam", "İyileşme (%)")
     return k.kaydet(yol)
 
 
@@ -721,7 +744,7 @@ def yasal(bilgi, yol):
             listeler={"Kuruluş Türü": KURULUS_TURLERI},
             formuller={
                 "Üç Yıllık Ortalama TEP": (
-                    f'=IF([Kuruluş Türü]{{r}}="","",IF(OR(COUNT({t_yil})=0,COUNT({t_tep})=0),"",'
+                    f'=IF([Kuruluş Türü]{{r}}="","",IF(OR(COUNT({t_yil})=0,COUNT({t_tep})=0,SUMPRODUCT(--ISTEXT({t_yil}))>0),"",'
                     f'IF({dolu_yil}=0,"",{top_tep}/{dolu_yil})))'
                 ),
                 "TEP Eşiği": (
@@ -754,10 +777,12 @@ def yasal(bilgi, yol):
             },
             bos_satir=5,
             notlar={
-                "Üç Yıllık Ortalama TEP": "TEP Hesabı sayfasındaki en son üç yıldan veri girilen yıl sayısına bölünür.",
+                "Üç Yıllık Ortalama TEP": "TEP Hesabı sayfasındaki en son üç yıldan veri girilen yıl sayısına bölünür. Yıl yalnız sayı olarak yazılır; metin varsa hesaplanmaz.",
                 "Bina İnşaat Alanı (m²)": "Ticari/hizmet (20.000 m²) ve kamu binaları (10.000 m²) için aynı yerleşkedeki toplam inşaat alanı.",
                 "Sonuç": "Binalarda TEP veya alan eşiğinden biri aşılırsa Yükümlü; eşik altı demek için ikisi de dolu olmalıdır.",
             })
+    _sayi_bicimi(k, "TEP Hesabı", "Miktar|TEP")
+    _sayi_bicimi(k, "Yükümlülük", "Üç Yıllık Ortalama TEP|TEP Eşiği|Bina Alanı Eşiği (m²)")
     return k.kaydet(yol)
 
 
@@ -938,6 +963,8 @@ def satinalma(bilgi, yol):
             },
             bos_satir=20)
     _tarih_bicimi(k, "Enerji Alımı", ["Sözleşme Bitiş Tarihi"])
+    _sayi_bicimi(k, "Teklif Karşılaştırması",
+                 "Fiyat (TL)|Yıllık Tüketim (kWh)|Ömür Boyu Enerji (TL)|Yıllık Bakım (TL)|Toplam Maliyet (TL)")
     return k.kaydet(yol)
 
 
@@ -1007,6 +1034,7 @@ def eylem(bilgi, yol):
             bos_satir=40)
     _tarih_bicimi(k, "Eylem Planı", ["Başlangıç", "Termin"])
     k.ozet_sayfasi("Özet", "Eylem Planı", "Durum", ["Açık", "Devam", "Tamamlandı", "Ertelendi", "İptal"])
+    _sayi_bicimi(k, "Eylem Planı", "Kaynak (TL)|Beklenen Tasarruf (kWh)|Gerçekleşen Tasarruf (kWh)", "Gerçekleşme (%)")
     return k.kaydet(yol)
 
 
