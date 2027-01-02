@@ -2,7 +2,7 @@
 name: iso-on-analiz
 description: "ISO yönetim sistemi kurmadan önce firmadan bilgi toplar, birim ve süreçleri çıkarır ve GAP analizi yapar: firmayı araştırır, Excel bilgi formu basar ve okur, eksikleri görüşme listesine döker, mevcut dokümanları inceler, madde bazlı GAP Tablosu ve GAP Raporu üretir. Kullanıcı \"GAP analizi\", \"boşluk analizi\", \"bilgi formu\", \"ön analiz\", \"mevcut dokümanlarımızı incele\", \"firmaya gönderilecek soru formu\", \"mevcut durum tespiti\" dediğinde kullan. Tek bir standardın dokümanlarını üretmek veya yenilemek için ilgili iso-*-dokuman-seti skill'ini, birden çok standardı tek sette kurmak için iso-entegre-yonetim-sistemi skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # Ön Bilgi Toplama ve GAP Analizi
