@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -17,8 +18,10 @@ if _BU_KLASOR not in sys.path:
 
 import gap_analizi
 import hafiza
+import madde_matrisi
 import on_bilgi
 import ys_kimlik
+import docx_duzelt
 from ys_xlsx import YSKayit
 
 BELGE_DOSYASI = os.path.join("00_HAFIZA", "mevcut_belgeler.json")
@@ -74,7 +77,7 @@ def _son_kod(belge: dict[str, Any]) -> str:
 
 
 def _kod_karsilastirma(deger: Any) -> str:
-    return _metin(deger).replace(".", "-").upper()
+    return _metin(deger).replace(".", "-").translate(str.maketrans("İıi", "III")).upper()
 
 
 def _gecerli_hedef(deger: Any) -> bool:
@@ -101,54 +104,87 @@ def _dosya_adi(yol: Any) -> str:
     return re.split(r"[\\/]", _metin(yol))[-1].casefold()
 
 
-def _degisiklik_sayisi(belge: dict[str, Any], dosyalar: list[dict[str, Any]], gap: list[dict[str, Any]]) -> int:
-    """Degisiklik listesi varsa satir sayisi (once dosya adi, sonra kod esler), yoksa bagli GAP satirlari."""
-    ad, kod = _dosya_adi(belge.get("yol") or belge.get("dosya")), _kod_karsilastirma(belge.get("kod"))
-    for eslesir in (lambda d: ad and _dosya_adi(d.get("yol")) == ad,
-                    lambda d: kod and not d.get("yol") and _kod_karsilastirma(d.get("kod")) == kod):
-        for d in dosyalar:
-            if eslesir(d):
-                return len(d["degisiklikler"])
-    return len(gap)
+def _norm_yol(deger: Any) -> str:
+    return _metin(deger).replace("\\", "/").replace("//", "/").strip("/").casefold()
+
+
+def _degisiklik_eslesmeleri(
+    belge: dict[str, Any],
+    dosyalar: list[tuple[Path, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Tek eşleşme kuralı: yol, yoksa dosya adı, yoksa kod."""
+    belge_yol = _norm_yol(belge.get("yol"))
+    if belge_yol:
+        bulunan = [veri for _, veri in dosyalar if _norm_yol(veri.get("yol")) == belge_yol]
+        if bulunan:
+            return bulunan
+        dosyalar = [(y, veri) for y, veri in dosyalar if not _metin(veri.get("yol"))]
+    ad = _dosya_adi(belge.get("dosya")) or _dosya_adi(belge.get("yol"))
+    if ad:
+        bulunan = [veri for _, veri in dosyalar
+                   if _dosya_adi(veri.get("yol")) == ad
+                   or (not _metin(veri.get("yol")) and _dosya_adi(veri.get("dosya")) == ad)]
+        if bulunan:
+            return bulunan
+    kod = _kod_karsilastirma(belge.get("kod"))
+    if kod:
+        return [veri for _, veri in dosyalar if _kod_karsilastirma(veri.get("kod")) == kod]
+    return []
+
+
+def _degisiklik_sayisi(
+    belge: dict[str, Any],
+    dosyalar: list[tuple[Path, dict[str, Any]]],
+    gap: list[dict[str, Any]],
+) -> int:
+    eslesen = _degisiklik_eslesmeleri(belge, dosyalar)
+    return len(eslesen[0].get("degisiklikler") or []) if len(eslesen) == 1 else len(gap)
 
 
 def _gap_baglantilari(belge: dict[str, Any], gap: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Belgenin maddesine veya koduna bagli "Yok" ve "Kismen" GAP satirlari."""
-    maddeler, kod = set(belge.get("maddeler") or []), _kod_karsilastirma(belge.get("kod"))
-    return [x for x in gap if x.get("durum") in ("Kısmen", "Yok")
-            and (f"{x.get('std')}:{x.get('madde')}" in maddeler
-                 or (kod and kod in map(_kod_karsilastirma, x.get("dokuman") or [])))]
+    """Belgenin maddesine (ust madde alt maddeleri kapsar) veya koduna bagli "Yok" ve "Kismen" GAP satirlari."""
+    acik = [x for x in gap if x.get("durum") in ("Kısmen", "Yok")]
+    bagli = set()
+    for atif in belge.get("maddeler") or []:
+        std, _, no = str(atif).partition(":")
+        nolar = [_metin(x.get("madde")) for x in acik if x.get("std") == std]
+        bagli |= {(std, n) for n in madde_matrisi._eslesen(no, nolar)}
+    kod = _kod_karsilastirma(belge.get("kod"))
+    return [x for x in acik if (x.get("std"), x.get("madde")) in bagli
+            or (kod and kod in map(_kod_karsilastirma, x.get("dokuman") or []))]
+
+
+def _excel_mi(belge: dict[str, Any]) -> bool:
+    return _dosya_uzanti(belge.get("dosya")) in (".xlsx", ".xlsm")
 
 
 def yontem_oner(belge: dict, degisiklik_sayisi: int) -> str:
-    if not isinstance(belge, dict):
-        return "yeniden"
-    karar = _metin(belge.get("karar"))
-    dosya = _metin(belge.get("dosya")).lower()
-    uzanti = Path(dosya).suffix
-
-    if karar == "Koru":
-        eski = _metin(belge.get("kod"))
-        yeni = _metin(belge.get("yeni_kod"))
-        if yeni and eski and yeni != eski and uzanti == ".docx":
-            return "yerinde"
-        if yeni and eski and yeni != eski:
-            return "yeniden"
-        return "koru"
+    """Karardan yontem; Excel listeleri 4.6'da oldugu gibi korunur."""
+    karar, docx = _metin(belge.get("karar")), _dosya_uzanti(belge.get("dosya")) == ".docx"
     if karar == "İptal önerisi":
         return "iptal"
-    if karar == "Birleştir":
-        return "yeniden"
-    if karar == "Revize et":
-        if uzanti == ".docx" and degisiklik_sayisi <= 10:
-            return "yerinde"
-        return "yeniden"
-    return "yeniden"
+    if _excel_mi(belge):
+        return "koru"
+    if karar == "Koru":
+        if _metin(belge.get("yeni_kod")) in ("", _metin(belge.get("kod"))):
+            return "koru"
+        return "yerinde" if docx else "yeniden"
+    return "yerinde" if karar == "Revize et" and docx and degisiklik_sayisi <= 10 else "yeniden"
+
+
+def _yontem(belge: dict[str, Any], degisiklik_sayisi: int) -> str:
+    """Kayitta elle yazilmis gecerli yontem onerinin onune gecer."""
+    elle = _metin(belge.get("yontem"))
+    if elle not in YONTEMLER:
+        return yontem_oner(belge, degisiklik_sayisi)
+    if _excel_mi(belge) and elle != "iptal":
+        return "koru"
+    return "yeniden" if elle == "yerinde" and _dosya_uzanti(belge.get("dosya")) != ".docx" else elle
 
 
 def _satirlar(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     kayit = _kayit(proje)
-    dosyalar = [v for _, v in degisiklik_dosyalari(proje)]
+    dosyalar = degisiklik_dosyalari(proje)
     gap = _json_liste(Path(proje) / GAP_DOSYASI, GAP_DOSYASI)
     satirlar: list[dict[str, Any]] = []
     for belge in kayit:
@@ -157,28 +193,19 @@ def _satirlar(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list
         karar = _metin(belge.get("karar"))
         okundu = belge.get("okundu") is True
         gap_satirlar = _gap_baglantilari(belge, gap)
-        method = yontem_oner(belge, _degisiklik_sayisi(belge, dosyalar, gap_satirlar))
-        elle = _metin(belge.get("yontem"))
-        uzanti = _dosya_uzanti(dosya)
-        if uzanti in (".xlsx", ".xlsm") and karar in ("Revize et", "Birleştir"):
-            method = "koru"
-        elif elle in YONTEMLER:
-            if uzanti in (".xlsx", ".xlsm") and elle == "yerinde":
-                method = "koru"
-            elif elle == "yerinde" and uzanti != ".docx":
-                method = "yeniden"
-            else:
-                method = elle
+        method = _yontem(belge, _degisiklik_sayisi(belge, dosyalar, gap_satirlar)) if okundu else ""
 
         engel = ""
         durduran = False
         if not okundu:
             engel = OKUNAMADI_ENGEL
-        elif uzanti in (".xlsx", ".xlsm") and karar in ("Revize et", "Birleştir"):
-            engel = EXCEL_ENGEL
-        if okundu and not karar:
-            engel = "kararı boş okunmuş belge"
+        elif karar not in KARARLAR:
+            engel = f"karar geçerli değil; geçerli kararlar: {', '.join(KARARLAR)}"
             durduran = True
+        elif _excel_mi(belge) and method == "koru" and (
+                karar in ("Revize et", "Birleştir") or _metin(belge.get("yontem")) in ("yerinde", "yeniden")
+                or _metin(belge.get("yeni_kod")) not in ("", mevcut_kod)):
+            engel = EXCEL_ENGEL
 
         hedef = ""
         if okundu and method == "yeniden":
@@ -221,6 +248,13 @@ def _satirlar(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list
                 if hata not in s["Engel"]:
                     s["Engel"] = "; ".join(x for x in (s["Engel"], hata) if x)
                 s["_durduran_engel"] = True
+    for s in aktif:                         # yeni yazilan belge, kalan baska bir belgenin kodunu alamaz
+        for diger in aktif if s["Hedef"] else []:
+            kod = _kod_karsilastirma(s["Hedef"])
+            if _kod_karsilastirma(diger["Hedef"]) != kod and _kod_karsilastirma(
+                    diger["Yeni Kod"] or diger["Mevcut Kod"]) == kod:
+                hata = f"kod çakışması: {s['Hedef']} kodunu {diger['Belge']} taşıyor; başka hedef yazın"
+                s["Engel"], s["_durduran_engel"] = "; ".join(x for x in (s["Engel"], hata) if x), True
     return satirlar, kayit
 
 
@@ -232,16 +266,6 @@ def _ortaklik_hatasi(kod: str, grup: list[dict[str, Any]]) -> str:
     if len({_kod_karsilastirma(s["Yeni Kod"] or s["Mevcut Kod"]) for s in grup}) > 1:
         return "birleştirmede hangi kod kullanılacak; hepsine aynı yeni_kod değerini yazın"
     return ""
-
-
-def _yeni_yol(kok: Path, ad: str, uzanti: str) -> Path:
-    kok.mkdir(parents=True, exist_ok=True)
-    yol = kok / f"{ad}{uzanti}"
-    n = 2
-    while yol.exists():
-        yol = kok / f"{ad} ({n}){uzanti}"
-        n += 1
-    return yol
 
 
 def plan(proje: str | os.PathLike[str]) -> Path:
@@ -260,18 +284,45 @@ def plan(proje: str | os.PathLike[str]) -> Path:
                     kullanim_notu="Plan onaylanmadan belge üretimi yapılmaz.")
     basliklar = ["Belge", "Mevcut Kod", "Karar", "Yöntem", "Yapılacak Değişiklik",
                  "Madde", "Yeni Kod", "Hedef", "Engel"]
-    k.sayfa("Revizyon Planı", basliklar,
+    gap_analizi._sayfa(k, "Revizyon Planı", basliklar,
             [[satir[x] for x in basliklar] for satir in satirlar],
             genislikler=[44, 16, 16, 12, 42, 30, 16, 16, 44])
-    iptal = [[s["Belge"], s["Mevcut Kod"], s["Yapılacak Değişiklik"] or s["Engel"]]
-             for s in satirlar if s["Karar"] == "İptal önerisi"]
-    k.sayfa("İptal Önerilenler", ["Belge", "Mevcut Kod", "Gerekçe"], iptal,
+    iptal = [[s["Belge"], s["Mevcut Kod"], _metin(s["_kayit"].get("gerekce"))]
+             for s in satirlar if s["Yöntem"] == "iptal"]
+    gap_analizi._sayfa(k, "İptal Önerilenler", ["Belge", "Mevcut Kod", "Gerekçe"], iptal,
             genislikler=[44, 16, 44])
-    hedef = _yeni_yol(Path(proje) / REVIZYON_KLASORU, "Revizyon Planı", ".xlsx")
+    hedef = gap_analizi._yeni_yol(Path(proje) / REVIZYON_KLASORU, "Revizyon Planı", ".xlsx")
     return Path(k.kaydet(str(hedef)))
 
 
-def plan_uygula(proje: str | os.PathLike[str]) -> list[str]:
+def _ozet(yol: Path) -> str:
+    return hashlib.sha256(yol.read_bytes()).hexdigest()
+
+
+def _kaynak_dosyasi(kok: Path, belge: dict[str, Any]) -> Path | None:
+    yol = _metin(belge.get("yol"))
+    if yol:
+        aday = Path(yol)
+        if aday.is_absolute() or ".." in aday.parts:
+            return None
+        hedef = (kok / aday).resolve()
+        kok_res = kok.resolve()
+        try:
+            hedef.relative_to(kok_res)
+        except ValueError:
+            return None
+        return hedef if hedef.is_file() and ".." not in Path(yol).parts else None
+    ad = _dosya_adi(belge.get("dosya"))
+    if not ad:
+        return None
+    bulunan = [x for x in kok.rglob("*") if x.is_file() and x.name.casefold() == ad]
+    return bulunan[0] if len(bulunan) == 1 else None
+
+
+def plan_uygula(
+    proje: str | os.PathLike[str],
+    kaynak: str | os.PathLike[str] | None = None,
+) -> list[str]:
     profil = _profil(proje)
     satirlar, kayit = _satirlar(proje)
     engelli = [s for s in satirlar if s["_durduran_engel"]]
@@ -279,6 +330,32 @@ def plan_uygula(proje: str | os.PathLike[str]) -> list[str]:
         raise ValueError("\n".join(
             f"{s['Belge']}: {s['Engel']}" for s in engelli
         ))
+
+    kaynak_hazirlik: list[tuple[int, str, str]] = []
+    if kaynak is not None:
+        kok_kaynak = Path(kaynak).resolve()
+        if not kok_kaynak.is_dir():
+            raise ValueError("kaynak klasörü bulunamadı")
+        for indeks, kayit_bilgisi in enumerate(kayit):
+            if kayit_bilgisi.get("okundu") is not True:
+                continue
+            ad = _metin(kayit_bilgisi.get("dosya")) or _dosya_adi(kayit_bilgisi.get("yol"))
+            hedef = _kaynak_dosyasi(kok_kaynak, kayit_bilgisi)
+            if hedef is None:
+                yol = _metin(kayit_bilgisi.get("yol"))
+                if yol and (Path(yol).is_absolute() or ".." in Path(yol).parts):
+                    raise ValueError(f"{ad}: dosya yoluyla kaynak klasörü dışında veya bulunamadı")
+                if yol:
+                    raise ValueError(f"{ad}: dosya kaynak klasörde bulunamadı")
+                bulunan = [x for x in kok_kaynak.rglob("*")
+                           if x.is_file() and x.name.casefold() == ad.casefold()] if ad else []
+                if not bulunan:
+                    raise ValueError(f"{ad}: dosya kaynak klasörde bulunamadı")
+                if len(bulunan) > 1:
+                    raise ValueError(f"{ad}: dosya kaynak klasörde birden çok bulundu")
+                hedef = bulunan[0]
+            rel = hedef.resolve().relative_to(kok_kaynak).as_posix()
+            kaynak_hazirlik.append((indeks, rel, _ozet(hedef)))
 
     eski_kayit = kayit
     yeni_kayit = [dict(x) for x in eski_kayit]
@@ -324,12 +401,310 @@ def plan_uygula(proje: str | os.PathLike[str]) -> list[str]:
                                 dok["firma_kodu"] = son_kod
                                 degisimler.append(f"{satir['Belge']}: firma_kodu {son_kod}")
 
+    profil_degisti = False
+    for indeks, rel, yeni_ozet in kaynak_hazirlik:
+        kayit_bilgisi = yeni_kayit[indeks]
+        kayit_bilgisi["yol"] = rel
+        eski_ozet = _metin(kayit_bilgisi.get("ozet"))
+        if eski_ozet and eski_ozet != yeni_ozet:
+            kayit_bilgisi["ozet"] = yeni_ozet
+            profil["onaylar"] = {**(profil.get("onaylar") or {}), "revizyon": None}
+            profil_degisti = True
+            degisimler.append(
+                f"{kayit_bilgisi.get('dosya')}: dosya onaydan sonra değişmiş; "
+                "revizyon planını yeniden onaylatın"
+            )
+        elif not eski_ozet:
+            kayit_bilgisi["ozet"] = yeni_ozet
+
     if yeni_kayit != eski_kayit:
         _kayit_yaz(proje, yeni_kayit)
     if yeni_dokumanlar != (profil.get("dokumanlar") or []):
         profil["dokumanlar"] = yeni_dokumanlar
+        profil_degisti = True
+    if profil_degisti:
         _profil_yaz(proje, profil)
     return degisimler
+
+
+def _tarih_bicimi(deger: Any) -> bool:
+    if not isinstance(deger, str) or not _TARIH_ISO_RE.fullmatch(deger):
+        return False
+    try:
+        datetime.date.fromisoformat(deger)
+    except ValueError:
+        return False
+    return True
+
+
+def _neden_gecerli(neden: str, profil: dict[str, Any]) -> bool:
+    if neden == "kod":
+        return True
+    mevzuat = re.match(r"(?i)^mevzuat:\s*(.+)", neden)
+    if mevzuat:
+        deger = mevzuat.group(1).strip()
+        return bool(deger) and bool(re.search(r"(?i)(madde|m\.|sayılı)", deger))
+    if re.match(r"(?i)^firma:\s*\S", neden):
+        return True
+    std, ayir, madde = neden.partition(":")
+    if not ayir or not madde.strip():
+        return False
+    madde = madde.strip()
+    stdler = madde_matrisi._standartlar(profil)
+    if std not in stdler:
+        return False
+    try:
+        nolar = [x["no"] for x in madde_matrisi.maddeler_yukle(std, stdler[std])]
+    except (KeyError, ValueError, OSError):
+        return False
+    if madde not in nolar and not madde_matrisi._eslesen(madde, nolar):
+        return False
+    return True
+
+
+# Baska anlami olan adlar (Deniz, Baris, Umut, Guven ...) yanlis alarm vermesin diye listede yoktur.
+_ON_ADLAR = ("Ahmet Mehmet Mustafa Ali Hüseyin Hasan İbrahim İsmail Osman Ömer Murat Yusuf Halil Süleyman Ramazan Abdullah "
+             "Recep Salih Kemal Emre Burak Serkan Hakan Gökhan Volkan Tolga Onur Kerem Cem Can Ozan Selim Fatih Yasin Furkan "
+             "Oğuz Orhan Erkan Kadir Bülent Levent Cengiz Mahmut Fatma Ayşe Emine Hatice Zeynep Elif Meryem Şerife Zehra "
+             "Sultan Hanife Merve Özlem Esra Büşra Kübra Hacer Yasemin Aslı Burcu Ebru Selin Ece Gizem Derya Sibel Pınar "
+             "Serap Songül Nurcan Hülya Filiz Ayten Aysel Gülay Canan").split()
+_AD_SOYAD_RE = re.compile(rf"\b(?:{'|'.join(_ON_ADLAR)})[ \t]+(?:[A-ZÇĞİÖŞÜ][a-zçğıöşü]+|[A-ZÇĞİÖŞÜ]{{2,}})\b")
+
+
+def _kisi_adi_var(metin: str) -> bool:
+    """'Sayin X', 'X Bey' kaliplari ve yaygin on adla baslayan ad soyad; listede olmayan ad kacabilir."""
+    return on_bilgi._temizle(metin) != metin or any(
+        not on_bilgi._korunur(x.group().split()[-1]) for x in _AD_SOYAD_RE.finditer(metin))
+
+
+def degisiklik_dogrula(veri: dict, belge: dict, profil: dict) -> list[str]:
+    hatalar: list[str] = []
+    ad = _metin(belge.get("dosya")) or _metin(belge.get("yol")) or "belge"
+    aciklama = _metin(veri.get("aciklama"))
+    if not aciklama:
+        hatalar.append(f"{ad}: açıklama boş")
+    degisiklikler = veri.get("degisiklikler")
+    if not isinstance(degisiklikler, list) or not degisiklikler:
+        hatalar.append(f"{ad}: değişiklikler boş")
+        return hatalar
+    if len(degisiklikler) > 10:
+        hatalar.append(f"{ad}: 10'dan çok değişiklik")
+
+    seen: set[str] = set()
+    for i, degisim in enumerate(degisiklikler, 1):
+        if not isinstance(degisim, dict):
+            hatalar.append(f"{ad}: değişiklik {i}: değişiklik nesnesi olmalı")
+            continue
+        no = degisim.get("no")
+        etiket = str(no).strip() if no is not None else ""
+        if not etiket:
+            hatalar.append(f"{ad}: değişiklik {i}: no eksik")
+        elif etiket in seen:
+            hatalar.append(f"{ad}: değişiklik no {no} yinelenmiş")
+        else:
+            seen.add(etiket)
+
+        neden = _metin(degisim.get("neden"))
+        if not neden:
+            hatalar.append(f"{ad}: değişiklik no {etiket or i}: neden boş")
+        elif not _neden_gecerli(neden, profil):
+            hatalar.append(
+                f"{ad}: değişiklik no {etiket or i}: neden geçersiz "
+                "(iso-27001:5.2, mevzuat: <kanun ve madde>, firma: <cevap veya karar> veya kod kullanın)"
+            )
+
+        dayanak = _metin(degisim.get("dayanak")).lower()
+        if not dayanak:
+            hatalar.append(f"{ad}: değişiklik no {etiket or i}: dayanak boş")
+        elif dayanak in ("öneri", "genel uygulama", "iyi uygulama") \
+                or dayanak.startswith("daha iyi yazılabilir"):
+            hatalar.append(f"{ad}: değişiklik no {etiket or i}: dayanak geçersiz")
+
+        yeni_deger = degisim.get("yeni")
+        if isinstance(yeni_deger, (list, tuple)):
+            yeni = "\n".join(str(x) for x in yeni_deger)
+        else:
+            yeni = _metin(yeni_deger)
+        if yeni:
+            if any(isaret in yeni for isaret in ("[DOLDURULACAK", "{{", "???")):
+                hatalar.append(f"{ad}: değişiklik no {etiket or i}: yeni metinde tamamlanmamış alan")
+            if _kisi_adi_var(yeni):
+                hatalar.append(f"{ad}: değişiklik no {etiket or i}: yeni metinde kişi adı var; unvan yazın")
+    return list(dict.fromkeys(hatalar))
+
+
+def _belge_anahtari(belge: dict[str, Any], kayit: list[dict[str, Any]]) -> str:
+    kod = _metin(belge.get("kod"))
+    if kod:
+        ayni = [x for x in kayit if _kod_karsilastirma(x.get("kod")) == _kod_karsilastirma(kod)]
+        if len(ayni) == 1:
+            return kod
+    yol = _metin(belge.get("yol")) or _metin(belge.get("dosya"))
+    return yol or kod or _metin(belge.get("dosya")) or "belge"
+
+
+def _elle_yaz(proje: Path, belge: str, islemler: list[str]) -> None:
+    yol = proje / REVIZYON_KLASORU / "elle.json"
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    veri: dict[str, list[str]] = {}
+    if yol.is_file():
+        try:
+            mevcut = json.loads(yol.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"elle.json okunamadı: {exc}") from exc
+        if isinstance(mevcut, dict):
+            veri = {k: list(v) for k, v in mevcut.items() if isinstance(k, str) and isinstance(v, list)}
+        else:
+            raise ValueError("elle.json: nesne olmalı")
+    if islemler:
+        veri[belge] = list(dict.fromkeys(islemler))
+    else:
+        veri.pop(belge, None)
+    if veri:
+        yol.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
+    elif yol.exists():
+        yol.unlink()
+
+
+def _elle_dogrula(proje: Path) -> None:
+    yol = proje / REVIZYON_KLASORU / "elle.json"
+    if not yol.is_file():
+        return
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"elle.json okunamadı: {exc}") from exc
+    if not isinstance(veri, dict) or not all(
+        isinstance(k, str) and isinstance(v, list)
+        and all(isinstance(x, str) for x in v)
+        for k, v in veri.items()
+    ):
+        raise ValueError("elle.json: belge anahtarları ve metin listeleri olmalı")
+
+
+def _belge_uygula(
+    kok: Path,
+    kaynak_kok: Path,
+    belge: dict[str, Any],
+    kayit: list[dict[str, Any]],
+    profil: dict[str, Any],
+    dosyalar: list[tuple[Path, dict[str, Any]]],
+    uretilen_adlar: set[str],
+) -> dict[str, list[str]]:
+    kod = _metin(belge.get("kod"))
+    anahtar = _belge_anahtari(belge, kayit)
+    sonuc = {"hatalar": [], "elle": []}
+    eslesen_dosyalar = _degisiklik_eslesmeleri(belge, dosyalar)
+    hatalar: list[str] = []
+    if not eslesen_dosyalar:
+        hatalar.append("değişiklik listesi yok; 00_HAFIZA/revizyon/<sıra>-<kod>.json yazın")
+    elif len(eslesen_dosyalar) > 1:
+        hatalar.append("iki değişiklik dosyası aynı belgeyi gösteriyor")
+    veri = eslesen_dosyalar[0] if len(eslesen_dosyalar) == 1 else {}
+    if not hatalar:
+        hatalar.extend(degisiklik_dogrula(veri, belge, profil))
+
+    if not hatalar:
+        kaynak_yol = _kaynak_dosyasi(kaynak_kok, belge)
+        if kaynak_yol is None:
+            hatalar.append("kaynak dosya yolu güvenli biçimde bulunamadı")
+        elif not kaynak_yol.is_file():
+            hatalar.append("kaynak dosya bulunamadı")
+        else:
+            ozet = _metin(belge.get("ozet"))
+            if not ozet:
+                hatalar.append("plan --uygula --kaynak komutunu çalıştırın")
+            elif _ozet(kaynak_yol) != ozet:
+                hatalar.append("dosya plandan sonra değişmiş; planı yenileyin ve yeniden onaylatın")
+            if not hatalar:
+                hatalar.extend(docx_duzelt.onkontrol(str(kaynak_yol)))
+    if hatalar:
+        sonuc["hatalar"] = list(dict.fromkeys(hatalar))
+        return sonuc
+
+    kaynak_yol = _kaynak_dosyasi(kaynak_kok, belge)
+    if kaynak_yol is None:
+        sonuc["hatalar"] = ["kaynak dosya yolu güvenli biçimde bulunamadı"]
+        return sonuc
+    yeni_rev = _metin(veri.get("yeni_revizyon"))
+    if not yeni_rev:
+        mevcut_rev = _metin(belge.get("revizyon")) or _metin(veri.get("revizyon"))
+        yeni_rev = docx_duzelt.revizyon_arttir(mevcut_rev) if mevcut_rev else None
+    if not yeni_rev:
+        sonuc["hatalar"] = ["revizyon düzeni anlaşılamadı; yeni_revizyon alanını yazın"]
+        return sonuc
+
+    ad = kaynak_yol.name
+    yeni_kod = _metin(belge.get("yeni_kod")) or _metin(veri.get("yeni_kod")) or kod
+    if yeni_kod and kod and yeni_kod != kod:
+        ad = re.sub(rf"(?i)^{re.escape(kod)}(?![0-9A-Za-z])", lambda _: yeni_kod, ad)
+    izli = kok / "07_Denetim_Hazirlik" / "Izli_Kopyalar" / ad
+    temiz = kok / REVIZYON_KLASORU / "temiz" / ad
+    cift = str(izli.resolve()) + "\n" + str(temiz.resolve())
+    if cift in uretilen_adlar:
+        sonuc["hatalar"] = ["aynı adlı iki belge birbirini ezmez"]
+        return sonuc
+    uretilen_adlar.add(cift)
+    if izli.exists() or temiz.exists():
+        sonuc["hatalar"] = ["zaten var; yeniden üretmek için silin veya taşıyın"]
+        return sonuc
+
+    izli.parent.mkdir(parents=True, exist_ok=True)
+    temiz.parent.mkdir(parents=True, exist_ok=True)
+    hatalar, manuel = docx_duzelt.revize_et(
+        str(kaynak_yol), veri["degisiklikler"], str(izli), str(temiz), yeni_rev, _metin(veri.get("aciklama")))
+    if hatalar:
+        sonuc["hatalar"] = hatalar
+        return sonuc
+    if yeni_kod and kod and yeni_kod != kod:
+        kod_degisti = any(
+            kod in str(x.get("eski", "")) or yeni_kod in str(x.get("yeni", ""))
+            for x in veri.get("degisiklikler") or [] if isinstance(x, dict)
+        )
+        if not kod_degisti:
+            manuel.append("antet ve metindeki eski kodu yenileyin")
+    sonuc["elle"] = list(dict.fromkeys(manuel))
+    _elle_yaz(kok, anahtar, sonuc["elle"])
+    return sonuc
+
+
+def uygula(
+    proje: str | os.PathLike[str],
+    kaynak: str | os.PathLike[str],
+    belge_kodu: str | None = None,
+) -> dict[str, dict[str, list[str]]]:
+    kok = Path(proje)
+    profil = _profil(kok)
+    kayit = _kayit(kok)
+    sonuc: dict[str, dict[str, list[str]]] = {}
+    _elle_dogrula(kok)
+
+    k2 = k2_hatalari(profil, kok)
+    onaylar = profil.get("onaylar") if isinstance(profil.get("onaylar"), dict) else {}
+    if not _tarih_bicimi(onaylar.get("plan")):
+        k2.append("onaylar.plan: YYYY-AA-GG biçiminde geçerli tarih olmalı")
+    if k2:
+        raise ValueError("\n".join(k2))
+
+    secilen = kayit
+    if belge_kodu is not None:
+        kod = _metin(belge_kodu)
+        secilen = [b for b in kayit if _kod_karsilastirma(b.get("kod")) == _kod_karsilastirma(kod)]
+        if not secilen:
+            raise ValueError(f"{kod}: yanlış belge kodu")
+
+    kaynak_kok = Path(kaynak).resolve()
+    if not kaynak_kok.is_dir():
+        raise ValueError("kaynak klasörü bulunamadı")
+
+    dosyalar = degisiklik_dosyalari(kok)
+    uretilen_adlar: set[str] = set()
+
+    for belge in secilen:
+        if belge.get("yontem") == "yerinde":
+            sonuc[_belge_anahtari(belge, kayit)] = _belge_uygula(
+                kok, kaynak_kok, belge, kayit, profil, dosyalar, uretilen_adlar)
+    return sonuc
 
 
 def k2_hatalari(profil: dict[str, Any], proje: str | os.PathLike[str]) -> list[str]:
@@ -340,13 +715,8 @@ def k2_hatalari(profil: dict[str, Any], proje: str | os.PathLike[str]) -> list[s
     ret: list[str] = []
     onaylar = profil.get("onaylar") if isinstance(profil.get("onaylar"), dict) else {}
     revizyon = onaylar.get("revizyon")
-    if not isinstance(revizyon, str) or not _TARIH_ISO_RE.fullmatch(revizyon):
+    if not _tarih_bicimi(revizyon):
         ret.append("onaylar.revizyon: YYYY-AA-GG biçiminde geçerli tarih olmalı")
-    else:
-        try:
-            datetime.date.fromisoformat(revizyon)
-        except ValueError:
-            ret.append("onaylar.revizyon: YYYY-AA-GG biçiminde geçerli tarih olmalı")
 
     for belge in _kayit(kok):
         dosya = _metin(belge.get("dosya")) or "adsız belge"
@@ -374,6 +744,11 @@ def _arg_parser() -> hafiza._ArgParser:
     plan_ap = alt.add_parser("plan", help="Revizyon planı Excel dosyası üret")
     plan_ap.add_argument("--proje", required=True)
     plan_ap.add_argument("--uygula", action="store_true")
+    plan_ap.add_argument("--kaynak")
+    uygula_ap = alt.add_parser("uygula", help="Revizyon değişikliklerini uygula")
+    uygula_ap.add_argument("--proje", required=True)
+    uygula_ap.add_argument("--kaynak", required=True)
+    uygula_ap.add_argument("--belge")
     return ap
 
 
@@ -383,11 +758,26 @@ def main(argv: list[str] | None = None) -> int:
         args = _arg_parser().parse_args(argv)
         if args.komut == "plan":
             if args.uygula:
-                for mesaj in plan_uygula(args.proje):
+                for mesaj in plan_uygula(args.proje, args.kaynak):
                     print(mesaj)
-            yol = plan(args.proje)
-            print(f"TAMAM: {yol}")
+            else:
+                yol = plan(args.proje)
+                print(f"TAMAM: {yol}")
             return 0
+        if args.komut == "uygula":
+            ret = uygula(args.proje, args.kaynak, args.belge)
+            reddedildi = False
+            for anahtar, sonuc in ret.items():
+                hatalar = sonuc["hatalar"]
+                manuel = sonuc["elle"]
+                if hatalar:
+                    reddedildi = True
+                    print(f"RET: {anahtar}: {'; '.join(hatalar)}")
+                else:
+                    print(f"TAMAM: {anahtar}")
+                for x in manuel:
+                    print(f"ELLE: {x}")
+            return 2 if reddedildi else 0
         return 1
     except on_bilgi.ProfilYok as exc:
         print(f"HATA: {exc}", file=sys.stderr)
