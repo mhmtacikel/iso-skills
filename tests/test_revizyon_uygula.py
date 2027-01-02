@@ -316,3 +316,14 @@ def test_antetteki_yanlis_kod_bildirilir(tmp_path, capsys):
     profil_yolu.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
     assert revizyon.main(["uygula", "--proje", str(proje), "--kaynak", str(kaynak)]) == 0
     assert "ELLE: PR-04: antette PR-02 yazıyor, belgenin kodu PR-04" in capsys.readouterr().out
+
+
+def test_planda_acik_izlenen_degisiklik_bildirilir(tmp_path):
+    proje, kaynak, belge = _hazirla(tmp_path)
+    assert not any("izlenen değişiklik" in x for x in revizyon.plan_uygula(proje, kaynak))
+    doc = Document(str(belge))
+    ins = doc.paragraphs[1]._p.makeelement(revizyon.qn("w:ins"), {})
+    ins.append(doc.paragraphs[1].runs[0]._r)
+    doc.paragraphs[1]._p.append(ins)
+    doc.save(str(belge))
+    assert any("izlenen değişiklik" in x for x in revizyon.plan_uygula(proje, kaynak))

@@ -361,8 +361,12 @@ def plan_uygula(
             if hedef.suffix.lower() == ".docx" and satirlar[indeks]["Yöntem"] != "iptal":
                 try:
                     yanlis = _yanlis_antet_kodlari(hedef, _metin(kayit_bilgisi.get("kod")))
+                    acik_iz = docx_duzelt._iz_var_mi(Document(str(hedef)).element.body)
                 except Exception:       # acilamayan belge uygula ve iz adiminda bildirilir
-                    yanlis = []
+                    yanlis, acik_iz = [], False
+                if acik_iz:
+                    uyarilar.append(f"UYARI: {ad}: kabul veya reddedilmemiş izlenen değişiklik var; "
+                                    "hangi metnin geçerli olduğunu sorun")
                 if yanlis:
                     uyarilar.append(f"UYARI: {ad}: antette {', '.join(yanlis)} yazıyor, "
                                     f"kayıttaki kod {_metin(kayit_bilgisi.get('kod'))}; hangisi doğru, sorun")

@@ -38,7 +38,7 @@ Firma elindeki belgeleri verdiğinde bu yöntem uygulanır. Amaç, firmanın iş
 `P` proje klasörü, `K` firmanın eski belgelerinin klasörü.
 
 1. `python scripts/revizyon.py plan --proje P` → `Revizyon Planı.xlsx`. Tabloyu kullanıcıya göster; "Engel" sütununu birlikte çözün.
-2. `python scripts/revizyon.py plan --proje P --uygula --kaynak K` → yöntem, hedef ve dosya özetleri kayda geçer.
+2. `python scripts/revizyon.py plan --proje P --uygula --kaynak K` → yöntem, hedef ve dosya özetleri kayda geçer. `UYARI` satırlarını (antette yanlış kod, kabul edilmemiş izlenen değişiklik) onaydan önce kullanıcıya sor.
 3. Kullanıcı onay verince `proje_profili.json` içinde `onaylar.plan` ve `onaylar.revizyon` alanlarına o günün tarihini yaz (`YYYY-AA-GG`), sonra K2'yi çalıştır.
 4. `yerinde` belgeler için değişiklik dosyalarını yaz (§3), sonra `python scripts/revizyon.py uygula --proje P --kaynak K`. Tek belge için `--belge PR-04`.
 5. `yeniden` belgeler için `python scripts/revizyon.py iz --proje P --kaynak K --belge YS-PR-04` → hüküm listesi (§5). Yeni belgeyi bu listeye bakarak yaz.
