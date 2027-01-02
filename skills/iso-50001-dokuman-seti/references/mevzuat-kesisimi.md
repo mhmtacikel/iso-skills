@@ -59,7 +59,7 @@ Endüstriyel işletmenin enerji yöneticisi kendi çalışanı olmalıdır ve ba
 
 ## 4. Uymamanın sonucu
 
-Enerji yönetimi yükümlülüğüne (Kanun md. 7/1-a) uyulmazsa önce ihtar verilir. Aykırılık 30 günde giderilmezse para cezası uygulanır: 2027 için 829.150 TL (Kanun md. 10/1-a-8 ve ceza tebliği). Yanlış veya eksik bilgi verme ve incelemeye izin vermeme ayrı cezalandırılır. Tutar her yıl değiştiği için belgeye değil, `YS-EN-LS-06` listesine yılıyla yazılır.
+Enerji yönetimi yükümlülüğüne (Kanun md. 7/1-a) uyulmazsa önce ihtar verilir. Aykırılık 30 günde giderilmezse para cezası uygulanır: 2027 için 829.150 TL (Kanun md. 10/1-a-8 ve ceza tebliği). Yanlış veya eksik bilgi verme ve incelemeye izin vermeme ayrı cezalandırılır. Ceza, önceki yılın enerji harcamasının %20'sini veya gelirin %5'ini aşıyorsa belgeler 30 gün içinde sunulduğunda bu iki sınırdan düşük olanı uygulanır (md. 10/1-c). Aynı fiil bir yıl içinde tekrarlanırsa ceza iki kat artırılır (md. 10/1-b). Tutar her yıl değiştiği için belgeye değil, `YS-EN-LS-06` listesine yılıyla yazılır.
 
 ## 5. Koşula bağlı mevzuat
 
