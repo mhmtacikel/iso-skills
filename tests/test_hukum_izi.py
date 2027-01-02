@@ -571,3 +571,11 @@ def test_yaziyla_sure_sayiyla_esit(yazi, sayi):
 
 def test_parantezdeki_kosul_silinmez():
     assert hukum_izi._oge_normal("30 (tatil hariç) gün") != hukum_izi._oge_normal("30 gün")
+
+
+def test_asama_baslikli_imza_tablosu_hukum_sayilmaz(tmp_path):
+    satirlar = [["Aşama", "Ad Soyad", "Unvan", "Tarih"], ["Hazırlayan", "", "Kalite Müdürü", "01.01.2024"],
+                ["Onaylayan", "", "Genel Müdür", "01.01.2024"]]
+    assert _tablo_hukumleri(tmp_path, satirlar) == []
+    yetki = [["Aşama", "Yetkili", "Sınır"], ["Onaylayan", "Genel Müdür", "50.000 TL"]]
+    assert _tablo_hukumleri(tmp_path, yetki)

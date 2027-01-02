@@ -334,6 +334,7 @@ def plan_uygula(
             f"{s['Belge']}: {s['Engel']}" for s in engelli
         ))
 
+    uyarilar: list[str] = []
     kaynak_hazirlik: list[tuple[int, str, str]] = []
     if kaynak is not None:
         kok_kaynak = Path(kaynak).resolve()
@@ -357,6 +358,14 @@ def plan_uygula(
                 if len(bulunan) > 1:
                     raise ValueError(f"{ad}: dosya kaynak klasörde birden çok bulundu")
                 hedef = bulunan[0]
+            if hedef.suffix.lower() == ".docx" and satirlar[indeks]["Yöntem"] != "iptal":
+                try:
+                    yanlis = _yanlis_antet_kodlari(hedef, _metin(kayit_bilgisi.get("kod")))
+                except Exception:       # acilamayan belge uygula ve iz adiminda bildirilir
+                    yanlis = []
+                if yanlis:
+                    uyarilar.append(f"UYARI: {ad}: antette {', '.join(yanlis)} yazıyor, "
+                                    f"kayıttaki kod {_metin(kayit_bilgisi.get('kod'))}; hangisi doğru, sorun")
             rel = hedef.resolve().relative_to(kok_kaynak).as_posix()
             kaynak_hazirlik.append((indeks, rel, _ozet(hedef)))
 
@@ -427,7 +436,7 @@ def plan_uygula(
         profil_degisti = True
     if profil_degisti:
         _profil_yaz(proje, profil)
-    return degisimler
+    return degisimler + uyarilar
 
 
 def _tarih_bicimi(deger: Any) -> bool:
@@ -564,6 +573,37 @@ def _kalan_adlar(yol: Path) -> list[str]:
     return list(dict.fromkeys(yerler))
 
 
+_KOD_ETIKETLERI = frozenset({"dokuman no", "dokuman kodu", "dokuman numarasi", "dok no", "belge no", "belge kodu"})
+_KOD_BICIMI_RE = re.compile(r"[A-ZÇĞİÖŞÜ][\w.-]*[-.]\d+[\w.-]*")
+
+
+def _antet_kodlari(yol: Path) -> list[str]:
+    """Antet ve kapaktaki "Doküman No" alanlarinda yazan kodlar; ilk basliktan sonrasi (listeler) sayilmaz."""
+    doc = Document(str(yol))
+    satirlar: list[list[str]] = []
+    for _, kok, _ in docx_duzelt._ust_alt_bolgeler(doc):
+        satirlar += [list(docx_duzelt._satir_metni(tr)) for tr in kok.iter(qn("w:tr"))]
+        satirlar += [[docx_duzelt._paragraf_metni(p)] for p in kok.iter(qn("w:p"))]
+    for b in docx_duzelt.birimler(doc):
+        if not b.bolum:
+            satirlar.append(list(b.metin) if isinstance(b.metin, (list, tuple)) else [b.metin])
+    kodlar = []
+    for hucreler in satirlar:
+        for i, hucre in enumerate(hucreler):
+            etiket, ayrac, deger = hucre.partition(":")
+            if docx_duzelt._etiket_normal(etiket) not in _KOD_ETIKETLERI:
+                continue
+            if not deger.strip():
+                deger = hucreler[i + 1] if i + 1 < len(hucreler) else ""
+            if _KOD_BICIMI_RE.fullmatch(deger.strip()):
+                kodlar.append(deger.strip())
+    return list(dict.fromkeys(kodlar))
+
+
+def _yanlis_antet_kodlari(yol: Path, kod: str) -> list[str]:
+    return [x for x in _antet_kodlari(yol) if _kod_karsilastirma(x) != _kod_karsilastirma(kod)] if kod else []
+
+
 def _elle_yaz(proje: Path, belge: str, islemler: list[str]) -> None:
     yol = proje / REVIZYON_KLASORU / "elle.json"
     yol.parent.mkdir(parents=True, exist_ok=True)
@@ -680,7 +720,10 @@ def _belge_uygula(
     kalan = _kalan_adlar(temiz)
     if kalan:
         manuel.append(f"temiz kopyada kişi adı olabilir ({', '.join(kalan)}); unvanla değiştirin")
-    if yeni_kod and kod and yeni_kod != kod:
+    yanlis = _yanlis_antet_kodlari(temiz, yeni_kod)
+    if yanlis:
+        manuel.append(f"antette {', '.join(yanlis)} yazıyor, belgenin kodu {yeni_kod}; antetteki kodu düzeltin")
+    elif yeni_kod and kod and yeni_kod != kod:
         kod_degisti = any(
             kod in str(x.get("eski", "")) or yeni_kod in str(x.get("yeni", ""))
             for x in veri.get("degisiklikler") or [] if isinstance(x, dict)
@@ -810,7 +853,7 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     print(f"TAMAM: {anahtar}")
                 for x in manuel:
-                    print(f"ELLE: {x}")
+                    print(f"ELLE: {anahtar}: {x}")
             return 2 if reddedildi else 0
         if args.komut == "iz":
             import hukum_izi

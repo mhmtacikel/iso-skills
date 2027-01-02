@@ -298,3 +298,21 @@ def test_temiz_kopyada_kalan_ad_elle_is_olur(tmp_path):
     yol = tmp_path / "a.docx"
     doc.save(str(yol))
     assert revizyon._kalan_adlar(yol) == ["7. Dağıtım"]
+
+
+def test_antetteki_yanlis_kod_bildirilir(tmp_path, capsys):
+    proje, kaynak, belge = _hazirla(tmp_path)
+    doc = Document(str(belge))
+    t = doc.sections[0].header.add_table(1, 2, 3000000)
+    t.rows[0].cells[0].text, t.rows[0].cells[1].text = "Doküman No", "PR-02"
+    doc.save(str(belge))
+    assert revizyon._antet_kodlari(belge) == ["PR-02"]
+    assert revizyon._yanlis_antet_kodlari(belge, "PR-02") == []
+    assert revizyon._yanlis_antet_kodlari(belge, "PR-04") == ["PR-02"]
+    assert any(x.startswith("UYARI: PR-04 Politika.docx: antette PR-02") for x in revizyon.plan_uygula(proje, kaynak))
+    profil_yolu = proje / "00_HAFIZA" / "proje_profili.json"
+    profil = json.loads(profil_yolu.read_text(encoding="utf-8"))
+    profil["onaylar"]["revizyon"] = "2027-01-02"
+    profil_yolu.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+    assert revizyon.main(["uygula", "--proje", str(proje), "--kaynak", str(kaynak)]) == 0
+    assert "ELLE: PR-04: antette PR-02 yazıyor, belgenin kodu PR-04" in capsys.readouterr().out

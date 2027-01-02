@@ -123,6 +123,7 @@ _IMZA_TABLO_ETIKETLER = frozenset({
     "ad soyad", "adi soyadi", "ad / soyad", "ad/soyad", "ad-soyad", "isim soyisim",
     "adi soyadi / imza", "ad soyad / imza", "adi soyadi/imza", "ad soyad/imza",
 })
+_IMZA_BASLIKLARI = frozenset(x for x in _IMZA_TABLO_ETIKETLER if "soyad" in x or x.startswith("imza"))
 _ANTET_TABLO_ETIKETLER = frozenset({
     "dokuman no", "dokuman kodu", "dok no", "revizyon no", "rev no",
     "yayin tarihi", "ilk yayin tarihi", "yururluk tarihi",
@@ -335,6 +336,10 @@ def _meta_tablo_mu(tbl: Any) -> bool:
     """Antet veya imza tablosu. Yetki matrisi ("İşlem | Hazırlayan | Onaylayan") kural tasir, sayilmaz."""
     hepsi = _etiketler(h for satir in tbl.rows for h in satir.cells)
     if len(hepsi & _ANTET_TABLO_ETIKETLER) >= 2:
+        return True
+    # "Aşama | Ad Soyad | Unvan | Tarih": ilk satır başlık, ilk sütun hazırlayan/onaylayan
+    asamalar = _etiketler(s.cells[0] for s in list(tbl.rows)[1:] if s.cells)
+    if asamalar and asamalar <= _IMZA_TABLO_ETIKETLER and _etiketler(tbl.rows[0].cells) & _IMZA_BASLIKLARI:
         return True
     return any(
         kenar and kenar <= _IMZA_TABLO_ETIKETLER
