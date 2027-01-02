@@ -52,6 +52,18 @@ def test_onay_ve_liste_degisince_dusme(dosyalar):
     assert mo.main(["durum", str(liste)]) == 2
 
 
+def test_sohbette_verilen_onay(dosyalar):
+    """Boş karar hücresi yeter; dosyadaki not veya 'Düzeltmelerim var' sohbet onayını durdurur."""
+    liste, xlsx = dosyalar
+    _degistir(xlsx, None, None, None, karar=mo.KARARLAR[1])
+    assert mo.main(["sohbet", str(liste), str(xlsx)]) == 2
+    _degistir(xlsx, "Maddeler", "E2", "Başlık eksik", karar=None)
+    assert mo.main(["sohbet", str(liste), str(xlsx)]) == 2
+    _degistir(xlsx, "Maddeler", "E2", None, karar=None)
+    assert mo.main(["sohbet", str(liste), str(xlsx)]) == 0
+    assert json.loads(mo.onay_yolu(liste).read_text(encoding="utf-8"))["yer"] == "sohbet"
+
+
 @pytest.mark.parametrize("sayfa,hucre,deger,beklenen", [
     ("Maddeler", "E2", "Başlık eksik", "Başlık eksik"),                 # not
     ("Maddeler", "B3", "Başka başlık", "Başka başlık"),                 # hücre değişmiş

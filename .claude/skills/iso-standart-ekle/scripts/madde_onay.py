@@ -2,6 +2,7 @@
 
 python madde_onay.py yaz  <liste.json> <Madde Onayı.xlsx>
 python madde_onay.py oku  <liste.json> <Madde Onayı.xlsx>   kararı okur; onaysa <liste>.onay.json yazar
+python madde_onay.py sohbet <liste.json> <Madde Onayı.xlsx>  kullanıcı onayı sohbette verdiyse; karar hücresi boş olabilir
 python madde_onay.py durum <liste.json>                     onay bugünkü listeye mi ait
 Çıkış: 0 onaylı (yaz: yazıldı), 1 kullanım veya dosya hatası, 2 onay yok ya da düzeltme var.
 """
@@ -135,7 +136,7 @@ def oku(liste: Path, dosya: Path) -> tuple[str, list[str]]:
 def main(argv: list[str]) -> int:
     for akim in (sys.stdout, sys.stderr):
         akim.reconfigure(encoding="utf-8", errors="replace")
-    if len(argv) != {"yaz": 3, "oku": 3, "durum": 2}.get(argv[0] if argv else "", -1):
+    if len(argv) != {"yaz": 3, "oku": 3, "sohbet": 3, "durum": 2}.get(argv[0] if argv else "", -1):
         print(__doc__, file=sys.stderr)
         return 1
     liste = Path(argv[1])
@@ -151,10 +152,12 @@ def main(argv: list[str]) -> int:
         karar, notlar = oku(liste, Path(argv[2]))
         for n in notlar:
             print(n)
-        if karar != KARARLAR[0] or notlar:
+        sohbette = argv[0] == "sohbet" and not karar
+        if notlar or not (karar == KARARLAR[0] or sohbette):
             print(f"onay yazılmadı; karar: {karar or 'boş'}, düzeltme: {len(notlar)}")
             return 2
-        kayit = {"ozet": ozet(liste_oku(liste)), "tarih": datetime.date.today().isoformat()}
+        kayit = {"ozet": ozet(liste_oku(liste)), "tarih": datetime.date.today().isoformat(),
+                 "yer": "sohbet" if sohbette else "dosya"}
         onay_yolu(liste).write_text(json.dumps(kayit, indent=1) + "\n", encoding="utf-8")
         print("onay kaydedildi")
         return 0
