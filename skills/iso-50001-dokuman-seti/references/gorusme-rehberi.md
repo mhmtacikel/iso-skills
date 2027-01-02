@@ -1,102 +1,112 @@
-# Enerji Yönetim Sistemi Görüşme Rehberi
+# Görüşme Rehberi (K1 ve K2)
 
 ## İçindekiler
 
 - 1. Açılış soruları
 - 2. İstenecek belgeler
-- 3. TEP eşiği ve yükümlülük
-- 4. Kapsam, sınırlar ve ortak kullanım
-- 5. Karmaşık durumlar
-- 6. Üretim öncesi plan onayı
+- 3. Yasal yükümlülüğü netleştirme
+- 4. Sınır ve ortak kullanım
+- 5. Zor durumlar
+- 6. Üretim öncesi teyit (K2 kapısı)
+- 7. Risk teyidi: süreç sahibine ne sorulur?
 
-Bu rehber ilk görüşmede gereksiz soruyu önler ve yanıt verilmeyen bilgiyi tahmin etmeden bırakır. Cevap kayıtla doğrulanabilirse önce dosyadan okunur; süreç sahibine yalnız teyit ve eksik bilgi sorulur.
+Ön bilgi formu cevaplandıysa (`references/on-analiz.md`) buradaki soruların cevaplananları yeniden sorulmaz; yalnız eksikler ve çelişkiler teyit edilir.
 
 ## 1. Açılış soruları
 
-İlk turda aşağıdaki sorular tek mesajda, kısa seçeneklerle sorulur. Kullanıcı cevap vermediyse seçenek ile devam edilir; önceki görüşmede yanıt verilmişse tekrar sorulmaz.
+Tek mesajda sorulur. Cevap yoksa son sütundaki yol izlenir, bilgi uydurulmaz.
 
 | # | Soru | Neden | Cevap yoksa |
 |---|---|---|---|
-| 1 | Kuruluşun tam ticari unvanı, NACE faaliyeti ve ana ürün veya hizmetleri nedir? | Sistem kapsamı ve profil seçimi için temel alınır. | Zorunlu; K2 geçilmez |
-| 2 | Hangi tesis, bina, hat ve adresler EnYS sınırında; hangi alanlar sınır dışında bırakılacak? | 4.3 kapsamı için tesis ve fiziksel sınır gerekir. | Zorunlu; sınır maddesi boş kalmaz |
-| 3 | Sınır içinde elektrik, doğal gaz, sıvı yakıt, kömür, buhar, su ısıtma veya araç yakıtı bulunuyor mu; hangilerinin sayacı var? | Sınırdaki bütün enerji türleri ve kaynakları belirlenir. | Her enerji türü için teyit edilmezse `[DOLDURULACAK]` |
-| 4 | Üretim, işlem veya hizmet çıktısının ölçülebilen birimi nedir; birimde aylık geçmiş veri var mı? | EnPG ve normalizasyon için ilgili değişken belirlenir. | Varsayım yapılmaz; ölçülemeyen hizmet için hizmet hacmi seçilir |
-| 5 | Son üç yılın toplam tüketimi ve son yılın aylık tüketimi hangi kaynaklardan toplanabilir? | Yıllık yükümlülük, EnRÇ dönemi ve EnPG verisi değerlendirilir. | Gerçek veri uydurulmaz |
-| 6 | En önemli tüketimi hangi ekipman, hat, proses, kazan, basınçlı hava veya soğutma sistemi yapıyor? | ÖEK adayları ve 6.3 yöntemi için ilk veri gerekir. | Gözden geçirme tarafından belirlenir |
-| 7 | Kuruluş 1000 TEP veya diğer 50001 alan eşiklerine yaklaşan veya geçen bir yükümlülük sınırında mı? | Yükümlülük ve enerji yöneticisi gereksinimini belirler. | Dayanak listesiyle teyit istenir |
-| 8 | Enerji yönetim ekibi veya sorumlusu mevcut mı; görev ve yetki hangi rol üzerinde? | 5.3 ve mevzuata bağlı bildirim görevleri belirlenir. | Unvan önerilir; kişi adı alınmaz |
-| 9 | Tasarım, yatırım, bakım, satın alma ve taşeron işleri yürütülüyor mu? | Koşullu süreçler ve kayıtlar seçilir. | İlgili süreçlerin olmadığı açıkça onaylanır |
-| 10 | Mikro, KOBİ veya kurumsal ölçek hangisine uyuyor; mevcut EnYS seti var mı? | Kapsam, doküman sayısı ve birinci belgelendirme planı belirlenir. | Çalışan sayısı ve büyüklük profili teyit edilir |
-| 11 | Ana kurumsal Word şablonu ve logo var mı? | Teslim dosyasının kuruluş kimliği belirlenir. | Açık logosuz devam kararı alınır |
+| 1 | Firmanın tam ticaret unvanı, faaliyet kodu ve işi nedir? | Belgelerin kimliği ve süreçlerin seçimi | K1 geçmez |
+| 2 | Hangi adresler, binalar, hatlar ve araçlar sistemin içinde olacak? | Kapsam ve sınırlar | K2 geçmez |
+| 3 | Bu sınırda hangi enerji türlerini kullanıyorsunuz? | Hiçbir tür dışarıda bırakılamaz | Faturalardan çıkarılır, teyit ettirilir |
+| 4 | Son üç yılın yıllık enerji tüketimi ne kadar? | Yasal yükümlülük ve ölçek | Faturalar istenir; sonuç `[TEYİT]` kalır |
+| 5 | Kaç kişi çalışıyor, kaç vardiya var? | Ölçek ve statik faktör | K1 geçmez |
+| 6 | En çok enerji harcayan makine ve sistemler neler? | Önemli enerji kullanımı adayları | Ekipman listesi istenir |
+| 7 | Hangi sistemlerde alt sayaç var, kim okuyor? | Veri toplama planı | Planda ölçüm eksiği olarak yazılır |
+| 8 | Tüketimi en çok ne değiştiriyor: üretim, hava, doluluk? | Göstergede kullanılacak değişken | Veriyle birlikte yeniden sorulur |
+| 9 | Enerji yöneticisi veya enerji ekibi var mı? Hangi unvanlar? | Görevler ve yasal şart | Unvan önerilir, onay alınır |
+| 10 | Önümüzdeki iki yılda yatırım veya büyük tadilat var mı? | Tasarım ve satın alma formları | "Plan yok" cevabı da yazılır |
+| 11 | Kullandığınız enerji belgeleri ve Word şablonu var mı? | Mevcut set korunur | Yeni set kurulur |
+| 12 | Logo dosyanızı (PNG veya JPEG) gönderir misiniz? | Kurumsal kimlik | Açık "logo yok" onayı alınır |
 
 ## 2. İstenecek belgeler
 
-Belgeler görüşme sırasında maddeler halinde istenir. Eksik belge gerçek performans verisine dönüştürülmez.
-
-| Belge | Kullanım | Alınamazsa |
+| Belge | Ne için kullanılır | Gelmezse |
 |---|---|---|
-| Son üç yıla ait elektrik, doğal gaz, yakıt ve benzeri faturalar | Tüketim tabanı, TEP hesabı ve üretim birimi başına trend | Tüketim kaydı `[DOLDURULACAK]` olarak kalır |
-| Sayaç listesi ve tek hat şeması | Enerji türleri, sayaç sınırı, alt sayaç ve ortak kullanım ayrımı | Sayaç haritası veri toplama planında açık bilgi eksikliği olur |
-| Ekipman listesi | ÖEK adayları, bakım ve yasal ardıllık | Ekipmanların pilot listesi çıkarılır; fiziksel sahada teyit gerekir |
-| Son enerji etüt raporu | Tarihi fırsatlar, tasarruf, kısmi EnPG veya EnRÇ değişikliği | Etüt sonucu varsayılmaz; yeni etüt ayrı çalışma olarak planlanır |
-| Üretim veya hizmet verisi | Ürün başına tüketim, vardiya, kapasite ve normalizasyon | EnPG ürün birimi yerine yasal ve işletme verisine göre dönemsel tüketim olabilir |
-| Bakım ve arıza kayıtları | Ekipman performansında bakım etkisi, sapma ve fırsat | Eksik dönem `[TEYİT]` olarak yazılır |
-| Tasarım ve satın alma dosyaları | Ömür boyu enerji performansı, teklif kıyaslama ve şartname | Kapsam değişikliği olmadığı teyit edilirse set satırında gösterilir |
-| Mevcut politika, hedef, tetkik, eğitim ve görev kayıtları | Yenileme setinde korunacak belge ve tekrar üretilmeyecek kayıt | Yeni set için şablon kullanılır |
+| Enerji faturaları (en az 12 ay, varsa 36 ay) | Tüketim, TEP hesabı, referans çizgisi | Veri kaydı boş kalır, referans çizgisi kurulmaz |
+| Aynı ayların üretim veya hizmet miktarları | Gösterge ve normalizasyon | Gösterge yöntemi seçilir, hesap sonraya kalır |
+| Sayaç listesi ve tek hat şeması | Sınır, alt sayaçlar, ortak kullanım | Sahada çıkarılması planlanır |
+| Ekipman listesi (güç ve çalışma saati) | Kullanımların tahmini ve sıralanması | En büyük on ekipman birlikte yazılır |
+| Son enerji etüdü raporu | Ölçümler ve tasarruf önerileri | Yükümlü kuruluşta yasal eksik olarak bildirilir |
+| Enerji yöneticisi sertifikası ve görevlendirme yazısı | Yasal şart | Yükümlü kuruluşta eksik olarak bildirilir |
+| Bakım planı ve sayaç kalibrasyon belgeleri | İşletme ölçütü ve ölçüm doğruluğu | Doğrulama işi veri planına yazılır |
+| Son yatırım ve satın alma dosyalarından bir örnek | Bugünkü karar biçimi | Form önerilen biçimiyle sunulur |
 
-Belge yüklenemiyorsa dosyaların kopyalanmadan hangi listede tutulacağı ve kimin sağlayacağı bir tarihle yazılır. Etüt raporu ile iç tetkik birbirine karıştırılmaz. Enerji etüdü, sistemin enerji verisini ve fırsatlarını inceleyen bir çalışmadır; iç tetkik sistemin maddelere uygunluğunu ayrı ele alır.
+Belgelerdeki kişi adları sete taşınmaz; yalnız unvan kullanılır.
 
-## 3. TEP eşiği ve yükümlülük sorusu
+## 3. Yasal yükümlülüğü netleştirme
 
-İlk hesap için son üç yılın ortalaması alınır. İlgili kaynakların koşullarını ve TEP çevrim katsayılarını onaylı alan özetindeki yöntemle kontrol etmek gerekir. Endüstriyel işletmeler için 1000 TEP ve üzeri, ticari veya hizmet binaları için 20000 m² veya 500 TEP, kamu binaları için 10000 m² veya 250 TEP, elektrik üretim tesisleri için 100 MW ve organize sanayi bölgesi için en az 50 faal işletme eşikleri görüşmede sorulur.
+Eşikler ve hesap sırası `references/mevzuat-kesisimi.md` §2'dedir. Görüşmede dört şey sorulur:
 
-"Ben yükümlüyüm mü?" sorusu tek bir çalışan sayısı veya izniyle verilemez. Aşağıdaki dört bilgiyle sınıflandırılır:
+1. Kuruluş türü: endüstriyel işletme, ticari veya hizmet binası, kamu binası, elektrik üretim tesisi, organize sanayi bölgesi.
+2. Son üç yılın bütün enerji türleri ve toplam inşaat alanı.
+3. Yeni kurulan yerse ilk yılın tüketimi.
+4. Belge istenmesinin başka nedeni: müşteri sözleşmesi, teşvik, grup şartı.
 
-1. Kuruluş tipi endüstriyel işletme, hizmet/ticari bina, kamu binası veya elektrik üretim tesisi mi?
-2. Son üç yılın TEP ortalaması eşik sınırına yakın mı veya üzerinde mi?
-3. Yeni tesis için ilk yıl tüketimi sınırın iki katını aşıyor mu?
-4. Enerji yöneticisi, bildirimi, periyodik etüt veya enerji yönetim birimi gereksinimi mevcut mı?
+Sonuç kullanıcıya üç sözcükten biriyle söylenir: **yükümlü**, **eşiğin altında** veya **veri eksik**. Yükümlü kuruluşta belgelendirme için tanınan sürenin 2023 sonunda dolduğu ve belgelendirme kuruluşunun TÜRKAK akreditasyonunun gerektiği açıkça bildirilir. Yükümlü kuruluş `mikro` kurulmaz.
 
-Eşik altındaki kuruluşta standart belgelendirmesi gönüllü olabilir. Eşik bilgisi teyit edilmemişse yükümlülük satırı `[DOLDURULACAK]` olarak bırakılır ve gerçek hesap kullanıcı verisiyle yapılır.
+## 4. Sınır ve ortak kullanım
 
-## 4. Kapsam, sınırlar ve ortak kullanım
+- "Tüketimi az" diye bir enerji türü dışarıda bırakılamaz.
+- Kiracıya verilen enerji ayrı sayaçla ölçülüyorsa kuruluşun tüketiminden düşülür. Sayaç yoksa paylaştırma yöntemi yazılır ve veri planına sayaç işi eklenir.
+- Kazan veya kompresör odasını dış firma işletiyorsa enerji yine kapsamdadır; işletme ölçütü sözleşmeye yazılır.
+- Çatıdaki güneş paneli sınır içindeyse enerji türü olarak listelenir; üretimi ve satılan miktarı ayrı izlenir.
+- Kiralık binada ısıtmayı bina yönetimi sağlıyorsa kuruluşun neyi yönetebildiği sorulur ve kapsamda açıkça yazılır.
 
-Kapsam cümlesi tesis adresi, faaliyeti ve işletilen sınırı açıklar. Fiziksel sınır içinde kalan hiçbir enerji türü az tüketildiği için dışlanmaz. Enerji tüketimi sahibi kurumda değilse bile sistemin yönetme yetkisi bulunan kısmı kapsama alınır.
+## 5. Zor durumlar
 
-Ortak kullanılan kazan, trafo, klimalandırma, soğutma veya araç filo alanı varsa sayaçla hangi kısmın kuruluma ait olduğu, kiracıya veya başka tüzel kişiye hangi oranla aktarıldığı sorulur. Ortak alanın tek sayaçla ayrılmaması durumunda tahsis yöntemi veri kaydıyla yazılır.
+**"Acil, soru sorma, hemen üret."** Kapılar atlanmaz. Tek kısa mesajda üç şey istenir: kapsam cümlesi ile enerji türleri ve yükümlülük durumu; doküman listesi ile unvanların onayı; logo veya "logo yok" onayı. Onay gelmeden dosya üretilmez.
 
-Enerji tipi sınır dışında bırakılmak istenirse "az tüketim" tek başına uygun gerekçe değildir. Ayrı tesis, adres veya tüzel kişinin kontrolü gerçekten kuruluş dışında ise kapsamda gerekçeli dışlama yapılır.
+**"Biz ofisiz, enerjimiz önemsiz."** İklimlendirme, aydınlatma, sunucu ve araçlar listelenir. Önemli kullanım yine hesapla seçilir; set küçük tutulur.
 
-## 5. Karmaşık durumlar
+**"Verimiz yok."** Formlar boş kurulur, veri toplama hemen başlar. Referans çizgisi için en az 12 aylık veri gerektiği ve o zamana kadar performans iyileşmesinin gösterilemeyeceği söylenir.
 
-### Acele ettiren kullanıcı
-"Yarın denetim var, sorulara zaman yok" denirse K1 ve K2 adımları atlanmaz. Tek kısa turda yalnız kapsam cümlesi, sınır içindeki tesis ve adresler, her enerji türü için sayaç durumu, 30 günün içindeki yükümlülük ve logo kararı istenir. Belge eksikliği onay listesine yazılır.
+**"Etüt yaptırdık, tetkik sayılır."** Etüt raporu gözden geçirmede kullanılır. İç tetkik ayrıca yapılır.
 
-### Önemli olmayan üretim veya hizmet
-"Sadece ofisiz" denilirse elektrik, klima, aydınlatma, araç filosu, sunucu veya bulut hizmeti, kâğıt üreten faaliyetlere bağlı dolaylı enerji kullanımı listeden çıkarılmaz. Hangi ÖEK'nin seçim kriterini geçtiği gözden geçirmeyle belirlenir.
+**"Tetkik ve toplantı kayıtlarını siz doldurun."** Yapılmamış iş yapılmış gibi yazılmaz. Boş form ve en fazla iki `[ÖRNEK]` satırı verilir.
 
-### Mevcut doküman seti
-Bu set sıfırdan kurulacaksa belge listesi ölçeğe göre oluşturulur. Mevcut set yenileniyorsa eski belge kodları korunur, farklı kodlar geçiş tablosuna taşınır. Belge silme kararı kullanıcı onayı ve belge ana listesini güncelleme ile yapılır.
+**"Güneş paneli kurduk, hedefimiz tamam."** Panel satın alınan elektriği azaltır. Hedef için aynı işin daha az enerjiyle yapıldığı ayrıca gösterilir.
 
-### Gerçek kayıt talebi
-"Bu ölçüm, eğitim veya tetkik kaydını sen doldur" denirse kullanılmamış veya gerçekleşmemiş geçmiş kayıt yazılmaz. Gerçek veriye sahip olunmamışsa boş alan veya `[ÖRNEK]` işaretli gösterim satırı seçilir. [ÖRNEK] satırlar gerçek kanıt yerine geçmez.
+## 6. Üretim öncesi teyit (K2 kapısı)
 
-## 6. Üretim öncesi plan onayı
-
-K1 bilgileri tamamlandıktan sonra tek ekranlık plan sunulur ve kullanıcı onaylar:
+K1 geçtikten sonra tek ekranlık kesin plan sunulur ve yazılı onay alınır:
 
 ```
-Üretilecek set : [Kuruluş] / ISO 50001:2018 (+Amd 1:2024)
-Enerji profili  : [Aktivite ve NACE] · [mikro | kobi | kurumsal]
-Sınırlar        : [tesis/adres/alan] · Enerji türleri [liste]
-Kapsam beyanı   : "[onaylı kapsam ve sınırlar]"
-Önem ölçütü    : [Tüketim sırası/öncelik kriteri]
-EnPG / EnRÇ     : [gösterge ve referans çizgisi yöntemi]
-TEP durumu      : [eşik altında | endüstriyel 1000 TEP | diğer kategori | teyit gerekli]
-Logo & Şablon   : [logo yolu veya logosuz onay] · [idealdeş | firma şablonu]
-Koşullu süreçler: [kazan | basınçlı hava | soğutma | tasarım | satın alma | araç filosu]
-Doküman planı   : [seçilen kodlar]
-Teslim klasörü  : [hedef yol]
+Üretilecek set : [Kuruluş Tam Unvanı] / ISO 50001:2018 + Amd 1:2024 (EnYS)
+Kapsam beyanı  : "[Birebir kapsam cümlesi + adresler + enerji türleri]"
+Yükümlülük     : [yükümlü | eşiğin altında | veri eksik] · üç yıllık ortalama [X] TEP
+Ölçek          : [mikro | kobi | kurumsal] · gerekçe
+Önem ölçütü    : toplam tüketimin %[80]'i + potansiyeli yüksek kullanımlar
+Gösterge       : [önemli kullanım -> gösterge ve değişken]
+Referans dönemi: [AA.YYYY - AA.YYYY] veya "veri toplanınca kurulacak"
+Doküman sayısı : X Word + Y Excel = Z kodlu doküman (+ kodsuz yol göstericiler + OKUBENI.md)
+Talimatlar     : [seçilen YS-EN-TL satırları; gözden geçirme yapılmadıysa "aday"]
+Kodlama        : ortak -> YS-XX-NN | enerjiye özgü -> YS-EN-XX-NN (veya firma kuralı)
+Onaylı roller  : [yalnız unvanlar]
+Logo & Şablon  : [logo yolu veya "logo yok onayı"] · [ideal şablon / firma şablonu (karma|birebir)]
+Teslim klasörü : [hedef klasör yolu]
 ```
 
-Onaydan sonra kapsam metni, sınırlar, onaylı roller, doküman listesi ve koşullu süreçler proje profilinde saklanır. Profildeki dokümanlar yalnız onaylı doküman listesi kodlarından seçilir.
+Onaydan sonra `kapsam.metin`, `kapsam.onay_tarihi`, `onaylar.plan`, `dokumanlar`, `roller` ve `sistemler` alanları `<proje_klasoru>/00_HAFIZA/proje_profili.json` dosyasına yazılır ve `python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json` çalıştırılır.
+
+## 7. Risk teyidi: süreç sahibine ne sorulur?
+
+Süreç sahibine boş form gönderilmez. Adaylar önce `references/risk-sorulari.md` ve firma kayıtlarından çıkarılır.
+
+1. Liste `python scripts/risk_aday.py liste` ile basılır; bir turda en çok 15 aday sorulur.
+2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur.
+3. `Yok` yanıtında olmasını engelleyen önlem, `Farklı` yanıtında doğrusu yazılır.
+4. Yanıtlar tarih ve unvanla `00_HAFIZA/risk_adaylari.json` dosyasına işlenir.
+5. `Var` ve düzeltilmiş `Farklı` adaylar `YS-EN-LS-07` listesine geçer. Bu listede puan yoktur; yapılacak iş, sorumlu, termin ve sonuç yazılır.

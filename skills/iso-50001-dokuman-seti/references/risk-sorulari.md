@@ -1,20 +1,22 @@
-# ISO 50001 Risk Soruları
+# Risk Soruları: ISO 50001
 
-Bu sorular risk ve fırsat adaylarını bulmak içindir. Yanıtlar firmanın kayıtlarından doğrulanır.
+Aday risk ve fırsatları bulmak için kullanılır. Önce firmanın kendi kaydına bakılır; kayıttan cevaplanan soru süreç sahibine yeniden sorulmaz.
 
 | No | Soru | Nereye bakılır | Madde |
 |---|---|---|---|
-| 1 | Tek bir enerji kaynağı kesilirse hangi ÖEK durur veya kayıp üretir? | Elektrik kesintisi, gaz kesme, jeneratör kayıtları | 4.1, 6.1 |
-| 2 | Enerji arzı veya birim fiyatında beklenmedik artış hangi ürün maliyetini veya hedefi değiştirir? | Enerji sözleşmesi, faturalar, bütçe | 4.1, 6.1 |
-| 3 | Ölçülmeyen tüketim hangi tesis, hat veya vardiyada görünüyor? | Sayaç haritası, alt sayaçlar, tek hat şeması | 6.3, 6.6 |
-| 4 | Sayaç arızası, hatalı dönüştürme veya eksik okuma EnPG değerini ne kadar kaydırabilir? | Cihaz listesi, doğrulama kayıtları, veri kaydı | 6.4, 6.6 |
-| 5 | Üretim, vardiya, hava veya doluluk oranı değişince EnRÇ'nın güncelliği bozuluyor mu? | Üretim verisi, hava verileri, doluluk kayıtları | 6.3, 6.5 |
-| 6 | Yaşlanan ekipman, bakım gecikmesi veya sızıntı kaynaklı tüketim artışı var mı? | Bakım arşivi, arıza kaydı, Kaçak kayıtları | 8.1, 9.1.1 |
-| 7 | Taşeron veya ortak tesis sınır içinde enerji tüketiyor; oran ve sorumluluk açık mı? | Sözleşme, kiracı/ortak kullanım, sayaç ayrımı | 4.3, 8.1 |
-| 8 | Tasarım veya yatırım geciktiğinde beklenen enerji tasarrufu hangi dönemle kayıyor? | Yatırım planı, geri ödeme, sipariş kaydı | 6.2, 8.2 |
-| 9 | Yıllık tüketim veya bina büyüklüğü TEP yükümlülük eşiğini geçiyor mu, yeni değişiklik eşiği de etkiliyor mu? | TEP hesabı, bina alanı, mevzuat takibi | 4.2, 9.1.2 |
-| 10 | Enerji verisi toplama planında hangi ölçüm cihazı doğrulama ve kalibrasyon tarihini kaçırdı? | Ölçüm cihazları listesi, hizmet kayıtları | 6.6, 9.1.1 |
-| 11 | Sıcaklık, nem, üretim portföyü veya iklim değişikliği enerji tüketimini hangi düzeyde etkiliyor? | İklim verileri, üretim ve tüketim serileri | 4.1, 6.3, 6.5 |
-| 12 | Yenilenebilir enerji yatırımı performans iyileşmesini tek başına kanıtlıyor mu; fiili EnPG ve EnRÇ değişimi aynı dönemde izleniyor mu? | Üretim ve enerji kayıtları, referans çizgisi | 6.4, 6.5, 10.2 |
+| 1 | Elektrik veya gaz kesilirse hangi iş durur, son iki yılda kaç kez oldu? | Arıza ve kesinti kayıtları | 4.1, 6.1 |
+| 2 | Enerji fiyatı %30 artarsa hangi ürün veya hizmet zarar eder? | Faturalar, maliyet hesabı, enerji sözleşmesi | 4.1, 6.1 |
+| 3 | Toplam faturanın ne kadarı hiçbir alt sayaçta görünmüyor? | Sayaç listesi, tek hat şeması | 6.3, 6.6 |
+| 4 | Hangi sayaç bozulsa bunu bir ay boyunca fark etmeyiz? | Okuma kayıtları, doğrulama belgeleri | 6.6 |
+| 5 | Referans döneminden bu yana hat, vardiya veya ürün çeşidi değişti mi? | Yatırım kayıtları, vardiya planı | 6.5 |
+| 6 | Üretim düşünce tüketim de aynı oranda düşüyor mu, yoksa sabit yük mü kalıyor? | Aylık üretim ve tüketim | 6.4, 6.5 |
+| 7 | En çok enerji harcayan makine kaç yaşında, son bakımı ne zaman yapıldı? | Ekipman listesi, bakım kayıtları | 6.3, 8.1 |
+| 8 | Üretim yokken neler çalışıyor? | Gece ve hafta sonu sayaç okumaları | 8.1 |
+| 9 | Kazanı, soğutmayı veya bakımı dış firma yapıyorsa enerji şartı sözleşmede var mı? | Hizmet sözleşmeleri | 8.1, 8.3 |
+| 10 | Onaylanan hangi tasarruf işi bütçe veya sorumlu yüzünden bekliyor? | Eylem planı, yönetim kararları | 6.2, 7.1 |
+| 11 | Üç yıllık ortalama tüketim yasal eşiğe ne kadar yakın? | TEP hesabı | 4.2, 9.1.2 |
+| 12 | Aşırı sıcak veya soğuk bir mevsim tüketimi ve kapasiteyi nasıl etkiler? | Hava verisi, yaz ve kış faturaları | 4.1, 6.1 |
 
-Süreç sahibine soruların tümü tek seferde gönderilmez. Yanıtı kayıtla doğrulanabilenler önce danışman tarafından incelenir; açık kalanlar kısa liste olarak süreç sahibine sorulur.
+- Sorular topluca gönderilmez. Kayıttan çıkan adaylar önce danışman tarafından hazırlanır, süreç sahibine yalnız teyit sorulur.
+- Cevap "sorun yok" ise dayanağı istenir: ölçüm, kayıt veya sözleşme.
+- Aynı soru fırsat da doğurabilir: 3, 6 ve 8. sorular çoğu firmada yatırımsız tasarruf bulur.

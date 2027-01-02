@@ -1,5 +1,6 @@
 """iso-standart-ekle: standart_denetle.py eksik, taşan ve kopyalanmış içeriği bulur."""
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -77,6 +78,25 @@ def test_paket_bozuk(depo, boz, beklenen):
     boz(paket)
     _yaz(sd._paket_yolu(depo, KOD), paket)
     assert any(beklenen in b for b in sd.paket_denetle(depo, KOD))
+
+
+@pytest.mark.parametrize("bozuk", [[], "bozuk", {"varsayilan": "2030", "surumler": []}])
+def test_maddeler_yanlis_turde(depo, bozuk):
+    paket = _paket() | {"maddeler": bozuk}
+    _yaz(sd._paket_yolu(depo, KOD), paket)
+    assert any(b.startswith("HATA") for b in _hepsi(depo))
+
+
+def test_motor_denetle(depo):
+    """İç alanları motorun yükleyicisi denetler; hatası tek satır bulgu olur."""
+    motor = Path(__file__).resolve().parents[1] / "_ortak/scripts"
+    for ad in ("standart_paketi.py", "soru_bankasi.json"):
+        shutil.copy2(motor / ad, depo / "_ortak/scripts" / ad)
+    bulgular = sd.motor_denetle(depo, KOD)
+    assert len(bulgular) == 1 and bulgular[0].startswith("HATA: motor:") and f"{KOD}.json" in bulgular[0]
+    shutil.copy2(motor / "standartlar/iso-50001.json", depo / "_ortak/scripts/standartlar/iso-50001.json")
+    sd._paket_yolu(depo, KOD).unlink()
+    assert sd.motor_denetle(depo, "iso-50001") == []
 
 
 @pytest.mark.parametrize("icerik,beklenen", [("{", "okunamadı"), ("[]", "beklenen yapıda değil")])
@@ -168,7 +188,8 @@ def test_ozgunluk(depo):
     assert bulgu.startswith("UYARI") and "%50" in bulgu and "iso-14001-dokuman-seti" in bulgu
 
 
-def test_komut(depo, tmp_path, capsys):
+def test_komut(depo, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(sd, "motor_denetle", lambda *_: [])          # kurgusal depoda motor yok
     metin = tmp_path / "gizli-ad.txt"
     _yaz(metin, METIN * 10)
     assert sd.main([KOD, "--depo", str(depo), "--metin", str(metin)]) == 0

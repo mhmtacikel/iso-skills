@@ -184,9 +184,9 @@ def kurgusal_paket(
 
 
 def _motor_kopyala(hedef: Path, paketler: dict[str, Any] | None = None) -> Path:
-    """_ortak/scripts ve _ortak/taslaklar'i gecici klasore kopyalar; istenirse paketleri ekler."""
+    """_ortak/scripts ve _ortak/taslaklar'i gecici klasore kopyalar; yalniz verilen paketler bulunur."""
     ortak_dst = hedef / "_ortak"
-    shutil.copytree(ORTAK / "scripts", ortak_dst / "scripts")
+    shutil.copytree(ORTAK / "scripts", ortak_dst / "scripts", ignore=shutil.ignore_patterns("standartlar", "__pycache__"))
     shutil.copytree(ORTAK / "taslaklar", ortak_dst / "taslaklar")
     if paketler:
         std_dir = ortak_dst / "scripts" / "standartlar"
@@ -422,6 +422,38 @@ def test_paket_varken_9001_projesi_degismez(tmp_path: Path) -> None:
     once = _json_calistir(scripts_yok, betik, girdi)
     sonra = _json_calistir(scripts_var, betik, girdi)
     assert sonra == once
+
+
+# ------------------------------------------------------------------ 3b. Depodaki gercek paketler eski standartlari degistirmez
+
+def test_gercek_paketler_yerlesik_standartlari_degistirmez(tmp_path: Path) -> None:
+    gercek = {y.name: y.read_text(encoding="utf-8") for y in (ORTAK / "scripts" / "standartlar").glob("*.json")}
+    assert gercek
+    profil = json.loads((FIKSTUR_TASLAK / "cinarli_profil.json").read_text(encoding="utf-8"))
+    cevap = json.loads((FIKSTUR_TASLAK / "cinarli_cevap.json").read_text(encoding="utf-8"))
+    betik = (
+        "import json, sys, hafiza, soru_bankasi, madde_matrisi, taslak, ys_risk, surdurme\n"
+        "veri = json.loads(sys.stdin.read())\n"
+        "banka, cikti = soru_bankasi.yukle(), {}\n"
+        "for std in veri['standartlar']:\n"
+        "    surum = madde_matrisi.madde_verisi()[std]['varsayilan']\n"
+        "    profil = {**veri['profil'], 'standartlar': [{'kod': std, 'surum': surum, 'durum': 'planlandi'}]}\n"
+        "    hedefler, notlar = taslak.plan_coz(profil)\n"
+        "    cikti[std] = {\n"
+        "        'sorular': [(s['no'], s['soru']) for a in ('baslangic', 'birim') for s in soru_bankasi.form_sorulari(banka, [std], a)],\n"
+        "        'maddeler': madde_matrisi.maddeler_yukle(std), 'matris': madde_matrisi.matris_kur(profil, []),\n"
+        "        'plan': [hedefler, notlar], 'risk': ys_risk.etki_sutunlari(std, [std]), 'esleme': surdurme._esleme()[std],\n"
+        "        'belgeler': {k: taslak.belge_kur(profil, veri['cevap'], k, b) for k, b in hedefler.items()},\n"
+        "    }\n"
+        "print(json.dumps(cikti, ensure_ascii=False))\n"
+    )
+    girdi = {"profil": profil, "cevap": cevap, "standartlar": list(YERLESIK_KISALTMA.values())}
+    once = _json_calistir(_motor_kopyala(tmp_path / "yok"), betik, girdi)
+    sonra = _json_calistir(_motor_kopyala(tmp_path / "var", gercek), betik, girdi)
+    assert len(once) == 9
+    for std in once:
+        for alan in once[std]:
+            assert sonra[std][alan] == once[std][alan], f"{std}: {alan} değişti"
 
 
 # ------------------------------------------------------------------ 4. iso-99999 tek basina ve iso-9001 ile

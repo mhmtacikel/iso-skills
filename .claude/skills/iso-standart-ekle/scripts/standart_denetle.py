@@ -9,7 +9,9 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -24,7 +26,7 @@ REHBERLER = ("denetim-oz-kontrol.md", "dokuman-listesi.md", "gorusme-rehberi.md"
 UZANTILAR = {".md", ".json", ".py", ".txt"}
 OZGUNLUK_SINIRI = 0.40
 _HARF = "A-Za-zÇĞİÖŞÜçğıöşü"
-_KOD_RE = re.compile(r"YS(?:-[A-ZÇĞİÖŞÜ]{2})?-[A-Z]{2}-\d{2,3}")
+_KOD_RE = re.compile(r"YS(?:-[A-ZÇĞİÖŞÜ]{2,5})?-[A-Z]{2}-\d{2,3}")
 _AYRAC = "¦"                # sayılmayan başlığın yerine konur; sözcük dizisini böler
 
 
@@ -48,7 +50,10 @@ def _json(yol: Path, tur: type):
 
 
 def _surumler(paket: dict | None) -> dict[str, list[dict]]:
-    surumler = ((paket or {}).get("maddeler") or {}).get("surumler") or {}
+    maddeler = (paket or {}).get("maddeler")
+    surumler = maddeler.get("surumler") if isinstance(maddeler, dict) else None
+    if not isinstance(surumler, dict):
+        return {}
     return {s: [m for m in liste if isinstance(m, dict)] for s, liste in surumler.items() if isinstance(liste, list)}
 
 
@@ -71,6 +76,8 @@ def paket_denetle(depo: Path, kod: str) -> list[str]:
     bulgular += [f"HATA: {on} alan boş: {a}" for a in (*METIN_ALANLARI, *DOLU_ALANLAR) if a in paket and not paket[a]]
     if paket.get("kod") not in (None, kod):
         bulgular.append(f"HATA: {on} kod dosya adıyla uyuşmuyor: {paket['kod']}")
+    if not isinstance(paket.get("maddeler", {}), dict):
+        return [*bulgular, f"HATA: {on} maddeler nesne (dict) olmalı"]
     surumler = _surumler(paket)
     varsayilan = (paket.get("maddeler") or {}).get("varsayilan")
     if varsayilan not in surumler:
@@ -84,6 +91,21 @@ def paket_denetle(depo: Path, kod: str) -> list[str]:
         if eksik:
             bulgular.append(f"HATA: {on} {surum}: ana madde yok: {', '.join(sorted(eksik, key=int))}")
     return bulgular
+
+
+def motor_denetle(depo: Path, kod: str) -> list[str]:
+    """Paketi motorun kendi yükleyicisiyle okur; iç alanların biçimini tek yer denetler."""
+    if not _paket_yolu(depo, kod).is_file():
+        return []
+    sonuc = subprocess.run(
+        [sys.executable, "-c", "import sys, standart_paketi\ntry:\n    standart_paketi.paketler()\n"
+                               "except ValueError as e:\n    print(e)\n    sys.exit(2)"],
+        cwd=depo / "_ortak" / "scripts", capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"})
+    if sonuc.returncode == 0:
+        return []
+    neden = (sonuc.stdout.strip() if sonuc.returncode == 2 else sonuc.stderr.strip()).splitlines()
+    return [f"HATA: motor: {_paket_yolu(depo, kod).relative_to(depo).as_posix()}:1: {neden[-1] if neden else 'yüklenemedi'}"]
 
 
 def skill_denetle(depo: Path, kod: str) -> list[str]:
@@ -255,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
             print("HATA: standart metni okunamadı veya neredeyse boş", file=sys.stderr)
             return 1
     a.depo = a.depo.resolve()
-    bulgular = paket_denetle(a.depo, a.kod) + skill_denetle(a.depo, a.kod) + tasma_denetle(a.depo, a.kod)
+    bulgular = [b for f in (paket_denetle, motor_denetle, skill_denetle, tasma_denetle) for b in f(a.depo, a.kod)]
     bulgular += ozgunluk_denetle(a.depo, a.kod)
     if metin is None:
         bulgular.append("UYARI: benzerlik: standart metni verilmedi, denetlenmedi")
