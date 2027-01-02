@@ -980,6 +980,15 @@ def test_ikinci_cikti_yazilamazsa_birincisi_kalmaz(tmp_path: Path, monkeypatch):
     assert not izli_b.exists() and not temiz_b.exists()
     assert not list(tmp_path.glob(".tmp_*"))
 
+    # C: kayit OSError disinda bir hatayla duser
+    def _kayit_hatasi(*_):
+        raise ValueError("kayit hatasi")
+
+    monkeypatch.setattr(dd.os, "replace", _kayit_hatasi)
+    assert dd.uygula(str(kaynak), degisiklikler, str(izli_b), str(temiz_b))
+    assert not izli_b.exists() and not temiz_b.exists()
+    assert not list(tmp_path.glob(".tmp_*"))
+
 
 def test_sema_sirasi_ve_benzersiz_id(tmp_path: Path):
     doc = Document()

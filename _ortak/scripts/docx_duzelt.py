@@ -1411,7 +1411,7 @@ def _atomik_kaydet(izli_doc: Any, temiz_doc: Any, izli: str, temiz: str) -> list
         izli_tasindi = True
         os.replace(temiz_tmp, temiz)
         temiz_tmp = None
-    except OSError as exc:
+    except Exception as exc:      # kayit hangi nedenle dusurse dussun yarim dosya kalmaz
         if izli_tasindi and os.path.exists(izli):
             try:
                 os.unlink(izli)
