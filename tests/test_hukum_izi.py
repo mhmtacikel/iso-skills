@@ -591,3 +591,16 @@ def test_bozuk_iz_dosyasinin_uzerine_yazilmaz(tmp_path):
     with pytest.raises(ValueError, match="okunamadı"):
         hukum_izi.taslak(proje, "YS-PR-04", kaynak)
     assert iz.read_text(encoding="utf-8") == '{"hukumler": [],}'
+
+
+def test_baslik_isaretli_yer_kabul_ve_bos_denetciler_tek_satir(tmp_path):
+    proje, kaynak = _proje(tmp_path), tmp_path / "kaynak"
+    _docx_yaz(kaynak / "PR-04.docx", "1. Kural", ["Talep 2 iş günü içinde onaylanır.", "Kayıt 5 yıl saklanır."])
+    _kayit(proje, "PR-04.docx", "PR-04", "YS-PR-04")
+    yol = hukum_izi.taslak(proje, "YS-PR-04", kaynak)
+    _hedef_yaz(proje, "YS-PR-04", "## Uygulama\n\nTalep 2 iş günü içinde onaylanır. Kayıt 5 yıl saklanır.\n")
+    veri = json.loads(yol.read_text(encoding="utf-8"))
+    for h in veri["hukumler"]:
+        h["yeni_yer"] = "## Uygulama"
+    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    assert hukum_izi.dogrula(proje, "YS-PR-04", kaynak) == ["1, 2: denetçi karşılaştırması yapılmamış (denetci boş)"]

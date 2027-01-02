@@ -705,9 +705,10 @@ def dogrula(
         if var else set()
     )
 
+    denetcisiz: list[str] = []
     for h in aktif_hukumler:
         no = h.get("no", "?")
-        yeni_yer = _temiz(str(h.get("yeni_yer") or ""))
+        yeni_yer = _temiz(str(h.get("yeni_yer") or "")).lstrip("# ")
         cikarma = _temiz(str(h.get("cikarma_nedeni") or ""))
         denetci = _temiz(str(h.get("denetci") or ""))
         denetci_notu = _temiz(str(h.get("denetci_notu") or ""))
@@ -721,7 +722,7 @@ def dogrula(
             hatalar.append(f"{no}: yeni_yer '{yeni_yer}' yeni belgede bulunan bir bölüm değil")
 
         if not denetci:
-            hatalar.append(f"{no}: denetçi karşılaştırması yapılmamış (denetci boş)")
+            denetcisiz.append(str(no))
         elif denetci not in ("uygun", "kayıp", "değişmiş"):
             hatalar.append(f"{no}: denetci uygun | kayıp | değişmiş olmalı")
         elif denetci in ("kayıp", "değişmiş"):
@@ -745,4 +746,6 @@ def dogrula(
                     "bilinçli değişiklikse denetci uygun ve denetci_notu dolu olmalı"
                 )
 
+    if denetcisiz:
+        hatalar.append(f"{', '.join(denetcisiz)}: denetçi karşılaştırması yapılmamış (denetci boş)")
     return list(dict.fromkeys(hatalar))
