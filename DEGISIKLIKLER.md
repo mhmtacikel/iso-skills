@@ -21,7 +21,10 @@ Onuncu standart eklendi: **ISO 50001 enerji yönetimi**. Yeni standart artık mo
 
 ## Sınama
 
-@@SINAMA@@
+- Tam test, Windows: 2478 geçti, 4 atlandı, düşen yok. Linux: 2429 geçti, 53 atlandı, düşen yok (Excel isteyen testler Linux'ta atlanır).
+- Form hesapları gerçek Excel'de kurgusal veriyle denendi: önem payı, doğrusal model, sapma, TEP ve risk puanı beklenen değerlerle aynı çıktı.
+- Kurgusal bir döküm firması için iki set üretildi: yalnız 50001 (53 dosya) ve 9001 + 50001 (95 dosya). İkisi de K1, K2 ve K3 kapılarından geçti; taramada teslimi durduran hata kalmadı.
+- İki setin de bağımsız denetim kararı "KALDI" oldu, bu yüzden K4 geçilmedi. Geçerli bulgular deneme verisindeki eksikler, firmanın dolduracağı alanlar ve genel kalan bölümlerdi; bir ret gerekçesi (sette olmayan belgeye atıf) dosyalarda doğrulanmadı.
 
 ## Bilinen sınırlar
 
