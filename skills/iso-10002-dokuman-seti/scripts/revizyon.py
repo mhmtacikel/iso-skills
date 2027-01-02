@@ -778,6 +778,11 @@ def _arg_parser() -> hafiza._ArgParser:
     iz_ap.add_argument("--kaynak", required=True)
     iz_ap.add_argument("--belge", required=True)
     iz_ap.add_argument("--dogrula", action="store_true")
+    birlestir_ap = alt.add_parser("birlestir", help="Korunan, yerinde düzeltilen ve yeni belgeleri tek sette birleştir")
+    birlestir_ap.add_argument("--proje", required=True)
+    birlestir_ap.add_argument("--kaynak", required=True)
+    birlestir_ap.add_argument("--set", dest="uretilen_set", required=True)
+    birlestir_ap.add_argument("--cikti", required=True)
     return ap
 
 
@@ -820,6 +825,20 @@ def main(argv: list[str] | None = None) -> int:
             yol = hukum_izi.taslak(args.proje, args.belge, args.kaynak)
             print(f"TAMAM: {yol}")
             return 0
+        if args.komut == "birlestir":
+            import set_birlestir
+            sonuc = set_birlestir.birlestir(args.proje, args.kaynak, args.uretilen_set, args.cikti)
+            belgeler = sonuc["belgeler"]
+            koru_n = sum(1 for b in belgeler if b.get("kaynak") == "koru")
+            yerinde_n = sum(1 for b in belgeler if b.get("kaynak") == "yerinde")
+            yeni_n = sum(1 for b in belgeler if b.get("kaynak") == "yeni")
+            durum = "EKSİK SET" if sonuc["eksik"] else "TAMAM"
+            print(f"{durum}: {koru_n} korundu, {yerinde_n} yerinde, {yeni_n} yeni -> {args.cikti}")
+            for x in sonuc["eksik"]:
+                print(f"EKSİK: {x}")
+            for x in sonuc["elle"]:
+                print(f"ELLE: {x}")
+            return 2 if sonuc["eksik"] else 0
         return 1
     except on_bilgi.ProfilYok as exc:
         print(f"HATA: {exc}", file=sys.stderr)
