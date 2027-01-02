@@ -1,4 +1,4 @@
-# 4.6.0 değişiklikleri (hazırlanıyor)
+# 4.6.0 değişiklikleri
 
 Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" bölümündeki dört kusur da düzeltildi.
 
