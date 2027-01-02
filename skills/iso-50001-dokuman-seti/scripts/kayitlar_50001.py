@@ -29,13 +29,15 @@ import os
 import re
 import sys
 
+from openpyxl.formatting.rule import CellIsRule
+from openpyxl.styles import PatternFill
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hafiza  # noqa: E402
 import kpi_takip  # noqa: E402
 import ys_risk  # noqa: E402
-from ys_xlsx import ILK_VERI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
+from ys_xlsx import ILK_VERI, SARI, YSKayit, dosya_adi, guvenli_uret, kayit_ek  # noqa: E402
 
 STANDART = "TS EN ISO 50001:2018 (+ Amd 1:2024)"
 SISTEM = "Enerji Yönetim Sistemi"
@@ -460,6 +462,10 @@ def gosterge(bilgi, yol):
                 "Durum": "|Sapma| göstergenin sınırını aşarsa 'İncele' çıkar; hem yukarı hem aşağı büyük sapma incelenir.",
             })
     _tarih_bicimi(k, "Aylık İzleme", ["Ay"])
+    ws, idx = k.sayfa_al("Aylık İzleme")      # sapma sınırını aşan ay tabloda hemen görünsün
+    harf = get_column_letter(idx["Durum"])
+    ws.conditional_formatting.add(f"{harf}{ILK_VERI}:{harf}{ws.max_row}", CellIsRule(
+        operator="equal", formula=[f'"{k.c("İncele")}"'], fill=PatternFill("solid", fgColor=SARI, bgColor=SARI)))
 
     # 5. Performans Özeti (hepsi formül)
     iz_no = _aralik(k, "Aylık İzleme", "Gösterge No", ILK_VERI, iz_son)
@@ -808,6 +814,7 @@ def riskfirsat(bilgi, yol):
             formuller={"Skor": '=IF(OR([Olasılık (1-5)]{r}="",[Etki (1-5)]{r}=""),"",[Olasılık (1-5)]{r}*[Etki (1-5)]{r})',
                        "Öncelik": ys_risk.oncelik_formulu("Skor", ["Olasılık (1-5)", "Etki (1-5)"])},
             isi_haritasi=["Skor"], durum_sutunu="Durum", bos_satir=40,
+            genislikler=[8, 12, 10, 18, 9, 18, 40, 11, 9, 8, 10, 36, 20, 12, 26, 12],
             notlar={"Süreç No": "Süreç kartının numarası: SR-01.",
                     "Öncelik": "Formül. Eşikler Yöntem sayfasındadır. Yüksek riskte aksiyon, sorumlu ve termin yazılır."})
     ys_risk.yontem_sayfasi(k, [
