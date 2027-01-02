@@ -84,7 +84,10 @@ def test_uygula_temiz_izli_ozgun_degismez(tmp_path):
     proje, kaynak, kaynak_yol = _hazirla(tmp_path)
     once = hashlib.sha256(kaynak_yol.read_bytes()).hexdigest()
     sonuc = revizyon.uygula(proje, kaynak)
-    assert sonuc == {"PR-04": {"hatalar": [], "elle": []}}
+    assert sonuc["PR-04"]["hatalar"] == []
+    elle = sonuc["PR-04"]["elle"]               # belgede revizyon no ve onay alani yok
+    assert len(elle) == 2 and not any(x.startswith("elle:") for x in elle)
+    assert json.loads((proje / "00_HAFIZA" / "revizyon" / "elle.json").read_text(encoding="utf-8")) == {"PR-04": elle}
     assert hashlib.sha256(kaynak_yol.read_bytes()).hexdigest() == once
     assert (proje / "07_Denetim_Hazirlik" / "Izli_Kopyalar" / "PR-04 Politika.docx").is_file()
     assert (proje / "00_HAFIZA" / "revizyon" / "temiz" / "PR-04 Politika.docx").is_file()

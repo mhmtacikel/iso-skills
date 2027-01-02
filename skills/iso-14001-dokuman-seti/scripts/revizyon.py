@@ -663,7 +663,7 @@ def _belge_uygula(
         )
         if not kod_degisti:
             manuel.append("antet ve metindeki eski kodu yenileyin")
-    sonuc["elle"] = list(dict.fromkeys(manuel))
+    sonuc["elle"] = list(dict.fromkeys(x.removeprefix("elle: ") for x in manuel))
     _elle_yaz(kok, anahtar, sonuc["elle"])
     return sonuc
 
