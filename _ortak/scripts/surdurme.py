@@ -41,6 +41,7 @@ import form_doldur
 import hafiza
 import kpi_takip
 import madde_matrisi
+import standart_paketi
 import surec
 import ys_dil
 import ys_kimlik
@@ -84,6 +85,7 @@ _SISTEM_SOZCUKLERI = {
     "iso-27001": ("bilgi güvenliği",), "iso-9001": ("kalite",), "iso-14001": ("çevre",),
     "iso-45001": ("iş sağlığı", "isg"), "iso-22301": ("süreklilik",), "iso-20000-1": ("hizmet yönetim",),
     "iso-27701": ("kişisel veri", "gizlilik"), "iso-42001": ("yapay zek",), "iso-10002": ("şikayet", "şikâyet"),
+    **{k: tuple(v["sozcukler"]) for k, v in standart_paketi.tablo("surdurme").items()},
 }
 _SORUMLU_UNVANI = ("yönetici", "sorumlu", "temsilci", "müdür", "koordinatör", "lider")
 # (kalip, donemin ay sayisi); sira onemli: "yarıyıllık" icinde "yıllık" da gecer
@@ -176,7 +178,10 @@ def _standartlar(profil: dict[str, Any]) -> dict[str, str | None]:
 
 
 def _esleme() -> dict[str, Any]:
-    return _json_oku(_ESLEME, "surdurme_esleme.json")["standartlar"]
+    return {
+        **_json_oku(_ESLEME, "surdurme_esleme.json")["standartlar"],
+        **{k: v["esleme"] for k, v in standart_paketi.tablo("surdurme").items()},
+    }
 
 
 def _dof_formu(wb, profil: dict[str, Any]) -> tuple[dict, int] | None:
