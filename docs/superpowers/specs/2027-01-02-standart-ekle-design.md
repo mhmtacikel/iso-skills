@@ -1,6 +1,6 @@
 # 4.7.0 Standart ekle: tasarım
 
-Durum: kullanıcı onayı bekliyor. Seçilen yol: B (standart paketi). İlk standart: ISO 50001.
+Durum: kullanıcı onayladı (2027-01-02). Seçilen yol: B (standart paketi). İlk standart: ISO 50001:2018 + Amd 1:2024.
 
 ## Amaç
 
