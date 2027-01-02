@@ -749,6 +749,11 @@ def _arg_parser() -> hafiza._ArgParser:
     uygula_ap.add_argument("--proje", required=True)
     uygula_ap.add_argument("--kaynak", required=True)
     uygula_ap.add_argument("--belge")
+    iz_ap = alt.add_parser("iz", help="Eski belgede kalan hüküm izini taslakla veya doğrula")
+    iz_ap.add_argument("--proje", required=True)
+    iz_ap.add_argument("--kaynak", required=True)
+    iz_ap.add_argument("--belge", required=True)
+    iz_ap.add_argument("--dogrula", action="store_true")
     return ap
 
 
@@ -778,6 +783,19 @@ def main(argv: list[str] | None = None) -> int:
                 for x in manuel:
                     print(f"ELLE: {x}")
             return 2 if reddedildi else 0
+        if args.komut == "iz":
+            import hukum_izi
+            if args.dogrula:
+                hatalar = hukum_izi.dogrula(args.proje, args.belge, args.kaynak)
+                if hatalar:
+                    for hata in hatalar:
+                        print(f"RET: {args.belge}: {hata}")
+                    return 2
+                print(f"TAMAM: {args.belge}")
+                return 0
+            yol = hukum_izi.taslak(args.proje, args.belge, args.kaynak)
+            print(f"TAMAM: {yol}")
+            return 0
         return 1
     except on_bilgi.ProfilYok as exc:
         print(f"HATA: {exc}", file=sys.stderr)
