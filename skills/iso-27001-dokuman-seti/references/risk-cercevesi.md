@@ -53,6 +53,8 @@ Diğer yöntemlerin karşılığı yalnız kabul yetkisi içindir, puan çevrilm
 | 45001 L matrisi | Önemsiz, Kabul Edilebilir | Orta | Önemli, Tolere Edilemez |
 | 45001 Fine-Kinney | Katlanılabilir, Olası | Önemli | Esaslı, Tolere Edilemez |
 
+**9001, 10002 ve 50001** bu tabloyu kullanmaz: formdaki "Yöntem" sayfasında olasılık × etki puanı ve eşikleri yazar. Projede yalnız bu standartlar varsa `YS-PR-01` aşağıdaki işaretleri taşımaz, formdaki eşikleri anlatır.
+
 **Belgeye tabloyu elle yazma.** Kaynak `.md` dosyasında işaret tek başına bir satıra yazılır; `render.py` tabloyu formla aynı kaynaktan basar. `.json` içinde tablo tanımlanmaz.
 
 | İşaret | Basılan tablo |

@@ -877,13 +877,14 @@ def test_form_metinlerinde_kalip_ifade_yok():
     import ast
     kok = Path(__file__).resolve().parents[1]
     bulgu = []
+    durum = re.compile(r'\bNOT\(|"[A-ZÇĞİÖŞÜ ]+"')      # formüldeki Excel işlevi ve "UYGUN DEĞİL" gibi sonuç değeri
     for f in [*kok.glob("skills/iso-*/scripts/kayitlar_*.py"), *(kok / "_ortak/scripts").glob("ys_*.py"),
               kok / "_ortak/scripts/kpi_takip.py", kok / "_ortak/scripts/surec.py"]:
         agac = ast.parse(f.read_text(encoding="utf-8"))
         aciklama = {id(n.value) for n in ast.walk(agac) if isinstance(n, ast.Expr)}      # docstring kullaniciya cikmaz
         for n in ast.walk(agac):
             if id(n) not in aciklama and isinstance(n, ast.Constant) and isinstance(n.value, str) and " " in n.value:
-                bulgu += [f"{f.name}:{n.lineno}: {b}" for b in tt.kalip_ifadeler(n.value)]
+                bulgu += [f"{f.name}:{n.lineno}: {b}" for b in tt.kalip_ifadeler(durum.sub("", n.value))]
     assert bulgu == []
 
 

@@ -126,3 +126,23 @@ def test_ana_liste_plandan_taslak_durumuyla_dolar(tmp_path, firma, std, dok):
 def test_her_sorunun_sureci_var():
     satirlar = ortak_formlar.sorular(_oku("cinarli_profil.json"), _oku("cinarli_cevap.json"))
     assert all(s[1] for s in satirlar)
+
+
+def test_plan_klasorundeki_form_ve_surec_karti_turu(tmp_path):
+    """YS-FR-01 05_Planlar klasöründeyken de künyesi dolar; süreç kartı ana listede "Form" görünmez."""
+    from ys_xlsx import YSKayit
+    profil, cevap = _oku("cinarli_profil.json"), _oku("cinarli_cevap.json")
+    formlar, planlar = tmp_path / "set/04_Formlar_ve_Listeler", tmp_path / "set/05_Planlar"
+    formlar.mkdir(parents=True), planlar.mkdir()
+    k = YSKayit("Çınarlı", "YS-FR-01", "Yıllık Eğitim Planı")
+    k.bilgi_sayfasi()
+    k.sayfa("Plan", ["No", "Eğitim"], [["1", ""]])
+    yol = planlar / "YS-FR-01 Yıllık Eğitim Planı.xlsx"
+    k.kaydet(str(yol))
+    ortak_formlar.formlari_tamamla(profil, cevap, str(tmp_path), str(formlar), [])
+    kunye = {r[0].value: r[1].value for r in load_workbook(yol).worksheets[0].iter_rows(min_col=2, max_col=3)}
+    assert kunye["Hazırlayan"] and kunye["Onaylayan"]
+
+    profil["dokumanlar"].append({**profil["dokumanlar"][0], "kod": "YS-SK-01", "ad": "Satış Süreç Kartı"})
+    turler = {x["kod"]: x["tur"] for x in ortak_formlar.ana_liste_satirlari(profil, cevap, str(tmp_path))}
+    assert turler["YS-SK-01"] == "Süreç Kartı"

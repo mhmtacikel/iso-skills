@@ -83,4 +83,4 @@ Birim tüketim sabit yükü gizler: üretim artınca kWh/ton verim değişmeden 
 
 ## 9. Ne zaman yenilenir
 
-Yılda en az bir kez (öneri) ve tesis, ekipman, sistem veya enerji kullanan süreçte büyük değişiklik olduğunda. Bütün bölümler aynı anda yenilenmek zorunda değildir; her bölümde son güncelleme tarihi bulunur. Değişiklik `YS-PR-02` formundan tetiklenir.
+Yılda en az bir kez (öneri) ve tesis, ekipman, sistem veya enerji kullanan süreçte büyük değişiklik olduğunda. Bütün bölümler aynı anda yenilenmek zorunda değildir; her bölümde son güncelleme tarihi bulunur. Değişikliği `YS-PR-02` prosedürü başlatır.

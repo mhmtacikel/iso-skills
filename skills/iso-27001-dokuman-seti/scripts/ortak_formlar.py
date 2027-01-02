@@ -168,7 +168,8 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
 
 
 # ------------------------------------------------------------------ YS-FR-05 ve form kunyeleri
-_TUR = {"EK": "El Kitabı", "PL": "Politika", "PR": "Prosedür", "TL": "Talimat", "PN": "Plan", "FR": "Form", "LS": "Liste"}
+_TUR = {"EK": "El Kitabı", "PL": "Politika", "PR": "Prosedür", "TL": "Talimat", "PN": "Plan", "FR": "Form", "LS": "Liste",
+        "SK": "Süreç Kartı"}
 
 
 def _kayit_bilgisi(d: taslak._Doldurucu) -> dict[str, tuple[str, str]]:
@@ -403,7 +404,7 @@ def _arsivde(yol: str, kok: str) -> bool:
 
 
 def _program_dosyalari(kod: str, klasor: str) -> list[str]:
-    """Program formlardan ayri klasorde durabilir (05_Planlar): once klasor, sonra set klasoru."""
+    """Form, komutun klasorunden ayri klasorde durabilir (05_Planlar): once klasor, sonra set klasoru."""
     klasor = os.path.abspath(klasor)
     set_klasoru = os.path.dirname(klasor)
     for kok in (klasor, set_klasoru):
@@ -445,7 +446,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
     d = taslak._Doldurucu(profil, cevap)
     ana = d.bag("dokuman_listesi")
     for kod, (sahip, saklama) in _kayit_bilgisi(d).items():
-        for yol in sorted(glob.glob(os.path.join(glob.escape(klasor), f"{kod} *.xlsx"))):
+        for yol in _program_dosyalari(kod, klasor):       # YS-FR-01 05_Planlar klasöründedir
             wb = load_workbook(yol)
             degisti = _kunye_yaz(wb, cevap, sahip, saklama)
             ileti = ""
@@ -465,7 +466,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
                 wb.save(yol)
             if ileti:
                 notlar.append(ileti)
-    if ana and not glob.glob(os.path.join(glob.escape(klasor), f"{ana} *.xlsx")):
+    if ana and not _program_dosyalari(ana, klasor):
         notlar.append(f"{ana}: form henüz yok; kayıt üretecini çalıştırdıktan sonra bu komutu yeniden çalıştırın")
     tetkik_programini_doldur(profil, cevap, kok, klasor, notlar)
 

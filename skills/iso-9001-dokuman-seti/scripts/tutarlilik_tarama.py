@@ -120,8 +120,8 @@ _GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabili
 # Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
 ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
                             "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
-ETIKETLER = ["[DOLDURULACAK", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
-             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED"]
+ETIKETLER = ["[DOLDURULACAK", "[TEYİT]", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
+             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED", "[CONFIRM]"]
 TARIH_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.20\d{2})\b")
 
 # v3 kurallari
@@ -846,7 +846,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             bloker["7 Yol gosterici kodlu (K2)"].append(f"{rel}: denetim hazirlik dosyasi kodsuz olmali")
 
         # 8 etiket sayimi (bosluk)
-        sayim[rel] = {e.strip("[ —"): metin.count(e) for e in ETIKETLER if metin.count(e)}
+        sayim[rel] = {e.strip("[] —"): metin.count(e) for e in ETIKETLER if metin.count(e)}
 
         # 9 tarih toplama (uyari — dongu sonunda kontrol)
         for t in TARIH_RE.findall(metin):

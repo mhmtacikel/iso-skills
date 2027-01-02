@@ -31,6 +31,8 @@ Ortak dokümanlar `YS-`, enerjiye özgü olanlar `YS-EN-` ile kodlanır. Parante
 | YS-EK-01 | EnYS El Kitabı | PowerPoint | 4.4, 5.3 | İ | ✓ | ✓ | ✓ |
 | YS-LS-01 | İç-Dış Hususlar ve İlgili Taraflar Listesi (`baglam`) | Excel | 4.1, 4.2 | İ | B→YS-EK-01 | ✓ | ✓ |
 
+`YS-EK-01` sunumunun metni `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.json` ve `.md` dosyalarına yazılır, sunumu `ys_pptx.py` basar.
+
 Kapsam dokümanında adresler, binalar, üretim hatları, araç filosu ve sınırdan geçen bütün enerji türleri yazılır. Sınır içindeki bir enerji türü "tüketimi az" diye çıkarılamaz. Ortak kullanılan kazan, trafo veya kiracıya verilen enerji varsa sayaçla nerede ayrıldığı belirtilir. İklim değişikliğinin ilgili bir konu olup olmadığı gerekçesiyle `YS-LS-01` içinde, mikroda el kitabında karara bağlanır.
 
 ## 01 Politikalar
