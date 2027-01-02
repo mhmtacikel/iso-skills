@@ -585,6 +585,7 @@ def test_on_analiz_tek_basina_calisir(tmp_path: Path) -> None:
 
 def test_yonergedeki_komutlar_vardir() -> None:
     """on-analiz.md icindeki her on_bilgi.py ve gap_analizi.py komutu betigin tanidigi bir komuttur."""
+    import gap_analizi
     import on_bilgi
 
     metin = (KOK / "_ortak" / "references" / "on-analiz.md").read_text(encoding="utf-8")
@@ -596,7 +597,7 @@ def test_yonergedeki_komutlar_vardir() -> None:
     for k in bilgi:
         on_bilgi._arg_parser().parse_args(shlex.split(k, comments=True)[2:])
     for k in gap:
-        assert set(shlex.split(k, comments=True)[3:][::2]) <= {"--proje", "--uygula"}, k
+        gap_analizi._arg_parser().parse_args(shlex.split(k, comments=True)[2:])
 
 
 def test_senkron_on_analize_betik_referans_ve_kutuphane_verir(tmp_path: Path) -> None:

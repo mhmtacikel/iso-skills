@@ -409,7 +409,8 @@ def test_farkli_sahipli_kartlarda_sorumlu_bos_kalir(proje):
         "Süreç kartı: Süreç 1 (YS-SK-01); Süreç kartı: Süreç 2 (YS-SK-02)")
 
 
-@pytest.mark.parametrize("metin", ["{", "{}"])
+@pytest.mark.parametrize("metin", ["{", "{}", "[]", '{"ad": "X", "kart": "YS-SK-01", "sahip_rol": "Müdür", '
+                                   '"standart": [{"std": ["iso-27001"], "maddeler": ["8.1"], "nasil": "Var"}]}'])
 def test_bozuk_kart_dosyasi_anlasilir_hata_verir(proje, metin):
     klasor = proje / "00_HAFIZA" / "surecler"
     klasor.mkdir(parents=True)

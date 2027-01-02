@@ -1212,6 +1212,22 @@ def test_kutuphane_skill_kopyasinda_bulunur(tmp_path, monkeypatch, capsys):
     assert "iso-10002" in uyari and "2015" in uyari
 
 
+def test_sayi_sutununa_yazilan_bilmiyorum_hata_degil_durumdur(proje):
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-011": [["Bilmiyorum"]]})
+    assert ob.form_oku(proje, yol)["hatali"] == []
+    assert ob.oku_kayit(proje)["cevaplar"]["S-011"]["durum"] == "bilmiyor"
+
+
+@pytest.mark.parametrize("kpi", [{"birim": "%"}, {"ad": "", "birim": "%"}, {"ad": None, "birim": "%"}])
+def test_adi_olmayan_gosterge_eksik_listesini_bozmaz(proje, kpi):
+    no, _ = surec_formu_oku(proje)
+    kayit = ob.oku_kayit(proje)
+    next(s for s in kayit["surecler"] if s["no"] == no)["cevaplar"]["kpi"] = {"durum": "cevap", "deger": [kpi], "kaynak": "form", "tarih": "2027-01-02"}
+    (proje / "00_HAFIZA" / "on_bilgi.json").write_text(json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
+    sorular = [x["soru"] for x in ob.eksikler(proje)["tamlik"]]
+    assert not any('""' in s for s in sorular)
+
+
 @pytest.mark.parametrize("yazilan,durum", [("Bilmiyorum", "bilmiyor"), ("bizde yok", "yok"), ("Yok", "yok")])
 def test_tablo_hucresine_yazilan_bilmiyorum_cevap_sayilmaz(proje, yazilan, durum):
     """Firma cogunlukla durum sutununu degil, tablonun ilk hucresini kullanir."""

@@ -362,11 +362,12 @@ def _coz(tanim: dict[str, Any], grup: dict[str, Any], hata) -> tuple[str, Any] |
             return None
     deger: Any = None
     if tanim["tur"] == "tablo":
-        deger = _tablo_satirlari(tanim, grup, hata) or None
         # tabloda yalniz "Bilmiyorum" veya "Bizde yok" yaziyorsa bu bir satir degil, sorunun durumudur
-        yazilar = {_sade(_metin(x)) for r in deger or [] for x in r.values() if _metin(x)}
+        yazilar = {_sade(_metin(x)) for r in grup["satirlar"] for x in r["degerler"] if _metin(x)}
         if not durum and len(yazilar) == 1 and (d := _TABLO_DURUMU.get(next(iter(yazilar)))):
-            durum, deger = d, None
+            durum = d
+        else:
+            deger = _tablo_satirlari(tanim, grup, hata) or None
     else:
         ham = ana["degerler"][0]
         if not durum and tanim["tur"] != "alan" and _sade(_metin(ham)) in ("bilmiyorum", "bizde yok"):
@@ -1002,7 +1003,8 @@ def _kart_eksikleri(proje, kayit: dict[str, Any], kitapliklar) -> tuple[list[dic
             if (cevaplar.get(temel) or {}).get("durum") == "yok":
                 ajanin.append(f"{e} (firma \"Bizde yok\" dedi)")
             elif e in _KART_SORULARI:
-                rakamlar = [k["ad"] for k in kart["kpi"] if k.get(alt) in _BOS] if temel == "kpi" and alt else []
+                rakamlar = [_metin(k.get("ad")) for k in kart["kpi"] if k.get(alt) in _BOS and _metin(k.get("ad"))] \
+                    if temel == "kpi" and alt else []
                 adlar = ", ".join(f"\"{r}\"" for r in rakamlar)
                 firma.append({"no": f"{no}.{e}", "tur": "kart", "alan": e,
                               "ad": f"{ad}: {', '.join(rakamlar)}" if rakamlar else ad,
@@ -1161,7 +1163,7 @@ _TOPLU_SORULAR = {
     "semada_olmayan_unvan": "Şu unvanlar organizasyon şemasında yok. Şemadaki hangi unvanlar bunlar, "
                             "yoksa şemaya eklenecek mi?",
     "eksik_zorunlu_surec": "Şu süreçler her kuruluşta beklenir. Bu işleri sizde kim, hangi adla yapıyor?",
-    "sahipsiz_gorev_alani": "Şu işler hangi birimde yapılıyor? Listedeki bir birim adını veya \"Bizde yok\" yazın:",
+    "sahipsiz_gorev_alani": "Şu işler hangi birimde yapılıyor? Şemadaki bir birim adını veya \"Bizde yok\" yazın:",
     "birimsiz_surec": "Şu işler hangi birimde yapılıyor?",
     "aday_surec": "Şu süreçler sizde var mı?",
 }

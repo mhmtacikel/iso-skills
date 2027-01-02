@@ -145,9 +145,11 @@ def _kartlar(proje: str | os.PathLike[str], stdler: dict[str, str]) -> dict[tupl
         except (OSError, ValueError) as exc:
             raise ValueError(f"{yol.name}: süreç kartı okunamadı: {exc}") from exc
         # kartin tamami degil, yalniz burada kullanilan alanlar denetlenir
-        standart = s.get("standart")
-        if not (all(_metin(s.get(a)) for a in ("ad", "kart", "sahip_rol")) and isinstance(standart, list)
-                and all(isinstance(x, dict) and isinstance(x.get("maddeler"), list) for x in standart)):
+        standart = s.get("standart") if isinstance(s, dict) else None
+        if not (isinstance(s, dict) and all(_metin(s.get(a)) for a in ("ad", "kart", "sahip_rol"))
+                and isinstance(standart, list)
+                and all(isinstance(x, dict) and isinstance(x.get("maddeler"), list)
+                        and isinstance(x.get("std"), str) for x in standart)):
             raise ValueError(f"{yol.name}: süreç kartı geçersiz: ad, kart, sahip_rol ve standart (maddeler "
                              "listesiyle) alanları dolu olmalı")
         for x in standart:
@@ -615,13 +617,17 @@ def plana_aktar(proje: str | os.PathLike[str], uygula: bool = False) -> list[str
 
 # ---------------------------------------------------------------- komut satiri
 
-def main(argv: list[str] | None = None) -> int:
-    hafiza._utf8_konsol()
+def _arg_parser() -> hafiza._ArgParser:
     ap = hafiza._ArgParser(prog="gap_analizi.py", description="Madde bazli GAP analizi.")
     ap.add_argument("komut", choices=("taslak", "dogrula", "tablo", "rapor", "plan"))
     ap.add_argument("--proje", required=True)
     ap.add_argument("--uygula", action="store_true", help="plan: dokuman planina yaz")
-    a = ap.parse_args(argv)
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    hafiza._utf8_konsol()
+    a = _arg_parser().parse_args(argv)
     try:
         profil = on_bilgi._profil(a.proje)
         if a.komut == "taslak":
