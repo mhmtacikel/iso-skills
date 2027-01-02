@@ -656,8 +656,12 @@ _KOD_ETIKETLERI = frozenset({"dokuman no", "dokuman kodu", "dokuman numarasi", "
 _KOD_BICIMI_RE = re.compile(r"[A-ZÇĞİÖŞÜ][\w.-]*[-.]\d+[\w.-]*")
 
 
-def _antet_kodlari(yol: Path) -> list[str]:
-    """Antet ve kapaktaki "Doküman No" alanlarinda yazan kodlar; ilk basliktan sonrasi (listeler) sayilmaz."""
+_BITISIK_REV_RE = re.compile(r"(?i)rev(?:izyon)?(?:\.|\s)*(?:no)?[.:\s]*(\d{1,3})(?=\s*(?:/|\||$))")
+_REV_ETIKETLERI = frozenset({"rev no", "revizyon no", "revizyon", "rev", "revizyon numarasi"})
+
+
+def _antet_degerleri(yol: Path, etiketler: frozenset[str], bicim: re.Pattern[str]) -> list[str]:
+    """Antet ve kapakta etiketin yaninda yazan degerler; ilk basliktan sonrasi (listeler) sayilmaz."""
     doc = Document(str(yol))
     satirlar: list[list[str]] = []
     for _, kok, _ in docx_duzelt._ust_alt_bolgeler(doc):
@@ -666,17 +670,31 @@ def _antet_kodlari(yol: Path) -> list[str]:
     for b in docx_duzelt.birimler(doc):
         if not b.bolum:
             satirlar.append(list(b.metin) if isinstance(b.metin, (list, tuple)) else [b.metin])
-    kodlar = []
+    degerler = []
     for hucreler in satirlar:
         for i, hucre in enumerate(hucreler):
             etiket, ayrac, deger = hucre.partition(":")
-            if docx_duzelt._etiket_normal(etiket) not in _KOD_ETIKETLERI:
+            bitisik = _BITISIK_REV_RE.match(hucre.strip()) if etiketler is _REV_ETIKETLERI else None
+            if bitisik:                                 # "Rev. 01 / 2027-01-02"
+                degerler.append(bitisik.group(1))
+                continue
+            if docx_duzelt._etiket_normal(etiket) not in etiketler:
                 continue
             if not deger.strip():
                 deger = hucreler[i + 1] if i + 1 < len(hucreler) else ""
-            if _KOD_BICIMI_RE.fullmatch(deger.strip()):
-                kodlar.append(deger.strip())
-    return list(dict.fromkeys(kodlar))
+            if bicim.fullmatch(deger.strip()):
+                degerler.append(deger.strip())
+    return list(dict.fromkeys(degerler))
+
+
+def _antet_kodlari(yol: Path) -> list[str]:
+    return _antet_degerleri(yol, _KOD_ETIKETLERI, _KOD_BICIMI_RE)
+
+
+def antet_revizyonu(yol: Path) -> str:
+    """Antetteki revizyon; farkli degerler varsa bos (tahmin edilmez)."""
+    bulunan = _antet_degerleri(yol, _REV_ETIKETLERI, re.compile(r"(?i)(?:rev\.?\s*)?[0-9]{1,3}|[A-Z]"))
+    return bulunan[0] if len(bulunan) == 1 else ""
 
 
 def _yanlis_antet_kodlari(yol: Path, kod: str) -> list[str]:

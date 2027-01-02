@@ -824,7 +824,7 @@ def _belge_revizyonu(
         eslesen = revizyon._degisiklik_eslesmeleri(belge, degisiklikler)
         if len(eslesen) == 1 and _metin(eslesen[0].get("yeni_revizyon")):
             return _metin(eslesen[0]["yeni_revizyon"])
-        mevcut = _metin(belge.get("revizyon"))
+        mevcut = _metin(belge.get("revizyon")) or (_metin(eslesen[0].get("revizyon")) if len(eslesen) == 1 else "")
         if mevcut:
             artan = docx_duzelt.revizyon_arttir(mevcut)
             if artan:
@@ -832,12 +832,24 @@ def _belge_revizyonu(
     mevcut = _metin(belge.get("revizyon"))
     if mevcut:
         return mevcut
-    if dosya_yolu.suffix.lower() in (".docx", ".xlsx", ".xlsm"):
+    return _dosya_revizyonu(dosya_yolu)
+
+
+def _dosya_revizyonu(dosya_yolu: Path) -> str:
+    uzanti = dosya_yolu.suffix.lower()
+    if uzanti == ".docx" and (rev := revizyon.antet_revizyonu(dosya_yolu)):
+        return rev
+    if uzanti in (".docx", ".xlsx", ".xlsm"):
         return _metin(envanter._antet(str(dosya_yolu)).get("rev"))
     return ""
 
 
-def _belge_turu(kod: str) -> str:
+def _belge_turu(kod: str, ad: str = "") -> str:
+    """Once addaki tur sozcugu ("Acil Durum Planı"), yoksa koddaki kisaltma; firmanin kisaltmasi bizimkinden farkli olabilir."""
+    son = hafiza._tr_lower(ad).split()[-1:] or [""]
+    for tur in ("Prosedür", "Politika", "Talimat", "Form", "Plan", "Liste"):
+        if re.fullmatch(rf"{hafiza._tr_lower(tur)}(?:[ıiuü]|s[ıi])?", son[0]):
+            return tur
     if not kod:
         return ""
     for parca in re.split(r"[-.]", kod.upper()):
@@ -1407,7 +1419,8 @@ def birlestir(
                 hedef_ad = _dosya_adi_degistir(bulunan[0].name, esleme)
                 birlestirme = _metin(belge.get("karar")) == "Birleştir"
                 onek = "Birleştirildi; " if birlestirme else ""
-                ek = f"{onek}üretim kodu {hedef_kod} -> {son_kod}" if son_kod != hedef_kod else f"{onek}yeni koda geçildi ({hedef_kod})"
+                ek = f"{onek}{'kod değişmedi' if _kod_norm(son_kod) == _kod_norm(eski_kod) else 'yeni koda geçildi'}"
+                ek = ek[0].upper() + ek[1:]
                 kod_gecis_satirlari.append([eski_kod, son_kod, hedef_ad, "yeniden", ek])
                 ele_alinan_esleme.add(hedef_n)
 
@@ -1430,7 +1443,7 @@ def birlestir(
         dosyalar_k = uretilen_kod_dosya.get(_kod_norm(uretim_kodu), [])
         ad = _dosya_adi_degistir(dosyalar_k[0].name, esleme) if dosyalar_k else ""
         kod_gecis_satirlari.append([
-            uretim_kodu, firma_kodu, ad, "yeni", "Üretim kodundan firma koduna geçirildi",
+            "", firma_kodu, ad, "yeni", "Yeni belge; firmanın kod düzenine göre adlandırıldı",
         ])
 
     rapor_gecis_rel = Path(_DENETIM_KLASORU) / _KOD_GECIS_DOSYASI
@@ -1469,7 +1482,7 @@ def birlestir(
                 "kod": kod,
                 "ad": _belge_adi_cikar(belge, hedef.name, kod),
                 "revizyon": _belge_revizyonu(belge, hedef, "koru", degisiklikler),
-                "tur": _belge_turu(kod),
+                "tur": _belge_turu(kod, _belge_adi_cikar(belge, hedef.name, kod)),
                 "yontem": "koru",
                 "madde": ", ".join(str(m).split(":", 1)[-1] for m in belge.get("maddeler") or []),
                 "tarih": tarih,
@@ -1488,7 +1501,7 @@ def birlestir(
                 "kod": yeni_kod,
                 "ad": _belge_adi_cikar(belge, hedef.name, yeni_kod),
                 "revizyon": _belge_revizyonu(belge, hedef, "yerinde", degisiklikler),
-                "tur": _belge_turu(yeni_kod),
+                "tur": _belge_turu(yeni_kod, _belge_adi_cikar(belge, hedef.name, yeni_kod)),
                 "yontem": "yerinde",
                 "madde": ", ".join(str(m).split(":", 1)[-1] for m in belge.get("maddeler") or []),
                 "tarih": "",
@@ -1510,6 +1523,12 @@ def birlestir(
             belgeler_cikti.append({
                 "yol": rel_yeni.as_posix(), "kaynak": "yeni", "kod": uretim_kodu, "yeni_kod": son_kod,
             })
+            if son_kod:
+                ek_ana_liste.append({
+                    "kod": son_kod, "ad": _belge_adi_cikar({}, hedef.name, son_kod),
+                    "revizyon": _dosya_revizyonu(hedef), "tur": _belge_turu(son_kod, _belge_adi_cikar({}, hedef.name, son_kod)),
+                    "yontem": "yeni", "madde": "", "tarih": "",
+                })
             if _kod_norm(uretim_kodu) == _ANA_LISTE_KODU and hedef.suffix.lower() in (".xlsx", ".xlsm"):
                 ana_liste_yollari.append(hedef)
 

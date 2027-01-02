@@ -767,3 +767,49 @@ def test_sunumda_kod_degisir(tmp_path):
     sekiller = list(Presentation(str(tmp_path / "b.pptx")).slides[0].shapes)
     assert sekiller[0].text_frame.text == "Bkz. PR-04."
     assert sekiller[1].table.cell(0, 0).text == "YS-PR-041 ve PR-04"
+
+
+def _antetli(yol, rev):
+    doc = Document()
+    t = doc.add_table(2, 2)
+    for r, (a, b) in enumerate([("Doküman No", "PR-01"), ("Rev. No", rev)]):
+        t.cell(r, 0).text, t.cell(r, 1).text = a, b
+    doc.add_heading("1. Amaç", 1)
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    doc.save(str(yol))
+    return yol
+
+
+def test_ana_listeye_yeni_belge_ve_antetteki_revizyon_girer(tmp_path):
+    proje, kaynak, uretilen, cikti, koru_yol, _ = _temel_senaryo(tmp_path)
+    _antetli(koru_yol, "07")
+    _antetli(uretilen / "02_Prosedurler" / "YS-PR-06 Arşiv Prosedürü.docx", "00")
+    _profil_degistir(proje, lambda p: p["dokumanlar"].append({"kod": "YS-PR-06", "ad": "Arşiv", "firma_kodu": "PR-06"}))
+    kayit = revizyon._kayit(proje)
+    kayit[0].update(ozet=revizyon._ozet(koru_yol), revizyon="")
+    _kayit_yaz(proje, kayit)
+    set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    wb = load_workbook(str(cikti / "04_Formlar" / "FR-05 Doküman Ana Listesi.xlsx"))
+    satirlar = [[h.value for h in s] for s in wb["İç Dokümanlar"].iter_rows(min_row=5) if s[0].value]
+    wb.close()
+    assert [s[1:3] for s in satirlar if s[0] == "PR-01"] == [["Politika", "07"]]
+    assert [s[1:3] for s in satirlar if s[0] == "PR-06"] == [["Arşiv Prosedürü", "00"]]
+    assert sorted(s[0] for s in satirlar) == ["FR-05", "PR-01", "PR-02", "PR-04", "PR-06"]
+    wb = load_workbook(str(cikti / "07_Denetim_Hazirlik" / "Kod Geçiş Tablosu.xlsx"))
+    assert not any("YS-" in str(h) for s in wb["Kod Geçiş Tablosu"].iter_rows(values_only=True) for h in s)
+    wb.close()
+
+
+@pytest.mark.parametrize("kod, ad, tur", [
+    ("PL-01", "Acil Durum Planı", "Plan"), ("PL-01", "Kalite Politikası", "Politika"), ("PR-04", "Satın Alma", "Prosedür"), ("", "", ""),
+])
+def test_belge_turu_once_addan_okunur(kod, ad, tur):
+    assert set_birlestir._belge_turu(kod, ad) == tur
+
+
+@pytest.mark.parametrize("metin, rev", [("Rev. 01 / 2027-01-02", "01"), ("Rev. No: 03", "03"), ("Revizyon: B", "B"), ("Rev. 2024 sürümü", "")])
+def test_antet_revizyonu_bicimleri(tmp_path, metin, rev):
+    doc = Document()
+    doc.sections[0].header.add_table(1, 1, 3000000).cell(0, 0).text = metin
+    doc.save(str(tmp_path / "a.docx"))
+    assert revizyon.antet_revizyonu(tmp_path / "a.docx") == rev

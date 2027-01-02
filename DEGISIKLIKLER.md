@@ -24,6 +24,7 @@ Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" böl
 - Antet, onay ve tarih değişiklikleri izli kopyada değişiklik olarak görünmez; yalnız metin değişiklikleri izlidir.
 - Gövdede liste görünümlü "Rev. No" sütunları değiştirilmez. Resim imza, metin kutusu ve alan kodu elle yapılacak iş olarak yazılır.
 - Resim ve PDF içindeki eski kodlar değiştirilemez; listelenir.
+- Birleşik sette firmanın eski klasörleri ile yeni belgelerin klasörleri yan yana durur; klasörler tek düzene çevrilmez.
 - PDF ve `.doc` belgelerin kuralları otomatik çıkarılmaz; hüküm izine elle yazılır.
 - Hüküm izi, tablonun ilk satırında süre, yetki veya zorunluluk yoksa o satırı başlık sayar ve atlar.
 - Parolalı, düzenleme kısıtlı veya açık izlenen değişikliği olan Word dosyası işlenmez; temiz kopya istenir.
