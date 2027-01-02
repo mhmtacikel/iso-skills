@@ -89,7 +89,7 @@ def paket_denetle(depo: Path, kod: str) -> list[str]:
 def skill_denetle(depo: Path, kod: str) -> list[str]:
     skill = _skill_yolu(depo, kod)
     beklenen = ["SKILL.md", "assets/ceviri_en.json", "assets/surec_kutuphanesi.json",
-                f"scripts/kayitlar_{kod.removeprefix('iso-').replace('-', '_')}.py", *(f"references/{r}" for r in REHBERLER)]
+                f"scripts/kayitlar_{kod.split('-')[1]}.py", *(f"references/{r}" for r in REHBERLER)]
     kok = skill.relative_to(depo).as_posix()
     bulgular = [f"HATA: skill: {kok}/{b}:1: dosya yok" for b in beklenen if not (skill / b).is_file()]
     paket, _ = _json(_paket_yolu(depo, kod), dict)
