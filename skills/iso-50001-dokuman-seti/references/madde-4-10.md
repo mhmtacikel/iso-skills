@@ -43,7 +43,7 @@ Setin en özgün kısmıdır. Yöntem: `references/enerji-gozden-gecirmesi.md`.
 
 | Madde | Yeri | Firmaya özgü bilgi | Denetçi sorar |
 |---|---|---|---|
-| 6.1 | `YS-EN-LS-07` | Yöntem sonucunu veya sistemi tehlikeye atan olaylar ve fırsatlar; puan yazılmaz | Yaptığınız iş riski azalttı mı, nasıl anladınız? |
+| 6.1 | `YS-EN-LS-07` | Yöntem sonucunu veya sistemi tehlikeye atan olaylar ve fırsatlar; olasılık ve etki puanı, önceliğe göre yapılacak iş | Yaptığınız iş riski azalttı mı, nasıl anladınız? |
 | 6.2 | `YS-FR-06`, `YS-EN-PN-02` | Hedefin göstergesi, referansı, bitiş tarihi; her işin kaynağı, sorumlusu ve doğrulama yöntemi | Tasarrufu ölçtünüz mü, yoksa tedarikçinin beyanı mı? |
 | 6.3 | `YS-EN-PR-01`, `YS-EN-LS-01` | Tür ve kullanım dökümü, önem ölçütü, değişkenler, etkileyen unvanlar, sıralı fırsatlar, gelecek tahmini | Listede bir alttaki kullanım neden önemli değil? |
 | 6.4 | `YS-EN-PR-02`, `YS-EN-LS-02` | Gösterge, birimi, neden uygun olduğu, güncelleme kuralı | Bu gösterge üretim değişince yanıltır mı? |
@@ -82,4 +82,4 @@ Denetçi sorar: Bu ayar değerini kim belirledi? Son alınan motorda enerji kar�
 
 ## Diğer standartlarla birlikte kurarken
 
-Ortak dokümanlar tek kalır. Çevre yönetimiyle birlikte kuruluyorsa tüketim verisi tek yerde, `YS-EN-LS-03` içinde tutulur ve çevre kaydı ona bağlanır. Enerji risk listesi puansızdır; ortak listesi puanlı olan firmada enerji riskleri ayrı listede kalır. Kalite sistemiyle birlikte tasarım ve satın alma formlarına enerji bölümü eklenebilir; ayrı form açmak gerekmez.
+Ortak dokümanlar tek kalır. Çevre yönetimiyle birlikte kuruluyorsa tüketim verisi tek yerde, `YS-EN-LS-03` içinde tutulur ve çevre kaydı ona bağlanır. Enerji riskleri `YS-EN-LS-07` içinde kalır; puan ölçeği diğer setlerle aynı olduğu için öncelikler karşılaştırılabilir. Kalite sistemiyle birlikte tasarım ve satın alma formlarına enerji bölümü eklenebilir; ayrı form açmak gerekmez.

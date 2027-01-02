@@ -92,7 +92,7 @@ dille** yaz.
 | 20000-1 | `YS-HY-FR-16` | `YS-HY-PR-18` |
 | 14001 | `YS-ÇY-LS-01` çevre boyutları, `YS-ÇY-LS-02` risk ve fırsat | `YS-ÇY-PR-03` |
 | 45001 | `YS-İG-LS-01` İSG riskleri, `YS-İG-LS-02` risk ve fırsat | `YS-İG-PR-03` |
-| 50001 | `YS-EN-LS-07` risk ve fırsat (puansız); enerji gözden geçirmesi `YS-EN-LS-01` ayrı kayıttır | `YS-PR-01`, `YS-EN-PR-01` |
+| 50001 | `YS-EN-LS-07` risk ve fırsat; enerji gözden geçirmesi `YS-EN-LS-01` ayrı kayıttır | Formdaki `Yöntem` sayfası; gözden geçirme `YS-EN-PR-01` |
 | 9001 | `YS-KY-LS-02` (risk ve fırsat ayrı sayfa) | Formdaki `Yöntem` sayfası |
 | 10002 | `YS-MM-LS-05` | Formdaki `Yöntem` sayfası |
 
@@ -102,7 +102,7 @@ etkiliyorsa her formda ayrı satır açılır; ortak önlem ve termin tek satır
 
 | Madde | Ortak olan | 9001 | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 50001 | 10002 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Enerji performansını ve sistemi etkileyen risk ve fırsat (6.1, puansız) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
+| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Enerji performansını ve sistemi etkileyen risk ve fırsat (6.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
 | 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `YS-KY-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Enerji gözden geçirmesi (6.3), göstergeler (6.4), referans çizgisi (6.5) ve veri planı (6.6) | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
 | 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Kalite hedefleri (ürün/hizmet uygunluğu ve müşteri memnuniyeti; 2026 6.2.1 a–h) | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Amaçlar ve enerji hedefleri; eylem planında tasarrufu doğrulama yöntemi (6.2) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
 

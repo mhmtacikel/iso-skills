@@ -109,4 +109,4 @@ Süreç sahibine boş form gönderilmez. Adaylar önce `references/risk-sorulari
 2. Her aday için tek soru vardır: "Bu sizin işinizde olabilir mi?" Yanıt `Var`, `Yok` veya `Farklı` olur.
 3. `Yok` yanıtında olmasını engelleyen önlem, `Farklı` yanıtında doğrusu yazılır.
 4. Yanıtlar tarih ve unvanla `00_HAFIZA/risk_adaylari.json` dosyasına işlenir.
-5. `Var` ve düzeltilmiş `Farklı` adaylar `YS-EN-LS-07` listesine geçer. Bu listede puan yoktur; yapılacak iş, sorumlu, termin ve sonuç yazılır.
+5. `Var` ve düzeltilmiş `Farklı` adaylar `YS-EN-LS-07` listesine geçer. Olasılık ve etki puanını süreç sahibiyle birlikte danışman verir; sahibinden tek başına puan istenmez.

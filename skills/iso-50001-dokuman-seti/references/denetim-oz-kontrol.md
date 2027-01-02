@@ -68,6 +68,7 @@ Bu listeyi seti üreten oturum teslimden önce uygular. Üreten kendi işini ona
 - [ ] Normalizasyon yapılmış veya neden gerekmediği yazılmış.
 - [ ] Zayıf veya eksik verili modelden iyileşme sonucu çıkarılmamış.
 - [ ] Ölçüm cihazlarının doğruluğunun nasıl gösterildiği ve sonraki doğrulama tarihi yazılı.
+- [ ] `YS-EN-LS-07` içinde her risk ve fırsat puanlı; Yüksek olanların işi, sorumlusu ve termini dolu.
 - [ ] Sapma sınırını aşan her dönem için inceleme formu var.
 - [ ] Tasarım veya yenileme işinde enerji sonucu şartnameye girmiş.
 - [ ] Tedarikçiye enerji performansının değerlendirildiği bildirilmiş.

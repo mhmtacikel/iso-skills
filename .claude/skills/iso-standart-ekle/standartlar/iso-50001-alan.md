@@ -41,7 +41,7 @@ Binalarda Enerji Performansı Yönetmeliği, 7552 sayılı İklim Kanunu, 3516 s
 
 ## Yöntem önerileri (standart şartı değil, bizim seçimimiz)
 
-1. **Risk ve fırsat:** Puanlı matris kullanılmaz; risk, yapılacak iş, sorumlu, tarih ve sonuç yazılır. 9001 ve 14001 setlerinin risk listesi puanlıdır, bu set bilerek ayrılır. (Düzeltme: onaya sunulan metin o setleri de puansız gösteriyordu; kullanıcıya bildirilecek.)
+1. **Risk ve fırsat:** Olasılık (1-5) × Etki (1-5) puanlıdır; öncelik eşikleri 9001 ve 14001 setleriyle aynıdır (15 ve üstü Yüksek, 8–14 Orta, 7 ve altı Düşük). Kullanıcı ilk onayladığı puansız öneriyi 2027-01-02'de sohbette puanlıya çevirdi. Puanlama standart şartı değildir.
 2. **Önemli enerji kullanımı:** Tüketimi büyükten küçüğe sıralayıp toplamın %80'ini oluşturanlar seçilir. Bunun dışında kalıp iyileştirme potansiyeli yüksek olan da gerekçesiyle eklenir. Oranı firma değiştirebilir.
 3. **Fırsat sıralaması:** Yıllık tasarruf (TEP ve TL), yatırım ve geri ödeme süresi hesaplanır; yasal zorunluluk varsa öne alınır.
 4. **Gösterge ve referans çizgisi:** Değişken etkisi yoksa basit oran, varsa Excel'de doğrusal model. En az 12 aylık veri aranır; model veriyi yeterince açıklamıyorsa form uyarır ve kullanılmaz.

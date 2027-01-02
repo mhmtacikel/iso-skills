@@ -45,7 +45,7 @@ Hedef yılı ve yüzdesi politikaya yazılmaz. Gözden geçirme sıklığı say�
 
 Her prosedürün "Uygulama" bölümünde adım tablosu bulunur: adım | yapılacak iş | sorumlu | kayıt | süre.
 
-**YS-PR-01 Bağlam, risk ve fırsat.** İç ve dış konuların yılda bir ve büyük değişiklikte gözden geçirilmesi; iklim kararının gerekçesi; risk ve fırsatın `YS-EN-LS-07` listesine nasıl girdiği. Puan kullanılmadığı açıkça yazılır: hangi riskin ele alınacağına enerji yönetim ekibi, kaynak isteyenlere üst yönetim karar verir.
+**YS-PR-01 Bağlam, risk ve fırsat.** İç ve dış konuların yılda bir ve büyük değişiklikte gözden geçirilmesi; iklim kararının gerekçesi; risk ve fırsatın `YS-EN-LS-07` listesine nasıl girdiği. Puanlama kuralı yazılır: olasılık × etki, 15 ve üstü Yüksek, 8–14 Orta, 7 ve altı Düşük; ölçek tanımları formun "Yöntem" sayfasındadır. Yüksek riskte iş, sorumlu ve termin zorunludur. Standardın puanlama istemediği, bunun firmanın seçtiği yöntem olduğu belirtilir.
 
 **YS-EN-PR-01 Enerji gözden geçirmesi.** `enerji-gozden-gecirmesi.md` §2–5 ve §9'un firmaya uyarlanmış hâli: veri dönemi, çevrim katsayılarının kaynağı, önem oranı ve nedeni, potansiyel ölçütleri, fırsat sıralaması, yenileme zamanı. Firmadaki en büyük kullanım üzerinden bir hesap örneği verilir; veri yoksa örnek konmaz. Mikro kademede gösterge, ölçüm ve yasal şart bölümleri de buradadır.
 

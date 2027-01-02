@@ -23,7 +23,7 @@ Her standardın envanteri, risk formu, etki ölçütü ve hesabı ayrıdır. Ris
 | Numara düzeni, atıf kuralı | Envanter alanları ve risk formu sütunları |
 | Beş belirleme adımı | Standarda özgü sorular (`references/risk-sorulari.md`) |
 
-Yöntem belgesi: 27001 `YS-BG-PR-23`, 27701 `YS-KV-PR-22`, 42001 `YS-YZ-PR-17`, 20000-1 `YS-HY-PR-18`, 22301 `YS-İS-PR-03`, 14001 `YS-ÇY-PR-03`, 45001 `YS-İG-PR-03`. 9001 ve 10002'de yöntem, formun "Yöntem" sayfasındadır. 50001'in risk listesi (`YS-EN-LS-07`) puansızdır; puan, kabul seviyesi ve ısı haritası kullanılmaz.
+Yöntem belgesi: 27001 `YS-BG-PR-23`, 27701 `YS-KV-PR-22`, 42001 `YS-YZ-PR-17`, 20000-1 `YS-HY-PR-18`, 22301 `YS-İS-PR-03`, 14001 `YS-ÇY-PR-03`, 45001 `YS-İG-PR-03`. 9001, 10002 ve 50001'de yöntem, formun "Yöntem" sayfasındadır.
 
 **Tek standart varsa** çerçeve ve yöntem `YS-PR-01` içinde birleşir, ayrı yöntem belgesi açılmaz. İkinci standart eklenince yöntem kendi belgesine taşınır ve iki belge birlikte revize edilir.
 
