@@ -790,3 +790,12 @@ def test_hesap_sutunlari_okunur_bicimde(tmp_path: Path):
         ws = load_workbook(tmp_path / BEKLENEN_DOSYALAR[anahtar])[sayfa]
         sutun = [c.value for c in ws[BASLIK_SATIRI]].index(baslik) + 1
         assert ws.cell(ILK_VERI, sutun).number_format == bicim
+
+
+def test_ortak_politikali_entegre_sette_yasal_satir_ortak_kodu_gosterir(tmp_path: Path):
+    import kayitlar_50001 as k50
+    for ek, beklenen in (({}, "YS-EN-PL-01"), ({"politika_kodu": "YS-PL-01"}, "YS-PL-01")):
+        yol = tmp_path / f"{beklenen}.xlsx"
+        k50.yasal({"kurulus": "Örnek A.Ş.", **ek}, str(yol))
+        metin = " ".join(str(c.value) for r in load_workbook(yol)["Yasal Şartlar"].iter_rows() for c in r if c.value)
+        assert f"{beklenen}, YS-FR-01" in metin

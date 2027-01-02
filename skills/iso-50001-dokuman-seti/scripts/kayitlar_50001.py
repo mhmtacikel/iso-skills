@@ -680,7 +680,8 @@ def yasal(bilgi, yol):
                        "uygulama öncesi mevzuat.gov.tr üzerinden kontrol edilir."))
 
     # 1. Yasal Şartlar
-    satirlar = [[s, kay, mad, ned, kars, sik, "", "", "", "", "", ""]
+    politika = bilgi.get("politika_kodu", "YS-EN-PL-01")
+    satirlar = [[s, kay, mad, ned, kars.replace("YS-EN-PL-01", politika), sik, "", "", "", "", "", ""]
                 for s, kay, mad, ned, kars, sik in YASAL_SATIRLAR]
     k.sayfa("Yasal Şartlar",
             ["Şart", "Kaynak", "Madde", "Kapsama Girme Nedeni", "Setteki Karşılığı",
@@ -1239,6 +1240,8 @@ def main():
     except ValueError as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         raise SystemExit(1)
+    if hafiza.planli_mi(profil, "YS-PL-01") and not hafiza.planli_mi(profil, "YS-EN-PL-01"):
+        bilgi["politika_kodu"] = "YS-PL-01"      # entegre sette enerji politikası ortak politikadadır
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:

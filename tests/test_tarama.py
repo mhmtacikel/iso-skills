@@ -896,3 +896,11 @@ def test_yayin_tarihi_profilden_okunur(tmp_path: Path):
     assert tt.profilden_sozluk(profil)["yayin_tarihi"] == "2026-12-05"
     assert "yayin_tarihi" not in tt.profilden_sozluk(_temel_profil())      # yazilmazsa bugun esas alinir
     assert any("yayin_tarihi" in h for h in hafiza.profil_dogrula({**_temel_profil(), "yayin_tarihi": "05.12.2026"}))
+
+
+def test_kod_ad_eki_olan_kendi_adi_uyusmazlik_degil():
+    adlar = {"YS-KY-PR-10": tt._ad_sade("Altyapı, Bakım ve Proses Ortamı"),
+             "YS-KY-LS-08": tt._ad_sade("Altyapı, Bakım ve Proses Ortamı Kaydı")}
+    assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı Kaydına işlenir.", adlar) == []
+    assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı prosedürü", adlar) == [
+        ("YS-KY-LS-08", "YS-KY-PR-10")]

@@ -41,11 +41,11 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 
 | Kod | Doküman | Annex SL Maddesi | Bayrak | Mikro | KOBİ | Kurumsal | Standartlar arası fark |
 |---|---|---|---|---|---|---|---|
-| YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen) |
+| YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen, 50001 sınırlar ve enerji türleri) |
 | YS-EK-01 | Entegre Yönetim Sistemi El Kitabı | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ | Tek kitap tüm sistemi anlatır; mikroda birleştirilen `İ` konular için çapa dokümandır |
 | YS-PL-01 | Entegre Yönetim Sistemi Ana Politikası | 5.2 | Z | ✓ | ✓ | ✓ | Ortak taahhüt + standart bazlı ayrı ilkeler (politika standarda özgü de ayrılabilir) |
 | YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | B→YS-EK-01 | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
-| YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi vb.) ek satır |
+| YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi, Enerji Yöneticisi vb.) ek satır |
 | YS-PR-01 | Genel Risk ve Fırsat Yönetimi Çerçeve Prosedürü | 6.1 | Z | ✓ | ✓ | ✓ | Ortak kriter ve ölçek çerçevesi; standarda özgü envanterler Katman 2'de kendi ön ekiyle yaşar |
 | YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir; 45001:2018'de 6.3 yoktur, aynı doküman 8.1.3'ü karşılar (İSG bölümü); 14001'de 8.1 (2026'da 6.3) çevre bölümü, 50001'de 6.3 (gözden geçirmeyi yenileme) ve 8.1 enerji bölümü olur |
 | YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-EK-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
@@ -60,7 +60,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-FR-03 | YGG Tutanağı Formu | 9.3 | Z | ✓ | ✓ | ✓ | Tüm standartların YGG girdi ve kararları tek tutanakta kaydedilir |
 | YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | 10.1–10.2 | Z | ✓ | ✓ | ✓ | "İlgili Standart" sütunu ile tüm DÖF kayıtları tek defterde izlenir |
 | YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ | Tüm setin tek listesi; "İlgili Standart(lar)" sütunuyla filtrelenir |
-| YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu) ayrı satırlar |
+| YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu, enerji performansı) ayrı satırlar |
 | YS-PN-01 | Farkındalık ve Eğitim Planı | 7.3 | İ | B→YS-FR-01 | ✓ | ✓ | Standarda özgü farkındalık içerikleri (KVKK, BGYS, İSYS, sorumlu YZ) aynı planın modülleri olarak |
 | YS-PN-02 | İletişim Planı | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ | İç/dış paydaş iletişim matrisi tek planda toplanır |
 | YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
@@ -158,7 +158,9 @@ yeniden yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata 
 ISO 9001:2026 Uyumlaştırılmış Yapı'nın güncel sırasını kullanır: **10.1 Sürekli
 iyileştirme, 10.2 Uygunsuzluk ve düzeltici faaliyet**; 6.1 de 6.1.1 genel, 6.1.2
 riskler, 6.1.3 fırsatlar olarak ayrılır. Entegre sette 2015/2018/2019/2022 sürümündeki
-standartlar eski sırayı korur (10.1 genel, 10.2 uygunsuzluk, 10.3 sürekli iyileştirme).
+standartlar kendi sırasını korur: 9001:2015, 14001:2015 ve 45001:2018'de 10.1 genel,
+10.2 uygunsuzluk, 10.3 sürekli iyileştirme; 50001:2018'de 10.1 uygunsuzluk, 10.2 sürekli
+iyileştirme (10.3 yoktur). Diğerlerinde sıra kendi `madde-4-10.md` dosyasından alınır.
 Ortak `YS-PR-01` ve `YS-PR-09` dokümanlarının "Madde İlişkisi" tablosunda her standart
 **kendi sürümünün** madde numarasıyla ayrı sütunda yazılır; tek bir numara bütün
 standartlara uygulanmaz.

@@ -687,6 +687,9 @@ def kod_ad_uyusmazliklari(metin: str, adlar: dict[str, str]) -> list[tuple[str, 
             continue
         devam = _ad_sade(ilerisi).removeprefix("en ") + " "
         uyan = [(len(ad), kod) for kod, ad in adlar.items() if " " in ad and devam.startswith(ad + " ")]
+        kendi, baska = adlar.get(m.group(1), ""), adlar.get(max(uyan)[1], "") if uyan else ""
+        if uyan and kendi.startswith(baska + " ") and devam.startswith(kendi[:len(baska) + 4]):
+            continue        # kendi adi ekle yazilmis: "... Ortamı Kaydı" yerine "... Ortamı Kaydına"
         if uyan and m.group(1) not in {k for n, k in uyan if n == max(uyan)[0]}:
             bulgu[m.group(1), max(uyan)[1]] = None
     return list(bulgu)

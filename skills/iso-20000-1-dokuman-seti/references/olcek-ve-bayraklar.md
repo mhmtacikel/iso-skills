@@ -20,6 +20,8 @@ Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden b
 | `kobi` | `20 <= calisan_sayisi <= 99` **ve** `regule == false` **ve** `tehlike_sinifi != "Çok Tehlikeli"` | Tüm `Z` ve geçerli `M` dokümanları; firmanın fiili süreçlerine karşılık gelen `İ` dokümanları seçilerek eklenir. |
 | `kurumsal` | `calisan_sayisi >= 100` **VEYA** `regule == true` (BDDK, EPDK, BTK lisanslı, kritik altyapı vb.) **VEYA** `tehlike_sinifi == "Çok Tehlikeli"` **VEYA** (14001) `cevre_izin_sinifi == "Ek-1"`, `ced_karari == "ÇED Olumlu"` ya da `atik_isleme_lisansi == true` | Tam set: `Z`, geçerli `M` ve operasyonla ilgili tüm `İ` dokümanları ayrı kontrollü doküman olarak planlanır. |
 
+**Enerji alt sınırı (ISO 50001):** Enerji mevzuatına göre yükümlü kuruluşta `olcek` elle en az `kobi` yazılır; `olcek_hesapla()` bu koşulu bilmez.
+
 **Çevre alt sınırı (ISO 14001):** `firma.cevre_izin_sinifi` (`"Ek-1"` / `"Ek-2"` / `"Yok"` / `""`), `firma.ced_karari` (`"ÇED Olumlu"` / `"ÇED Gerekli Değildir"` / `"Yok"` / `""`) ve `firma.atik_isleme_lisansi` (`bool`) isteğe bağlı alanlardır. Ek-1 tesisi, ÇED Olumlu kararı veya atık işleme lisansı çalışan sayısından bağımsız `kurumsal`; Ek-2 tesisi veya ÇED Gerekli Değildir kararı en az `kobi` kademesi verir. Alanlar boşsa diğer standartların hesabı değişmez.
 
 **Danışman geçersiz kılması (override):**
@@ -33,7 +35,7 @@ Eski ikili `tam / --sade` yaklaşımı kalkmıştır. Her proje üç kademeden b
 Her standardın `references/dokuman-listesi.md` tablosundaki dokümanlar üç bayraktan biriyle işaretlenir:
 
 - **`Z` — Standart Zorunlu:** İlgili ISO standardının açıkça muhafaza edilmesini (*maintain*) veya saklanmasını (*retain*) zorunlu kıldığı doküman ve kayıtlar (ör. Kapsam, Politika, Hedefler, Risk Değerlendirme/İşleme, Uygulanabilirlik Beyanı, İç Tetkik ve YGG kayıtları). Ölçekten bağımsız olarak kapsam dahilinde mutlaka üretilir (içerik ve kayıt asla çıkarılmaz; Mikro'da doküman listesinde açıkça `B→` yazılırsa ayrı dosya yerine ev sahibi dokümanın bölümü olabilir, bkz. §3 madde 4).
-- **`M` — Mevzuat Zorunlu:** Yürürlükteki Türkiye mevzuatının (6331 sayılı İSG Kanunu ve alt yönetmelikleri, 6698 sayılı KVKK ve 7499 sayılı Kanun değişikliği, 5651 sayılı Kanun, BDDK, BTK, Siber Güvenlik Başkanlığı düzenlemeleri vb.) gerektirdiği doküman ve kayıtlar. Firma ilgili mevzuat kapsamındaysa ölçekten bağımsız üretilir.
+- **`M` — Mevzuat Zorunlu:** Yürürlükteki Türkiye mevzuatının (6331 sayılı İSG Kanunu ve alt yönetmelikleri, 6698 sayılı KVKK ve 7499 sayılı Kanun değişikliği, 5651 sayılı Kanun, 5627 sayılı Enerji Verimliliği Kanunu, BDDK, BTK, Siber Güvenlik Başkanlığı düzenlemeleri vb.) gerektirdiği doküman ve kayıtlar. Firma ilgili mevzuat kapsamındaysa ölçekten bağımsız üretilir.
 - **`İ` — İyi Uygulama (İhtiyari):** Standardın veya mevzuatın ayrı belge olarak şart koşmadığı, ancak uygulama olgunluğu ve denetim kolaylığı sağlayan destekleyici prosedür, talimat veya planlar.
 
 ## 3. Mikro Ölçekte Sadeleştirme ve Görevler Ayrılığı
