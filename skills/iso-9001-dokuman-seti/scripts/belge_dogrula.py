@@ -292,6 +292,10 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     kayitlar = _liste_nesneleri_dogrula(
         kod, "kayitlar", sozlesme.get("kayitlar"), ("kod", "ad", "saklama_suresi", "sorumlu_rol"), hatalar
     )
+    for kayit in kayitlar:
+        sure = kayit.get("saklama_suresi") if isinstance(kayit, dict) else None
+        if isinstance(sure, str) and re.match(r"(?i)\s*(belirtilme|belirlenme|belirsiz|bilinmiyor|tanımsız|yok\b|-\s*$)", sure):
+            hatalar.append(f"{kod}: '{kayit.get('ad')}' kaydının saklama süresi yazılmamış ({sure.strip()}); firmaya sorun")
 
     ilgili = sozlesme.get("ilgili_dokumanlar")
     if ilgili is not None:

@@ -755,3 +755,12 @@ def test_profil_verilmese_de_bekleyen_belge_atlanir(tmp_path):
     shutil.move(str(kaynak), str(yeni))
     r = run_cli("render.py", str(yeni), "--cikti", str(proje / "set"))
     assert "ATLANDI: YS-PR-07" in r.stdout, r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("sure, hata", [
+    ("Belirtilmemiş", True), ("belirlenmedi", True), ("-", True), ("5 yıl", False), ("Süresiz", False), ("PR-06'ya göre", False),
+])
+def test_kayit_saklama_suresi_bos_sozle_gecilmez(sure, hata):
+    sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
+    sozlesme["kayitlar"][0]["saklama_suresi"] = sure
+    assert any("saklama süresi yazılmamış" in h for h in dogrula_belge(sozlesme, govde)) is hata

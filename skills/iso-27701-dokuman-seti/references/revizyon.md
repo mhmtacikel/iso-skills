@@ -110,6 +110,8 @@ Hüküm izi, eski belgedeki süre, tutar, yetki, istisna ve yasakların yeni bel
 - `denetci`: `uygun`, `kayıp` veya `değişmiş`. `denetci_notu`: kanıt cümlesi. Süre veya tutar bilerek değiştiyse neden.
 - Satır silme, satırı değiştirme. PDF ve `.doc` belgelerde hükümleri elle çıkar, bitince kaynağın `elle_tamam` alanını `true` yap.
 
+Denetçinin saydığı dayanaksız ekler çıkarılır veya kullanıcıya sorulup dayanağı yazılır. Program bunları göremez.
+
 `kayıp` ve `değişmiş` satırlar açık iştir: yeni belge düzeltilir, denetçi yeniden bakar. Program listenin tamlığını sınar, anlamı sınamaz; bu yüzden denetçi yeni belgeyi yazan bağlam olamaz. Ayrı ajan veya oturum açılamıyorsa kullanıcıya söyle ve karşılaştırmayı ondan iste. Denetçiye verilecek metin:
 
 ```text
@@ -119,6 +121,8 @@ Aynı süre, tutar, yetkili, koşul ve istisna yeni bölümde varsa "uygun" yaz.
 Yoksa "kayıp", farklıysa "değişmiş" yaz. Emin değilsen alanı boş bırak ve nedenini nota yaz.
 "denetci_notu" alanına yeni belgeden kanıt cümlesini kopyala.
 "cikarma_nedeni" dolu satırda nedenin gerçek bir dayanağı var mı bak.
+Sonra yeni belgeyi baştan oku: eski belgelerde ve verilen kullanıcı cevaplarında dayanağı olmayan
+süre, sayı, sorumlu, görev ve belge adı varsa cevabında tek tek say (dosyaya yazma).
 Belgeyi düzeltme, satır silme, genel "kayıp yok" cümlesi yazma.
 ```
 
