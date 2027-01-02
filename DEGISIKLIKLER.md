@@ -16,6 +16,12 @@ Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" böl
 - **İhlalde ilgili kişi:** Kurula 72 saatlik bildirimi anlatan prosedür, politika, plan veya talimatta etkilenen ilgili kişilere bildirim yoksa K3 geçmez. 27001 mevzuat tablosuna ilgili kişi ve veri işleyen satırları eklendi.
 - **`YS-FR-05` değişiklik kaydı:** Mikro sette forma "Değişiklik Kayıtları" sayfası eklendi. Word belgesinde olmayan bir Excel sayfasına atıf varsa tarama uyarır (kural 32).
 - **Karşılaştırma tarihi:** Varlık envanterine "Karşılaştırma Kaydı" sütunu eklendi. Kaydı olmayan "Son Karşılaştırma" tarihi yazılmaz; eski setlerde tarama uyarır (kural 31).
+- **Saklama süresi:** "Belirtilmemiş" gibi sözle geçilen saklama süresi K3'ten geçmez.
+
+## Sınama
+
+- Tam test takımı: Windows'ta 2351 geçti, 2 atlandı; Linux'ta (WSL) 2307 geçti, 46 atlandı (45'i Excel gerektirir ve Windows'ta koşar).
+- Kurgusal bir metal firmasının 12 eski belgesi uçtan uca işlendi: 2'si korundu, 5'i yerinde düzeltildi, 4'ünden 3 yeni belge yazıldı, 1'i iptal edildi. Özgün dosyalar değişmedi. Gerçek firma belgesiyle deneme yapılmadı.
 
 ## Bilinen sınırlar
 
