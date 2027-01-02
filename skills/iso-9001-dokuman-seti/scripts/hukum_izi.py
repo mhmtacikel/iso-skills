@@ -456,16 +456,11 @@ def taslak(proje: str | os.PathLike[str], hedef: str, kaynak: str | os.PathLike[
     if not kayitlar:
         raise ValueError(f"{hedef}: hedefe bağlı yeniden yazılacak belge bulunamadı")
 
+    if not revizyon._gecerli_hedef(hedef):
+        raise ValueError(f"{hedef}: hedef üretim kodu biçiminde olmalı (ör. YS-PR-04)")
     roller = _roller(revizyon._profil(kok))
     iz_yolu = kok / IZ_KLASORU / f"iz-{hedef}.json"
-    eski: dict[str, Any] = {}
-    if iz_yolu.is_file():
-        try:
-            okunan = json.loads(iz_yolu.read_text(encoding="utf-8-sig"))
-            if isinstance(okunan, dict):
-                eski = okunan
-        except (OSError, ValueError):
-            eski = {}
+    eski = revizyon._nesne_oku(iz_yolu)     # bozuksa durur; denetci notlarinin uzerine yazilmaz
     eski_kaynaklar = eski.get("kaynaklar") if isinstance(eski.get("kaynaklar"), list) else []
 
     kaynaklar: list[dict[str, Any]] = []

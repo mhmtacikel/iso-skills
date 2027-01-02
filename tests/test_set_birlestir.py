@@ -695,3 +695,75 @@ def test_cli_birlestir_cikis_kodlari_ve_mesajlar(tmp_path, capsys):
     assert cikti2.is_dir()
     assert "EKSİK SET:" in out2
     assert "EKSİK:" in out2
+
+
+def _profil_degistir(proje, islem):
+    yol = proje / "00_HAFIZA" / "proje_profili.json"
+    profil = json.loads(yol.read_text(encoding="utf-8"))
+    islem(profil)
+    yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+
+
+def test_dokuman_plani_onaysizsa_birlesmez(tmp_path):
+    proje, kaynak, uretilen, cikti, _, _ = _temel_senaryo(tmp_path)
+    _profil_degistir(proje, lambda p: p["onaylar"].update(plan=None))
+    with pytest.raises(ValueError, match="onaylar.plan"):
+        set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    assert not cikti.exists()
+
+
+@pytest.mark.parametrize("kod", ["../../kaynak/PR-04", "C:/x/PR-04"])
+def test_firma_koduyla_disari_yazilamaz(tmp_path, kod):
+    proje, kaynak, uretilen, cikti, _, _ = _temel_senaryo(tmp_path)
+    ozetler = {p: revizyon._ozet(p) for p in kaynak.rglob("*") if p.is_file()}
+    _profil_degistir(proje, lambda p: p["dokumanlar"][0].update(firma_kodu=kod))
+    with pytest.raises(ValueError, match="firma_kodu geçersiz"):
+        set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    assert {p: revizyon._ozet(p) for p in kaynak.rglob("*") if p.is_file()} == ozetler
+
+
+def test_yeniden_yazilan_belgenin_izi_denetlenir(tmp_path):
+    proje, kaynak, uretilen, cikti, _, _ = _temel_senaryo(tmp_path)
+    sonuc = set_birlestir.birlestir(proje, kaynak, uretilen, tmp_path / "c1")
+    assert any("hüküm izi yok" in x for x in sonuc["elle"])
+    iz = proje / "00_HAFIZA" / "revizyon" / "iz-YS-PR-04.json"
+    iz.write_text(json.dumps({"hedef": "YS-PR-04", "kaynaklar": [], "hukumler": []}), encoding="utf-8")
+    with pytest.raises(ValueError, match="YS-PR-04: PR-04: hedefe bağlı kaynak belge iz dosyasında yok"):
+        set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    assert not cikti.exists()
+
+
+def test_kapatilan_ama_yapilmayan_elle_is_bildirilir(tmp_path):
+    proje, kaynak, uretilen, cikti, _, temiz = _temel_senaryo(tmp_path)
+    (proje / "00_HAFIZA" / "revizyon" / "uretim.json").write_text(json.dumps({
+        "Prosedürler/PR-02 Yedekleme.docx": {"ozet": revizyon._ozet(temiz), "elle": ["resim imzayı kaldırın"]}}), encoding="utf-8")
+    sonuc = set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    assert any("temiz kopya değişmemiş: resim imzayı kaldırın" in x for x in sonuc["elle"])
+
+
+def test_formul_metnindeki_yuzde_bozulmaz():
+    f = '=IF(A1>0,"YS-PR-04 %80 hedefi, şimdi","")'
+    assert set_birlestir._xlsx_formul_degistir(f, {"YS-PR-04": "PR-04"}, {}) == '=IF(A1>0,"PR-04 %80 hedefi, şimdi","")'
+
+
+@pytest.mark.parametrize("ad", ["YS-PR-04 A.docx", "YS-FR-05 A.xlsx", "YS-EK-01 A.pptx"])
+def test_bozuk_belge_anlasilir_hata_verir(tmp_path, ad):
+    (tmp_path / ad).write_bytes(b"bozuk")
+    with pytest.raises(ValueError, match="bozuk olabilir"):
+        set_birlestir.belge_kodlarini_degistir(tmp_path / ad, tmp_path / "c" / ad, {"YS-PR-04": "PR-04"})
+
+
+def test_sunumda_kod_degisir(tmp_path):
+    from pptx import Presentation
+    from pptx.util import Inches
+    s = Presentation()
+    slayt = s.slides.add_slide(s.slide_layouts[6])
+    p = slayt.shapes.add_textbox(0, 0, Inches(4), Inches(1)).text_frame.paragraphs[0]
+    for parca in ("Bkz. YS-", "PR-04."):
+        p.add_run().text = parca
+    slayt.shapes.add_table(1, 1, 0, Inches(2), Inches(4), Inches(1)).table.cell(0, 0).text = "YS-PR-041 ve YS-PR-04"
+    s.save(str(tmp_path / "a.pptx"))
+    set_birlestir.belge_kodlarini_degistir(tmp_path / "a.pptx", tmp_path / "b.pptx", {"YS-PR-04": "PR-04"})
+    sekiller = list(Presentation(str(tmp_path / "b.pptx")).slides[0].shapes)
+    assert sekiller[0].text_frame.text == "Bkz. PR-04."
+    assert sekiller[1].table.cell(0, 0).text == "YS-PR-041 ve PR-04"

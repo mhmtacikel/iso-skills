@@ -579,3 +579,15 @@ def test_asama_baslikli_imza_tablosu_hukum_sayilmaz(tmp_path):
     assert _tablo_hukumleri(tmp_path, satirlar) == []
     yetki = [["Aşama", "Yetkili", "Sınır"], ["Onaylayan", "Genel Müdür", "50.000 TL"]]
     assert _tablo_hukumleri(tmp_path, yetki)
+
+
+def test_bozuk_iz_dosyasinin_uzerine_yazilmaz(tmp_path):
+    proje, kaynak = _proje(tmp_path), tmp_path / "kaynak"
+    _docx_yaz(kaynak / "PR-04.docx", "1. Kural", ["Talep 2 iş günü içinde onaylanır."])
+    _kayit(proje, "PR-04.docx", "PR-04", "YS-PR-04")
+    iz = proje / "00_HAFIZA" / "revizyon" / "iz-YS-PR-04.json"
+    iz.parent.mkdir(parents=True, exist_ok=True)
+    iz.write_text('{"hukumler": [],}', encoding="utf-8")
+    with pytest.raises(ValueError, match="okunamadı"):
+        hukum_izi.taslak(proje, "YS-PR-04", kaynak)
+    assert iz.read_text(encoding="utf-8") == '{"hukumler": [],}'

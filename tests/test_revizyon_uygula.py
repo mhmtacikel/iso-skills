@@ -17,6 +17,16 @@ def _proje(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def _onayla(proje: Path) -> None:
+    """Kayit elle degistikten sonra kullanicinin plani yeniden onaylamasi."""
+    yol = revizyon._plan_yolu(proje)
+    yol.write_text(json.dumps({"ozet": revizyon._plan_ozeti(revizyon._kayit(proje))}), encoding="utf-8")
+    profil_yolu = proje / "00_HAFIZA" / "proje_profili.json"
+    profil = json.loads(profil_yolu.read_text(encoding="utf-8"))
+    profil["onaylar"]["revizyon"] = "2027-01-02"
+    profil_yolu.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+
+
 def _kaydet_docx(yol: Path, metin: str = "Eski metin.") -> Path:
     yol.parent.mkdir(parents=True, exist_ok=True)
     doc = Document()
@@ -126,6 +136,7 @@ def test_reddedilirken_ikinci_belge_uretilir(tmp_path):
     kayit[0]["ozet"] = "0" * 64
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(
         json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
+    _onayla(proje)
     sonuc = revizyon.uygula(proje, kaynak)
     assert sonuc["PR-04"]["hatalar"]
     assert sonuc["PR-05"]["hatalar"] == []
@@ -182,6 +193,7 @@ def test_ozet_degisti_yolu_disina_cikma_ve_yanlis_kod(tmp_path):
     kayit["ozet"] = "0" * 64
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(
         json.dumps([kayit]), encoding="utf-8")
+    _onayla(proje)
     assert "dosya plandan sonra" in "; ".join(revizyon.uygula(proje, kaynak)["PR-04"]["hatalar"])
     kayit["ozet"] = hashlib.sha256(kaynak_yol.read_bytes()).hexdigest()
     kayit["yol"] = "../gizli.docx"
@@ -189,6 +201,7 @@ def test_ozet_degisti_yolu_disina_cikma_ve_yanlis_kod(tmp_path):
     liste.write_text(json.dumps({**json.loads(liste.read_text(encoding="utf-8")), "yol": "../gizli.docx"}), encoding="utf-8")
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(
         json.dumps([kayit]), encoding="utf-8")
+    _onayla(proje)
     assert "kaynak" in "; ".join(revizyon.uygula(proje, kaynak)["PR-04"]["hatalar"])
     with pytest.raises(ValueError, match="yanlış belge kodu"):
         revizyon.uygula(proje, kaynak, "YOK")
@@ -203,6 +216,7 @@ def test_ret_sonrasi_elle_kaydi_korunur(tmp_path):
     kayit[0]["ozet"] = "0" * 64
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(
         json.dumps(kayit), encoding="utf-8")
+    _onayla(proje)
     revizyon.uygula(proje, kaynak)
     assert json.loads(elle.read_text(encoding="utf-8"))["PR-04"]
 
@@ -280,6 +294,7 @@ def test_dosya_adinda_yalniz_tam_kod_degisir(tmp_path):
     kayit = revizyon._kayit(proje)
     kayit[0]["yeni_kod"] = "PR-09"
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(json.dumps(kayit), encoding="utf-8")
+    _onayla(proje)
     assert revizyon.uygula(proje, kaynak)["PR-04"]["hatalar"] == []
     assert (proje / "00_HAFIZA" / "revizyon" / "temiz" / "PR-041 Ek.docx").is_file()
 
@@ -327,3 +342,99 @@ def test_planda_acik_izlenen_degisiklik_bildirilir(tmp_path):
     doc.paragraphs[1]._p.append(ins)
     doc.save(str(belge))
     assert any("izlenen değişiklik" in x for x in revizyon.plan_uygula(proje, kaynak))
+
+
+def _kayit_degistir(proje, **alanlar):
+    kayit = revizyon._kayit(proje)
+    kayit[0].update(alanlar)
+    revizyon._kayit_yaz(proje, kayit)
+
+
+def _profil(proje):
+    return json.loads((proje / "00_HAFIZA" / "proje_profili.json").read_text(encoding="utf-8"))
+
+
+def test_onaydan_sonra_plan_degisirse_onay_duser(tmp_path):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    _kayit_degistir(proje, yontem="iptal", karar="İptal önerisi")
+    with pytest.raises(ValueError, match="revizyon planı değişmiş"):
+        revizyon.uygula(proje, kaynak)
+    assert any("yeniden onaylatın" in x for x in revizyon.plan_uygula(proje, kaynak))
+    assert _profil(proje)["onaylar"]["revizyon"] is None
+
+
+def test_programin_onerdigi_yontem_kilitlenmez(tmp_path):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    kayit = revizyon._kayit(proje)
+    kayit[0].pop("yontem")
+    kayit[0].update(karar="Koru")
+    revizyon._kayit_yaz(proje, kayit)
+    revizyon.plan_uygula(proje, kaynak)
+    assert revizyon._kayit(proje)[0]["yontem"] == "koru"
+    _kayit_degistir(proje, yeni_kod="PR-09")
+    revizyon.plan_uygula(proje, kaynak)
+    assert revizyon._kayit(proje)[0]["yontem"] == "yerinde"
+    _kayit_degistir(proje, yontem="iptal")          # kullanicinin secimi kalir
+    revizyon.plan_uygula(proje, kaynak)
+    assert revizyon._kayit(proje)[0]["yontem"] == "iptal"
+
+
+def test_yontem_ve_kod_degisince_dokuman_plani_guncellenir(tmp_path):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    _kayit_degistir(proje, yontem="yeniden", hedef="YS-PR-04")
+    revizyon.plan_uygula(proje, kaynak)
+    assert [d["firma_kodu"] for d in _profil(proje)["dokumanlar"]] == ["PR-04"]
+    _kayit_degistir(proje, yeni_kod="PR-14")
+    revizyon.plan_uygula(proje, kaynak)
+    assert [d["firma_kodu"] for d in _profil(proje)["dokumanlar"]] == ["PR-14"]
+    _kayit_degistir(proje, yontem="yerinde", yeni_kod="")
+    revizyon.plan_uygula(proje, kaynak)
+    assert _profil(proje)["dokumanlar"] == []
+
+
+@pytest.mark.parametrize("alan, deger, ileti", [
+    ("neden", "kod", "neden geçersiz"), ("dayanak", "İyi uygulama", "dayanak geçersiz"), ("dayanak", "Öneri.", "dayanak geçersiz"),
+])
+def test_dayanaksiz_degisiklik_reddedilir(tmp_path, alan, deger, ileti):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    yol = next((proje / "00_HAFIZA" / "revizyon").glob("1-*.json"))
+    veri = json.loads(yol.read_text(encoding="utf-8"))
+    veri["degisiklikler"][0][alan] = deger
+    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    assert ileti in "; ".join(revizyon.uygula(proje, kaynak)["PR-04"]["hatalar"])
+
+
+def test_yeni_kod_yalniz_kayitta_yazilir(tmp_path):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    yol = next((proje / "00_HAFIZA" / "revizyon").glob("1-*.json"))
+    veri = {**json.loads(yol.read_text(encoding="utf-8")), "yeni_kod": "PR-09"}
+    yol.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    assert "mevcut_belgeler.json kaydına" in "; ".join(revizyon.uygula(proje, kaynak)["PR-04"]["hatalar"])
+
+
+def test_belge_secimi_yerinde_degilse_hata_verir(tmp_path):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    _kayit_degistir(proje, yontem="koru")
+    _onayla(proje)
+    with pytest.raises(ValueError, match="yöntemi koru"):
+        revizyon.uygula(proje, kaynak, "PR-04")
+
+
+@pytest.mark.parametrize("kod", ["../../disari/PR-04", "C:\\x\\PR-04", "a/PR-04"])
+def test_kodla_klasor_disina_yazilamaz(tmp_path, kod):
+    proje, kaynak, _ = _hazirla(tmp_path)
+    _kayit_degistir(proje, yeni_kod=kod)
+    with pytest.raises(ValueError, match="kullanılamayan karakter"):
+        revizyon.plan_uygula(proje, kaynak)
+    _onayla(proje)
+    with pytest.raises(ValueError, match="kullanılamayan karakter"):
+        revizyon.uygula(proje, kaynak)
+
+
+def test_ayni_adli_belgeler_ayri_klasorde_durur():
+    a = {"yol": "IK/Talimat.docx", "kod": "", "yontem": "yerinde"}
+    b = {"yol": "BT/Talimat.docx", "kod": "", "yontem": "yerinde"}
+    assert revizyon.temiz_goreli(a, [a, b], "Talimat.docx") == Path("IK/Talimat.docx")
+    assert revizyon.temiz_goreli(b, [a, b], "Talimat.docx") == Path("BT/Talimat.docx")
+    assert revizyon.temiz_goreli(a, [a], "Talimat.docx") == Path("Talimat.docx")
+    assert revizyon._hedef_adi({"kod": "", "yeni_kod": "TL-05"}, "Talimat.docx") == "TL-05 Talimat.docx"

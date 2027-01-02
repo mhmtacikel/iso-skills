@@ -28,7 +28,7 @@ Firma elindeki belgeleri verdiğinde bu yöntem uygulanır. Amaç, firmanın iş
 | Birleştir | `yeniden` | Birden çok belge tek hedefte toplanır |
 | İptal önerisi | `iptal` | Belge sete girmez, planda ayrı sayfada listelenir |
 
-- Yöntemi program önerir. Kullanıcı başka yöntem isterse `mevcut_belgeler.json` kaydındaki `yontem` alanına yaz.
+- Yöntemi program önerir. Kullanıcı başka yöntem isterse `mevcut_belgeler.json` kaydındaki `yontem` alanına yaz ve §2'nin 2. adımını yeniden çalıştır.
 - Excel listeleri (`.xlsx`, `.xlsm`) bu sürümde korunur; içinde değişiklik gerekiyorsa elle yapılır. Otomatik aktarım 4.6.1'dedir.
 - Okunamayan belge için kullanıcıdan okunabilir kopya iste; içeriğini tahmin etme.
 - `yeniden` yönteminde `hedef` zorunludur: yeni belgenin üretim kodu (ör. `YS-PR-04`).
@@ -45,7 +45,7 @@ Firma elindeki belgeleri verdiğinde bu yöntem uygulanır. Amaç, firmanın iş
 6. Ayrı denetçi listeyi doldursun; `… iz … --dogrula` hatasız olunca K3'ü çalıştır ve seti üret.
 7. `python scripts/revizyon.py birlestir --proje P --kaynak K --set S --cikti C` → son set (`S` üretilen set, `C` boş klasör). Sonra K4.
 
-Çıkış kodları: 0 tamam, 1 kullanım hatası, 2 ret. Ret iletisi ne yapılacağını söyler; kaydı elle değiştirip kapıyı geçmeye çalışma. Dosya plandan sonra değiştiyse 2. adıma dön; onay düşer ve yeniden istenir.
+Çıkış kodları: 0 tamam, 1 kullanım hatası, 2 ret. Ret iletisi ne yapılacağını söyler; kaydı elle değiştirip kapıyı geçmeye çalışma. Onaydan sonra dosya, karar, yöntem, hedef veya kod değişirse 2. adıma dön; onay düşer ve yeniden istenir.
 
 ## 3. Değişiklik dosyası
 
@@ -78,7 +78,7 @@ Her `yerinde` belge için `00_HAFIZA/revizyon/<sıra>-<kod>.json`:
 | `eski` | Paragrafın tamamı, belgedeki gibi. `ekle` işleminde yeni paragrafın ardına geleceği paragraf |
 | `yeni` | Paragrafın yeni hâli. Tablo satırında `eski` ve `yeni`, hücre metinlerinin listesidir |
 | `bolum` | Başlık metni. Aynı paragraf belgede birden çok yerde geçiyorsa zorunlu |
-| `neden` | `iso-9001:8.4.1` (projedeki standardın maddesi), `mevzuat: 6331 sayılı Kanun madde 10`, `firma: S-031 cevabı` veya yalnız kod değişiminde `kod` |
+| `neden` | `iso-9001:8.4.1` (projedeki standardın maddesi), `mevzuat: 6331 sayılı Kanun madde 10`, `firma: S-031 cevabı` veya belgenin kodu değişiyorsa `kod` |
 | `dayanak` | Nedeni kanıtlayan yer: GAP satırı, soru cevabı, mevzuat maddesi. "Öneri", "iyi uygulama" reddedilir |
 | `yeni_revizyon` | Firmanın düzenine göre. Boşsa program artırır (`02`→`03`, `B`→`C`); anlayamazsa kullanıcıya sor |
 
@@ -99,7 +99,7 @@ Bir değişiklik bile hatalıysa o belge hiç üretilmez; öteki belgeler üreti
 - Temiz kopya: `00_HAFIZA/revizyon/temiz/`. Son sete bu girer.
 - İki kopyada da revizyon numarası yenilenir; eski onaylayanların adı, imza ve yürürlük tarihi boşaltılır, unvan kalır. Bu alanlar izli kopyada değişiklik olarak **görünmez**; kullanıcıya söyle. Revizyon geçmişindeki eski satırlar kalır.
 - Programın güvenle değiştiremediği yerler `00_HAFIZA/revizyon/elle.json` dosyasına yazılır: resim imza, metin kutusu, alan kodu, bulunamayan onay alanı, kalmış olabilecek kişi adı.
-- Elle işi olan belge son sete girmez. İş temiz kopyada yapılıp kontrol edilince o belgenin `elle.json` kaydındaki satırı sil.
+- Elle işi olan belge son sete girmez. İş temiz kopyada yapılıp kontrol edilince o belgenin `elle.json` kaydındaki satırı sil. Satır silinmiş ama temiz kopya hiç değişmemişse `birlestir` bunu `ELLE` olarak bildirir.
 - Kişi adı denetimi yaygın ön adlara bakar; listede olmayan adı kaçırabilir. Temiz kopyayı okurken ad ara.
 
 ## 5. Hüküm izi ve denetçi
@@ -125,6 +125,7 @@ Belgeyi düzeltme, satır silme, genel "kayıp yok" cümlesi yazma.
 ## 6. Kodlar ve birleştirme
 
 - Firma kendi kodlarını kullanmaya devam eder. Yeni belgeler `YS-` koduyla üretilir; `birlestir` bunları profildeki `dokumanlar[].firma_kodu` değerine çevirir. Alan boşsa `YS-` kodu kalır.
-- Yeni kod seçerken firmanın düzenine uy ve kullanıcıya sor. İki belgeye aynı kod verilemez; birleştirilen belgelerin hepsine aynı `yeni_kod` yazılır.
+- `birlestir`, hüküm izini firmanın özgün dosyasıyla yeniden karşılaştırır; eksik satır varsa set üretilmez.
+- Yeni kod yalnız `mevcut_belgeler.json` kaydındaki `yeni_kod` alanına yazılır. Kod seçerken firmanın düzenine uy ve kullanıcıya sor. İki belgeye aynı kod verilemez; birleştirilen belgelerin hepsine aynı `yeni_kod` yazılır.
 - `Kod Geçiş Tablosu.xlsx` eski ve yeni kodları, `Gözden Geçirilecekler.xlsx` programın düzeltemediği atıfları listeler (resim ve PDF içindeki kod, bölüm numaralı atıf). İkisini de kullanıcıya göster.
 - Komut `EKSİK` yazıyorsa set tamam değildir. Eksikleri kullanıcıya say; seti tamamlanmış gibi sunma.

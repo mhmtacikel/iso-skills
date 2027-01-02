@@ -13,8 +13,10 @@ import tempfile
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import quote, unquote
+from zipfile import BadZipFile
 
 from docx import Document
+from docx.opc.exceptions import PackageNotFoundError
 from docx.oxml.ns import qn
 from lxml import etree
 from openpyxl import load_workbook
@@ -30,6 +32,7 @@ import envanter  # noqa: E402
 import form_doldur  # noqa: E402
 import gap_analizi  # noqa: E402
 import hafiza  # noqa: E402
+import hukum_izi  # noqa: E402
 import on_bilgi  # noqa: E402
 import ortak_formlar  # noqa: E402
 import revizyon  # noqa: E402
@@ -589,7 +592,9 @@ def _xlsx_formul_degistir(
     sonuc: list[str] = []
     for i, parca in enumerate(parcalar):
         if i % 2 == 1:
-            sonuc.append('"' + _kopru_hedefi_degistir(parca[1:-1], esleme) + '"')
+            icerik = parca[1:-1]
+            baglanti = re.search(r"(?i)://|^#|\.(?:docx|xlsx|xlsm|pptx|pdf)\b", icerik)
+            sonuc.append('"' + (_kopru_hedefi_degistir if baglanti else kod_degistir)(icerik, esleme) + '"')
         else:
             sonuc.append(_formul_ref_degistir(parca, esleme, sayfa_esleme_ci))
     return "".join(sonuc)
@@ -606,13 +611,64 @@ def _xlsx_resim_var_mi(wb: Any) -> bool:
     return False
 
 
+def _xlsx_ac(yol: Path) -> Any:
+    """Makrolu dosyanin makrolari kaybolmasin."""
+    return load_workbook(str(yol), keep_vba=yol.suffix.lower() == ".xlsm")
+
+
+def _pptx_kod_degistir(kaynak: Path, hedef: Path, esleme: dict[str, str]) -> list[str]:
+    from pptx import Presentation
+    from pptx.exc import PackageNotFoundError as SunumAcilmadi
+
+    def _sekiller(kap: Any) -> Iterable[Any]:
+        for s in kap:
+            if hasattr(s, "shapes"):
+                yield from _sekiller(s.shapes)
+            else:
+                yield s
+
+    def _cerceveler(slayt: Any) -> Iterable[Any]:
+        for s in _sekiller(slayt.shapes):
+            if s.has_text_frame:
+                yield s.text_frame
+            if getattr(s, "has_table", False) and s.has_table:
+                yield from (h.text_frame for satir in s.table.rows for h in satir.cells)
+        if slayt.has_notes_slide and slayt.notes_slide.notes_text_frame is not None:
+            yield slayt.notes_slide.notes_text_frame
+
+    try:
+        sunum = Presentation(str(kaynak))
+    except SunumAcilmadi as exc:
+        raise BadZipFile(str(exc)) from exc
+    resim = False
+    for slayt in sunum.slides:
+        resim = resim or any(s.shape_type == 13 for s in _sekiller(slayt.shapes))
+        for cerceve in _cerceveler(slayt):
+            for p in cerceve.paragraphs:
+                for r in p.runs:
+                    if kod_degistir(r.text, esleme) != r.text:
+                        r.text = kod_degistir(r.text, esleme)
+                    if r.hyperlink.address:
+                        yeni = _kopru_hedefi_degistir(r.hyperlink.address, esleme)
+                        if yeni != r.hyperlink.address:
+                            r.hyperlink.address = yeni
+                tam = "".join(r.text for r in p.runs)
+                if kod_degistir(tam, esleme) != tam:        # kod birden cok parcaya bolunmus
+                    p.runs[0].text = kod_degistir(tam, esleme)
+                    for r in p.runs[1:]:
+                        r.text = ""
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    sunum.save(str(hedef))
+    return [f"{hedef.name}: sunumdaki resim ve şekillerde kalan eski kodları elle kontrol edin"] if resim else []
+
+
 def _xlsx_kod_degistir(kaynak: Path, hedef: Path, esleme: dict[str, str]) -> list[str]:
     if not esleme:
         hedef.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(kaynak, hedef)
         return []
 
-    wb = load_workbook(str(kaynak))
+    wb = _xlsx_ac(kaynak)
     elle: list[str] = []
     try:
         sayfa_esleme_ci = _sayfa_adlarini_guncelle(wb, esleme, elle, hedef.name)
@@ -725,16 +781,21 @@ def belge_kodlarini_degistir(
 
     temiz = _temiz_esleme(esleme)
     uzanti = kaynak_yol.suffix.lower()
-    if uzanti == ".docx":
-        return _docx_kod_degistir(kaynak_yol, hedef_yol, temiz)
-    if uzanti in (".xlsx", ".xlsm"):
-        return _xlsx_kod_degistir(kaynak_yol, hedef_yol, temiz)
+    isleyici = {".docx": _docx_kod_degistir, ".xlsx": _xlsx_kod_degistir, ".xlsm": _xlsx_kod_degistir,
+                ".pptx": _pptx_kod_degistir if temiz else None}.get(uzanti)
+    if isleyici is not None:
+        try:
+            return isleyici(kaynak_yol, hedef_yol, temiz)
+        except (BadZipFile, PackageNotFoundError, KeyError, etree.XMLSyntaxError) as exc:
+            raise ValueError(f"{kaynak_yol.name}: dosya açılamadı, bozuk olabilir; belgeyi yeniden üretin") from exc
 
     hedef_yol.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(kaynak_yol, hedef_yol)
     if temiz and uzanti in (_RESIM_UZANTILAR | _PDF_UZANTILAR):
         tur = "PDF" if uzanti in _PDF_UZANTILAR else "resim"
         return [f"{hedef_yol.name}: {tur} dosyasındaki eski kodlar otomatik değişmez, elle kontrol edin"]
+    if temiz and uzanti not in (".pptx", ".docx", ".xlsx", ".xlsm"):
+        return [f"{hedef_yol.name}: bu dosya türünde eski kodlar otomatik değişmez, elle kontrol edin"]
     return []
 
 
@@ -807,7 +868,7 @@ def _ana_liste_guncelle(yol: Path, ek_belgeler: list[dict[str, str]]) -> bool:
     """Korunan ve yerinde belgelerden ana listede eksik olanları ekler; liste tanınmazsa False."""
     if not ek_belgeler:
         return True
-    wb = load_workbook(str(yol))
+    wb = _xlsx_ac(yol)
     try:
         hedef = _ana_liste_sayfasi_bul(wb)
         if hedef is None:
@@ -1104,28 +1165,10 @@ def _belge_elle_isleri(
             return list(elle_veri[aday])
     kod_n = _kod_norm(belge.get("kod"))
     if kod_n:
-        ayni = [b for b in kayit if _kod_norm(b.get("kod")) == kod_n]
-        if len(ayni) == 1:
-            for k, v in elle_veri.items():
-                if _kod_norm(k) == kod_n:
-                    return list(v)
+        for k, v in elle_veri.items():          # kayit sonradan degisse de is kaybolmaz
+            if _kod_norm(k) == kod_n:
+                return list(v)
     return []
-
-
-def _temiz_kopya_yolu(
-    kok: Path,
-    belge: dict[str, Any],
-    kaynak_yol: Path,
-    degisiklikler: list[tuple[Path, dict[str, Any]]],
-) -> tuple[Path, str]:
-    ad = kaynak_yol.name
-    kod = _metin(belge.get("kod"))
-    eslesen = revizyon._degisiklik_eslesmeleri(belge, degisiklikler)
-    veri = eslesen[0] if len(eslesen) == 1 else {}
-    yeni_kod = _metin(belge.get("yeni_kod")) or _metin(veri.get("yeni_kod")) or kod
-    if yeni_kod and kod and yeni_kod != kod:
-        ad = re.sub(rf"(?i)^{re.escape(kod)}(?![0-9A-Za-z])", lambda _: yeni_kod, ad)
-    return kok / revizyon.REVIZYON_KLASORU / "temiz" / ad, ad
 
 
 def _uretilen_dosyalari_tara(set_kok: Path) -> list[Path]:
@@ -1155,6 +1198,8 @@ def _esleme_kur(
         firma_kodu = _metin(dok.get("firma_kodu"))
         if not kod or not firma_kodu or firma_kodu == kod or _kod_norm(firma_kodu) == _kod_norm(kod):
             continue
+        if revizyon._GUVENSIZ_KOD_RE.search(firma_kodu):
+            raise ValueError(f"{kod}: firma_kodu geçersiz; {revizyon.KOD_ENGEL}")
         kn = _kod_norm(kod)
         fn = _kod_norm(firma_kodu)
         if kn in kaynak_norm and _kod_norm(kaynak_norm[kn]) != fn:
@@ -1210,7 +1255,7 @@ def _on_kosullari_denetle(
     kayit: list[dict[str, Any]],
 ) -> dict[int, Path]:
     """K2 hataları ile koru/yerinde belgelerin kaynak SHA-256 özetlerini doğrular."""
-    k2 = revizyon.k2_hatalari(profil, proje)
+    k2 = revizyon.onay_hatalari(profil, proje)
     if k2:
         raise ValueError("\n".join(k2))
 
@@ -1218,7 +1263,7 @@ def _on_kosullari_denetle(
     for i, belge in enumerate(kayit):
         if belge.get("okundu") is not True:
             continue
-        if _metin(belge.get("yontem")) not in ("koru", "yerinde"):
+        if _metin(belge.get("yontem")) not in ("koru", "yerinde", "yeniden"):
             continue
         ad = _metin(belge.get("dosya")) or _metin(belge.get("yol")) or f"{i + 1}. belge"
         yol = revizyon._kaynak_dosyasi(kaynak_kok, belge)
@@ -1272,6 +1317,8 @@ def birlestir(
 
     def _yol_ayir(goreli: Path, kaynak_aciklama: str) -> str:
         posix = goreli.as_posix()
+        if goreli.is_absolute() or ".." in goreli.parts:
+            raise ValueError(f"'{posix}' çıktı klasörünün dışına çıkıyor ({kaynak_aciklama})")
         anahtar = posix.casefold()
         if anahtar in planlanan_yollar:
             raise ValueError(
@@ -1287,6 +1334,10 @@ def birlestir(
     okunamayan_satirlar: list[tuple[str, str]] = []
     kod_gecis_satirlari: list[list[str]] = []
     ele_alinan_esleme: set[str] = set()
+    uretimler = revizyon._nesne_oku(kok / revizyon.REVIZYON_KLASORU / "uretim.json")
+    yapilmamis: list[tuple[str, str, str]] = []     # (belge, kod, neden): sete girer ama bildirilir
+    izlenen: set[str] = set()
+    iz_hatalari: list[str] = []
 
     for i, belge in enumerate(kayit):
         dosya = _metin(belge.get("dosya")) or _metin(belge.get("yol")) or f"{i + 1}. belge"
@@ -1312,7 +1363,8 @@ def birlestir(
 
         if yontem == "yerinde":
             k_yol = kaynak_yollar[i]
-            temiz_yol, temiz_ad = _temiz_kopya_yolu(kok, belge, k_yol, degisiklikler)
+            temiz_gor = revizyon.temiz_goreli(belge, kayit, k_yol.name)
+            temiz_yol, temiz_ad = kok / revizyon.REVIZYON_KLASORU / "temiz" / temiz_gor, temiz_gor.name
             yeni_kod = _metin(belge.get("yeni_kod")) or eski_kod
             belge_elle = _belge_elle_isleri(elle_veri, belge, kayit)
             if belge_elle:
@@ -1325,6 +1377,10 @@ def birlestir(
                 eksik_satirlar.append((dosya, eski_kod, neden))
                 kod_gecis_satirlari.append([eski_kod, yeni_kod, dosya, "yerinde", f"Eksik: {neden}"])
                 continue
+            uretim = uretimler.get(_metin(belge.get("yol"))) or {}
+            if uretim.get("elle") and uretim.get("ozet") == revizyon._ozet(temiz_yol):
+                yapilmamis.append((dosya, eski_kod, "elle işi kapatılmış ama temiz kopya değişmemiş: "
+                                   + "; ".join(uretim["elle"])))
             goreli = k_yol.resolve().relative_to(kaynak_kok).parent / temiz_ad
             _yol_ayir(goreli, f"yerinde ({dosya})")
             yerinde_isleri.append((belge, temiz_yol, goreli, yeni_kod))
@@ -1337,6 +1393,12 @@ def birlestir(
             hedef_n = _kod_norm(hedef_kod)
             son_kod = esleme_ci.get(hedef_n, hedef_kod)
             bulunan = uretilen_kod_dosya.get(hedef_n, [])
+            if bulunan and hedef_n not in izlenen:
+                izlenen.add(hedef_n)
+                if hukum_izi._hedef_dosyalari(kok, hedef_kod) or (kok / hukum_izi.IZ_KLASORU / f"iz-{hedef_kod}.json").is_file():
+                    iz_hatalari += [f"{hedef_kod}: {h}" for h in hukum_izi.dogrula(kok, hedef_kod, kaynak_kok)]
+                else:
+                    yapilmamis.append((dosya, eski_kod, f"{hedef_kod} için hüküm izi yok; eski kuralları elle karşılaştırın"))
             if not bulunan:
                 neden = f"üretilen sette {hedef_kod} kodlu belge bulunamadı"
                 eksik_satirlar.append((f"{hedef_kod} ({dosya})", eski_kod, neden))
@@ -1348,6 +1410,9 @@ def birlestir(
                 ek = f"{onek}üretim kodu {hedef_kod} -> {son_kod}" if son_kod != hedef_kod else f"{onek}yeni koda geçildi ({hedef_kod})"
                 kod_gecis_satirlari.append([eski_kod, son_kod, hedef_ad, "yeniden", ek])
                 ele_alinan_esleme.add(hedef_n)
+
+    if iz_hatalari:
+        raise ValueError("\n".join(iz_hatalari))
 
     uretilen_isleri: list[tuple[Path, Path, str, str]] = []
     for yol in uretilen_dosyalar:
@@ -1490,6 +1555,10 @@ def birlestir(
                     anahtar if _DOSYA_BAS_KOD_RE.fullmatch(anahtar) else "", temiz_is,
                 ])
                 _ekle_tekil(elle_listesi, f"{temiz_an}: {temiz_is}")
+
+        for dosya, kod, neden in yapilmamis:
+            _ekle_tekil(elle_listesi, f"{_kisi_sizdirma(dosya)}: {neden}")
+            gozden_satirlari.append(["Elle yapılacak iş", _kisi_sizdirma(dosya), "", kod, neden])
 
         for dosya, kod, neden in eksik_satirlar:
             temiz_d = _kisi_sizdirma(dosya)
