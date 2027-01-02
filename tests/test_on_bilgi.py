@@ -863,6 +863,111 @@ def test_bizde_yok_alaninin_temel_sorusu_kendi_notuyla_basilir(proje, banka, mon
     assert str(ws.cell(r + 1, 4).value).startswith("Bu işin sizde yapılmadığını yazdınız; yine de cevaplayın.")
 
 
+# ---------------------------------------------------------------- uctan uca denemede bulunanlar
+
+def _tamlik(proje: Path, tur: str) -> list[dict]:
+    return [x for x in ob.eksikler(proje)["tamlik"] if x["tur"] == tur]
+
+
+def test_kapsamdaki_kisi_toplamdan_buyukse_sorulur(proje):
+    ob.cevapla(proje, "S-005", "86")
+    ob.cevapla(proje, "S-018", "80")
+    assert _tamlik(proje, "celiski") == []
+    ob.cevapla(proje, "S-018", "95")
+    (x,) = _tamlik(proje, "celiski")
+    assert x["soru"] == "Toplam 86 kişi, sertifika kapsamında 95 kişi yazılmış. Hangisi doğru?"
+
+
+@pytest.mark.parametrize("toplam, bos_birim, soruluyor", [
+    ("18", False, False), ("17", False, True), ("30", False, True), ("17", True, False)])
+def test_birim_toplami_calisan_sayisiyla_karsilastirilir(proje, toplam, bos_birim, soruluyor):
+    birimler = [dict(b) for b in BIRIMLER]
+    if bos_birim:
+        del birimler[0]["kisi"]
+    ob.birimleri_yaz(proje, birimler)
+    ob.cevapla(proje, "S-005", toplam)
+    sorular = [x["soru"] for x in _tamlik(proje, "celiski")]
+    assert bool(sorular) == soruluyor
+    if soruluyor:
+        assert f"Toplam {toplam} kişi" in sorular[0] and "18 kişi" in sorular[0]
+
+
+def _is_akisi(proje: Path, satirlar: list[list]) -> dict:
+    """Ayni formun is akisi tablosunu (S-011) yeniden doldurup okutur."""
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-011": satirlar})
+    return ob.form_oku(proje, yol)
+
+
+def test_formda_yalniz_eklenen_satir_ve_hucre_fark_sayilmaz(proje):
+    _is_akisi(proje, [[1, "teklif hazırlar", "Satış", ""]])
+    sonuc = _is_akisi(proje, [[1, "teklif hazırlar", "Satış", "Satış Uzmanı"], [2, "parça üretir", "Üretim", ""]])
+    assert sonuc["farkli"] == [] and sonuc["yeni"] == ["S-011"]
+    k = ob.oku_kayit(proje)
+    assert k["farklar"] == [] and len(k["cevaplar"]["S-011"]["deger"]) == 2
+
+
+def test_tablo_farki_yalniz_farkli_satirlari_gosterir(proje):
+    isler = ["teklif", "sipariş", "üretim", "sevkiyat", "fatura", "tahsilat"]
+    _is_akisi(proje, [[i, ad, "Satış", ""] for i, ad in enumerate(isler, 1)])
+    yeni = ["teklif", "satın alma", "montaj", "boya", "paketleme", "iade"]
+    assert _is_akisi(proje, [[i, ad, "Satış", ""] for i, ad in enumerate(yeni, 1)])["farkli"] == ["S-011"]
+    (x,) = _tamlik(proje, "fark")
+    assert "(tablo)" not in x["soru"] and "teklif" not in x["soru"]
+    assert "1. cevapta olup 2. cevapta olmayan satır: " in x["soru"] and "sipariş" in x["soru"]
+    assert "2. cevapta olup 1. cevapta olmayan satır: " in x["soru"] and "montaj" in x["soru"]
+    assert "ve 2 satır daha" in x["soru"] and "tahsilat" not in x["soru"]
+
+
+def test_ayni_turden_cok_soru_tek_satirda_toplanir(proje, capsys):
+    adlar = ["Bakım", "Depo", "Sevkiyat", "Kalıp"]
+    for ad in adlar:
+        ob.surec_ekle(proje, ad, None, None)
+    assert len(_tamlik(proje, "sahipsiz_surec")) == 4                      # gercek konu sayisi degismez
+    (x,) = [x for x in ob.gorusme_listesi(proje) if x.get("tur") == "sahipsiz_surec"]
+    assert x["soru"] == "Şu süreçlerin sonucundan hangi unvan sorumlu? Bakım; Depo; Sevkiyat; Kalıp"
+    sayi = len(ob.eksikler(proje)["tamlik"])
+    assert ob.main(["eksik", "--proje", str(proje)]) == 0
+    cikti = capsys.readouterr().out
+    assert f"tamlik {sayi}," in cikti and x["soru"] in cikti
+    assert f"[tamlik] Şu süreçlerin" in cikti
+
+
+def test_ayni_kart_alani_ucten_cok_surecte_eksikse_tek_satir(proje):
+    var = [s for s in onayli_liste(proje)["surecler"] if s["karar"] == "var"]
+    for i, s in enumerate(var, 1):
+        ob.cevapla(proje, f"{s['no']}.kpi", json.dumps([{"ad": f"Rakam {i}"}]))
+    anahtarlar = [f"{s['no']}.kpi.kaynak" for s in var]
+    tekil = [x["no"] for x in ob.eksikler(proje)["tamlik"] if x["no"].endswith(".kpi.kaynak")]
+    assert tekil == anahtarlar and len(tekil) == 4                          # gercek konu sayisi degismez
+    liste = ob._toplu(ob.eksikler(proje)["tamlik"])                         # 15'lik sinirdan once
+    (x,) = [x for x in liste if "hangi kayıttan" in x["soru"]]
+    assert x["no"] == ", ".join(anahtarlar) and x["tur"] == "kart"
+    assert x["soru"].startswith("Şu rakamlar hangi kayıttan veya programdan alınır? ")
+    assert all(f"{s['ad']}: Rakam {i}" in x["soru"] for i, s in enumerate(var, 1))   # kutuphane rakami da eklenebilir
+    assert x["soru"].count(": Rakam ") == 4 and "süreci:" not in x["soru"]
+
+
+def test_surec_adi_satirda_iki_kez_yazilmaz(proje, capsys):
+    ob.surec_ekle(proje, "Bakım", None, None)
+    assert ob.main(["eksik", "--proje", str(proje)]) == 0
+    assert '[tamlik] "Bakım" sürecinin sonucundan' in capsys.readouterr().out
+
+
+def test_olmayan_standardin_dokumani_beklemez(proje, banka, monkeypatch):
+    ek = _soru("S-901", "dokuman", dokumanlar=["YS-BG-PR-01", "YS.YZ.PR.02", "YS-KY-PR-04", "YS-PR-07"])
+    monkeypatch.setattr(soru_bankasi, "yukle", lambda: banka + [ek])
+    ob.cevapla(proje, "S-002", "Metal parça")
+    beklenen = {"YS-KY-PR-04": ["S-901"], "YS-PR-07": ["S-901"]}
+    assert ob.bekleyen_dokumanlar(proje) == beklenen == ob.eksikler(proje)["bekleyen_dokumanlar"]
+
+
+def test_semada_olmayan_birim_adi_soruda_yazilir(proje):
+    baslangic_doldur(proje)
+    ob.cevapla(proje, "alan.finans", "Muhasebe Birimi")
+    (x,) = [x for x in _tamlik(proje, "sahipsiz_gorev_alani") if x["no"] == "Finans"]
+    assert x["soru"].startswith("Muhasebe Birimi şemada yok. Finans işleri hangi birimde yapılıyor?")
+
+
 def test_bizde_yok_alaninda_temel_soru_yine_sorulur(proje, banka, monkeypatch):
     ek = [_soru("S-901", "temel", alan="bilgi_islem", asama="birim"),
           _soru("S-902", "dokuman", alan="bilgi_islem", asama="birim")]
@@ -1105,3 +1210,22 @@ def test_kutuphane_skill_kopyasinda_bulunur(tmp_path, monkeypatch, capsys):
     assert set(ob.kutuphaneler(p)) == {"iso-9001", "iso-14001"}
     uyari = capsys.readouterr().err
     assert "iso-10002" in uyari and "2015" in uyari
+
+
+@pytest.mark.parametrize("yazilan,durum", [("Bilmiyorum", "bilmiyor"), ("bizde yok", "yok"), ("Yok", "yok")])
+def test_tablo_hucresine_yazilan_bilmiyorum_cevap_sayilmaz(proje, yazilan, durum):
+    """Firma cogunlukla durum sutununu degil, tablonun ilk hucresini kullanir."""
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-014": [[yazilan]]})
+    ob.form_oku(proje, yol)
+    assert ob.oku_kayit(proje)["cevaplar"]["S-014"]["durum"] == durum
+
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-014": [["İzin formu", "Bilmiyorum", "Evet"]]})
+    ob.form_oku(proje, yol)
+    assert ob.oku_kayit(proje)["cevaplar"]["S-014"]["durum"] == "cevap"
+
+
+def test_degismeyen_taslak_da_eksigiyle_bildirilir(proje):
+    surec_formu_oku(proje)
+    ob.isle(proje, uygula=True)
+    ikinci = [x for x in ob.isle(proje, uygula=True) if x.startswith("TASLAK:")]
+    assert ikinci and all("eksik: " in x for x in ikinci)

@@ -3,8 +3,8 @@
 """
 gap_analizi.py — Madde bazli GAP analizi: taslak, denetim, Excel tablosu, Word raporu, plana aktarma.
 
-Satirlar <proje>/00_HAFIZA/gap.json dosyasindadir. Kaynaklar: on bilgi cevaplari (on_bilgi.json) ve mevcut
-belge kararlari (00_HAFIZA/mevcut_belgeler.json, liste):
+Satirlar <proje>/00_HAFIZA/gap.json dosyasindadir. Kaynaklar: on bilgi cevaplari (on_bilgi.json), tamamlanmis
+surec kartlari (00_HAFIZA/surecler/SR-NN.json) ve mevcut belge kararlari (00_HAFIZA/mevcut_belgeler.json, liste):
     {"dosya", "kod", "maddeler": ["iso-9001:8.3"], "karar": "Koru | Revize et | Birleştir | İptal önerisi",
      "gerekce", "yeni_kod", "oncelik", "okundu": true|false}
 Yalniz okunmus belge dayanak olur. Elle degistirilen satir ("elle": true) yeniden taslakta korunur.
@@ -31,7 +31,11 @@ from typing import Any
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import PatternFill
 
-import hafiza
+_BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
+if _BU_KLASOR not in sys.path:
+    sys.path.insert(0, _BU_KLASOR)
+
+import hafiza  # noqa: E402
 import madde_matrisi
 import on_bilgi
 import soru_bankasi
@@ -89,7 +93,9 @@ def _belgeler(proje: str | os.PathLike[str], stdler: dict[str, str]) -> list[dic
         yer = f"{i}. belge ({ad or 'adsız'})"
         if not ad:
             hatalar.append(f"{yer}: dosya boş")
-        if b.get("karar") not in KARARLAR:
+        okundu = b.get("okundu") is True
+        karar = b.get("karar") or ""                          # okunamayan belgede karar bos olabilir
+        if karar not in KARARLAR and (okundu or karar):
             hatalar.append(f"{yer}: karar şunlardan biri olmalı: {', '.join(KARARLAR)}")
         if b.get("oncelik") not in (None, "", *ONCELIKLER):
             hatalar.append(f"{yer}: oncelik şunlardan biri olmalı: {', '.join(ONCELIKLER)}")
@@ -105,7 +111,7 @@ def _belgeler(proje: str | os.PathLike[str], stdler: dict[str, str]) -> list[dic
                 hatalar.append(f"{yer}: '{atif}' projenin standartlarında geçerli bir madde değil")
             atiflar += [(std, n) for n in bulunan]
         sonuc.append({**b, "dosya": on_bilgi._temizle(ad), "gerekce": on_bilgi._temizle(_metin(b.get("gerekce"))),
-                      "yeni_kod": _metin(b.get("yeni_kod")), "okundu": b.get("okundu") is True, "atiflar": atiflar})
+                      "yeni_kod": _metin(b.get("yeni_kod")), "karar": karar, "okundu": okundu, "atiflar": atiflar})
     if hatalar:
         raise ValueError("\n".join([f"{BELGE_DOSYASI}:", *hatalar]))
     return sonuc
@@ -118,21 +124,53 @@ def _sorular(stdler: dict[str, str], cevaplar: dict[str, Any]) -> dict[tuple[str
     sonuc: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for asama in soru_bankasi.ASAMALAR:
         for s in soru_bankasi.sec(banka, list(stdler), asama, cevaplar):
-            durum = (cevaplar.get(s["no"]) or {}).get("durum")
+            cevap = cevaplar.get(s["no"]) or {}
+            durum = cevap.get("durum")
             if durum not in ("cevap", "yok"):
                 continue
             for atif in s["maddeler"]:
                 std, _, no = atif.partition(":")
                 for n in madde_matrisi._eslesen(no, nolar.get(std, [])):
-                    sonuc.setdefault((std, n), []).append({**s, "durum": durum})
+                    sonuc.setdefault((std, n), []).append({**s, "durum": durum, "deger": cevap.get("deger")})
     return sonuc
 
 
+def _kartlar(proje: str | os.PathLike[str], stdler: dict[str, str]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """{(std, madde): o maddede "nasil" yazan tamamlanmis surec kartlari}; taslak/ klasoru okunmaz."""
+    nolar = {s: [m["no"] for m in madde_matrisi.maddeler_yukle(s, v)] for s, v in stdler.items()}
+    sonuc: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for yol in sorted((Path(proje) / "00_HAFIZA" / "surecler").glob("SR-*.json")):
+        try:
+            s = surec.surec_oku(yol)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{yol.name}: süreç kartı okunamadı: {exc}") from exc
+        # kartin tamami degil, yalniz burada kullanilan alanlar denetlenir
+        standart = s.get("standart")
+        if not (all(_metin(s.get(a)) for a in ("ad", "kart", "sahip_rol")) and isinstance(standart, list)
+                and all(isinstance(x, dict) and isinstance(x.get("maddeler"), list) for x in standart)):
+            raise ValueError(f"{yol.name}: süreç kartı geçersiz: ad, kart, sahip_rol ve standart (maddeler "
+                             "listesiyle) alanları dolu olmalı")
+        for x in standart:
+            for atif in x["maddeler"] if _metin(x.get("nasil")) else []:
+                for n in madde_matrisi._eslesen(str(atif), nolar.get(x.get("std"), [])):
+                    if s not in sonuc.setdefault((x["std"], n), []):
+                        sonuc[x["std"], n].append(s)
+    return sonuc
+
+
+def _uygulama_kaniti(s: dict[str, Any]) -> bool:
+    """Sayi, tarih ve olumsuz secim ("Hayır", "... yok") uygulamanin var oldugunu gostermez."""
+    if s["tur"] in ("sayi", "tarih"):
+        return False
+    deger = _metin(s.get("deger"))
+    return not (s["tur"] == "secenek" and (deger.startswith(("Hayır", "Yok", "Henüz")) or deger.endswith(" yok")))
+
+
 def _satir(std: str, surum: str, m: dict[str, Any], belgeler: list[dict[str, Any]],
-           sorular: list[dict[str, Any]], rol_disi: bool) -> dict[str, Any]:
+           sorular: list[dict[str, Any]], kartlar: list[dict[str, Any]], rol_disi: bool) -> dict[str, Any]:
     gorulen = [b for b in belgeler if b["okundu"] and b["karar"] != "İptal önerisi"]
     okunamayan = [b["dosya"] for b in belgeler if not b["okundu"]]
-    dolu = [s for s in sorular if s["durum"] == "cevap"]
+    dolu = [s for s in sorular if s["durum"] == "cevap" and _uygulama_kaniti(s)]
     beyan = [s for s in dolu if s["tur"] in _BEYAN_TURLERI]
     bos = [s for s in sorular if s["durum"] == "yok"]
     # "Bizde yok": varsa sorusunda is firmada yok demektir; dosya sorusunda yalniz o dosya yok demektir
@@ -140,7 +178,8 @@ def _satir(std: str, surum: str, m: dict[str, Any], belgeler: list[dict[str, Any
     yok_notu = [f"Firma \"Bizde yok\" dedi ({s['no']}): {s['soru']}" for s in yok]
     diger_not = [f"Firma bu dosyanın olmadığını bildirdi ({s['no']}): {s['soru']}"
                  for s in bos if s["tur"] == "dosya" and not s.get("varsa")]
-    if any(s.get("varsa") for s in bos) and not (yok or beyan):
+    kart_kaniti = [f"Süreç kartı: {s['ad']} ({s['kart']})" for s in kartlar]     # firma beyani; "Var" uretmez
+    if any(s.get("varsa") for s in bos) and not (yok or beyan or kartlar):
         diger_not.append("Firma bu işin olmadığını bildirdi; maddenin uygulanıp uygulanmadığına karar verin.")
     x = {"std": std, "surum": surum, "madde": m["no"], "ad": m["ad"], "durum": BILINMIYOR, "dayanak": "", "kanit": "",
          "eksik": "", "yapilacak": "", "dokuman": list(m["dokuman"]), "oncelik": "", "sorumlu": "", "gerekce": ""}
@@ -159,19 +198,23 @@ def _satir(std: str, surum: str, m: dict[str, Any], belgeler: list[dict[str, Any
             x["oncelik"] = min((b["oncelik"] for b in degisecek if b.get("oncelik")), key=ONCELIKLER.index, default="")
     elif okunamayan:                # okunmamis belge varken cevaptan sonuc yazilmaz
         eksik = [f"{ad} belgesi var ama okunamadı; okunmadan sonuç yazılamaz." for ad in okunamayan] + yok_notu
-        if beyan:
-            eksik.append(f"Firma beyanı var ({', '.join(s['no'] for s in beyan)}).")
+        if beyan or kartlar:
+            eksik.append(f"Firma beyanı var ({', '.join([s['no'] for s in beyan] + [s['kart'] for s in kartlar])}).")
         eksik += diger_not
         okunamayan = []
-    elif yok or beyan:
-        tumu_yok = bool(yok) and not dolu          # bir kismi dolu ise "Kısmen"
-        x.update(durum="Yok" if tumu_yok else "Kısmen", dayanak=BEYAN,
-                 kanit="Ön bilgi cevabı: " + ", ".join(s["no"] for s in yok + (dolu if yok else beyan)))
+    elif yok or beyan or kartlar:
+        tumu_yok = bool(yok) and not (dolu or kartlar)          # bir kismi dolu ise "Kısmen"
+        nolar = [s["no"] for s in yok + (dolu if yok else beyan)]
+        cevap_kaniti = ["Ön bilgi cevabı: " + ", ".join(nolar)] if nolar else []
+        x.update(durum="Yok" if tumu_yok else "Kısmen", dayanak=BEYAN, kanit="; ".join(cevap_kaniti + kart_kaniti))
         eksik = yok_notu + ([] if tumu_yok else ["Belge görülmedi; yalnız firma beyanı var."]) + diger_not
         is_ = "Uygulamayı kurun" if tumu_yok else "Uygulamayı yazılı hâle getirin"
         x["yapilacak"] = f"{is_} ve kayıtla gösterin: {m['kanit']}."
     else:
         eksik = diger_not or ["Bilgi yok; henüz değerlendirilmedi."]
+    sahipler = {s["sahip_rol"] for s in kartlar}
+    if len(sahipler) == 1 and not rol_disi:
+        x["sorumlu"] = sahipler.pop()
     x["eksik"] = " ".join(eksik + [f"{ad} okunamadı." for ad in okunamayan])
     if x["durum"] in _ACIK and m["ad"].startswith("Dokümante bilgi"):
         x["oncelik"] = x["oncelik"] or "Doküman kontrolü"
@@ -216,7 +259,7 @@ def _taslak(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list[s
     for b in _belgeler(proje, stdler):
         for a in dict.fromkeys(b["atiflar"]):
             belge_of.setdefault(a, []).append(b)
-    soru_of = _sorular(stdler, cevaplar)
+    soru_of, kart_of = _sorular(stdler, cevaplar), _kartlar(proje, stdler)
     rol = next((x.get("rol") for x in profil.get("standartlar") or [] if x.get("kod") == "iso-27701"), "")
 
     yol = Path(proje) / DOSYA
@@ -227,7 +270,7 @@ def _taslak(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list[s
         for m in madde_matrisi.maddeler_yukle(std, surum):
             a = (std, m["no"])
             rol_disi = std == "iso-27701" and m["no"].startswith(madde_matrisi._ROL_DISI.get(rol, ()))
-            yeni = _satir(std, surum, m, belge_of.get(a, []), soru_of.get(a, []), rol_disi)
+            yeni = _satir(std, surum, m, belge_of.get(a, []), soru_of.get(a, []), kart_of.get(a, []), rol_disi)
             yeni.update(elle=False, iz=_iz(yeni))
             e = eski.pop((std, surum, m["no"]), None)
             if e and (e.get("elle") or e.get("iz") != _iz(e)):
@@ -390,7 +433,7 @@ def _gap_sayfasi(k: YSKayit, satirlar: list[dict[str, Any]]) -> None:
                      *(_birlesik(g, a) for a in alanlar.values())])
     ad = "GAP Tablosu"
     _sayfa(k, ad, [*nolar, "Başlık", *durumlar, *alanlar], veri,
-           [*[10] * len(nolar), 30, *[15] * len(durumlar), 13, 22, 40, 40, 30, 18, 14, 22])
+           [*[10] * len(nolar), 30, *[15] * len(durumlar), 13, 22, 40, 40, 36, 18, 14, 22])
     ws, idx = k.sayfa_al(ad)
     ws.freeze_panes = ws.cell(ILK_VERI, len(nolar) + 2).coordinate
     for sutun in durumlar:
@@ -452,8 +495,8 @@ def _rapor_bolumleri(profil: dict[str, Any], satirlar: list[dict[str, Any]], std
         ("h1", "1. Kapsam ve Yöntem"),
         ("p", f"Standartlar: {adlar}."),
         ("p", f"Kapsam: {kapsam}"),
-        ("p", "Her standart maddesi tek tek ele alındı. İki dayanak kullanıldı: görülen belge ve firmanın "
-              "ön bilgi cevapları (firma beyanı). Belgesi görülmeyen madde \"Var\" sayılmadı. Bilgi bulunmayan "
+        ("p", "Her standart maddesi tek tek ele alındı. İki dayanak kullanıldı: görülen belge ve firma beyanı "
+              "(ön bilgi cevapları, süreç kartları). Belgesi görülmeyen madde \"Var\" sayılmadı. Bilgi bulunmayan "
               "madde \"Değerlendirilmedi\" olarak bırakıldı."),
         ("p", f"İncelenmek üzere {len(belgeler)} mevcut doküman kaydedildi; {okunan} tanesi okundu, "
               f"{len(belgeler) - okunan} tanesi okunamadı."),
@@ -482,11 +525,13 @@ def _rapor_bolumleri(profil: dict[str, Any], satirlar: list[dict[str, Any]], std
                   if acik else f"{bilinmeyen} madde değerlendirilmediği için bu, eksik olmadığı anlamına gelmez."))
 
     b.append(("h1", "4. Mevcut Dokümanların Kararları"))
+    incelenen = [x for x in belgeler if x["okundu"]]
     if belgeler:
-        b.append(("p", "; ".join(f"{kr}: {n}" for kr in KARARLAR if (n := sum(x["karar"] == kr for x in belgeler)))
-                  + "."))
+        ozet = [(kr, sum(x["karar"] == kr for x in incelenen)) for kr in KARARLAR]
+        ozet.append(("Okunamadı", len(belgeler) - len(incelenen)))
+        b.append(("p", "; ".join(f"{kr}: {n}" for kr, n in ozet if n) + "."))
         b.append(("tablo", (["Dosya", "Karar", "Gerekçe"], [
-            [x["dosya"], x["karar"] if x["okundu"] else f"{x['karar']} (okunamadı)", x["gerekce"]]
+            [x["dosya"], x["karar"] if x["okundu"] else "Okunamadı", x["gerekce"]]
             for x in belgeler[:_EN_COK_SATIR]], [6.8, 3.0, 7.0])))
         b += _kisalt(belgeler, "Mevcut Dokümanlar")
     else:
@@ -500,7 +545,7 @@ def _rapor_bolumleri(profil: dict[str, Any], satirlar: list[dict[str, Any]], std
         b.append(("p", "Firmadan beklenen bilgi veya belge yok."))
 
     say = lambda alan, deger: sum(x[alan] == deger for x in acik)
-    degisecek = sum(x["karar"] in ("Revize et", "Birleştir") for x in belgeler)
+    degisecek = sum(x["karar"] in ("Revize et", "Birleştir") for x in incelenen)
     adimlar = [metin for adet, metin in (
         (len(beklenen), f"Firmadan beklenen {len(beklenen)} bilgi ve belgeyi tamamlayın."),
         (bilinmeyen, f"Değerlendirilmeyen {bilinmeyen} maddeyi görüşme ve belge incelemesiyle değerlendirin."),

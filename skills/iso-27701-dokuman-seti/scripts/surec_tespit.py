@@ -733,8 +733,9 @@ def tamlik(on_bilgi: dict[str, Any], kutuphaneler: dict[str, dict[str, Any]],
     birim_adlari = {_sade(b["birim"]) for b in birimler}
     for alan, birim in (on_bilgi.get("alan_birim") or {}).items():
         if _sade(birim) != "bizde yok" and _sade(birim) not in birim_adlari:
-            ad = _ALAN_ADLARI.get(alan, alan)
+            ad, yazilan = _ALAN_ADLARI.get(alan, alan), _yazi(birim)
             sor("sahipsiz_gorev_alani", ad,
-                f"{ad} işleri hangi birimde yapılıyor? Listedeki bir birim adını veya \"Bizde yok\" yazın.")
+                (f"{yazilan} şemada yok. " if yazilan else "")
+                + f"{ad} işleri hangi birimde yapılıyor? Listedeki bir birim adını veya \"Bizde yok\" yazın.")
 
     return sorted(satirlar, key=lambda x: TAMLIK_TURLERI.index(x["tur"]))

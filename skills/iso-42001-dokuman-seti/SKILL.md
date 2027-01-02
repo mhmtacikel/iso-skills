@@ -1,8 +1,8 @@
 ---
 name: iso-42001-dokuman-seti
-description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan."
+description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # ISO/IEC 42001:2023 Yapay Zekâ Yönetim Sistemi Doküman Seti Üretimi
@@ -25,6 +25,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 - **Adım 4'ten önce:** `YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi`ni `scripts/madde_matrisi.py` ile `04_Formlar_ve_Listeler` klasörüne, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. El kitabı petekli tek sunumdur: ana harita, madde slaytları, organizasyon şeması, Ek A ve dizinler aynı dosyadadır. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. `ys_pptx.py` komutuna `--kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak` ver. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır (komutlar: `references/surec-temelli-yapi.md` §7).
 
 ### 1 — Proje profili, eklenti kontrolü ve kuruluşu tanıma (`K1`)
+
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` açılış anketini ve kapsamdaki YZ sistemleri için aynı dosyadaki **§1b sistem bazlı derin anketi** sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
    - **`ai-governance-legal` eklentisi ve güncellik:** Kullanıcı eklenti kurulu değil dediyse o beyan esastır. Kuruluysa `references/eklenti-entegrasyonu.md` dosyasını oku; eklenti profilini ve `ai-systems.yaml` envanterini yalnız salt-okunur okuyarak anketi önceden doldur ve tek ekranda teyit ettir (danışman modunda aktif müşteri/matter netleşmeden üretme). Mevzuat/standart tarihi içeren her bölümden önce `references/guncellik-izleme.md` son teyit tarihini (90 gün eşiği) kontrol et.

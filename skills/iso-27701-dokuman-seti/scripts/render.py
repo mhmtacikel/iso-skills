@@ -634,7 +634,7 @@ def main(argv: list[str] | None = None) -> int:
     for anahtar, kod in atlanan.items():
         ek = f"; eski kopya duruyor: {eski_kopya[anahtar]}" if anahtar in eski_kopya else ""
         print(f"ATLANDI: {kod}: bilgi eksik, basılmadı (cevapsız soru: {', '.join(bekleyen[kod])}){ek}")
-    if len(atlanan) == len(ciftler):
+    if atlanan and len(atlanan) == len(ciftler):
         print("HATA: Bütün belgeler bilgi bekliyor; hiçbir .docx yazılmadı.", file=sys.stderr)
         return 2
 

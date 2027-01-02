@@ -1,3 +1,37 @@
+# 4.5.0 değişiklikleri
+
+Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçleri çıkarır ve madde bazlı GAP analizi yapar. Dokuz standart skill'i ve entegre skill yeni projede bu akışı kullanır.
+
+## Bilgi formu ve görüşme
+
+- `scripts/on_bilgi.py` iki aşamalı Excel formu basar: kısa başlangıç formu (organizasyon şemasıyla) ve birim formu. Dolu formu okur.
+- Sorular ortak soru bankasından (`scripts/soru_bankasi.json`) gelir. Görüşmede yalnız eksik ve çelişkili noktalar sorulur; bir turda en çok 15 soru.
+- Aday süreç listesi firmanın iş akışı, birimleri ve standartların süreç kütüphanesinden kurulur; firma onaylar.
+- Cevaplar proje profiline ve süreç kartlarına önizlemeden sonra işlenir. Dolu alan değiştirilmez.
+
+## GAP analizi
+
+- `scripts/gap_analizi.py` madde bazlı `GAP Tablosu.xlsx` ve kısa `GAP Raporu.docx` üretir, eksik dokümanları plana ekleyebilir.
+- "Var" yalnız okunmuş belgeyle yazılır; firma beyanı en fazla "Kısmen" olur. Uygunluk yüzdesi verilmez.
+
+## Kapılar ve basım
+
+- `00_HAFIZA/on_bilgi.json` olan projede K1 ve K2 temel soruları denetler. K3 ve basım, bilgisi eksik dokümanı reddeder.
+
+## Bilinen sınırlar
+
+- Mevcut Word ve Excel dosyaları otomatik düzeltilmez; karar ve gerekçe GAP tablosuna yazılır.
+- Tek birimli firmada birim başına 25 soru sınırı aşılabilir.
+- GAP raporu 3 sayfaya uzayabilir.
+- "Yasal risk" önceliğini betik atamaz; ajan mevzuat kaynağına bakarak işaretler.
+- Formlar ve GAP çıktıları Türkçedir.
+- Rapor belgelendirme denetiminin yerine geçmez.
+
+## 4.4'ten 4.5'e geçiş
+
+- `00_HAFIZA/on_bilgi.json` olmayan eski projede kapılar eskisi gibi çalışır; yalnız "ön bilgi kaydı yok" uyarısı yazılır.
+- Kurulumu yenileyin (`python kurulum.py` veya eklenti güncellemesi); skill sayısı 13'tür.
+
 # 4.4.0 değişiklikleri
 
 27701 setindeki KVKK metinleri artık hukuki metin olarak, firmanın işleme envanterinden üretilir. Politika, prosedür ve kayıtlar değişmedi.

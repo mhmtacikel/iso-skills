@@ -1,8 +1,8 @@
 ---
 name: iso-14001-dokuman-seti
-description: "Kullanıcı \"14001 dokümanları hazırla\", \"çevre yönetim sistemi kur\", \"ÇYS prosedürü yaz\", \"çevre boyutları tablosu\", \"çevresel etki değerlendirmesi formu\", \"atık yönetim prosedürü\", \"uygunluk yükümlülükleri listesi\", \"çevre doküman setimi incele/yenile\", \"14001:2026 geçişi\", \"çevre belgelendirmeye hazırlan\" dediğinde; ISO 14001:2015 (+Amd 1:2024, TS EN ISO 14001) veya ISO 14001:2026 ve Türk çevre mevzuatı (2872, Çevre İzin ve Lisans, Atık Yönetimi, Sıfır Atık, ÇED) kapsamlı çevre dokümantasyonu, boşluk analizi, mevcut çevre klasörü yenileme veya çevre yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan."
+description: "Kullanıcı \"14001 dokümanları hazırla\", \"çevre yönetim sistemi kur\", \"ÇYS prosedürü yaz\", \"çevre boyutları tablosu\", \"çevresel etki değerlendirmesi formu\", \"atık yönetim prosedürü\", \"uygunluk yükümlülükleri listesi\", \"çevre doküman setimi incele/yenile\", \"14001:2026 geçişi\", \"çevre belgelendirmeye hazırlan\" dediğinde; ISO 14001:2015 (+Amd 1:2024, TS EN ISO 14001) veya ISO 14001:2026 ve Türk çevre mevzuatı (2872, Çevre İzin ve Lisans, Atık Yönetimi, Sıfır Atık, ÇED) kapsamlı çevre dokümantasyonu, boşluk analizi, mevcut çevre klasörü yenileme veya çevre yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan. Sürüm geçişi dışında yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # ISO 14001 Çevre Yönetim Sistemi (ÇYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -24,6 +24,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 - **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Listesi`ni (setin bir standardında Ek A kontrolü varsa adı `Uygulanabilirlik Beyanı ve Madde Karşılama Listesi` olur) `scripts/madde_matrisi.py` ile `04_Formlar_ve_Listeler` klasörüne, `YS-EK-01` El Kitabını `scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. El kitabı petekli tek sunumdur: ana harita, madde slaytları, organizasyon şeması, Ek A ve dizinler aynı dosyadadır. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. `ys_pptx.py` komutuna `--kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak` ver. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır (komutlar: `references/surec-temelli-yapi.md` §7).
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
+
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 14001'e ve Türk çevre mevzuatına özgü şu beş noktayı netleştir:

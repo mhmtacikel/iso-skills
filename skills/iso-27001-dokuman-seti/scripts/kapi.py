@@ -283,19 +283,19 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
     for anahtar in sorted(sonuclar):
         for h in sonuclar[anahtar]:
             ret.append(h)
+    kok = next((str(k) for k in Path(klasor).resolve().parents if (k / "00_HAFIZA").is_dir()), None)
     if profil:
         ret += belge_dogrula.risk_yontemi_hatalari(klasor, profil)
-        kok = next((str(k) for k in Path(klasor).resolve().parents if (k / "00_HAFIZA").is_dir()), None)
         if kok:
             ret += taslak.proje_cevap_hatalari(profil, kok)
-            try:
-                bekleyen = bekleyen_belgeler(kok)
-            except ValueError as exc:
-                return ret + [f"ön bilgi kaydı okunamadı: {exc}"]
-            for anahtar in sorted(belge_dogrula.ciftleri_tara(klasor)):
-                kod = os.path.basename(anahtar).replace(".", "-")
-                if kod in bekleyen:
-                    ret.append(f"{kod}: bilgi eksik, doküman bekliyor (cevapsız soru: {', '.join(bekleyen[kod])})")
+    try:
+        bekleyen = bekleyen_belgeler(kok)
+    except ValueError as exc:
+        return ret + [f"ön bilgi kaydı okunamadı: {exc}"]
+    for anahtar in sorted(belge_dogrula.ciftleri_tara(klasor)):
+        kod = os.path.basename(anahtar).replace(".", "-")
+        if kod in bekleyen:
+            ret.append(f"{kod}: bilgi eksik, doküman bekliyor (cevapsız soru: {', '.join(bekleyen[kod])})")
     return ret
 
 

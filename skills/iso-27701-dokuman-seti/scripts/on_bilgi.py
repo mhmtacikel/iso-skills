@@ -42,6 +42,7 @@ KAYNAKLAR = ("form", "gorusme", "belge")
 EN_COK = 15
 SEMA_ZEMINI = "D9E2F3"
 ONAY_EKSIGI = "SUREC-ONAYI"
+TOPLAM_SORUSU, KAPSAM_SORUSU = "S-005", "S-018"      # toplam calisan, sertifika kapsamindaki calisan
 _BOS = ("", None, [], {})
 _sade = surec_tespit._sade
 
@@ -347,6 +348,9 @@ def _tablo_satirlari(tanim: dict[str, Any], grup: dict[str, Any], hata) -> list[
     return sonuc
 
 
+_TABLO_DURUMU = {"bilmiyorum": "bilmiyor", "bilmiyoruz": "bilmiyor", "bizde yok": "yok", "yok": "yok"}
+
+
 def _coz(tanim: dict[str, Any], grup: dict[str, Any], hata) -> tuple[str, Any] | None:
     """Bir sorunun satirlarindan (durum, deger); cevapsiz veya hataliysa None."""
     ana = grup["ana"] or grup["satirlar"][0]
@@ -359,6 +363,10 @@ def _coz(tanim: dict[str, Any], grup: dict[str, Any], hata) -> tuple[str, Any] |
     deger: Any = None
     if tanim["tur"] == "tablo":
         deger = _tablo_satirlari(tanim, grup, hata) or None
+        # tabloda yalniz "Bilmiyorum" veya "Bizde yok" yaziyorsa bu bir satir degil, sorunun durumudur
+        yazilar = {_sade(_metin(x)) for r in deger or [] for x in r.values() if _metin(x)}
+        if not durum and len(yazilar) == 1 and (d := _TABLO_DURUMU.get(next(iter(yazilar)))):
+            durum, deger = d, None
     else:
         ham = ana["degerler"][0]
         if not durum and tanim["tur"] != "alan" and _sade(_metin(ham)) in ("bilmiyorum", "bizde yok"):
@@ -427,6 +435,19 @@ def _hedef(kayit: dict[str, Any], anahtar: str) -> tuple[dict[str, Any], str]:
     return kayit["cevaplar"], anahtar
 
 
+def _yalniz_eklenmis(eski: Any, yeni: Any) -> bool:
+    """Eski tablonun butun satirlari yenide duruyor mu (yalniz satir veya bos hucreye deger eklenmis)."""
+    if not (isinstance(eski, list) and isinstance(yeni, list)):
+        return False
+    kalan = list(yeni)
+    for satir in sorted(eski, key=lambda r: -sum(x != "" for x in r.values())):      # dolu satir once eslesir
+        es = next((r for r in kalan if all(x in ("", r.get(a)) for a, x in satir.items())), None)
+        if es is None:
+            return False
+        kalan.remove(es)
+    return True
+
+
 def _birlestir_cevap(kayit: dict[str, Any], anahtar: str, durum: str, deger: Any, kaynak: str,
                      sonuc: dict[str, list[Any]]) -> None:
     """Kaynak onceligi: gorusme cevabi formla ezilmez, gercek cevap formdaki "Bilmiyorum" ile ezilmez;
@@ -436,7 +457,9 @@ def _birlestir_cevap(kayit: dict[str, Any], anahtar: str, durum: str, deger: Any
     yeni = {"durum": durum, "deger": deger, "kaynak": kaynak, "tarih": _bugun()}
     if eski and eski.get("durum") == durum and eski.get("deger") == deger:
         return
-    if eski is None or eski.get("durum") == "bilmiyor":
+    genisledi = (eski and kaynak == "form" == eski.get("kaynak") and durum == "cevap" == eski.get("durum")
+                 and _yalniz_eklenmis(eski.get("deger"), deger))
+    if eski is None or eski.get("durum") == "bilmiyor" or genisledi:
         sozluk[ad] = yeni
         sonuc["yeni"].append(anahtar)
         return
@@ -853,6 +876,34 @@ _KART_SORULARI = {
     "kanitlar.saklama": "kayıtlar ne kadar saklanıyor?",
 }
 _BASKA_YERDE = ("sahip_rol", "kpi.sorumlu")     # tamlik 'sahipsiz surec' olarak sorar
+# ayni alan ucten cok surecte eksikse tek soru; surec (ve rakam) adlari sorunun sonuna yazilir
+_KART_TOPLU = {
+    "amac": "Şu işler firmaya ne sağlar?",
+    "baslangic": "Şu işler ne zaman başlar?",
+    "bitis": "Şu işler ne zaman bitmiş sayılır?",
+    "girdiler": "Şu işlere kimden ne gelir?",
+    "ciktilar": "Şu işlerden kime ne gider?",
+    "adimlar": "Şu işlerde sırayla 3–7 adımda neler yapılır ve her adımı hangi unvan yapar?",
+    "adimlar.ad": "Şu işlerde adımların adı nedir?",
+    "adimlar.kim": "Şu işlerde her adımı hangi unvan yapar?",
+    "adimlar.is": "Şu işlerde her adımda ne yapılır?",
+    "riskler": "Şu işlerde en son ne ters gitti ve nasıl önleniyor?",
+    "riskler.ne": "Şu işlerde ne ters gidebilir?",
+    "riskler.kontrol": "Şu işlerde yazdığınız sorunlar nasıl önleniyor?",
+    "riskler.olcut": "Şu işlerde yazdığınız sorunlar için kabul edilemez sınır ne?",
+    "kpi": "Şu işlerin iyi gittiğini hangi iki rakamdan anlıyorsunuz ve bugünkü değerleri ne?",
+    "kpi.ad": "Şu işlerde takip ettiğiniz rakamın adı nedir?",
+    "kpi.birim": "Şu rakamların ölçü birimi nedir?",
+    "kpi.yon": "Şu rakamların yükselmesi mi düşmesi mi iyi?",
+    "kpi.hedef": "Şu rakamlar için hedefiniz kaç?",
+    "kpi.siklik": "Şu rakamlara ne sıklıkla bakılır?",
+    "kpi.kaynak": "Şu rakamlar hangi kayıttan veya programdan alınır?",
+    "kpi.baslangic": "Şu rakamların bugünkü değeri kaç? Yalnız sayı yazın.",
+    "kanitlar": "Şu işlerin yapıldığını hangi kayıt gösterir, nerede ve ne kadar saklanır?",
+    "kanitlar.kayit": "Şu işlerin yapıldığını hangi kayıt gösterir?",
+    "kanitlar.yer": "Şu işlerin kayıtları nerede duruyor?",
+    "kanitlar.saklama": "Şu işlerin kayıtları ne kadar saklanıyor?",
+}
 
 
 def _cevapli(cevaplar: dict[str, Any], no: str) -> bool:
@@ -884,12 +935,15 @@ def _eksik_sorular(profil: dict[str, Any], kayit: dict[str, Any]) -> list[dict[s
     return sonuc
 
 
-def _bekleyen(sorular: list[dict[str, Any]]) -> dict[str, list[str]]:
+def _bekleyen(sorular: list[dict[str, Any]], stdler: list[str]) -> dict[str, list[str]]:
+    """Projede olmayan standardin dokumani (YS-BG-..) beklemez; ortak kodlar (YS-PR-..) kalir."""
     sonuc: dict[str, list[str]] = {}
     for s in sorular:
         if s["onem"] == "dokuman":
             for kod in s["dokumanlar"]:
-                sonuc.setdefault(kod, []).append(s["no"])
+                std = hafiza.STANDART_KISALTMA.get((hafiza.kod_coz(kod) or {}).get("kisaltma", ""))
+                if std is None or std in stdler:
+                    sonuc.setdefault(kod, []).append(s["no"])
     return sonuc
 
 
@@ -897,7 +951,8 @@ def bekleyen_dokumanlar(proje: str | os.PathLike[str]) -> dict[str, list[str]]:
     """{dokuman kodu: [cevapsiz soru]}. On bilgi kaydi olmayan projede bos."""
     if oku_kayit(proje) is None:
         return {}
-    return _bekleyen(_eksik_sorular(_profil(proje), _kayit(proje)))
+    profil = _profil(proje)
+    return _bekleyen(_eksik_sorular(profil, _kayit(proje)), _standartlar(profil))
 
 
 def _kart_yollari(proje: str | os.PathLike[str], no: str) -> tuple[Path, Path]:
@@ -947,8 +1002,10 @@ def _kart_eksikleri(proje, kayit: dict[str, Any], kitapliklar) -> tuple[list[dic
             if (cevaplar.get(temel) or {}).get("durum") == "yok":
                 ajanin.append(f"{e} (firma \"Bizde yok\" dedi)")
             elif e in _KART_SORULARI:
-                adlar = ", ".join(f"\"{k['ad']}\"" for k in kart["kpi"] if k.get(alt) in _BOS) if alt else ""
-                firma.append({"no": f"{no}.{e}", "tur": "kart",
+                rakamlar = [k["ad"] for k in kart["kpi"] if k.get(alt) in _BOS] if temel == "kpi" and alt else []
+                adlar = ", ".join(f"\"{r}\"" for r in rakamlar)
+                firma.append({"no": f"{no}.{e}", "tur": "kart", "alan": e,
+                              "ad": f"{ad}: {', '.join(rakamlar)}" if rakamlar else ad,
                               "soru": f"\"{ad}\" süreci: {_KART_SORULARI[e].format(kpi=adlar or 'Bu')}"})
             else:
                 ajanin.append(e)
@@ -971,6 +1028,49 @@ def _kart_eksikleri(proje, kayit: dict[str, Any], kitapliklar) -> tuple[list[dic
     return firma, ajan
 
 
+def _satir_yazisi(satir: dict[str, Any]) -> str:
+    return ", ".join(_metin(x) for x in satir.values() if _metin(x))
+
+
+def _tablo_farki(eski: list[dict], yeni: list[dict]) -> str:
+    """Iki tablonun yalniz farkli satirlari; her yanda en cok 3 satir."""
+    parcalar = []
+    for yer, bu, diger in (("1. cevapta olup 2. cevapta", eski, yeni), ("2. cevapta olup 1. cevapta", yeni, eski)):
+        fazla = list(bu)
+        for r in diger:
+            if r in fazla:
+                fazla.remove(r)
+        if fazla:
+            ek = f" ve {len(fazla) - 3} satır daha" if len(fazla) > 3 else ""
+            parcalar.append(f"{yer} olmayan satır: {'; '.join(map(_satir_yazisi, fazla[:3]))}{ek}.")
+    return " ".join(parcalar) or "Satırların sırası farklı."
+
+
+def _celiski_sorulari(kayit: dict[str, Any]) -> list[dict[str, Any]]:
+    """Birbirini tutmayan kisi sayilari: toplam, sertifika kapsami ve birim tablosu."""
+    def sayi(no: str) -> float | None:
+        c = kayit["cevaplar"].get(no) or {}
+        return surec_tespit._sayi(c.get("deger")) if c.get("durum") == "cevap" else None
+
+    def yaz(x: float) -> str:
+        return str(int(x) if float(x).is_integer() else x)
+
+    toplam = sayi(TOPLAM_SORUSU)
+    if toplam is None:
+        return []
+    sonuc = []
+    if (kapsam := sayi(KAPSAM_SORUSU)) is not None and kapsam > toplam:
+        sonuc.append({"no": KAPSAM_SORUSU, "tur": "celiski",
+                      "soru": f"Toplam {yaz(toplam)} kişi, sertifika kapsamında {yaz(kapsam)} kişi yazılmış. "
+                              "Hangisi doğru?"})
+    kisiler = [surec_tespit._sayi(b.get("kisi")) for b in kayit["birimler"]]
+    if kisiler and None not in kisiler and sum(kisiler) != toplam:
+        sonuc.append({"no": fm.BIRIM_SORUSU, "tur": "celiski",
+                      "soru": f"Toplam {yaz(toplam)} kişi yazılmış, birim tablosundaki sayıların toplamı "
+                              f"{yaz(sum(kisiler))} kişi. Hangisi doğru?"})
+    return sonuc
+
+
 def _fark_sorulari(kayit: dict[str, Any], sorular: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     son = {f["soru"]: f for f in kayit["farklar"]}
     adlar = {s["no"]: s["ad"] for s in kayit["surecler"]}
@@ -987,8 +1087,11 @@ def _fark_sorulari(kayit: dict[str, Any], sorular: dict[str, dict[str, Any]]) ->
             konu = fm.ALAN_ETIKETLERI.get(alan, alan)
         else:
             konu = f"{adlar.get(no, no)}: {fm.ALAN_ADLARI.get(alan, alan)}"
-        sonuc.append({"no": anahtar, "tur": "fark", "soru": f"\"{konu}\" için iki farklı cevap var: "
-                                                          f"{goster(f['eski'])} ve {goster(f['yeni'])}. Hangisi doğru?"})
+        eski, yeni = f["eski"], f["yeni"]
+        ayrinti = (f". {_tablo_farki(eski, yeni)}" if isinstance(eski, list) and isinstance(yeni, list)
+                   else f": {goster(eski)} ve {goster(yeni)}.")
+        sonuc.append({"no": anahtar, "tur": "fark",
+                      "soru": f"\"{konu}\" için iki farklı cevap var{ayrinti} Hangisi doğru?"})
     return sonuc
 
 
@@ -1000,15 +1103,23 @@ def _tamlik_satirlari(profil, kayit, kitapliklar) -> list[dict[str, Any]]:
     satirlar = surec_tespit.tamlik(veri, kitapliklar, _maddeler(profil) if surecler else {})
     if not surecler:        # liste kurulmadan yalniz sahipsiz gorev alani anlamlidir
         satirlar = [x for x in satirlar if x["tur"] == "sahipsiz_gorev_alani"]
-    sonuc = [{"no": x["konu"], "tur": x["tur"], "soru": x["soru"]} for x in satirlar]
+    # birlesik soruda gorev alaninin yaninda semada olmayan yazilan birim de durur
+    adlar_ = surec_tespit._ALAN_ADLARI
+    yazilan = {adlar_.get(a, a): f"{adlar_.get(a, a)} (yazılan \"{b}\" şemada yok)"
+               for a, b in kayit["alan_birim"].items() if b}
+    sonuc = [{"no": x["konu"], "tur": x["tur"], "soru": x["soru"],
+              "ad": yazilan.get(x["konu"], x["konu"]) if x["tur"] == "sahipsiz_gorev_alani" else x["konu"]}
+             for x in satirlar]
     sorulan = {x["konu"] for x in satirlar if x["tur"] == "eksik_zorunlu_surec"}
     adlar = {_sade(b.get("birim")) for b in kayit["birimler"]}
     for s in surecler:
         if s.get("karar") == "var" and _sade(s.get("birim")) not in adlar:
-            sonuc.append({"no": s["no"], "tur": "birimsiz_surec", "soru": f"\"{s['ad']}\" işi hangi birimde yapılıyor?"})
+            sonuc.append({"no": s["no"], "tur": "birimsiz_surec", "ad": s["ad"],
+                          "soru": f"\"{s['ad']}\" işi hangi birimde yapılıyor?"})
         elif s.get("karar") == "aday" and s["ad"] not in sorulan:
             kosul = f" (genellikle şu durumda olur: {s['ne_zaman']})" if s.get("ne_zaman") else ""
-            sonuc.append({"no": s["no"], "tur": "aday_surec", "soru": f"\"{s['ad']}\" süreci sizde var mı?{kosul}"})
+            sonuc.append({"no": s["no"], "tur": "aday_surec", "ad": s["ad"] + kosul,
+                          "soru": f"\"{s['ad']}\" süreci sizde var mı?{kosul}"})
     return sonuc
 
 
@@ -1027,7 +1138,8 @@ def eksikler(proje: str | os.PathLike[str]) -> dict[str, Any]:
     kitapliklar = kutuphaneler(profil) if kayit["surecler"] or kayit["birimler"] else {}
     firma, ajan = _kart_eksikleri(proje, kayit, kitapliklar)
     sorular = {s["no"]: s for s in soru_bankasi.yukle()}
-    sonuc["tamlik"] = _tamlik_satirlari(profil, kayit, kitapliklar) + _fark_sorulari(kayit, sorular) + firma
+    sonuc["tamlik"] = (_celiski_sorulari(kayit) + _tamlik_satirlari(profil, kayit, kitapliklar)
+                       + _fark_sorulari(kayit, sorular) + firma)
     if not kayit["surec_listesi_onayi"]:
         ajan.append({"no": ONAY_EKSIGI, "soru": "Süreç listesini firmayla gözden geçirip `surecler --onayla` ile "
                                                "onaylayın"})
@@ -1035,11 +1147,49 @@ def eksikler(proje: str | os.PathLike[str]) -> dict[str, Any]:
         ajan.insert(0, {"no": fm.SEMA_SORUSU, "soru": "Organizasyon şemasını okuyup birimleri `birimler` komutuyla "
                                                       "kayda işleyin"})
     sonuc["ajan"] = ajan
-    sonuc["bekleyen_dokumanlar"] = _bekleyen(eksik)
+    sonuc["bekleyen_dokumanlar"] = _bekleyen(eksik, _standartlar(profil))
+    return sonuc
+
+
+# ayni turden ucten cok tamlik sorusu gorusme listesinde tek satir olur; adlar sorunun sonuna yazilir
+_TOPLU_SORULAR = {
+    "surecsiz_birim": "Şu birimlerin işi süreç listesinde yok. Bu birimler hangi işleri yapıyor?",
+    "sahipsiz_surec": "Şu süreçlerin sonucundan hangi unvan sorumlu?",
+    "cift_sahip": "Şu süreçlerde birden çok sorumlu yazılmış. Her birinin sonucundan hangi unvan sorumlu?",
+    "alicisiz_cikti": "Şu çıktıları kim alıyor?",
+    "kaynaksiz_girdi": "Şu girdiler nereden geliyor?",
+    "semada_olmayan_unvan": "Şu unvanlar organizasyon şemasında yok. Şemadaki hangi unvanlar bunlar, "
+                            "yoksa şemaya eklenecek mi?",
+    "eksik_zorunlu_surec": "Şu süreçler her kuruluşta beklenir. Bu işleri sizde kim, hangi adla yapıyor?",
+    "sahipsiz_gorev_alani": "Şu işler hangi birimde yapılıyor? Listedeki bir birim adını veya \"Bizde yok\" yazın:",
+    "birimsiz_surec": "Şu işler hangi birimde yapılıyor?",
+    "aday_surec": "Şu süreçler sizde var mı?",
+}
+
+
+def _toplu(satirlar: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Ayni turden (kart sorusunda ayni alandan) ucten cok satiri tek satira indirir."""
+    def anahtar(x: dict[str, Any]) -> tuple[str, str]:
+        return x["tur"], x.get("alan", "")
+
+    gruplar: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for x in satirlar:
+        gruplar.setdefault(anahtar(x), []).append(x)
+    sonuc, yazilan = [], set()
+    for x in satirlar:
+        tur, alan = k = anahtar(x)
+        soru = _KART_TOPLU.get(alan) if tur == "kart" else _TOPLU_SORULAR.get(tur)
+        if not soru or len(gruplar[k]) <= 3:
+            sonuc.append(x)
+        elif k not in yazilan:
+            yazilan.add(k)
+            sonuc.append({"no": ", ".join(y["no"] for y in gruplar[k]), "tur": tur,
+                          "soru": f"{soru} {'; '.join(y['ad'] for y in gruplar[k])}"})
     return sonuc
 
 
 def _gorusme(e: dict[str, Any]) -> list[dict[str, Any]]:
+    e = {**e, "tamlik": _toplu(e["tamlik"])}
     return [{**x, "onem": onem} for onem in ("temel", "tamlik", "dokuman", "yararli") for x in e[onem]][:EN_COK]
 
 
@@ -1219,7 +1369,9 @@ def _kartlar(proje, kayit: dict[str, Any], uygun: set[str], kitapliklar, rapor: 
         if hatalar := surec.surec_dogrula(kart):
             if kart != eski:
                 yazilacak.append((taslak, kart, None))
-                rapor.append(f"TASLAK: {no} {s['ad']} kartı taslak klasöründe ({len(hatalar)} eksik)")
+            ilk = hatalar[0].removeprefix(f"{no}.")
+            rapor.append(f"TASLAK: {no} {s['ad']} kartı taslak klasöründe ({len(hatalar)} eksik: {ilk}"
+                         f"{' …' if len(hatalar) > 1 else ''})")
         else:
             yazilacak.append((hazir, kart, taslak))
             rapor.append(f"KART: {no} {s['ad']} tamamlandı")
@@ -1316,7 +1468,9 @@ def _eksik_komutu(proje: str) -> None:
     liste = _gorusme(e)
     print(f"GÖRÜŞME LİSTESİ ({len(liste)} soru)")
     for i, x in enumerate(liste, start=1):
-        print(f"{i:>3}. [{x['onem']}] {x['no']}: {x['soru']}")
+        # tamlik sorusu adi kendi icinde tasir; basa bir daha yazilmaz
+        bas = "" if x.get("tur") in surec_tespit.TAMLIK_TURLERI else f"{x['no']}: "
+        print(f"{i:>3}. [{x['onem']}] {bas}{x['soru']}")
     if e["bekleyen_dokumanlar"]:
         print("BEKLEYEN DOKÜMANLAR")
         for kod, nolar in e["bekleyen_dokumanlar"].items():

@@ -879,6 +879,7 @@ def test_k3_yalniz_kaynagi_yazilmis_bekleyen_dokumanda_ret(tmp_path: Path):
 
     ret = kapi.kapi_k3(kaynak, p)
     assert len(ret) == 1 and "YS-PR-07" in ret[0] and "S-019" in ret[0]
+    assert kapi.kapi_k3(kaynak) == ret                                   # profil verilmese de denetlenir
 
     on_bilgi.cevapla(tmp_path, "S-019", GOREV_CEVABI)
     assert kapi.kapi_k3(kaynak, p) == []

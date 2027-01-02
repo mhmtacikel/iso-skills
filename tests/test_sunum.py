@@ -15,6 +15,8 @@ from pptx.util import Pt
 
 import hafiza
 import madde_matrisi as mm
+import on_bilgi
+import soru_bankasi
 import tutarlilik_tarama
 import ys_dil
 import ys_gorsel
@@ -738,6 +740,28 @@ def test_cli_tek_dosya_ve_tarif_yazar(tmp_path):
     assert ys_pptx.main([yol, "--cikti", str(kok / "00"), "--tarif", str(tarif)]) == 0
     assert [x.name for x in (kok / "00").iterdir()] == ["YS-EK-01 Yönetim Sistemi El Kitabı.pptx"]
     assert "KuzeyBulut" not in tarif.read_text(encoding="utf-8")
+
+
+def test_bilgi_bekleyen_el_kitabi_basilmaz(tmp_path, capsys):
+    yol = _cli_proje(tmp_path)
+    _cli_kaynak(tmp_path)
+    kok = tmp_path / "proje"
+    cevaplar = {s["no"]: {"durum": "cevap", "deger": "x", "kaynak": "form", "tarih": "2027-01-01"}
+                for s in soru_bankasi.yukle() if s["no"] != "S-019"}
+    on_bilgi.yaz_kayit(kok, {"sema_surum": "1", "cevaplar": cevaplar, "surec_listesi_onayi": "2027-01-01"})
+    komut = [yol, "--cikti", str(kok / "00"), "--tarif", str(tmp_path / "tarif.md")]
+    assert ys_pptx.main(komut) == 2
+    cikti = capsys.readouterr().out
+    assert "ATLANDI: YS-EK-01" in cikti and "S-019" in cikti
+    assert not (kok / "00").exists() and not (tmp_path / "tarif.md").exists()
+
+    (kok / "00_HAFIZA" / "on_bilgi.json").write_text("{bozuk", encoding="utf-8")
+    assert ys_pptx.main(komut) == 1
+    assert "Ön bilgi kaydı okunamadı" in capsys.readouterr().err
+
+    on_bilgi.yaz_kayit(kok, {"sema_surum": "1", "cevaplar": cevaplar, "surec_listesi_onayi": "2027-01-01"})
+    on_bilgi.cevapla(kok, "S-019", durum="yok")
+    assert ys_pptx.main(komut) == 0
 
 
 def test_kaynak_once_03_ys_dokumanlari_altinda_aranir(tmp_path, capsys):

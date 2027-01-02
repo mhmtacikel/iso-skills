@@ -125,12 +125,12 @@ UNVAN_ANAHTAR_KELIMELER = frozenset({
     "asistan", "asistanı",
     "operatör", "operatörü",
     "teknisyen", "teknisyeni",
-    "amir", "amiri", "ustası", "ustabaşı",   # yalin "usta" soyadi oldugu icin yok
+    "amir", "amiri", "ustası", "ustabaşı",   # yalin "usta", "isci", "asci", "mimar" soyadi oldugu icin yok
     "memur", "memuru", "şoför", "şoförü",
-    "eleman", "elemanı", "personel", "personeli", "görevli", "görevlisi", "işçi", "işçisi",
+    "eleman", "elemanı", "personel", "personeli", "görevli", "görevlisi", "işçisi",
     "geliştirici", "geliştiricisi", "kontrolcü", "kontrolcüsü", "laborant", "laborantı", "müşavir", "müşaviri",
-    "bilimci", "bilimcisi", "hemşire", "hemşiresi", "öğretmen", "öğretmeni", "aşçı", "aşçısı", "sekreter", "sekreteri",
-    "mimar", "mimarı", "müfettiş", "müfettişi", "denetçi", "denetçisi", "tetkikçi", "tetkikçisi", "stajyer",
+    "bilimci", "bilimcisi", "hemşire", "hemşiresi", "öğretmen", "öğretmeni", "aşçısı", "aşçıbaşı", "sekreter", "sekreteri",
+    "mimarı", "müfettiş", "müfettişi", "denetçi", "denetçisi", "tetkikçi", "tetkikçisi", "stajyer",
     # Ingilizce setlerdeki unvanlar
     "manager", "director", "lead", "leader", "head", "officer", "owner", "auditor", "administrator", "engineer",
     "specialist", "analyst", "coordinator", "supervisor", "representative", "president", "chief", "executive",

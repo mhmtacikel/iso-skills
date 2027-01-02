@@ -626,12 +626,12 @@ def test_olagan_birim_adi_kisi_adi_sayilmaz(ad: str):
 
 @pytest.mark.parametrize("unvan", [
     "Kalite Kontrol Elemanı", "Ön Muhasebe Elemanı", "Yazılım Geliştirici", "Kalite Kontrolcü", "Montaj İşçisi",
-    "Mali Müşavir", "Kalite Laborantı", "Destek Personeli", "Sorumlu Hemşire", "Sınıf Öğretmeni", "Baş Aşçı",
+    "Mali Müşavir", "Kalite Laborantı", "Destek Personeli", "Sorumlu Hemşire", "Sınıf Öğretmeni", "Mutfak Aşçısı",
     "Veri Bilimci", "Arka Uç Geliştiricisi", "Depo Görevlisi", "Genel Sekreter", "Proje Mimarı"])
 def test_olagan_unvan_kisi_adi_sayilmaz(unvan: str):
     assert not hafiza._kisi_adi_mi(unvan)
 
 
-@pytest.mark.parametrize("ad", ["Ayşe Yılmaz", "Deniz Örnek", "Ali Can Demir", "Fatma Usta", "Sayın Deniz Örnek"])
+@pytest.mark.parametrize("ad", ["Ayşe Yılmaz", "Deniz Örnek", "Ali Can Demir", "Fatma Usta", "Ahmet Aşçı", "Ayşe Mimar", "Sayın Deniz Örnek"])
 def test_kisi_adi_yakalanmaya_devam_eder(ad: str):
     assert hafiza._kisi_adi_mi(ad) and hafiza._kisi_adi_mi(ad, birim=True)

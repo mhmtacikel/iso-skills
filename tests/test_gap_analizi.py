@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -70,10 +72,16 @@ def belgeler(proje: Path, *liste: dict) -> None:
                                                              encoding="utf-8")
 
 
-def cevaplar(proje: Path, **c: str) -> None:
-    """cevaplar(S_901="cevap") -> on_bilgi.json."""
-    kayit = {no.replace("_", "-"): {"durum": durum, "deger": [{"Görev": "Genel Müdür"}] if durum == "cevap" else None,
-                                    "kaynak": "form", "tarih": "2027-01-02"} for no, durum in c.items()}
+def cevaplar(proje: Path, **c: str | tuple) -> None:
+    """cevaplar(S_901="cevap") -> on_bilgi.json; deger soru turune uyar. ("cevap", deger) degeri verir."""
+    turler = {s["no"]: s["tur"] for s in soru_bankasi.yukle()}
+    ornek = {"tablo": [{"Görev": "Genel Müdür"}], "secenek": "Evet", "sayi": 3, "tarih": "2027-01-02"}
+    kayit = {}
+    for ad, v in c.items():
+        no = ad.replace("_", "-")
+        durum, deger = v if isinstance(v, tuple) else (v, ornek.get(turler.get(no), "Yazılı cevap"))
+        kayit[no] = {"durum": durum, "deger": deger if durum == "cevap" else None, "kaynak": "form",
+                     "tarih": "2027-01-02"}
     ob.yaz_kayit(proje, {"sema_surum": "1", "cevaplar": kayit})
 
 
@@ -188,6 +196,25 @@ def test_bir_kismi_yok_bir_kismi_dolu_kismen(proje, karisik_banka):
     assert ga.dogrula(satirlar) == []
 
 
+@pytest.mark.parametrize("tur, deger, durum", [
+    ("secenek", "Hayır", "Yok"),
+    ("secenek", "Yok", "Yok"),
+    ("secenek", "Henüz yapılmıyor", "Yok"),
+    ("secenek", "Ayrı deneme ortamı yok", "Yok"),
+    ("sayi", 0, "Yok"),
+    ("tarih", "2027-01-02", "Yok"),
+    ("secenek", "Evet", "Kısmen"),
+])
+def test_olumsuz_ve_baglam_cevabi_uygulama_kaniti_degil(proje, monkeypatch, tur, deger, durum):
+    sorular = [_soru("S-917", ["*"], tur, "Duyuru yapılıyor mu?", ["iso-27001:7.4"]),
+               _soru("S-918", ["*"], "tablo", "C listesini yazın.", ["iso-27001:7.4"])]
+    monkeypatch.setattr(soru_bankasi, "yukle", lambda: list(sorular))
+    cevaplar(proje, S_917=("cevap", deger), S_918="yok")
+    x = sozluk(ga.taslak(proje))["iso-27001", "7.4"]
+    assert x["durum"] == durum
+    assert ("S-917" in x["kanit"]) == (durum == "Kısmen")
+
+
 def test_hepsi_yok_ise_yok(proje, karisik_banka):
     cevaplar(proje, S_911="yok", S_912="yok")
     x = sozluk(ga.taslak(proje))["iso-27001", "5.3"]
@@ -300,6 +327,95 @@ def test_surum_degisince_elle_satir_yedeklenir(tmp_path, capsys):
     yedek = json.loads((proje / "00_HAFIZA" / "gap (2).json").read_text(encoding="utf-8"))
     assert any(s["eksik"] == "Elle not" for s in yedek)
     assert ga.dogrula(json_oku(proje), profil(proje)) == []
+
+
+# ---------------------------------------------------------------- surec kartlari
+
+KART_BEYANI = "Belge görülmedi; yalnız firma beyanı var."
+
+
+def kart(proje: Path, sira: int, maddeler: list[str], nasil: str = "Kayıtla yürür.", std: str = "iso-27001",
+         sahip: str = "Bilgi İşlem Müdürü", taslak: bool = False) -> None:
+    """surec.ornek.json'dan gecerli bir surec karti yazar."""
+    s = json.loads((Path(ga.__file__).parent / "surec.ornek.json").read_text(encoding="utf-8"))
+    s.update(no=f"SR-{sira:02}", kart=f"YS-SK-{sira:02}", ad=f"Süreç {sira}", sahip_rol=sahip, onceki=[], sonraki=[])
+    s["standart"] = [{"std": std, "maddeler": maddeler, "nasil": nasil}]
+    for i, k in enumerate(s["kpi"], start=1):
+        k["no"] = f"KPI-{sira:02}-{i}"
+    klasor = proje / "00_HAFIZA" / "surecler" / ("taslak" if taslak else "")
+    klasor.mkdir(parents=True, exist_ok=True)
+    (klasor / f"SR-{sira:02}.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")
+
+
+def test_kart_belgesiz_maddeyi_kismen_yapar(proje):
+    kart(proje, 1, ["A.8.15"])
+    s = sozluk(ga.taslak(proje))["iso-27001", "A.8.15"]
+    assert (s["durum"], s["dayanak"]) == ("Kısmen", BEYAN)
+    assert s["kanit"] == "Süreç kartı: Süreç 1 (YS-SK-01)"
+    assert s["eksik"] == KART_BEYANI
+    beklenen = next(m for m in madde_matrisi.maddeler_yukle("iso-27001", "2022") if m["no"] == "A.8.15")["kanit"]
+    assert beklenen in s["yapilacak"]
+    assert s["sorumlu"] == "Bilgi İşlem Müdürü"
+    assert sozluk(json_oku(proje))["iso-27001", "A.8.16"]["durum"] == "Değerlendirilmedi"
+    assert ga.dogrula(json_oku(proje), profil(proje)) == []
+
+
+def test_kart_ve_soru_beyani_kanitta_birlikte_yazilir(proje):
+    kart(proje, 1, ["A.8.13"])
+    cevaplar(proje, S_902="cevap")
+    s = sozluk(ga.taslak(proje))["iso-27001", "A.8.13"]
+    assert s["kanit"] == "Ön bilgi cevabı: S-902; Süreç kartı: Süreç 1 (YS-SK-01)"
+    assert (s["durum"], s["eksik"]) == ("Kısmen", KART_BEYANI)
+
+
+def test_bizde_yok_cevabi_ve_kart_kismen_olur(proje):
+    kart(proje, 1, ["A.8.13"])
+    cevaplar(proje, S_902="yok")
+    s = sozluk(ga.taslak(proje))["iso-27001", "A.8.13"]
+    assert (s["durum"], s["dayanak"]) == ("Kısmen", BEYAN)
+    assert s["kanit"] == "Ön bilgi cevabı: S-902; Süreç kartı: Süreç 1 (YS-SK-01)"
+    assert "Bizde yok" in s["eksik"] and KART_BEYANI in s["eksik"]
+    assert s["yapilacak"].startswith("Uygulamayı yazılı hâle getirin")
+
+
+def test_kart_gorulen_ve_okunamayan_belgenin_sonucunu_degistirmez(proje):
+    belgeler(proje, belge("Yedek.docx", ["iso-27001:A.8.13"]), belge("Kayit.doc", ["iso-27001:A.8.15"], okundu=False))
+    once = sozluk(ga.taslak(proje))
+    kart(proje, 1, ["A.8.13", "A.8.15"])
+    sonra = sozluk(ga.taslak(proje))
+    a, b = sonra["iso-27001", "A.8.13"], sonra["iso-27001", "A.8.15"]
+    for alan in ("durum", "dayanak", "kanit", "eksik", "yapilacak"):
+        assert a[alan] == once["iso-27001", "A.8.13"][alan], alan
+    assert (b["durum"], b["dayanak"]) == ("Değerlendirilmedi", "")
+    assert "Firma beyanı var (YS-SK-01)." in b["eksik"] and "okunamadı" in b["eksik"]
+
+
+@pytest.mark.parametrize("ek", [{"nasil": ""}, {"std": "iso-9001"}, {"taslak": True}])
+def test_beyan_sayilmayan_kart(proje, ek):
+    kart(proje, 1, ["A.8.15" if ek.get("std") is None else "8.1"], **ek)
+    satirlar = ga.taslak(proje)
+    assert {s["durum"] for s in satirlar} == {"Değerlendirilmedi"}
+    assert {s["sorumlu"] for s in satirlar} == {""}
+
+
+def test_farkli_sahipli_kartlarda_sorumlu_bos_kalir(proje):
+    kart(proje, 1, ["A.8.15", "A.8.16"])
+    kart(proje, 2, ["A.8.15"], sahip="Güvenlik Sorumlusu")
+    kart(proje, 3, ["A.8.16"])
+    satirlar = sozluk(ga.taslak(proje))
+    assert satirlar["iso-27001", "A.8.15"]["sorumlu"] == ""
+    assert satirlar["iso-27001", "A.8.16"]["sorumlu"] == "Bilgi İşlem Müdürü"
+    assert satirlar["iso-27001", "A.8.15"]["kanit"] == (
+        "Süreç kartı: Süreç 1 (YS-SK-01); Süreç kartı: Süreç 2 (YS-SK-02)")
+
+
+@pytest.mark.parametrize("metin", ["{", "{}"])
+def test_bozuk_kart_dosyasi_anlasilir_hata_verir(proje, metin):
+    klasor = proje / "00_HAFIZA" / "surecler"
+    klasor.mkdir(parents=True)
+    (klasor / "SR-01.json").write_text(metin, encoding="utf-8")
+    with pytest.raises(ValueError, match="SR-01"):
+        ga.taslak(proje)
 
 
 # ---------------------------------------------------------------- dogrula
@@ -490,14 +606,47 @@ def test_rapor_numarali_listeleri(proje):
     assert yeniden_baslatma(alti[0]) == [1]
 
 
+def test_rapor_okunamayan_belge_karara_sayilmaz(proje):
+    belgeler(proje,
+             belge("Politika.docx", ["iso-27001:5.2"], "Koru"),
+             belge("Eski.doc", ["iso-27001:5.3"], "Revize et", okundu=False),
+             belge("Sifreli.pdf", [], "", okundu=False))
+    ga.taslak(proje)
+    yol = ga.rapor(proje)
+    assert [r[:2] for r in _tablo_bul(yol, "Dosya")[1:]] == [
+        ["Politika.docx", "Koru"], ["Eski.doc", "Okunamadı"], ["Sifreli.pdf", "Okunamadı"]]
+    metin = _rapor_metni(yol)
+    assert "Koru: 1; Okunamadı: 2." in metin and "Revize et" not in metin
+    assert "güncelleyin veya birleştirin" not in metin
+    _, veri = _sayfa(load_workbook(ga.tablo(proje)), "Mevcut Dokümanlar")
+    assert [(r[3], r[7]) for r in veri] == [("Koru", "Evet"), ("Revize et", "Hayır"), (None, "Hayır")]
+
+
+def test_okunan_belgede_karar_zorunlu(proje):
+    belgeler(proje, belge("Politika.docx", ["iso-27001:5.2"], ""))
+    with pytest.raises(ValueError, match="karar"):
+        ga.taslak(proje)
+
+
+def test_dosya_yolundan_yuklenebilir():
+    kod = ("import importlib.util, sys\n"
+           "s = importlib.util.spec_from_file_location('g', sys.argv[1])\n"
+           "s.loader.exec_module(importlib.util.module_from_spec(s))\n")
+    r = subprocess.run([sys.executable, "-I", "-c", kod, ga.__file__], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stderr
+
+
 def test_tablo_dokuman_sutunu_kodu_bolmez(tmp_path):
     proje = _proje(tmp_path, "iso-9001", "iso-45001")
     ga.taslak(proje)
     ws = load_workbook(ga.tablo(proje))["GAP Tablosu"]
     sutun = next(c for c in ws[4] if c.value == "Doküman")
-    assert ws.column_dimensions[sutun.column_letter].width >= 30
+    genislik = ws.column_dimensions[sutun.column_letter].width
+    assert genislik >= 36
     degerler = [ws.cell(r, sutun.column).value for r in range(5, ws.max_row + 1)]
     satirlar = [x for d in degerler if d for x in d.split("\n")]
+    assert max(len(x) for x in satirlar) <= genislik
     assert any("\n" in d for d in degerler if d)
     assert all(re.fullmatch(r"(\d+: )?YS-[^\s,]+(, YS-[^\s,]+)?", x) for x in satirlar), satirlar
 
@@ -529,7 +678,7 @@ def test_plana_aktar(proje):
     assert hafiza.profil_dogrula(yeni) == []
     assert ga.plana_aktar(proje, uygula=True) == []
     ys_ls = [d for d in yeni["dokumanlar"] if d["kod"] == "YS-LS-03"]
-    assert not ys_ls or ys_ls[0]["ad"] == madde_matrisi.belge_adi(["iso-27001"])
+    assert ys_ls and ys_ls[0]["ad"] == madde_matrisi.belge_adi(["iso-27001"])
 
 
 # ---------------------------------------------------------------- komut satiri

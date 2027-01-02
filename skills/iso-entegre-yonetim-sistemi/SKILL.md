@@ -2,7 +2,7 @@
 name: iso-entegre-yonetim-sistemi
 description: "Kullanıcı \"entegre yönetim sistemi kur\", \"EYS\", \"IMS\", \"çoklu standart\", \"27001 ve 22301'i birlikte kur\", \"birden fazla ISO sertifikasyonuna hazırlan\", \"Annex SL\", \"mevcut sistemlerimi birleştir\" dediğinde ya da ISO 9001, 27001, 20000-1, 22301, 27701, 42001, 45001, 14001, 10002 (ve kurulu diğer iso-*-dokuman-seti skill'leri) arasından iki veya daha fazla ISO yönetim sistemi standardını tek çatı altında kurmak, birleştirmek veya denetime hazırlamak istediğinde kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # Entegre Yönetim Sistemi Kurulumu — Annex SL Orkestrasyonu
@@ -24,6 +24,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 - **Adım 4'ten önce:** `YS-LS-03 Madde Karşılama Listesi`ni (setin bir standardında Ek A kontrolü varsa adı `Uygulanabilirlik Beyanı ve Madde Karşılama Listesi` olur) `<alt skill taban dizini>/scripts/madde_matrisi.py` ile `04_Formlar_ve_Listeler` klasörüne, `YS-EK-01` El Kitabını `<alt skill taban dizini>/scripts/ys_pptx.py` ile PowerPoint olarak `00_Kapsam_ve_El_Kitabi` klasörüne bas. El kitabı petekli tek sunumdur: ana harita, madde slaytları, organizasyon şeması, Ek A ve dizinler aynı dosyadadır. El kitabının metni `_kaynak` içindeki `YS-EK-01.json` ve `YS-EK-01.md` dosyalarından gelir. `ys_pptx.py` komutuna `--kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak` ver. Üretilmiş belgelere köprü kurdukları için bunlar en son çalışır (komutlar: `references/surec-temelli-yapi.md` §7).
 
 ### 1 — Standart keşfi, tek birleşik görüşme ve proje profili (`K1`)
+
+**Ön bilgi formu:** Standartlar belli olunca, yeni projede birleşik görüşmeden önce `references/on-analiz.md` akışını izle: `<alt skill taban dizini>/scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
 
 1. **Dinamik standart keşfi:** Elindeki skill listesinde `iso-` ile başlayıp `-dokuman-seti` ile biten tüm skill'leri bul (`iso-tetkik-raporu-ghostwriter` hariç; sabit listeye güvenme — mevcut 9 standart: 9001/KYS, 27001/BGYS, 20000-1/HYYS, 22301/İSYS, 27701/KVYS, 42001/YZYS, 45001/İSGYS, 14001/ÇYS, 10002/MMYS — 10001 davranış kodu 10002'nin modülüdür). Kurulu skill'i olmayan bir standart istenirse (ör. ISO 50001) standarda özgü katmanın bu ortamda bulunmadığını dürüstçe söyle; uydurma madde veya Ek A listesi üretme.
 2. **Tek birleşik görüşme:** Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/kapsam-belirleme-ve-gorusme.md` sırasıyla sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Ortak açılış sorularını **bir kez** sor; ardından entegrasyon sorularını (mevcut ayrı sistemler, eşzamanlı/aşamalı belgelendirme, ortak/ayrı lokasyon sınırı, birleşik tetkik/YGG) ve yalnızca seçilen standartların özel sorularını ekle (9001 tasarım-geliştirme var/yok, fason ve özel proses, ölçüm cihazı, müşteri mülkü, uygulanamaz şartlar ve hedef sürüm 2026-2015, 27001 varlık/geliştirme, 20000-1 hizmet kataloğu/ITSM, 22301 kritik süreç/MTPD, 27701 2019/2025 sürüm ve rol, 42001 YZ rolü/sistemler/eklenti, 45001 6331 tehlike sınıfı/çalışan katılımı, 14001 çevre izni Ek-1/Ek-2/ÇED kararı/önemlilik yöntemi/hedef sürüm 2015-2026, 10002 şikâyetçi grupları/kanallar/düzenlenmiş sektör/10001 modülü). Konuşmada verilmiş cevapları tekrar sorma, teyit et; kişi adı yazılmaz, yalnız fiili rol unvanları alınır.
