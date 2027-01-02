@@ -1,3 +1,19 @@
+# 4.6.0 değişiklikleri (hazırlanıyor)
+
+4.3.0 "Bilinen sınırlar" bölümündeki dört kusur düzeltildi.
+
+## Düzeltmeler
+
+- **Etki 5 eşiği:** Firmanın eşikleri artık profildeki isteğe bağlı `risk_etki5_esikleri` alanında durur (`olay` ve senaryoda aranan `anahtar` sözcükleri). K3, eşiğin yöntem belgesinde aynen geçtiğini denetler. Tarama (kural 30), eşiğe uyan senaryoda "Kuruluşa Etki" 5'ten küçükse uyarır.
+- **İhlalde ilgili kişi:** Kurula 72 saatlik bildirimi anlatan prosedür, politika, plan veya talimatta etkilenen ilgili kişilere bildirim yoksa K3 geçmez. 27001 mevzuat tablosuna ilgili kişi ve veri işleyen satırları eklendi.
+- **`YS-FR-05` değişiklik kaydı:** Mikro sette forma "Değişiklik Kayıtları" sayfası eklendi. Word belgesinde olmayan bir Excel sayfasına atıf varsa tarama uyarır (kural 32).
+- **Karşılaştırma tarihi:** Varlık envanterine "Karşılaştırma Kaydı" sütunu eklendi. Kaydı olmayan "Son Karşılaştırma" tarihi yazılmaz; eski setlerde tarama uyarır (kural 31).
+
+## Bilinen sınırlar
+
+- Kural 30 sözcük eşleştirir: eşiğin bütün `anahtar` sözcükleri geçmeyen senaryoyu kaçırır, olumsuz anlatımı ayırt etmez. Yalnız Türkçe formda ve "Kuruluşa Etki" sütununda çalışır.
+- Kural 32 yalnız kodla birlikte ve aynı cümle parçasında yazılan atfı görür.
+
 # 4.5.0 değişiklikleri
 
 Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçleri çıkarır ve madde bazlı GAP analizi yapar. Dokuz standart skill'i ve entegre skill yeni projede bu akışı kullanır.

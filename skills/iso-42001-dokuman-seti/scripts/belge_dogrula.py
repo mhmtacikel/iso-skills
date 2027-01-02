@@ -671,6 +671,7 @@ _ETKI5_ESIK_RE = re.compile(
 
 # Kisisel veri ihlalinde ilgili kisilere bildirim (dogrula_belge)
 _IHLAL_SOZU = {"tr": re.compile(r"ihlal"), "en": re.compile(r"\bbreach\w*\b")}
+_KISISEL_VERI = {"tr": re.compile(r"kişisel veri|veri ihlal|kvkk"), "en": re.compile(r"personal data|data breach|kvkk")}
 _IHLAL_72 = {
     "tr": re.compile(r"\b(?:72(?:\s*\(yetmiş\s+iki\))?|yetmiş\s+iki)\s*saat\w*\b"),
     "en": re.compile(r"\b(?:72|seventy[- ]two)\s*hours?\b"),
@@ -744,7 +745,7 @@ def _ihlal_ilgili_kisi_hatasi(kod: str, sozlesme: dict[str, Any], govde: str, di
     metinler = [govde, *_sozlesme_metinlerini_topla(sozlesme)]
     cumleler = _cumlelere_ayir(metinler, dil)
     tum = "\n".join(cumleler)
-    if not _IHLAL_SOZU[dil].search(tum):
+    if not (_IHLAL_SOZU[dil].search(tum) and _KISISEL_VERI[dil].search(tum)):
         return []
     # Yalniz veri isleyen rolunu anlatan ve Kurula kendisi bildirmeyen belgede calismaz.
     if (_ISLEYEN_ROL[dil].search(tum) and not _SORUMLU_ROL[dil].search(tum)
@@ -753,7 +754,8 @@ def _ihlal_ilgili_kisi_hatasi(kod: str, sozlesme: dict[str, Any], govde: str, di
     kurul_var = any(
         _IHLAL_72[dil].search(c) and _IHLAL_KURUL[dil].search(c) and not _ISLEYEN_HARIC[dil].search(c)
         and (_IHLAL_SOZU[dil].search(c) or _ILGILI_BILDIRIM[dil].search(c))
-        for c in cumleler
+        # sure ve makam art arda iki cumlede de yazilabilir
+        for c in (*cumleler, *(f"{x} {y}" for x, y in zip(cumleler, cumleler[1:])))
     )
     if not kurul_var:
         return []

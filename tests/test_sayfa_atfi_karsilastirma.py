@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from docx import Document
 from openpyxl import load_workbook
 
@@ -93,11 +94,12 @@ def test_varlik_tarihi_kayitsiz_ise_bosaltilir(tmp_path: Path, capsys):
     mod.varlik_envanteri(
         {"kurulus": "KuzeyBulut A.S.", "tarih": "2027-01-02", "dil": "tr"},
         str(tmp_path / "envanter.xlsx"),
-        [{"VG No": "VG-01", "Son Karşılaştırma": datetime.date(2027, 1, 1), "Karşılaştırma Kaydı": ""}],
+        [{"VG No": "VG-01", "Son Karşılaştırma": datetime.date(2027, 1, 1), "Karşılaştırma Kaydı": ""},
+         {"VG No": "VG-02", "Son Karşılaştırma": datetime.date(2027, 1, 1), "Karşılaştırma Kaydı": "BT Uzmanı, M365 dökümü"}],
     )
     wb = load_workbook(tmp_path / "envanter.xlsx")
     ws = wb["Varlık Envanteri"]
-    assert ws.cell(5, 18).value is None
+    assert ws.cell(5, 18).value is None and ws.cell(6, 18).value is not None
     wb.close()
     assert "VG-01" in capsys.readouterr().err
 
@@ -146,10 +148,10 @@ def test_karsilastirma_tarihi_kayitsiz_bulgu_ve_eski_sutun(tmp_path: Path):
     satirlar = sonuc["uyari"]["31 Karsilastirma tarihi dayanaksiz"]
     assert len(satirlar) == 1 and "VG-01" not in satirlar[0] and "satır 5" in satirlar[0]
 
-    eski = _xlsx(tmp_path / "YS-BG-LS-01 Eski.xlsx", "Varlık Envanteri",
-                 ["VG No", "Son Karşılaştırma"], [["VG-03", datetime.date(2027, 1, 3)]])
-    assert eski.exists()
-    sonuc_eski = tt.tara(str(tmp_path), {})
+    (tmp_path / "eski").mkdir()
+    _xlsx(tmp_path / "eski" / "YS-BG-LS-01 Varlık Envanteri.xlsx", "Varlık Envanteri",
+          ["VG No", "Son Karşılaştırma"], [["VG-03", datetime.date(2027, 1, 3)]])
+    sonuc_eski = tt.tara(str(tmp_path / "eski"), {})
     assert "31 Karsilastirma tarihi dayanaksiz" in sonuc_eski["uyari"]
 
 
@@ -223,4 +225,47 @@ def test_sayfa_atfi_ileti_gercek_sayfayi_yazar(tmp_path: Path):
     sonuc = tt.tara(str(tmp_path), {})
     metin = "\n".join(sonuc["uyari"]["32 Olmayan sayfaya atif"])
     assert "sayfalar: İç Dokümanlar" in metin
-    assert "atfı düzeltin" in metin
+    assert "Atfı düzeltin" in metin
+
+
+FR05 = {"YS-FR-05": ["Bilgi", "İç Dokümanlar", "Dış Kaynaklı Dokümanlar"]}
+FR05_AD = {"YS-FR-05": {"doküman", "ana", "listesi"}}
+
+
+@pytest.mark.parametrize("cumle", [
+    "YS-FR-05'teki değişiklik sekmesine yazılır.",
+    "YS-FR-05 (Doküman Ana Listesi) değişiklik sekmesinde izlenir.",
+    "Doküman Ana Listesi (YS-FR-05) değişiklik sekmesinde izlenir.",
+    "YS-FR-05 Doküman Ana Listesi Değişiklik Kayıtları sekmesinde izlenir.",
+    "YS-FR-05 değişiklik sekmesinde YS-BG-PR-01 revizyonu kaydedilir.",
+    "YS-FR-05 DEĞİŞİKLİK SEKMESİ",
+    "YS-FR-05 Bilgi Güvenliği sekmesinde izlenir.",
+    "YS-FR-05 Dış Tedarikçi sayfasına yazılır.",
+])
+def test_kural32_olmayan_sayfayi_bulur(cumle: str):
+    assert len(tt._sayfa_atif_bulgulari(cumle, FR05, FR05_AD)) == 1
+
+
+@pytest.mark.parametrize("cumle", [
+    "YS-FR-05 içindeki İç Dokümanlar sekmesinde izlenir.",
+    "YS-FR-05 dış kaynaklı doküman sekmesini günceller.",
+    "YS-FR-05'in dış kaynaklı dokümanlar sayfası",
+    "YS-FR-05 ilk sayfasında onay yer alır.",
+    "YS-FR-05 intranet sayfasında yayımlanır.",
+    "YS-FR-05 Doküman Ana Listesi sayfası güncellenir.",
+    "YS-FR-05'in 2. sayfası",
+    "YS-FR-05 her yıl gözden geçirilir. Değişiklik sekmesi yoktur.",
+])
+def test_kural32_yanlis_alarm_vermez(cumle: str):
+    assert tt._sayfa_atif_bulgulari(cumle, FR05, FR05_AD) == []
+
+
+def test_kural32_ingilizce():
+    sayfalar = {"YS-FR-05": ["Internal Documents"]}
+    assert tt._sayfa_atif_bulgulari("Logged in the YS-FR-05 Change Records tab.", sayfalar, {}, True)
+    assert not tt._sayfa_atif_bulgulari("Listed in the YS-FR-05 Internal Documents sheet.", sayfalar, {}, True)
+
+
+def test_bozuk_excel_bir_kez_bildirilir(tmp_path: Path):
+    (tmp_path / "YS-FR-05 Doküman Ana Listesi.xlsx").write_bytes(b"bozuk")
+    assert len(tt.tara(str(tmp_path), {})["bloker"]["18 Okunamayan dosya"]) == 1

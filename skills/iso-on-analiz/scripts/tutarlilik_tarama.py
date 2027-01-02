@@ -29,8 +29,9 @@ Cikis kodlari:
     1  kullanim veya girdi hatasi
 
 Kurallar:
-    31 Karsilastirma tarihi dayanaksiz: Son Karsilastirma tarihi Karşılaştırma Kaydı olmadan dolu olamaz.
-    32 Olmayan sayfaya atif: Word metnindeki kodlu Excel sayfa atfi dosyanın gerçek sayfa adlarıyla eşleşmelidir.
+    23-26, 29 ve 30: kayit_bagi.py
+    31 Karsilastirma tarihi dayanaksiz (uyari): "Son Karsilastirma" dolu, "Karsilastirma Kaydi" bos.
+    32 Olmayan sayfaya atif (uyari): Word metni, kodu yazilan Excel dosyasinda olmayan bir sayfayi aniyor.
 """
 from __future__ import annotations
 
@@ -465,11 +466,11 @@ def _k31_karsilastirma_tarihi(ws: Any, rel: str, uyari: dict[str, list[str]]) ->
     kayit_idx = next((i for i, b in enumerate(basliklar, start=1)
                       if str(b or "").strip() in ("Karşılaştırma Kaydı", "Comparison Record")), None)
     satirlar: list[int] = []
-    for ri in range(baslik_satiri + 1, ws.max_row + 1):
-        if not _hucreden_tarihler(ws.cell(ri, son_idx).value):
+    for ri, row in enumerate(ws.iter_rows(min_row=baslik_satiri + 1, values_only=True), start=baslik_satiri + 1):
+        if len(row) < son_idx or not _hucreden_tarihler(row[son_idx - 1]):
             continue
-        kayit = ws.cell(ri, kayit_idx).value if kayit_idx is not None else None
-        if kayit is None or not str(kayit).strip():
+        kayit = row[kayit_idx - 1] if kayit_idx is not None and len(row) >= kayit_idx else None
+        if not str(kayit or "").strip():
             satirlar.append(ri)
     if satirlar:
         uyari["31 Karsilastirma tarihi dayanaksiz"].append(
@@ -571,58 +572,48 @@ def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
     return metinler, hatalar
 
 
-def _sayfa_atif_bulgulari(metin: str, xlsx_sayfalari: dict[str, list[str]],
-                           xlsx_belge_adlari: dict[str, list[str]] | None = None) -> list[str]:
-    """Kodlu Word atfinda, o Excel dosyasinda bulunmayan sayfa adlarini bulur."""
-    suffix_re = re.compile(r"\b(?:sekmesi|sayfası)\w*", re.IGNORECASE)
-    word_re = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşü0-9]+")
-    stop = {"ve", "veya", "ile", "bir", "olan", "kodu", "kodlu"}
-    ekli_kod_re = re.compile(r"['’]\w+", re.UNICODE)
-    belge_adlari = xlsx_belge_adlari or {}
-    bulgular: list[str] = []
+_SAYFA_SOZU_RE = {False: re.compile(r"\b(?:sekme(?:si|leri)|sayfa(?:sı|ları))\w*"),
+                  True: re.compile(r"\b(?:tab|sheet|worksheet)\b")}
+# Kod ile sayfa adi arasinda gecen, ada ait olmayan sozcukler
+_SAYFA_DOLGU = frozenset("""ve veya ile bir olan adlı içindeki içinde dosyasındaki dosyasının formundaki formunun
+listesindeki kaydındaki üzerindeki kitabındaki tablosundaki ilgili the in of its on and""".split())
+# Excel sekmesi olmayan "sayfa" anlatimlari
+_SAYFA_DISI = frozenset("kapak web internet intranet portal ilk son imza onay her aynı ayrı cover first last".split())
+_SOZCUK_RE = re.compile(r"[^\W_]+")
+
+
+def _ayni_sozcuk(a: str, b: str) -> bool:
+    """Ek almis bicimleri esler: risk/riskler, doküman/dokümanlar."""
+    return a == b or (min(len(a), len(b)) >= 3 and (a[:5] == b[:5] or a.startswith(b) or b.startswith(a)))
+
+
+def _sayfa_atif_bulgulari(metin: str, sayfalar: dict[str, list[str]], belge_adlari: dict[str, set[str]],
+                          en: bool = False) -> list[str]:
+    """Kural 32: kodu yazilan Excel dosyasinda bulunmayan sayfa adlari. Yalniz ayni cumle parcasina bakar."""
+    kucult = str.lower if en else _tr_lower
+    sonuc: list[str] = []
     for m in KOD_RE.finditer(metin):
         kod = m.group(1)
-        sayfa_adlari = xlsx_sayfalari.get(kod)
-        if not sayfa_adlari:
+        if not sayfalar.get(kod):
             continue
-        baslangic = m.end()
-        ek = ekli_kod_re.match(metin, baslangic)
-        if ek:
-            baslangic = ek.end()
-        segment = metin[baslangic:baslangic + 160].split("\n", 1)[0]
-        if re.search(r"[.,;:(）)]", segment):
-            segment = re.split(r"[.,;:(）)]", segment, maxsplit=1)[0]
-        if KOD_RE.search(segment):
+        # koddan sonraki ek, kapanan parantez ve parantez icindeki belge adi atlanir
+        kalan = re.sub(r"^(?:['’]\w+)?\)?(?:\s*\([^()\n]*\))?", "", metin[m.end():m.end() + 200])
+        parca = re.split(r"[.,;:()\n]", kalan, maxsplit=1)[0]
+        sayfa = _SAYFA_SOZU_RE[en].search(kucult(parca))
+        if not sayfa or KOD_RE.search(parca[:sayfa.start()]):
             continue
-        suffix = suffix_re.search(segment)
-        if not suffix:
+        ara = [x for x in _SOZCUK_RE.findall(kucult(parca[:sayfa.start()])) if x not in _SAYFA_DOLGU]
+        if any(x in _SAYFA_DISI or x.isdigit() for x in ara):
             continue
-        ara = segment[:suffix.start()].strip(" \t,;:.")
-        ara_words = word_re.findall(ara)
-        if len(ara_words) < 1 or len(ara_words) > 4:
+        adsiz = [x for x in ara if not any(_ayni_sozcuk(x, y) for y in belge_adlari.get(kod, ()))]
+        if not 1 <= len(adsiz) <= 4:
             continue
-        ara_kucuk = " ".join(_tr_lower(x) for x in ara_words)
-        if re.search(r"\d|(?:^|\s)(kapak|web)(?:\s|$)", ara_kucuk):
+        adlar = [_SOZCUK_RE.findall(kucult(ad)) for ad in sayfalar[kod]]
+        if any(all(any(_ayni_sozcuk(x, y) for y in ad) for x in sozcukler) for ad in adlar for sozcukler in (ara, adsiz)):
             continue
-        # belge adi ekli de yazilir: "Doküman Ana Listesinin değişiklik sekmesi"
-        ad_kokleri = {_tr_lower(x)[:5] for x in belge_adlari.get(kod) or []}
-        kokler = {
-            x[:5] for x in ara_kucuk.split()
-            if len(x) >= 3 and x not in stop and x[:5] not in ad_kokleri
-        }
-        sayfa_kokleri = {
-            x[:5]
-            for ad in sayfa_adlari
-            for x in _tr_lower(ad).replace("/", " ").split()
-            if len(x) >= 3
-        }
-        if kokler and not kokler.intersection(sayfa_kokleri):
-            label = " ".join(ara_words)
-            sayfa_listesi = ", ".join(sayfa_adlari)
-            bulgular.append(
-                f"{kod} {label} {suffix.group(0)}; sayfalar: {sayfa_listesi}; atfı düzeltin"
-            )
-    return list(dict.fromkeys(bulgular))
+        sonuc.append(f"{kod} '{' '.join(ara)}' sayfası dosyada yok; sayfalar: {', '.join(sayfalar[kod])}. "
+                     "Atfı düzeltin")
+    return list(dict.fromkeys(sonuc))
 
 
 def dosyalari_oku(kok: str) -> dict[str, str]:
@@ -760,29 +751,26 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         k: v for k, v in (sozluk.get("roller") if isinstance(sozluk.get("roller"), dict) else {}).items()
         if isinstance(k, str) and k
     }
-    xlsx_sayfalari: dict[str, list[str]] = {}
-    xlsx_belge_adlari: dict[str, list[str]] = {}
+    # 12, 13 ve 31 burada denetlenir; sayfa adlari kural 32 icin {dil: {kod: [...]}} olarak toplanir
+    xlsx_sayfalari: dict[bool, dict[str, list[str]]] = {False: {}, True: {}}
+    xlsx_adlari: dict[bool, dict[str, set[str]]] = {False: {}, True: {}}
     for rel in metinler:
-        if not rel.lower().endswith((".xlsx", ".xlsm")):
+        if rel in okuma_hatalari or not rel.lower().endswith((".xlsx", ".xlsm")):
             continue
-        tam_yol = os.path.join(kok, rel)
-        ad = os.path.splitext(os.path.basename(rel))[0]
-        m = KOD_RE.match(ad)
-        try:                                            # 12, 13 ve 31: adinda kod olmayan dosya da taranir
-            adlar = _xlsx_tara(tam_yol, rel, referans_tarih, bloker, uyari)
+        try:
+            adlar = _xlsx_tara(os.path.join(kok, rel), rel, referans_tarih, bloker, uyari)
         except Exception as e:
             hata = str(e) or type(e).__name__
             bloker["18 Okunamayan dosya"].append(f"{rel}: Excel taramasi basarisiz ({hata})")
             print(f"UYARI: {rel} Excel taramasi atlandi: {e}", file=sys.stderr)
-            adlar = []
-        if m:
-            xlsx_sayfalari.setdefault(m.group(1), []).extend(adlar)
-            xlsx_sayfalari[m.group(1)] = list(dict.fromkeys(xlsx_sayfalari[m.group(1)]))
-            belge_ad = ad[m.end():].lstrip().removeprefix("EN ")
-            xlsx_belge_adlari.setdefault(m.group(1), []).extend(
-                word for word in re.findall(r"[A-Za-zÇĞİÖŞÜçğıöşü0-9]+", belge_ad)
-                if len(word) >= 3
-            )
+            continue
+        ad = os.path.splitext(os.path.basename(rel))[0]
+        m = KOD_RE.match(ad)
+        if m and not any(p.startswith("_") for p in rel.split(os.sep)):
+            en = ingilizce_mi(rel)
+            xlsx_sayfalari[en].setdefault(m.group(1), []).extend(adlar)
+            xlsx_adlari[en].setdefault(m.group(1), set()).update(
+                _SOZCUK_RE.findall(ad[m.end():].lower() if en else _tr_lower(ad[m.end():])))
 
     tarihler: Counter[str] = Counter()
     for rel, metin in metinler.items():
@@ -793,7 +781,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         kucuk = metin.lower() if en else _tr_lower(metin)
 
         if rel.lower().endswith(".docx"):
-            for atif in _sayfa_atif_bulgulari(metin, xlsx_sayfalari, xlsx_belge_adlari):
+            for atif in _sayfa_atif_bulgulari(metin, xlsx_sayfalari[en], xlsx_adlari[en], en):
                 uyari["32 Olmayan sayfaya atif"].append(f"{rel}: {atif}")
 
         # 19 Ingilizce belgede Turkce kalinti (bloker)

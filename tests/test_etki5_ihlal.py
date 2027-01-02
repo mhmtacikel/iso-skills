@@ -393,3 +393,14 @@ def test_ihlal_ingilizce_belgede_hata_ve_kabul():
     )
     for metin in (tam_a, tam_b, isleyen):
         assert belge_dogrula.dogrula_belge(*_belge_en(metin), dil="en") == []
+
+
+def test_ihlal_sure_ve_makam_ayri_cumlelerde():
+    metin = ("Kişisel veri ihlalinin doğrulanmasından sonra en geç 72 saat içinde bildirim yapılır. "
+             "Bildirim Kişisel Verileri Koruma Kurumu'na yapılır.")
+    assert any("m.12/5" in h for h in belge_dogrula.dogrula_belge(*_belge_tr("PR", "YS-BG-PR-09", metin)))
+
+
+def test_ihlal_kisisel_veri_gecmeyen_belgede_calismaz():
+    metin = "Güvenlik ihlali doğrulandığında 72 saat içinde Kurum'a bildirim yapılır."
+    assert belge_dogrula._ihlal_ilgili_kisi_hatasi("YS-BG-PR-09", {}, metin, "tr") == []
