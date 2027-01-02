@@ -14,20 +14,22 @@ Onuncu standart eklendi: **ISO 50001 enerji yönetimi**. Yeni standart artık mo
 
 - `YS-FR-01` `05_Planlar` klasöründeyken de künyesi doldurulur.
 - Süreç kartları `YS-FR-05`'te "Form" yerine "Süreç Kartı" türüyle yazılır.
-- Tarama `[TEYİT]` etiketlerini de sayar.
+- Tarama `[TEYİT]` ve `[TEYİT: …]` etiketlerini de sayar.
 - Ek almış belge adı ("... Kaydına") artık kod–ad uyuşmazlığı sayılmaz.
 - Denetçi rehberi yeni kurulan sistemde neyin eksik sayılacağını ve formül hücrelerinin nasıl okunacağını anlatır.
 - Talimatın basım profili ve yalnız 9001, 10002 veya 50001 olan projede risk tablosu kuralı yönergelerde düzeltildi.
 
 ## Sınama
 
-- Tam test, Windows: 2478 geçti, 4 atlandı, düşen yok. Linux: 2429 geçti, 53 atlandı, düşen yok (Excel isteyen testler Linux'ta atlanır).
+- Tam test, Windows: 2480 geçti, 4 atlandı, düşen yok. Linux: 2431 geçti, 53 atlandı, düşen yok (Excel isteyen testler Linux'ta atlanır).
 - Form hesapları gerçek Excel'de kurgusal veriyle denendi: önem payı, doğrusal model, sapma, TEP ve risk puanı beklenen değerlerle aynı çıktı.
 - Kurgusal bir döküm firması için iki set üretildi: yalnız 50001 (53 dosya) ve 9001 + 50001 (95 dosya). İkisi de K1, K2 ve K3 kapılarından geçti; taramada teslimi durduran hata kalmadı.
 - İki setin de bağımsız denetim kararı "KALDI" oldu, bu yüzden K4 geçilmedi. Geçerli bulgular deneme verisindeki eksikler, firmanın dolduracağı alanlar ve genel kalan bölümlerdi; bir ret gerekçesi (sette olmayan belgeye atıf) dosyalarda doğrulanmadı.
 
 ## Bilinen sınırlar
 
+- `ortak_formlar.py` iç tetkik programını bulamazsa üst klasörün tamamında arar. Orada aynı kodla başlayan başka bir `.xlsx` varsa onu doldurabilir; seti ayrı klasörde tutun.
+- ISO 9001 ürün mevzuatı listesi künyesi boş hazır satırlarla gelir; firmaya uymayanlar silinir, kalanlar teyit edilir.
 - Gerçek firmayla deneme yapılmadı.
 - ISO 50001'in yeni baskısı olup olmadığı ISO sitesinden doğrulanamadı; ikincil kaynaklarda yeni baskı görülmedi. Set 2018 baskısına göredir.
 - Çevrim katsayıları hazır verilmez; firma kaynağı ve tarihiyle girer.
