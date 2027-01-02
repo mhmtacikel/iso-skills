@@ -2,7 +2,7 @@
 name: iso-27701-dokuman-seti
 description: "Kullanıcı \"ISO 27701 dokümanları hazırla\", \"KVYS kur\", \"PIMS\", \"kişisel veri yönetim sistemi\", \"27701 belgelendirmeye hazırlan\", \"27701:2025 geçiş\", \"veri işleme envanteri\", \"DPIA yap\", \"aydınlatma metni yaz\", \"VERBİS\", \"ilgili kişi başvuru prosedürü\", \"saklama imha politikası\", \"veri ihlali prosedürü\" dediğinde; ISO/IEC 27701:2019 (27001 eklentisi), ISO/IEC 27701:2025 (bağımsız) veya 2019→2025 geçiş/boşluk analizi istendiğinde ya da standart açıkça anılmasa bile kişisel veri koruma yönetim sistemi, KVKK/GDPR uyum dokümantasyonu veya gizlilik sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.3.0"
+  surum: "4.4.0"
 ---
 
 # ISO/IEC 27701 Kişisel Veri Yönetim Sistemi Doküman Seti Üretimi
@@ -94,6 +94,7 @@ python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_
 ```
 
 3. **Word formları (`FR`), Excel kayıtları ve yol göstericiler:**
+   - **KVKK hukuki metinleri (`YS-KV-FR-01`, `02`, `08`, `09`, `11`, `13`, `14-01`, `15`, `16`):** Elle yazma. Envanter dolduktan sonra `references/hukuki-metinler.md` dosyasını oku ve metinleri `scripts/hukuki_metin.py` ile bas. Amaç, hukuki sebep, alıcı ve saklama süresi envanterden gelir; eksik olanları betiğin `alanlar` komutu listeler. Aydınlatma ile açık rıza her zaman ayrı dosyadır.
    - **Standart Excel kayıtları (`scripts/kayitlar_27701.py`):** Hangi kayıt anahtarlarının hangi klasöre üretileceğini seçili sürümün `references/surum-2019.md` veya `references/surum-2025.md` tablosundan (seçili kademe sütunu `✓` olanlar ve rol/sürüm koşulunu sağlayanlar; `B→` olanlar üretilmez) çıkar; her hedef klasör için çalıştır:
 
 ```bash
@@ -102,7 +103,7 @@ python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `envanter, soa, risk, dpia, basvuru, saklama, aktarim, ihlal, riza, ifsa, altyuklenici, hedef, dof, yetkinlik, dokuman, zincir, kvkk, gecis`.
    - `--surum <2019|2025>` (profilden otomatik okunur) ve `--rol <sorumlu|isleyen|her-ikisi>` `YS-LS-03` içindeki 27701 kontrollerini belirler (2019: 49; 2025: 78). Rolü profilde `standartlar[].rol` alanına yaz: el kitabı ve K2 de rol gereği uygulanmayanları `Uygulanamaz` görür; `--rol` verilmezse bu alan okunur; `zincir` ve geçişte `gecis` kodsuz yol gösterici olarak `07_Denetim_Hazirlik/` hedefine basılır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-KV-FR-00/01/02/08/13/14` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-KV-PN-03`, `YS-KV-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Diğer Word formlar (`YS-KV-FR-00/12/14` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-KV-PN-03`, `YS-KV-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir.
 
 4. **27701/KVKK zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - **Sürüm ve kapsam tekliği:** 2019 (`A.7.2.1`) ile 2025 (`A.1.2.2`) kontrol numaraları karıştırılmaz (`references/kontroller.md`). `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Beyan'da kelimesi kelimesine aynıdır. 2019'da her Madde 5/6 eklemesi BGYS'ye bağlanır ve 27001:2022 varsa `27002:2013→2022` eşlemesi eklenir; 2025'te 27001 varsa A.3 kontrolleri BGYS'ye atıfla karşılanır.
@@ -183,6 +184,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 | `references/kontroller.md` | Adım 3 — 2019 (49) ve 2025 (78) kontrol tabloları ve karşılıklı eşleme |
 | `references/gecis-2019-2025.md` | 2019→2025 geçiş veya boşluk analizi istendiğinde |
 | `references/kvkk-eslesme.md` | Adım 3 — Türkiye kurulumlarında VERBİS, m.5/m.6/m.9/m.10/m.12 ve İKBS eşlemesi |
+| `references/hukuki-metinler.md` | Adım 3 — aydınlatma, açık rıza, sözleşme, taahhütname ve başvuru metinleri; mevzuat kaynakları ve son kontrol tarihi |
 | `references/ideal-sablon.md` | Adım 2–3 — `YS-`/`YS-KV-` kodlama, tür profilleri, `karma`/`birebir` şablon |
 | `references/kaynak-yazimi.md` | Adım 3 — `<KOD>.json` + `<KOD>.md` sözleşme/gövde kuralları ve örnek |
 | `references/icerik-rehberi.md` | Adım 3 — güçlü/zayıf kapsam, politika, envanter, etki ve bildirim örnekleri |

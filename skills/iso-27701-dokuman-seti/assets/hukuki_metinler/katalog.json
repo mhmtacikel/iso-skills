@@ -1,0 +1,49 @@
+{
+ "metinler": {
+  "YS-KV-FR-01-01": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Çalışan Aydınlatma Metni", "gruplar": ["Çalışan", "Stajyer", "Eski çalışan"], "hitap": "çalışanlarımızın", "imza": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-02": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Çalışan Adayı Aydınlatma Metni", "gruplar": ["Çalışan adayı"], "hitap": "iş başvurusunda bulunan adayların", "imza": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-03": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Müşteri Aydınlatma Metni", "gruplar": ["Müşteri", "Potansiyel müşteri"], "hitap": "müşterilerimizin ve müşteri yetkililerinin", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-04": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Tedarikçi Yetkilisi ve Çalışanı Aydınlatma Metni", "gruplar": ["Tedarikçi çalışanı"], "hitap": "tedarikçilerimizin yetkili ve çalışanlarının", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-05": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Ziyaretçi Aydınlatma Metni", "gruplar": ["Ziyaretçi"], "hitap": "ziyaretçilerimizin", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-06": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "İnternet Sitesi ve Çerez Aydınlatma Metni", "gruplar": ["İnternet sitesi ziyaretçisi"], "hitap": "internet sitemizi ziyaret edenlerin", "imza": false, "cevrimici": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-07": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Misafir Kablosuz Ağ Aydınlatma Metni", "ek": true, "hitap": "misafir kablosuz ağını kullananların", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-08": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Çağrı Merkezi Aydınlatma Metni", "ek": true, "hitap": "çağrı merkezimizle görüşenlerin", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-09": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Araç Takip Sistemi Aydınlatma Metni", "ek": true, "hitap": "şirket aracı kullananların", "imza": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-10": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "Etkinlik Katılımcısı Aydınlatma Metni", "ek": true, "hitap": "etkinliklerimize katılanların", "imza": false, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-01-11": {"tur": "aydinlatma", "sablon": "aydinlatma.md", "ad": "İletişim Kanallarının Denetimi Aydınlatma Metni", "ek": true, "denetim": true, "hitap": "kurumsal iletişim kanallarını kullanan çalışanlarımızın", "imza": true, "kontrol": {"2019": "7.3.2, 7.3.3", "2025": "A.1.3.3, A.1.3.4"}},
+  "YS-KV-FR-02": {"tur": "riza", "sablon": "riza.md", "ad": "Açık Rıza Metni (rıza dayanaklı faaliyeti olan her aydınlatma metni için)", "imza": true, "kontrol": {"2019": "7.2.3, 7.2.4, 7.3.4", "2025": "A.1.2.4, A.1.2.5, A.1.3.5"}},
+  "YS-KV-FR-08": {"tur": "sozlesme", "sablon": "veri_isleyen_eki.md", "ad": "Kişisel Verilerin İşlenmesine İlişkin Ek Protokol", "her": "veri_isleyenler", "zorunlu": ["unvan", "adres", "ana_sozlesme", "ana_sozlesme_tarihi", "ihlal_bildirim_saat", "iade_gun"], "taraflar": ["Veri Sorumlusu", "Veri İşleyen"], "roller": ["Veri sorumlusu", "Ortak veri sorumlusu"], "kontrol": {"2019": "7.2.6", "2025": "A.1.2.7"}},
+  "YS-KV-FR-09": {"tur": "sozlesme", "sablon": "ortak_sorumlu.md", "ad": "Ortak Veri Sorumlusu Mutabakatı", "her": "ortak_sorumlular", "zorunlu": ["unvan", "adres", "konu", "aydinlatan", "ihlal_bildirim_saat", "basvuru_adresi"], "taraflar": ["Şirket", "Ortak Veri Sorumlusu"], "roller": ["Ortak veri sorumlusu"], "kontrol": {"2019": "7.2.7", "2025": "A.1.2.8"}},
+  "YS-KV-FR-11": {"tur": "sozlesme", "sablon": "isleyen_hizmet.md", "ad": "Veri İşleyen Hizmet Sözleşmesi", "her": "musteriler", "zorunlu": ["unvan", "adres", "ana_sozlesme", "ana_sozlesme_tarihi", "ihlal_bildirim_saat", "iade_gun"], "taraflar": ["Veri İşleyen", "Veri Sorumlusu"], "roller": ["Veri işleyen"], "kontrol": {"2019": "8.2.1", "2025": "A.2.2.2"}},
+  "YS-KV-FR-13-01": {"tur": "taahhut", "sablon": "taahhut_calisan.md", "ad": "Çalışan Gizlilik Taahhütnamesi", "kontrol": {"2019": "6.4, 6.10", "2025": "A.3.18"}},
+  "YS-KV-FR-13-02": {"tur": "taahhut", "sablon": "taahhut_yuklenici.md", "ad": "Yüklenici Çalışanı Gizlilik Taahhütnamesi", "istege": true, "kontrol": {"2019": "6.4, 6.10", "2025": "A.3.18"}},
+  "YS-KV-FR-13-03": {"tur": "taahhut", "sablon": "taahhut_hekim.md", "ad": "İşyeri Hekimi Gizlilik Taahhütnamesi", "istege": true, "kontrol": {"2019": "6.4, 6.10", "2025": "A.3.18"}},
+  "YS-KV-FR-13-04": {"tur": "sozlesme", "sablon": "is_sozlesmesi_eki.md", "ad": "İş Sözleşmesi Kişisel Verilerin Korunması Ek Protokolü", "istege": true, "kontrol": {"2019": "6.4, 6.10", "2025": "A.3.18"}},
+  "YS-KV-FR-14-01": {"tur": "form", "sablon": "ihlal_bildirimi.md", "ad": "Veri İhlali İlgili Kişi Bildirimi", "kontrol": {"2019": "6.13", "2025": "A.3.11, A.3.12"}},
+  "YS-KV-FR-15": {"tur": "form", "sablon": "kisa_metinler.md", "ad": "Kısa Aydınlatma Metinleri ve Klozlar", "kontrol": {"2019": "7.3.3", "2025": "A.1.3.4"}},
+  "YS-KV-FR-16": {"tur": "form", "sablon": "basvuru_formu.md", "ad": "İlgili Kişi Başvuru Formu", "halka_acik": true, "kontrol": {"2019": "7.3.9", "2025": "A.1.3.10"}}
+ },
+ "toplama_bicimi": {
+  "otomatik": "tamamen otomatik yollarla",
+  "kismen": "kısmen otomatik yollarla, kısmen de bir veri kayıt sisteminin parçası olan otomatik olmayan yollarla",
+  "otomatik_olmayan": "bir veri kayıt sisteminin parçası olan otomatik olmayan yollarla"
+ },
+ "hukuki_sebepler": {
+  "m.5/1": "Açık rızanızın bulunması",
+  "m.5/2-a": "Kanunlarda açıkça öngörülmesi",
+  "m.5/2-b": "Fiili imkânsızlık nedeniyle rızasını açıklayamayan kişinin veya bir başkasının hayatının ya da beden bütünlüğünün korunması",
+  "m.5/2-c": "Bir sözleşmenin kurulması veya ifasıyla doğrudan doğruya ilgili olması",
+  "m.5/2-ç": "Şirketin hukuki yükümlülüğünü yerine getirebilmesi için zorunlu olması",
+  "m.5/2-d": "Tarafınızca alenileştirilmiş olması",
+  "m.5/2-e": "Bir hakkın tesisi, kullanılması veya korunması için zorunlu olması",
+  "m.5/2-f": "Temel hak ve özgürlüklerinize zarar vermemek kaydıyla Şirketin meşru menfaati için zorunlu olması",
+  "m.6/3-a": "Açık rızanızın bulunması (özel nitelikli kişisel veri)",
+  "m.6/3-b": "Kanunlarda açıkça öngörülmesi (özel nitelikli kişisel veri)",
+  "m.6/3-c": "Rızasını açıklayamayan kişinin veya bir başkasının hayatının ya da beden bütünlüğünün korunması (özel nitelikli kişisel veri)",
+  "m.6/3-ç": "Alenileştirme iradenize uygun olması (özel nitelikli kişisel veri)",
+  "m.6/3-d": "Bir hakkın tesisi, kullanılması veya korunması için zorunlu olması (özel nitelikli kişisel veri)",
+  "m.6/3-e": "Sır saklama yükümlülüğü altındaki kişilerce sağlık hizmeti amacıyla gerekli olması (özel nitelikli kişisel veri)",
+  "m.6/3-f": "İstihdam, iş sağlığı ve güvenliği, sosyal güvenlik, sosyal hizmetler ve sosyal yardım alanlarındaki hukuki yükümlülüklerin yerine getirilmesi için zorunlu olması (özel nitelikli kişisel veri)",
+  "m.6/3-g": "Vakıf, dernek ve benzeri kuruluşların mevzuatlarına ve amaçlarına uygun olarak üye ve mensuplarına yönelik olması (özel nitelikli kişisel veri)"
+ }
+}

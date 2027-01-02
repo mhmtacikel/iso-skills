@@ -69,6 +69,28 @@ KALIP_IFADELER = tuple(re.compile(k, re.IGNORECASE) for k in (
     r"\bnot only\b[^.;\n]{1,120}\bbut also\b", r"\bin today's\b[^.\n]{0,40}\b(?:world|landscape|environment)\b", r"\bever-(?:evolving|changing)\b",
     r"\bplays? an? (?:crucial|vital|pivotal|key) role\b", r"\bit is important to note\b", r"\b(?:cornerstone|backbone) of\b",
     r"\bholistic approach\b", r"\bseamless(?:ly)?\b", r"\btestament to\b", r"\bdelv(?:e|es|ing) into\b"))
+#: (kalip, hangi turlerde, neden). "*" butun turler.
+HUKUKI_YASAK = [
+    (r"okudum\s*(?:,|ve)?\s*(?:anladım\s*(?:,|ve)\s*)?(?:kabul ediyorum|onaylıyorum|açık rıza veriyorum)", "*",
+     "aydınlatma için onay istenemez; yalnız 'okudum ve anladım' yazılır (2026/347 sayılı ilke kararı)"),
+    (r"açık rıza(?:m\w*)?\s+(?:veriyorum|gösteriyorum|göstermekteyim|bulunmaktadır)", "aydinlatma",
+     "açık rıza beyanı aydınlatma metninde yer alamaz; ayrı metin kullanılır (2026/347, Tebliğ m.5/1-f)"),
+    (r"sağlık ve cinsel hayat\w* dışındaki", "*", "KVKK m.6'nın 2024 öncesi metni; güncel şartlar m.6/3'tedir"),
+    (r"yeterli (?:veri )?koruma(?:sı)?(?:nın)? (?:bulunmayan|bulunmadığı)|güvenli ülke", "*",
+     "KVKK m.9'un 2024 öncesi düzeni; yeterlilik kararı, uygun güvence ve arızi hâl sırası uygulanır"),
+    (r"5(?:\.|[’']?\s?inci)? ve 6(?:\.|[’'n]?\s?ncı)? madde\w* (?:belirtilen|sayılan|yer alan|öngörülen)", "aydinlatma",
+     "hangi şarta dayanıldığı açıkça yazılır; genel atıf yetmez (2026/347, Tebliğ m.5/1-h)"),
+    (r"(?:ve|veya) benzeri amaç|diğer amaçlarla|ileride (?:doğabilecek|başka)", "aydinlatma",
+     "amaç belirli ve açık olmalı; ucu açık ifade kullanılmaz (Tebliğ m.5/1-g)"),
+]
+
+
+def hukuki_metin_hatalari(metin: str, tur: str) -> list[str]:
+    """KVKK metnindeki eski veya hukuka aykiri kaliplar. tur: aydinlatma, riza, sozlesme, taahhut, form."""
+    return [f"'{m.group()}': {neden}" for kalip, turler, neden in HUKUKI_YASAK if turler in ("*", tur)
+            for m in [re.search(kalip, metin, re.IGNORECASE)] if m]
+
+
 # Kisaltma olmayan, vurgu icin buyutulen sozcukler; yalniz kucuk harfli cumle icindeyse sayilir.
 VURGU_SOZCUKLERI = frozenset(("AYRI AYNI SON HEM HER BİR TAM TAMAMEN OLARAK MUTLAKA ASLA KESİNLİKLE SADECE YALNIZ YALNIZCA ÖNCE SONRA ÖNCEDEN "
                               "YENİ TEKİL ZORUNLU BOŞ DEĞİL DEĞİLDİR NEDEN NASIL NEYİN KISA KISADIR SAAT BASILI MÜŞTERİNİN KURULUŞA KİŞİYE "
@@ -679,6 +701,13 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         for k in ys_dil.OLCULEMEZ_EN if en else OLCULEMEZ:
             if k in kucuk:
                 bloker["4 Olculemez ifade"].append(f"{rel}: '{k}' (sayi/siklik ver)")
+
+        # 29 KVKK metninde eski veya hukuka aykiri kalip: metnin kendisinde bloker, anlatan belgede uyari
+        if not en and (kvkk := re.match(r"YS-KV-(?:FR-0?(\d+))?", os.path.basename(rel))):
+            tur = {"1": "aydinlatma", "2": "riza"}.get(kvkk.group(1) or "", "")
+            hedef = bloker if tur or kvkk.group(1) in ("8", "9", "11", "13", "14", "15", "16") else uyari
+            for h in hukuki_metin_hatalari(metin, tur):
+                hedef["29 KVKK metninde eski veya aykiri kalip"].append(f"{rel}: {h}")
 
         # 27 kalip ifade ve buyuk harfle vurgu (uyari)
         if kaliplar := list(dict.fromkeys(kalip_ifadeler(metin))):

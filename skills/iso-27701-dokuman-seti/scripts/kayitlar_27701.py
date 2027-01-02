@@ -50,7 +50,7 @@ VERI_KATEGORILERI = ["Kimlik", "İletişim", "Özlük", "Finans", "Hukuki İşle
                      "Özel Nitelikli"]
 ILGILI_KISI = ["Çalışan", "Çalışan adayı", "Eski çalışan", "Stajyer",
                "Müşteri", "Potansiyel müşteri", "Ziyaretçi", "Tedarikçi çalışanı",
-               "Hissedar/ortak", "Müşteri çalışanı (işleyen rolü)", "Diğer"]
+               "Hissedar/ortak", "Müşteri çalışanı (işleyen rolü)", "İnternet sitesi ziyaretçisi", "Diğer"]
 HUKUKI_SEBEP = [
     "m.5/1 Açık rıza",
     "m.5/2-a Kanunlarda açıkça öngörülme",

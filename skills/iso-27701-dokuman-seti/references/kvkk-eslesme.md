@@ -123,12 +123,13 @@ En sık yapılan hata bu ikisini birleştirmektir. Ayrımı dokümanlarda net tu
 açık rıza veriyorum" tek kutucuğu. Bu, aydınlatmayı rızaya bağlar ve rızayı
 "özgür irade" olmaktan çıkarır.
 
-**Doğru uygulama:** Aydınlatma metni ayrı sunulur (kutucuk gerekmez, sunulduğu
-kayıt altına alınır). Açık rıza yalnızca rıza gerektiren işlemeler için, her
+**Doğru uygulama:** Aydınlatma metni ayrı sunulur. Onay istenmez; gerekirse yalnız
+"okudum ve anladım" beyanı alınır (2026/347 sayılı ilke kararı). Açık rıza yalnızca rıza gerektiren işlemeler için, her
 amaç ayrı ayrı işaretlenebilir biçimde alınır.
 
 Üretilecek dosyalar bu ayrımı taşımalı: `YS-KV-FR-01 Aydınlatma Metni` ve
-`YS-KV-FR-02 Açık Rıza Metni` **ayrı dosyalardır**.
+`YS-KV-FR-02 Açık Rıza Metni` **ayrı dosyalardır**. İkisi de `scripts/hukuki_metin.py`
+ile basılır; kurallar ve mevzuat kaynakları `hukuki-metinler.md` dosyasındadır.
 
 ### Aydınlatma metni içerik kontrol listesi
 
@@ -136,7 +137,7 @@ amaç ayrı ayrı işaretlenebilir biçimde alınır.
 - [ ] Kişisel verilerin hangi amaçla işleneceği
 - [ ] İşlenen verilerin kimlere ve hangi amaçla aktarılabileceği
 - [ ] Kişisel veri toplamanın yöntemi ve hukuki sebebi
-- [ ] m.11'de sayılan hakların tamamı
+- [ ] m.11'e atıf ve başvuru yolu (haklar tek tek sayılmaz, 2026/347)
 - [ ] Anlaşılır, sade dil; genel geçer ifadelerden kaçınılmış
 - [ ] Belirli bir işleme faaliyetine özgü (tek bir "genel aydınlatma" değil)
 
@@ -220,7 +221,9 @@ Durum`
 taahhütname), veya istisnai hâller. Hangi dayanağın hangi koşulda kullanılacağı
 ve bildirim/izin gerektirip gerektirmediği Kurul düzenlemelerine bağlıdır ve
 zaman içinde değişir — **güncel durumu kullanıcıya teyit ettir, tarih veya
-liste uydurma.**
+liste uydurma.** Standart sözleşme imzadan itibaren beş iş günü içinde Kuruma
+bildirilir (m.9/5). Açık rıza yalnız arızi aktarımda ve riskler anlatılarak
+kullanılabilir (m.9/6); düzenli aktarımın dayanağı olamaz.
 
 Bulut hizmetleri en sık gözden kaçan aktarımdır: sunucu yurt dışındaysa
 aktarım vardır. Kullanıcıya sor: hangi SaaS/bulut hizmetlerini kullanıyorsunuz,

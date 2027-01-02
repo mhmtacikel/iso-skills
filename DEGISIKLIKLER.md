@@ -1,3 +1,47 @@
+# 4.4.0 değişiklikleri
+
+27701 setindeki KVKK metinleri artık hukuki metin olarak, firmanın işleme envanterinden üretilir. Politika, prosedür ve kayıtlar değişmedi.
+
+## Hukuki metinler
+
+- `scripts/hukuki_metin.py` aydınlatma, açık rıza, veri işleyen ve ortak sorumlu sözleşmeleri, taahhütnameler, ihlal bildirimi, kısa metinler ve başvuru formunu basar.
+- Amaç, veri, hukuki sebep, alıcı, saklama ve toplama yöntemi `YS-KV-LS-01`, yurt dışı aktarım `YS-KV-LS-04` dosyasından gelir. Firmaya özel bilgiler `00_HAFIZA/hukuki_cevaplar.json` dosyasında durur.
+- Sözleşmelerde madde, fıkra ve bent düzeni kullanılır. Aydınlatma metinleri sade dildedir. Sayfada logo, doküman adı ve numarası bulunur.
+- Yeni kodlar: `YS-KV-FR-14-01` ilgili kişiye ihlal bildirimi, `YS-KV-FR-15` kısa metinler, `YS-KV-FR-16` başvuru formu.
+
+## Mevzuat
+
+- Metinler 7499 sayılı Kanunla değişen m.6 ve m.9'a, 2026/347 (aydınlatma ve rıza), 2026/921 (biyometrik mesai takibi) ve 2026/2035 (e-posta denetimi) sayılı ilke kararlarına göre yazıldı. Kaynaklar ve son kontrol tarihi `references/hukuki-metinler.md` §5'tedir.
+- Eski aydınlatma örneğindeki "m.11 haklarının tamamı sayılır" kuralı kaldırıldı; ilke kararı bunu istemiyor.
+
+## Kontroller
+
+- Boş veya toplu hukuki sebep, rıza ile başka sebebin karışması, dayanaksız yurt dışı aktarım, ucu açık amaç ve biyometrik mesai takibi varsa metin basılmaz.
+- K4 taraması KVKK metinlerinde "okudum ve kabul ediyorum" gibi kalıpları ve 2024 öncesi hükümleri bloker sayar.
+
+## Bağımsız denetim
+
+Kurgusal bir firmanın 21 metnini, yazmayan ayrı bir model (Gemini) denetledi ve 30 bulgu yazdı. Düzeltilen başlıca noktalar:
+
+- Ortak sorumlu mutabakatında rücu cümlesi ters anlam veriyordu; ek tabloda hukuki sebep sütunu yoktu.
+- Aktarma amacı işleme amacından kopyalanıyordu. Artık her alıcı için ayrıca sorulur (`aktarim_amaci`).
+- İhlal bildirimi, telefonu geçerli başvuru yolu gibi gösteriyordu.
+- Kısa klozlar tam metinde olmayan amaçlara gönderme yapabiliyordu.
+- İade edilen veride kalan kopyaların imhası ve sözleşme bittikten sonraki koruma açık yazıldı.
+
+Ticari tercih olan öneriler (sorumluluk üst sınırı, denetim masrafı, itirazda fesih) metne konmadı; `references/hukuki-metinler.md` §4'te sorulacak konular olarak yazıldı. Model denetimi hukukçu incelemesinin yerine geçmez.
+
+## Bilinen sınırlar
+
+- Metinler taslaktır, hukukçu incelemesi gerekir. Betik, seçilen hukuki sebebin doğru olup olmadığını denetlemez.
+- Metinler yalnız Türkçedir.
+- Başvuru Tebliği'nin 2018'den sonra değişip değişmediği doğrulanamadı.
+
+## 4.3'ten 4.4'e geçiş
+
+- Envanterde veri kategorileri parantez içinde açılır: `Kimlik (ad, soyad)`. İnternet sitesi ziyaretçileri için "İnternet sitesi ziyaretçisi" grubu kullanılır.
+- Elle yazılmış eski metinler `hukuki_metin.py kontrol` ile taranır.
+
 # 4.3.0 değişiklikleri
 
 Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan üretilir. 4.2 ile teslim edilmiş setler olduğu gibi kalır. Eski bir projede doküman yeniden üretilecekse aşağıdaki "4.2'den 4.3'e geçiş" bölümüne bakın.

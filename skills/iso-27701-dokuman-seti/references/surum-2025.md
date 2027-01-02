@@ -235,6 +235,9 @@ kodlarını yaz. A.3 kontrolleri bu şekilde karşılanır.
 | YS-KV-FR-12 | Müşteri Bilgilendirme Formu | Word | A.2.2.6 | İ | B→YS-EK-01 *(işleyen ise)* | ✓ *(işleyen ise)* | ✓ *(işleyen ise)* |
 | YS-KV-FR-13 | Gizlilik Taahhütnamesi | Word | A.3.18 | M (KVKK m.12/4) | ✓ | ✓ | ✓ |
 | YS-KV-FR-14 | Veri İhlali Bildirim Formu (iç + Kurul) | Word | A.3.11–A.3.12 | M (KVKK m.12/5) | ✓ | ✓ | ✓ |
+| YS-KV-FR-14-01 | Veri İhlali İlgili Kişi Bildirimi | Word | A.3.11–A.3.12 | M (KVKK m.12/5) | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| YS-KV-FR-15 | Kısa Aydınlatma Metinleri ve Klozlar | Word | A.1.3.4 | İ | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
+| YS-KV-FR-16 | İlgili Kişi Başvuru Formu | Word | A.1.3.10 | İ | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* | ✓ *(sorumlu ise)* |
 | YS-FR-02 | İç Tetkik Soru Listesi ve Bulgu Formu | Excel | 9.2 | Z | ✓ | ✓ | ✓ |
 | YS-KV-PN-02 | Farkındalık ve Eğitim Planı | Word + Excel | 7.3, A.3.17 | İ | B→YS-FR-01 | ✓ | ✓ |
 | YS-KV-PN-03 | Yıllık İç Tetkik Programı | Excel | **9.2 Z** | Z | ✓ | ✓ | ✓ |

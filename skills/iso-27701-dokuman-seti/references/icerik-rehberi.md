@@ -121,48 +121,22 @@ menfaat savunulamaz ve denetimde en çok sorgulanan hukuki sebeptir.
 **Zayıf:** "Kişisel verileriniz mevzuata uygun olarak işlenmektedir. Haklarınız
 için bize başvurabilirsiniz."
 
-Amaç yok, aktarım yok, hukuki sebep yok, haklar sayılmamış.
+Amaç, aktarım, hukuki sebep ve toplama yöntemi yok.
 
-**Güçlü (yapı):**
-> **ACME İnsan Kaynakları A.Ş. Çalışan Adayı Aydınlatma Metni**
->
-> **1. Veri sorumlusu:** ACME İnsan Kaynakları A.Ş., [adres], [MERSİS/VKN].
-> KVKK irtibat kişisi: [unvan], [e-posta].
->
-> **2. İşlenen kişisel verileriniz:** Kimlik (ad, soyad, doğum tarihi),
-> iletişim (telefon, e-posta, adres), eğitim ve mesleki deneyim bilgileri,
-> referans bilgileri, varsa tarafınızca paylaşılan görsel (fotoğraf).
->
-> **3. İşleme amacı:** Açık pozisyonlara uygunluğunuzun değerlendirilmesi,
-> mülakat sürecinin yürütülmesi, işe alım kararının verilmesi ve olumsuz
-> sonuçlanan başvurularda ileride açılacak pozisyonlar için havuzda tutulması.
->
-> **4. Hukuki sebep:** Başvurunuzun değerlendirilmesi, KVKK m.5/2-c uyarınca
-> sözleşmenin kurulmasıyla doğrudan ilgili olması sebebine dayanır. Başvuru
-> havuzunda tutulması ise **açık rızanıza** dayanır ve rıza vermemeniz
-> başvurunuzun değerlendirilmesini etkilemez.
->
-> **5. Aktarım:** Verileriniz, başvurduğunuz pozisyonun bağlı olduğu birim
-> yöneticisi ile paylaşılır. [Kullanılan işe alım platformu] altyapısı
-> [ülke]'de barındırılmakta olup bu kapsamda yurt dışına aktarım söz konusudur;
-> aktarım [KVKK m.9 dayanağı] çerçevesinde yapılmaktadır.
->
-> **6. Toplama yöntemi:** Kariyer sayfamız üzerinden ilettiğiniz başvuru formu,
-> tarafınızca gönderilen özgeçmiş ve mülakat notları aracılığıyla elektronik
-> ortamda toplanır.
->
-> **7. Saklama süresi:** Başvurunuz olumsuz sonuçlanırsa verileriniz [süre]
-> sonunda imha edilir; havuzda tutulmasına rıza verdiyseniz [süre] boyunca
-> saklanır.
->
-> **8. Haklarınız (KVKK m.11):** [maddenin tüm bentleri sayılır]
->
-> **9. Başvuru:** Taleplerinizi [kanallar] üzerinden iletebilirsiniz; en geç
-> 30 gün içinde yanıtlanır.
+**Güçlü:** Metin elle yazılmaz; `scripts/hukuki_metin.py` envanterden basar
+(`hukuki-metinler.md`). Metnin kalitesi envanter satırının kalitesidir:
 
-**Kritik detay 4. maddede:** rıza gerektiren ve gerektirmeyen işlemenin
-ayrıştırılması ve "rıza vermemeniz başvurunuzu etkilemez" ifadesi. Bu cümle
-rızanın özgür iradeye dayandığının kanıtıdır.
+| Envanter sütunu | Zayıf | Güçlü |
+|---|---|---|
+| İşleme Amacı | İK süreçleri ve benzeri amaçlar | Açık pozisyona yapılan başvurunun değerlendirilmesi |
+| Veri Kategorileri | Kimlik, iletişim | Kimlik (ad, soyad), iletişim (telefon, e-posta) |
+| Hukuki Sebep | m.5 ve m.6 | m.5/2-c Sözleşmenin kurulması/ifası |
+| Saklama Süresi | Yasal süre boyunca | Başvurunun sonuçlanmasından itibaren 6 ay |
+
+Rıza gerektiren işlemeyi ayrı satır yap. Örnek: başvurunun değerlendirilmesi
+m.5/2-c, adayın sonraki pozisyonlar için havuzda tutulması m.5/1. Cevap dosyasına
+rıza vermemenin sonucunu yaz: "Rıza vermezseniz özgeçmişiniz 6 ay sonra silinir.
+Bu durum şimdiki başvurunuzun değerlendirilmesini etkilemez."
 
 ---
 

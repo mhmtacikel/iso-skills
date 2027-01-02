@@ -12,6 +12,7 @@
     "saha": {"kapak": false, "icindekiler_min_sayfa": null, "onay": null, "ilk_sayfa_antet": true},
     "talimat": {"kapak": false, "icindekiler_min_sayfa": null, "onay": "son_satir", "ilk_sayfa_antet": true},
     "surec_karti": {"kapak": false, "icindekiler_min_sayfa": null, "onay": "son_blok", "ilk_sayfa_antet": true},
-    "yol_gosterici": {"kapak": false, "icindekiler_min_sayfa": null, "onay": null, "ilk_sayfa_antet": true}
+    "yol_gosterici": {"kapak": false, "icindekiler_min_sayfa": null, "onay": null, "ilk_sayfa_antet": true},
+    "hukuki": {"kapak": false, "icindekiler_min_sayfa": null, "onay": null, "ilk_sayfa_antet": true, "kopya_uyarisi": false}
   }
 }
