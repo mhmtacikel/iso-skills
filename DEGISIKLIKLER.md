@@ -5,6 +5,7 @@ Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçle
 ## Bilgi formu ve görüşme
 
 - `scripts/on_bilgi.py` iki aşamalı Excel formu basar: kısa başlangıç formu (organizasyon şemasıyla) ve birim formu. Dolu formu okur.
+- Formun ilk sayfası nasıl doldurulacağını anlatır: altı adım, doldurulmuş örnek, "böyle olursa ne yapmalı" tablosu, terimlerin açıklaması ve hangi sayfayı kimin dolduracağı. Cevap hücreleri sarıdır, her tabloda örnek satır vardır. Örneğin üzerine yazılan cevap kaybolmaz, `oku` bunu bildirir.
 - Sorular ortak soru bankasından (`scripts/soru_bankasi.json`) gelir. Görüşmede yalnız eksik ve çelişkili noktalar sorulur; bir turda en çok 15 soru.
 - Aday süreç listesi firmanın iş akışı, birimleri ve standartların süreç kütüphanesinden kurulur; firma onaylar.
 - Cevaplar proje profiline ve süreç kartlarına önizlemeden sonra işlenir. Dolu alan değiştirilmez.
@@ -22,7 +23,7 @@ Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçle
 
 ## Sınama
 
-- Tam test takımı: Windows'ta 1962 geçti, 2 atlandı; Linux'ta (WSL) 1918 geçti, 46 atlandı.
+- Tam test takımı: Windows'ta 1975 geçti, 2 atlandı; Linux'ta (WSL) 1931 geçti, 46 atlandı.
 - İki kurgusal firma başlangıç formundan GAP raporuna kadar yürütüldü: dokümanı olmayan bir yazılım firması (27001) ve eski dokümanları olan bir üretim firması (9001, 14001, 45001).
 
 ## Bilinen sınırlar

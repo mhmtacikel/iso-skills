@@ -51,6 +51,7 @@ python scripts/on_bilgi.py isle --proje <proje_klasoru>
 
 - Birden çok standartta `--standart` her standart için bir kez yazılır.
 - Formlar `00_HAFIZA/formlar/` altına basılır. Var olan dosyanın üzerine yazılmaz.
+- Formun "Başlarken" sayfası nasıl doldurulacağını ve hangi sayfayı kimin dolduracağını anlatır. Firma yalnız sarı hücrelere yazar; cevabı yoksa soldaki sütundan "Bilmiyorum" veya "Bizde yok" seçer. Gri örnek satırları cevap sayılmaz; üzerine yazılırsa `oku` bunu `HATALI` satırda bildirir.
 - Tek birimin formu gerekiyorsa `--birim "<birim adı>"` eklenir.
 - `oku` komutu `HATALI` satır yazarsa o cevap alınmamıştır. Firmaya sorulur veya formda düzeltilip yeniden okutulur.
 - `FARKLI` satırı, aynı soruya iki ayrı cevap geldiğini gösterir. Görüşmede alınan cevap formla ezilmez.

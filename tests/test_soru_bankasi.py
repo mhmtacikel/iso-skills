@@ -379,3 +379,9 @@ def test_banka_duzeltme_2():
     assert banka["S-003"]["soru"].startswith("Sertifika ")
     assert banka["S-018"]["soru"].startswith("Sertifikanın ")
     assert "Sertifikanızın" in banka["S-003"]["neden"]
+
+
+def test_tablo_ornekleri_sutunlara_bolunur():
+    import on_bilgi_form as fm
+    sorular = json.loads((ORTAK_SCRIPTS / "soru_bankasi.json").read_text(encoding="utf-8"))["sorular"]
+    assert [s["no"] for s in sorular if s["tur"] == "tablo" and not fm.ornek_satirlari(s)] == []

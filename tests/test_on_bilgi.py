@@ -720,8 +720,8 @@ def test_cevap_yeri_disina_yazilan_bildirilir(proje, yer):
 def test_baslarken_sayfasina_yazilan_bildirilir(proje):
     yol = ob.form_uret(proje, "baslangic")
     wb = load_workbook(yol)
-    wb["Başlarken"]["B20"] = "Notum: cumartesi de çalışıyoruz"
-    wb["Başlarken"]["C4"] = 3
+    wb["Başlarken"]["F20"] = "Notum: cumartesi de çalışıyoruz"
+    wb["Başlarken"]["F4"] = 3
     wb.save(yol)
     assert [(h["sayfa"], h["satir"]) for h in ob.form_oku(proje, yol)["hatali"]] == [
         ("Başlarken", 4), ("Başlarken", 20)]
@@ -1104,7 +1104,7 @@ def test_notlarda_cift_nokta_yok(proje):
     onayli_liste(proje)
     wb = load_workbook(ob.form_uret(proje, "birim"))
     metinler = [str(h.value) for ws in wb.worksheets[:-1] for satir in ws.iter_rows() for h in satir if h.value]
-    assert any("Sizinle ilgiliyse örnek" in m for m in metinler) and not any(".." in m for m in metinler)
+    assert any("Bu işle ilgili örnek" in m for m in metinler) and not any(".." in m for m in metinler)
 
 
 def test_sorusu_olmayan_birim_sayfasinda_bos_baslik_yok(proje):
@@ -1331,3 +1331,99 @@ def test_profil_dizininde_olmayan_surecin_karti_taslakta_kalir(proje):
     taslak.write_text(json.dumps(kart, ensure_ascii=False), encoding="utf-8")
     ob.isle(proje, uygula=True)
     assert taslak.is_file() and not hazir.is_file()
+
+
+# ---------------------------------------------------------------- kolay doldurma
+
+def _metinler(ws) -> list[str]:
+    return [str(h.value) for satir in ws.iter_rows(min_col=2) for h in satir if h.value is not None]
+
+
+@pytest.mark.parametrize("asama", ["baslangic", "birim"])
+def test_her_tabloda_sutunlari_dolu_ornek_satir_var(proje, asama):
+    onayli_liste(proje)
+    wb = load_workbook(ob.form_uret(proje, asama))
+    tablo = 0
+    for ws in wb.worksheets[1:-1]:
+        for r in range(1, ws.max_row + 1):
+            if str(ws.cell(r, 1).value).endswith("#h"):
+                tablo += 1
+                assert ws.cell(r + 1, 1).value.endswith("#ornek") and ws.cell(r + 1, 2).value.startswith("Örnek")
+                assert all(ws.cell(r + 1, c).value for c in sutun_baslari(ws, ws.cell(r, 1).value[:-2]))
+    assert tablo
+
+
+def test_bos_formdaki_ornekler_cevap_sayilmaz(proje):
+    yol = ob.form_uret(proje, "baslangic")
+    sonuc = ob.form_oku(proje, yol)
+    assert sonuc["yeni"] == [] and sonuc["hatali"] == []
+
+
+def test_ornek_satirin_uzerine_yazilan_bildirilir(proje):
+    yol = ob.form_uret(proje, "baslangic")
+    wb = load_workbook(yol)
+    ws, r = satir_bul(wb, "S-010#ornek")
+    ws.cell(r, 4).value = "Kaynakhane"
+    wb.save(yol)
+    (hata,) = ob.form_oku(proje, yol)["hatali"]
+    assert hata["satir"] == r and "örnek satırın üzerine" in hata["neden"]
+
+
+def test_ornek_ile_ilk_satir_arasina_eklenen_satir_okunur(proje):
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-010": BIRIM_TABLOSU})
+    wb = load_workbook(yol)
+    ws, r = satir_bul(wb, "S-010#1")
+    satir_ekle(ws, r)
+    ws.cell(r, sutun_baslari(ws, "S-010")[0]).value = "Depo"
+    wb.save(yol)
+    assert ob.form_oku(proje, yol)["hatali"] == []
+    assert "Depo" in [b["birim"] for b in ob.oku_kayit(proje)["birimler"]]
+
+
+@pytest.mark.parametrize("asama", ["baslangic", "birim"])
+def test_baslarken_nasil_doldurulacagini_ve_sayfalari_anlatir(proje, asama):
+    onayli_liste(proje)
+    wb = load_workbook(ob.form_uret(proje, asama))
+    ws = wb["Başlarken"]
+    metin = " ".join(_metinler(ws))
+    for parca in ("Nasıl doldurulur?", "Doldurulmuş örnek", "Bilmiyorum", "Bizde yok", "unvan yazın", "PDF yapmayın"):
+        assert parca in metin
+    yerler = [h.hyperlink.location for satir in ws.iter_rows() for h in satir if h.hyperlink]
+    assert yerler and {y.rsplit("!", 1)[0].strip("'").replace("''", "'") for y in yerler} <= set(wb.sheetnames)
+
+
+def test_cevap_hucreleri_sari_ve_durum_listesi_iki_secenekli(proje):
+    wb = load_workbook(ob.form_uret(proje, "baslangic"))
+    ws, r = satir_bul(wb, "S-002")
+    sari = ws.cell(r, 4).fill.fgColor.rgb
+    ws2, r2 = satir_bul(wb, "S-010#1")
+    assert sari == ws2.cell(r2, 4).fill.fgColor.rgb == "FF" + ob.fm._SARI
+    (liste,) = [d for d in ws.data_validations.dataValidation if f"C{r}" in d.sqref]
+    assert liste.formula1 == '"Bilmiyorum,Bizde yok"'
+
+
+@pytest.mark.parametrize("deger", ["24", "Satış Uzmanı"])
+def test_ornekteki_yazi_yanlis_yere_yazilirsa_bildirilir(proje, deger):
+    yol = ob.form_uret(proje, "baslangic")
+    wb = load_workbook(yol)
+    ws, r = satir_bul(wb, "S-002")
+    ws.cell(r, 2).value = deger                      # soru hucresinin uzerine
+    wb.save(yol)
+    (hata,) = ob.form_oku(proje, yol)["hatali"]
+    assert hata["satir"] == r and "cevap yeri dışına" in hata["neden"]
+
+
+def test_gorev_alaninda_soldan_secilen_bizde_yok_okunur(proje):
+    yol = doldur(ob.form_uret(proje, "baslangic"), durumlar={"alan.bilgi_islem": "Bizde yok"},
+                 tablolar={"S-010": BIRIM_TABLOSU})
+    assert ob.form_oku(proje, yol)["hatali"] == []
+    assert ob.oku_kayit(proje)["alan_birim"]["bilgi_islem"] == "Bizde yok"
+
+
+def test_sozlukte_yalniz_formda_gecen_terim_var(proje):
+    onayli_liste(proje)
+    wb = load_workbook(ob.form_uret(proje, "birim"))
+    sozluk = " ".join(_metinler(wb["Başlarken"]))
+    formda = " ".join(m for ws in wb.worksheets[1:-1] for m in _metinler(ws)).casefold()
+    assert ("Ramak kala" in sozluk) == ("ramak kala" in formda)
+    assert "Süreç" in sozluk

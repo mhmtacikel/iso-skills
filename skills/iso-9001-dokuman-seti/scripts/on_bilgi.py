@@ -564,7 +564,7 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
         """Cevap hucresi olmayan bir yere yazilan sessizce kaybolmasin. numarali: B'de satir numarasi olur."""
         sira = numarali and isinstance(r["soru"], (int, float))
         if [c for c in r["yabanci"] if c not in cevap_sutunlari and not (c == 2 and sira)]:
-            hata(r, "cevap yeri dışına yazılmış; sorunun karşısındaki cevap hücresine yazın")
+            hata(r, "cevap yeri dışına yazılmış; sorunun karşısındaki sarı hücreye yazın")
 
     gruplar: dict[str, dict[str, Any]] = {}
     acik: tuple[str, str] | None = None          # (sayfa, tablo anahtari): bitisik eklenen satir buraya gider
@@ -611,6 +611,9 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
                 disarida(r, (3,))
             elif ek == "h":
                 disarida(r)
+            elif ek == "ornek":
+                if r["yabanci"]:
+                    hata(r, "örnek satırın üzerine yazılmış; cevabı altındaki sarı satıra yazın")
             else:
                 tablo_satiri(r, grup)
         else:
