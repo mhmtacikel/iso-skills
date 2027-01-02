@@ -1,8 +1,8 @@
 ---
 name: iso-22301-dokuman-seti
-description: "Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde; ISO 22301:2019 (TS EN ISO 22301) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı olduğunda kullan."
+description: "Kullanıcı \"ISO 22301 dokümanları hazırla\", \"iş sürekliliği yönetim sistemi kur\", \"İSYS\", \"BIA yap\", \"iş etki analizi\", \"iş sürekliliği planı yaz\", \"RTO RPO belirle\", \"felaket kurtarma planı\", \"tatbikat planı\", \"22301 belgelendirmeye hazırlan\" dediğinde; ISO 22301:2019 (TS EN ISO 22301) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile iş sürekliliği, kriz yönetimi, olağanüstü durum planlaması veya iş kesintisine hazırlık dokümantasyonu bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # ISO 22301:2019 İş Sürekliliği Doküman Seti Üretimi
@@ -25,6 +25,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: önce firmayı seçilen standartlara göre araştır ve özeti kullanıcıya onaylat, sonra `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
+
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 22301'e özgü şu dört noktayı netleştir:
    - **Kesintiye en tahammülsüz faaliyetler ve duruş toleransı:** Azami Tolere Edilebilir Kesinti Süresi ve Kurtarma Süresi Hedefi tartışmasının başlangıç noktası.
@@ -32,11 +34,11 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
    - **Alternatif çalışma ve yedekleme imkânları:** yedek lokasyon / felaket kurtarma merkezi, uzaktan çalışma altyapısı, yedek tedarikçi, bulut yedekliliği (`sistemler[]`).
    - **Sektörel düzenlemeler ve roller:** BDDK, EPDK, BTK, AFAD, kritik altyapı yükümlülükleri (`firma.regule` ölçeği belirler) ve fiili rol unvanları (`scripts/hafiza.py` kişi adını reddeder).
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
-4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum`: firma araştırması onaylandıysa `"tamam"` kalır, yoksa `"atlandi"`) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-22301
-# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="atlandi", calisan/regule/roller vb.)
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="tamam" veya "atlandi", calisan/regule/roller vb.)
 python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 

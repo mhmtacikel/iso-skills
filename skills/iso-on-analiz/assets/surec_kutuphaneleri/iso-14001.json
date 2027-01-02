@@ -1,0 +1,418 @@
+{
+ "std": "iso-14001",
+ "surum": "2026",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1.1", "6.2", "6.3", "7.1", "7.5", "9.2", "9.3", "10.1", "10.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Çevre Boyutları Yönetimi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Faaliyetlerin çevreye etkisini yaşam döngüsü bakışıyla belirlemek ve önceliklendirmek.",
+   "maddeler": ["6.1.1", "6.1.2", "6.1.4", "6.1.5"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yeni faaliyetin çevre boyutunun atlanması",
+     "kontrol": "Her değişiklikte boyut gözden geçirmesi",
+     "olcut": "Boyutu değerlendirilmemiş değişiklik: 0"
+    }
+   ],
+   "kanitlar": ["Çevre boyutları listesi", "Önemlilik değerlendirme kaydı"],
+   "kpi": [
+    {
+     "ad": "Kontrol altındaki önemli boyut",
+     "tur": "İş sonucu",
+     "formul": "Faaliyet planı olan / önemli boyut × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["6.1.5", "9.1.1"]
+    },
+    {
+     "ad": "Güncel boyut değerlendirmesi",
+     "tur": "Kontrol",
+     "formul": "Son 12 ayda gözden geçirilen / toplam boyut × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["6.1.2", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Atık Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Atığı kaynağında azaltmak, ayırmak ve yetkili tesise teslim etmek.",
+   "maddeler": ["6.1.3", "8.1", "9.1.1"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tehlikeli atığın evsel atığa karışması",
+     "kontrol": "Etiketli geçici depolama ve haftalık saha kontrolü",
+     "olcut": "Karışık atık bulgusu: 0"
+    },
+    {
+     "tur": "Fırsat",
+     "ne": "Geri kazanılabilir atıktan gelir",
+     "kontrol": "Kaynağında ayrı toplama",
+     "olcut": "Geri kazanım oranında yıllık 5 puan artış"
+    }
+   ],
+   "kanitlar": ["Atık teslim kaydı", "Geçici depolama kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Geri kazanılan atık",
+     "tur": "İş sonucu",
+     "formul": "Geri kazanıma giden / toplam atık (kg) × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 70,
+     "uyari": 60,
+     "siklik": "Aylık",
+     "madde": ["6.2", "9.1.1"]
+    },
+    {
+     "ad": "Süresinde teslim edilen tehlikeli atık",
+     "tur": "Kontrol",
+     "formul": "İzin verilen depolama süresi içinde teslim edilen / toplam teslimat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["8.1", "9.1.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Enerji ve Su Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Enerji ve su kullanımını birim iş başına azaltmak.",
+   "maddeler": ["6.2", "8.1", "9.1.1"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kaçak ve boşta çalışma",
+     "kontrol": "Aylık sayaç okuma ve sapma incelemesi",
+     "olcut": "%10 üstü sapmada 5 iş gününde inceleme"
+    },
+    {
+     "tur": "Fırsat",
+     "ne": "Verimli ekipmana geçiş",
+     "kontrol": "Yıllık yatırım değerlendirmesi",
+     "olcut": "Yılda en az 1 proje"
+    }
+   ],
+   "kanitlar": ["Sayaç okuma kaydı", "Tüketim analizi"],
+   "kpi": [
+    {
+     "ad": "Birim iş başına enerji değişimi",
+     "tur": "İş sonucu",
+     "formul": "(Geçen yıl − bu yıl) / geçen yıl birim tüketim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 5,
+     "uyari": 2,
+     "siklik": "3 aylık",
+     "madde": ["6.2", "9.1.1"]
+    },
+    {
+     "ad": "Okuması yapılan sayaç",
+     "tur": "Kontrol",
+     "formul": "Okunan / izlenen sayaç × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Emisyon ve Atıksu Kontrolü",
+   "tur": "Destek süreci",
+   "ne_zaman": "Baca, proses atıksuyu veya gürültü kaynağı varsa",
+   "amac": "Salımları izin sınırlarının altında tutmak.",
+   "maddeler": ["6.1.3", "8.1", "9.1.1", "9.1.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Arıtma veya filtre arızası",
+     "kontrol": "Önleyici bakım ve sınır alarmı",
+     "olcut": "Sınır aşımı: 0"
+    }
+   ],
+   "kanitlar": ["Ölçüm raporu", "Arıtma işletme kaydı"],
+   "kpi": [
+    {
+     "ad": "Sınır değer aşımı",
+     "tur": "İş sonucu",
+     "formul": "İzin sınırını aşan ölçüm sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "3 aylık",
+     "madde": ["9.1.1", "9.1.2"]
+    },
+    {
+     "ad": "Planlanan ölçüme uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan ölçüm × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Kimyasal Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Kimyasal depolanıyor veya kullanılıyorsa",
+   "amac": "Kimyasalı dökülme ve karışma olmadan depolamak ve kullanmak.",
+   "maddeler": ["7.3", "8.1", "8.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Dökülme sonucu toprak veya su kirliliği",
+     "kontrol": "İkincil kap ve dökülme kiti",
+     "olcut": "Kapsız sıvı kimyasal: 0"
+    }
+   ],
+   "kanitlar": ["Kimyasal envanteri", "Güvenlik bilgi formu", "Depo kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Dökülme olayı",
+     "tur": "İş sonucu",
+     "formul": "Kayda alınan dökülme sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "Aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Depo kontrolüne uyum",
+     "tur": "Kontrol",
+     "formul": "Uygun bulunan / kontrol edilen depo noktası × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["8.1", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Uyum Yükümlülükleri",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Çevre mevzuatı ve taahhütleri izlemek, uygunluğu değerlendirmek.",
+   "maddeler": ["4.2", "6.1.3", "9.1.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "İzin süresinin geçmesi",
+     "kontrol": "Bitişten 180 gün önce uyarı",
+     "olcut": "Süresi geçmiş izin: 0"
+    }
+   ],
+   "kanitlar": ["Uyum yükümlülükleri listesi", "Uygunluk değerlendirme kaydı", "İzin ve lisans belgeleri"],
+   "kpi": [
+    {
+     "ad": "Uygun bulunan yükümlülük",
+     "tur": "İş sonucu",
+     "formul": "Uygun / değerlendirilen yükümlülük × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["9.1.2"]
+    },
+    {
+     "ad": "Süresinde yapılan değerlendirme",
+     "tur": "Kontrol",
+     "formul": "Tarihinde yapılan / planlanan değerlendirme × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["9.1.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Tedarikçi ve Yüklenici Çevre Kontrolü",
+   "tur": "Destek süreci",
+   "ne_zaman": "Dış kaynaklı faaliyet, taşeron veya çevresel etkisi olan satın alma varsa",
+   "amac": "Çevre şartlarını satın almaya ve sahadaki yükleniciye taşımak.",
+   "maddeler": ["7.4", "8.1"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yüklenicinin atığı kontrolsüz bırakması",
+     "kontrol": "Sözleşme şartı ve iş bitiminde saha teslimi",
+     "olcut": "Teslim tutanağı olmayan iş: 0"
+    }
+   ],
+   "kanitlar": ["Çevre şartlı sözleşme", "Yüklenici saha kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Yüklenici kaynaklı çevre olayı",
+     "tur": "İş sonucu",
+     "formul": "Kayda alınan olay sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "3 aylık",
+     "madde": ["9.1.1"]
+    },
+    {
+     "ad": "Çevre şartı kabul edilen sözleşme",
+     "tur": "Kontrol",
+     "formul": "Çevre eki imzalı / ilgili sözleşme × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "6 aylık",
+     "madde": ["8.1", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Çevresel Acil Durum",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Çevresel acil duruma hazırlanmak ve etkisini sınırlamak.",
+   "maddeler": ["7.2", "8.2"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ekipman eksikliği nedeniyle geç müdahale",
+     "kontrol": "Aylık ekipman kontrolü",
+     "olcut": "Eksik kit: 0"
+    }
+   ],
+   "kanitlar": ["Tatbikat raporu", "Acil durum ekipmanı kontrol kaydı"],
+   "kpi": [
+    {
+     "ad": "Müdahale süresi",
+     "tur": "İş sonucu",
+     "formul": "Tatbikatta alarmdan ilk müdahaleye geçen süre",
+     "birim": "dakika",
+     "yon": "Düşük iyi",
+     "hedef": 5,
+     "uyari": 8,
+     "siklik": "Yıllık",
+     "madde": ["8.2", "9.1.1"]
+    },
+    {
+     "ad": "Tatbikat planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan tatbikat × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 80,
+     "siklik": "Yıllık",
+     "madde": ["8.2", "9.1.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

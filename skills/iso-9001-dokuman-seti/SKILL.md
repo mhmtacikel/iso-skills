@@ -1,8 +1,8 @@
 ---
 name: iso-9001-dokuman-seti
-description: "Kullanıcı \"9001 dokümanları hazırla\", \"kalite yönetim sistemi kur\", \"KYS prosedürü yaz\", \"kalite el kitabı\", \"kalite politikası\", \"süreç haritası\", \"risk ve fırsat tablosu\", \"tedarikçi değerlendirme formu\", \"kalibrasyon takip listesi\", \"müşteri memnuniyeti anketi\", \"uygun olmayan ürün prosedürü\", \"9001 doküman setimi incele/yenile\", \"9001:2026 geçişi\", \"kalite belgelendirmeye hazırlan\" dediğinde; ISO 9001:2026 veya ISO 9001:2015 (+Amd 1:2024, TS EN ISO 9001) kalite yönetim sistemi dokümantasyonu, 2015→2026 boşluk analizi, mevcut kalite klasörünü yenileme veya KYS belgelendirme hazırlığı bağlamı olduğunda kullan — standart açıkça anılmasa bile kalite güvence, süreç yönetimi veya müşteri şartı uygunluğu dokümantasyonu geçiyorsa devreye gir."
+description: "Kullanıcı \"9001 dokümanları hazırla\", \"kalite yönetim sistemi kur\", \"KYS prosedürü yaz\", \"kalite el kitabı\", \"kalite politikası\", \"süreç haritası\", \"risk ve fırsat tablosu\", \"tedarikçi değerlendirme formu\", \"kalibrasyon takip listesi\", \"müşteri memnuniyeti anketi\", \"uygun olmayan ürün prosedürü\", \"9001 doküman setimi incele/yenile\", \"9001:2026 geçişi\", \"kalite belgelendirmeye hazırlan\" dediğinde; ISO 9001:2026 veya ISO 9001:2015 (+Amd 1:2024, TS EN ISO 9001) kalite yönetim sistemi dokümantasyonu, 2015→2026 boşluk analizi, mevcut kalite klasörünü yenileme veya KYS belgelendirme hazırlığı bağlamı olduğunda kullan — standart açıkça anılmasa bile kalite güvence, süreç yönetimi veya müşteri şartı uygunluğu dokümantasyonu geçiyorsa devreye gir. Sürüm geçişi dışında yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # ISO 9001 Kalite Yönetim Sistemi (KYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -25,6 +25,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: önce firmayı seçilen standartlara göre araştır ve özeti kullanıcıya onaylat, sonra `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
+
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 9001'e özgü şu beş noktayı netleştir:
    - **Tasarım ve geliştirme** (tahmin etme, sor): kuruluş ürün veya hizmetin özelliklerini kendisi mi belirliyor, müşteri tasarımıyla mı çalışıyor? 8.3 yalnız kuruluş özellik belirlemiyorsa uygulanamaz ilan edilir (`references/gorusme-rehberi.md` §3).
@@ -33,11 +35,11 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
    - **Uygulanamaz şartlar:** yalnız 4.3 uyarınca, gerekçesiyle ve ürün/hizmet uygunluğunu, müşteri memnuniyetini veya yasal yükümlülüğü etkilemediği açıklanarak (tipik adaylar 8.3, 7.1.5.2, 8.5.3).
    - **Mevcut KYS seti ve roller:** mevcut klasör varsa önce dosyaları incele (aşağıdaki Özel durumlar); roller yalnız unvan olarak alınır (`scripts/hafiza.py` kişi adını reddeder) — KYS'den sorumlu unvan, süreç sahipleri, kalite kontrol birimi ve iç tetkikçiler netleştirilir.
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
-4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum`: firma araştırması onaylandıysa `"tamam"` kalır, yoksa `"atlandi"`) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-9001
-# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (firma.nace, standartlar[0].surum, logo/logo_yok_onayi, osint.durum="atlandi", calisan/roller vb.)
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (firma.nace, standartlar[0].surum, logo/logo_yok_onayi, osint.durum="tamam" veya "atlandi", calisan/roller vb.)
 python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 

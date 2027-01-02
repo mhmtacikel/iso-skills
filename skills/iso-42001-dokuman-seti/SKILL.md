@@ -1,8 +1,8 @@
 ---
 name: iso-42001-dokuman-seti
-description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan."
+description: "Kullanıcı \"ISO 42001\", \"ISO 42001 dokümanları hazırla\", \"yapay zeka yönetim sistemi kur\", \"YZYS\", \"AIMS\", \"AI yönetişimi\", \"YZ politikası\", \"AI etki değerlendirmesi\", \"YZ risk değerlendirmesi\", \"AI envanteri\", \"42001 belgelendirme\", \"42001 iç tetkik\", \"Aşama 1/2 denetimi\", \"YGG hazırlığı\" veya \"yeni YZ aracını YZYS'ye ekle\" dediğinde; ISO/IEC 42001:2023 doküman seti kurulumu, sürdürme, denetim hazırlığı, boşluk analizi veya ai-governance-legal eklenti çıktılarının YZYS'ye işlenmesi istendiğinde ya da standart açıkça anılmasa bile yapay zekâ yönetişimi, sorumlu YZ veya AI Act hazırlığı bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.4.0"
+  surum: "4.5.0"
 ---
 
 # ISO/IEC 42001:2023 Yapay Zekâ Yönetim Sistemi Doküman Seti Üretimi
@@ -26,6 +26,8 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 
 ### 1 — Proje profili, eklenti kontrolü ve kuruluşu tanıma (`K1`)
 
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: önce firmayı seçilen standartlara göre araştır ve özeti kullanıcıya onaylat, sonra `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
+
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` açılış anketini ve kapsamdaki YZ sistemleri için aynı dosyadaki **§1b sistem bazlı derin anketi** sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
    - **`ai-governance-legal` eklentisi ve güncellik:** Kullanıcı eklenti kurulu değil dediyse o beyan esastır. Kuruluysa `references/eklenti-entegrasyonu.md` dosyasını oku; eklenti profilini ve `ai-systems.yaml` envanterini yalnız salt-okunur okuyarak anketi önceden doldur ve tek ekranda teyit ettir (danışman modunda aktif müşteri/matter netleşmeden üretme). Mevzuat/standart tarihi içeren her bölümden önce `references/guncellik-izleme.md` son teyit tarihini (90 gün eşiği) kontrol et.
 2. 42001'e özgü şu beş noktayı aynı turda netleştir:
@@ -35,11 +37,11 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
    - **AB bağlantısı ve regüle sektör:** AB'de sunum veya AB'deki kişileri etkileyen çıktı → `YS-YZ-LS-10` Yasal Uyum Matrisi (`references/mevzuat-kesisimi.md`) ve `firma.regule` ölçek hesabı.
    - **Roller (yalnız unvan):** Kuruluşta fiilen bulunan unvanlar (`scripts/hafiza.py` kişi adını reddeder).
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
-4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"`) ve K1 kapısını geçir:
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum`: firma araştırması onaylandıysa `"tamam"` kalır, yoksa `"atlandi"`) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-42001
-# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="atlandi", calisan/regule/roller vb.)
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="tamam" veya "atlandi", calisan/regule/roller vb.)
 python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 

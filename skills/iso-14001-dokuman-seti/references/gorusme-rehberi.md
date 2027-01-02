@@ -20,6 +20,8 @@
 
 ## 1. Açılış anketi (K1 öncesi, her zaman)
 
+Form akışında (`references/on-analiz.md`) sorular soru bankasından (`scripts/soru_bankasi.json`) Excel formuna basılır; formda cevaplananı yeniden sorma. Aşağıdaki liste formsuz görüşme içindir. Nasıl sorulacağını anlatan açıklamalar iki yolda da geçerlidir.
+
 Bu soruları **tek turda** sor (etkileşimli soru aracı varsa onunla, yoksa tek mesajda
 numaralı ve öneri seçenekli kısa liste). Cevaplar konuşmada zaten verildiyse
 tekrar sorma, teyit et.

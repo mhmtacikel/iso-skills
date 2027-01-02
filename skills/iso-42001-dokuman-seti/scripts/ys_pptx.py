@@ -28,6 +28,7 @@ from typing import Any
 from urllib.parse import quote
 
 import hafiza
+import kapi
 import madde_matrisi
 import render
 import surec
@@ -1186,6 +1187,16 @@ def main(argv: list[str] | None = None) -> int:
         if hatalar:
             raise ValueError("\n".join(hatalar))
         kok, dil = hafiza.proje_koku(a.profil), ys_dil.profil_dili(profil)[0]
+        try:
+            bekleyen = kapi.bekleyen_belgeler(kok)
+        except ValueError as exc:
+            print(f"HATA: Ön bilgi kaydı okunamadı: {exc}", file=sys.stderr)
+            return 1
+        if sorular := bekleyen.get(hafiza.EL_KITABI_KODU):
+            eski = hafiza.belge_dizini(kok, dil, a.cikti).get(hafiza.EL_KITABI_KODU)
+            print(f"ATLANDI: {hafiza.EL_KITABI_KODU}: bilgi eksik, basılmadı (cevapsız soru: {', '.join(sorular)})"
+                  + (f"; eski kopya duruyor: {eski}" if eski else ""))
+            return 2
         surecler = surec.surecleri_yukle(kok, profil)
         kk = profil.get("kurumsal_kimlik") or {}
         istisnalar = ys_dil.profil_dili(profil)[1]

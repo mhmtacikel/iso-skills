@@ -125,6 +125,12 @@ UNVAN_ANAHTAR_KELIMELER = frozenset({
     "asistan", "asistanı",
     "operatör", "operatörü",
     "teknisyen", "teknisyeni",
+    "amir", "amiri", "ustası", "ustabaşı",   # yalin "usta", "isci", "asci", "mimar" soyadi oldugu icin yok
+    "memur", "memuru", "şoför", "şoförü",
+    "eleman", "elemanı", "personel", "personeli", "görevli", "görevlisi", "işçisi",
+    "geliştirici", "geliştiricisi", "kontrolcü", "kontrolcüsü", "laborant", "laborantı", "müşavir", "müşaviri",
+    "bilimci", "bilimcisi", "hemşire", "hemşiresi", "öğretmen", "öğretmeni", "aşçısı", "aşçıbaşı", "sekreter", "sekreteri",
+    "mimarı", "müfettiş", "müfettişi", "denetçi", "denetçisi", "tetkikçi", "tetkikçisi", "stajyer",
     # Ingilizce setlerdeki unvanlar
     "manager", "director", "lead", "leader", "head", "officer", "owner", "auditor", "administrator", "engineer",
     "specialist", "analyst", "coordinator", "supervisor", "representative", "president", "chief", "executive",
@@ -139,7 +145,10 @@ _BIRIM_KOKLERI = (
     "güvenlik", "güvenliğ", "muhasebe", "finans", "satış", "pazarlama", "operasyon", "hukuk", "destek", "desteğ", "üretim",
     "lojistik", "lojistiğ", "bakım", "onarım", "depo", "eğitim", "proje", "çevre", "kalite", "bilgi", "sistem", "teknoloji",
     "müşteri", "ilişki", "hizmet", "idari", "kurul", "komite", "ekip", "ekib", "birim", "departman", "daire", "ofis",
-    "merkez", "şube", "bölge", "üst", "araştırma", "tasarım", "planlama", "iletişim")
+    "merkez", "şube", "bölge", "üst", "araştırma", "tasarım", "planlama", "iletişim",
+    "müdürlük", "müdürlüğ", "direktörlük", "direktörlüğ", "koordinatörlük", "koordinatörlüğ", "başkanlık", "başkanlığ",
+    "şeflik", "şefliğ", "fabrika", "tesis", "atölye", "hat", "hatt", "saha", "servis", "mutfak", "mutfağ", "şantiye",
+    "laboratuvar", "mağaza", "montaj", "kontrol", "teknik")
 BIRIM_SOZCUKLERI = re.compile(rf"(?:{'|'.join(_BIRIM_KOKLERI)})(?:l[ae]r)?(?:s?[ıiuü])?")
 BIRIM_SOZCUKLERI_EN = frozenset((
     "human resources information technology processing purchasing procurement affairs finance financial accounting sales "

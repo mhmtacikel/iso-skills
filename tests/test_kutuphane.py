@@ -47,6 +47,12 @@ def test_kutuphane_gecerli(std):
     assert not [x for x in OLCULEMEZ if x in metin]
 
 
+@pytest.mark.parametrize("std", STDLER)
+def test_on_analiz_kutuphane_kopyasi_kaynakla_ayni(std):
+    kopya = SKILLS / "iso-on-analiz" / "assets" / "surec_kutuphaneleri" / f"{std}.json"
+    assert kopya.read_bytes() == (SKILLS / f"{std}-dokuman-seti" / "assets" / "surec_kutuphanesi.json").read_bytes()
+
+
 @pytest.mark.parametrize("kalip", (
     r"Sayısal beklenti", r"Mikro 5–8", r"altbilgi_serit", r"Madde-Kanıt Matrisi", r"Kontrol-Kanıt Matrisi",
     r"Birleşik Kanıt Matrisi", r"Altbilgide 3 sütunlu onay", r"belge sonu onay bloğu"))

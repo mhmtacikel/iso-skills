@@ -9,7 +9,7 @@ desenleri ve izlenecek yolu verir.
 > Kuruluşun dosyaları **asla silinmez, üzerine yazılmaz**. Yeni sürümler ayrı
 > klasöre / ayrı adla üretilir. Silme/taşıma kararı kullanıcınındır.
 
----
+Genel yöntem (belge taraması, Koru / Revize et / Birleştir / İptal önerisi kararları ve madde bazlı GAP analizi) `references/on-analiz.md` §7–§8'dedir; orada anlatılan yol izlenir. Bu dosya İSG klasörlerine özgü desenleri ekler.
 
 ## 1. İş akışı
 

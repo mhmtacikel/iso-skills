@@ -6,6 +6,8 @@ ortak referanslari (_ortak/references/*.md) tum iso-*-dokuman-seti +
 iso-entegre-yonetim-sistemi skill'lerine kopyalar; sapma olup olmadigini dogrular.
 Taslaklari (_ortak/taslaklar) betik alan butun skill'lerin assets/taslaklar klasorune kopyalar.
 iso-surdurme ortak motoru, kendi betiklerini (SURDURME) ve iki ortak referansi alir.
+iso-on-analiz ortak motoru, ON_ANALIZ_REF referanslarini ve her dokuman setinin surec kutuphanesini
+assets/surec_kutuphaneleri/<std>.json olarak alir.
 Bu dosya skill paketine girmez; bakim aracidir.
 
     python _ortak/senkron.py           # kopyala
@@ -58,9 +60,18 @@ ORTAK = [
     "form_doldur.py",
     "taslak.py",
     "ortak_formlar.py",
+    "envanter.py",
+    "soru_bankasi.py",
+    "soru_bankasi.json",
+    "surec_tespit.py",
+    "firma_arastirma.py",
+    "on_bilgi.py",
+    "on_bilgi_form.py",
+    "gap_analizi.py",
 ]
 SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")
+ON_ANALIZ_REF = ("calisma-ortami.md", "on-analiz.md", "yazim-dili.md")
 
 
 def _utf8_cikti() -> None:
@@ -90,8 +101,14 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
 
     surdurme_dir = os.path.join(kok, "skills", "iso-surdurme")
     surdurme_var = os.path.isdir(surdurme_dir)
-    if surdurme_var:
-        betik_hedefleri.append(os.path.join(surdurme_dir, "scripts"))
+    surdurme_hedefi = [os.path.join(surdurme_dir, "scripts")] if surdurme_var else []
+    betik_hedefleri += surdurme_hedefi
+
+    on_analiz_dir = os.path.join(kok, "skills", "iso-on-analiz")
+    on_analiz_var = os.path.isdir(on_analiz_dir)
+    taslak_hedefleri = list(betik_hedefleri)        # on analiz belge uretmez, taslak almaz
+    if on_analiz_var:
+        betik_hedefleri.append(os.path.join(on_analiz_dir, "scripts"))
 
     satirlar: list[str] = []
     sapma = 0
@@ -102,7 +119,7 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
             sapma += 1
             satirlar.append(f"HATA: ortak kaynak dosya yok: {os.path.relpath(src, kok)}")
             continue
-        for h in betik_hedefleri if f in ORTAK else betik_hedefleri[-1:]:
+        for h in betik_hedefleri if f in ORTAK else surdurme_hedefi:
             dst = os.path.join(h, f)
             ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
             if kontrol:
@@ -115,7 +132,7 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
                 satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
 
     for src in sorted(glob.glob(os.path.join(kok, "_ortak", "taslaklar", "*"))):
-        for h in betik_hedefleri:
+        for h in taslak_hedefleri:
             dst = os.path.join(os.path.dirname(h), "assets", "taslaklar", os.path.basename(src))
             if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
                 continue
@@ -127,6 +144,22 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
                 shutil.copy2(src, dst)
                 satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
 
+    for d in dokuman_setleri if on_analiz_var else []:
+        src = os.path.join(d, "assets", "surec_kutuphanesi.json")
+        if not os.path.isfile(src):
+            continue
+        std = os.path.basename(d).removesuffix("-dokuman-seti")
+        dst = os.path.join(on_analiz_dir, "assets", "surec_kutuphaneleri", f"{std}.json")
+        if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
+            continue
+        if kontrol:
+            sapma += 1
+            satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
+        else:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+            satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+
     ref_dosyalar: list[str] = []
     if os.path.isdir(kaynak_ref):
         ref_dosyalar = sorted(
@@ -135,7 +168,9 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
         )
         for src in ref_dosyalar:
             ad = os.path.basename(src)
-            for sd in ref_skillleri + ([surdurme_dir] if surdurme_var and ad in SURDURME_REF else []):
+            ek = [surdurme_dir] if surdurme_var and ad in SURDURME_REF else []
+            ek += [on_analiz_dir] if on_analiz_var and ad in ON_ANALIZ_REF else []
+            for sd in ref_skillleri + ek:
                 ref_hedef = os.path.join(sd, "references")
                 dst = os.path.join(ref_hedef, ad)
                 ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)

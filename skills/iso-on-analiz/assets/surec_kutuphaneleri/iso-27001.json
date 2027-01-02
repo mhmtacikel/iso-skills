@@ -1,0 +1,446 @@
+{
+ "std": "iso-27001",
+ "surum": "2022",
+ "surecler": [
+  {
+   "ad": "Yönetim ve İyileştirme",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Yön ve hedefleri belirlemek, sistemi tetkik etmek ve sonuçlara göre iyileştirmek.",
+   "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1.1", "6.2", "6.3", "7.1", "7.5", "8.1", "9.1", "9.2", "9.3", "10.1", "10.2", "A.5.1", "A.5.2", "A.5.3", "A.5.4", "A.5.6", "A.5.8", "A.5.31", "A.5.32", "A.5.33", "A.5.34", "A.5.35", "A.5.36", "A.5.37", "A.8.34"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Tetkik bulgularının açık kalması",
+     "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+     "olcut": "Termini 30 günden fazla geçen faaliyet: 0"
+    }
+   ],
+   "kanitlar": ["İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+   "kpi": [
+    {
+     "ad": "Hedefine ulaşan gösterge",
+     "tur": "İş sonucu",
+     "formul": "Hedefte olan / ölçülen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 80,
+     "uyari": 65,
+     "siklik": "3 aylık",
+     "madde": ["9.3"]
+    },
+    {
+     "ad": "Termininde kapanan düzeltici faaliyet",
+     "tur": "Kontrol",
+     "formul": "Termininde kapanan / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["10.2"]
+    }
+   ]
+  },
+  {
+   "ad": "Bilgi Güvenliği Risk Yönetimi",
+   "tur": "Yönetim süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Bilgi varlıklarının riskini değerlendirmek ve kontrolleri seçmek.",
+   "maddeler": ["6.1.1", "6.1.2", "6.1.3", "8.2", "8.3", "A.5.7"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yeni sistemin risk değerlendirmesi dışında kalması",
+     "kontrol": "Devreye alma öncesi risk kontrolü",
+     "olcut": "Değerlendirilmemiş yeni sistem: 0"
+    }
+   ],
+   "kanitlar": ["Risk envanteri", "Risk işleme planı", "Artık risk onayı"],
+   "kpi": [
+    {
+     "ad": "Kabul düzeyine inen yüksek risk",
+     "tur": "İş sonucu",
+     "formul": "Kabul düzeyine inen / yüksek risk × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 85,
+     "uyari": 70,
+     "siklik": "3 aylık",
+     "madde": ["8.3", "9.1"]
+    },
+    {
+     "ad": "Termininde tamamlanan risk işleme",
+     "tur": "Kontrol",
+     "formul": "Termininde biten / termini gelen faaliyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "3 aylık",
+     "madde": ["8.3", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Varlık ve Bilgi Sınıflandırma",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Varlıkları sahibiyle kaydetmek ve bilgiyi değerine göre korumak.",
+   "maddeler": ["A.5.9", "A.5.10", "A.5.11", "A.5.12", "A.5.13", "A.5.14", "A.7.9", "A.7.10", "A.8.1", "A.8.10", "A.8.11", "A.8.12"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Sahipsiz varlığın korumasız kalması",
+     "kontrol": "Üç ayda bir envanter karşılaştırması",
+     "olcut": "Sahibi olmayan varlık: 0"
+    }
+   ],
+   "kanitlar": ["Varlık envanteri", "Zimmet ve iade kaydı"],
+   "kpi": [
+    {
+     "ad": "Envanter doğruluğu",
+     "tur": "İş sonucu",
+     "formul": "Sahada doğrulanan / örneklenen varlık × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 98,
+     "uyari": 95,
+     "siklik": "3 aylık",
+     "madde": ["A.5.9", "9.1"]
+    },
+    {
+     "ad": "İade edilen varlık",
+     "tur": "Kontrol",
+     "formul": "Ayrılışta iade edilen / zimmetli varlık × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["A.5.11", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Kimlik ve Erişim Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Erişimi göreve göre vermek ve görev bitince kaldırmak.",
+   "maddeler": ["A.5.15", "A.5.16", "A.5.17", "A.5.18", "A.6.7", "A.8.2", "A.8.3", "A.8.5", "A.8.18"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ayrılan personelin erişiminin açık kalması",
+     "kontrol": "İK bildirimiyle aynı gün kapatma",
+     "olcut": "24 saati aşan açık hesap: 0"
+    }
+   ],
+   "kanitlar": ["Erişim talep ve onay kaydı", "Erişim gözden geçirme kaydı"],
+   "kpi": [
+    {
+     "ad": "Süresinde karşılanan erişim talebi",
+     "tur": "İş sonucu",
+     "formul": "1 iş gününde karşılanan / alınan talep × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["9.1"]
+    },
+    {
+     "ad": "24 saatte kapatılan hesap",
+     "tur": "Kontrol",
+     "formul": "24 saatte kapatılan / ayrılış veya görev bitişi nedeniyle kapatılması gereken hesap × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 98,
+     "siklik": "Aylık",
+     "madde": ["A.5.18", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Tedarikçi ve Bulut Güvenliği",
+   "tur": "Destek süreci",
+   "ne_zaman": "Bilgiye erişen tedarikçi veya bulut hizmeti varsa",
+   "amac": "Tedarikçinin bilgi güvenliği riskini sözleşme ve izleme ile yönetmek.",
+   "maddeler": ["A.5.19", "A.5.20", "A.5.21", "A.5.22", "A.5.23"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Güvenlik şartı olmayan sözleşme",
+     "kontrol": "Sözleşme öncesi güvenlik kontrol listesi",
+     "olcut": "Şartsız kritik sözleşme: 0"
+    }
+   ],
+   "kanitlar": ["Tedarikçi değerlendirme kaydı", "Güvenlik ekli sözleşme"],
+   "kpi": [
+    {
+     "ad": "Tedarikçi kaynaklı kesinti veya olay",
+     "tur": "İş sonucu",
+     "formul": "Kayda alınan olay sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 1,
+     "uyari": 2,
+     "siklik": "3 aylık",
+     "madde": ["A.5.22", "9.1"]
+    },
+    {
+     "ad": "Değerlendirmesi güncel kritik tedarikçi",
+     "tur": "Kontrol",
+     "formul": "Son 12 ayda değerlendirilen / kritik tedarikçi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "6 aylık",
+     "madde": ["A.5.22", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Olay Yönetimi",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Güvenlik olayını hızlı sınıflandırmak, sınırlamak ve ders çıkarmak.",
+   "maddeler": ["A.5.5", "A.5.24", "A.5.25", "A.5.26", "A.5.27", "A.5.28", "A.6.8"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Olayın geç bildirilmesi",
+     "kontrol": "Tek bildirim kanalı ve yıllık farkındalık",
+     "olcut": "1 saat içinde bildirim"
+    }
+   ],
+   "kanitlar": ["Olay kaydı", "Kök neden ve ders kaydı", "Delil koruma kaydı"],
+   "kpi": [
+    {
+     "ad": "Yüksek öncelikli olay çözüm süresi",
+     "tur": "İş sonucu",
+     "formul": "Bildirimden çözüme geçen ortalama süre",
+     "birim": "saat",
+     "yon": "Düşük iyi",
+     "hedef": 8,
+     "uyari": 12,
+     "siklik": "Aylık",
+     "madde": ["A.5.26", "9.1"]
+    },
+    {
+     "ad": "Süresinde sınıflandırılan olay",
+     "tur": "Kontrol",
+     "formul": "30 dakikada sınıflandırılan / bildirilen olay × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["A.5.25", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Yedekleme ve BT Sürekliliği",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "Bilgiyi ve hizmeti kabul edilen sürede geri getirebilmek.",
+   "maddeler": ["A.5.29", "A.5.30", "A.8.13", "A.8.14"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Yedeğin geri dönmemesi",
+     "kontrol": "Üç ayda bir geri yükleme testi",
+     "olcut": "Başarısız test 5 iş gününde tekrarlanır"
+    }
+   ],
+   "kanitlar": ["Yedekleme günlüğü", "Geri yükleme test raporu"],
+   "kpi": [
+    {
+     "ad": "Hizmet erişilebilirliği",
+     "tur": "İş sonucu",
+     "formul": "Çalışan / planlanan hizmet süresi × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 99.5,
+     "uyari": 99,
+     "siklik": "Aylık",
+     "madde": ["9.1"]
+    },
+    {
+     "ad": "Başarılı geri yükleme testi",
+     "tur": "Kontrol",
+     "formul": "Başarılı / yapılan test × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["A.8.13", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Zafiyet, Yama ve Değişiklik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Bilgi sistemi işletiliyorsa",
+   "amac": "Sistemleri güncel tutmak ve değişikliği kontrollü yapmak.",
+   "maddeler": ["A.8.6", "A.8.7", "A.8.8", "A.8.9", "A.8.15", "A.8.16", "A.8.17", "A.8.19", "A.8.20", "A.8.21", "A.8.22", "A.8.23", "A.8.24", "A.8.32"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik zafiyetin açık kalması",
+     "kontrol": "Aylık tarama ve öncelikli yama",
+     "olcut": "14 günü aşan kritik zafiyet: 0"
+    }
+   ],
+   "kanitlar": ["Zafiyet tarama raporu", "Değişiklik kaydı", "Yama kaydı"],
+   "kpi": [
+    {
+     "ad": "Başarılı değişiklik",
+     "tur": "İş sonucu",
+     "formul": "Geri alınmadan biten / yapılan değişiklik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": ["A.8.32", "9.1"]
+    },
+    {
+     "ad": "Süresinde kapatılan kritik zafiyet",
+     "tur": "Kontrol",
+     "formul": "14 günde kapatılan / bulunan kritik zafiyet × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "Aylık",
+     "madde": ["A.8.8", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Güvenli Yazılım Geliştirme",
+   "tur": "Ana süreç",
+   "ne_zaman": "Yazılım geliştiriliyor veya geliştirtiliyorsa",
+   "amac": "Güvenlik şartını tasarımdan yayına kadar uygulamak.",
+   "maddeler": ["A.8.4", "A.8.25", "A.8.26", "A.8.27", "A.8.28", "A.8.29", "A.8.30", "A.8.31", "A.8.33"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Test ortamında gerçek veri kullanımı",
+     "kontrol": "Maskelenmiş test verisi",
+     "olcut": "Maskesiz veri seti: 0"
+    }
+   ],
+   "kanitlar": ["Kod inceleme kaydı", "Güvenlik test raporu", "Yayın onayı"],
+   "kpi": [
+    {
+     "ad": "Yayın sonrası güvenlik hatası",
+     "tur": "İş sonucu",
+     "formul": "Canlıda bulunan güvenlik hatası sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 1,
+     "uyari": 3,
+     "siklik": "3 aylık",
+     "madde": ["9.1"]
+    },
+    {
+     "ad": "İncelemeden geçen kod değişikliği",
+     "tur": "Kontrol",
+     "formul": "İkinci kişi onayı olan / birleştirilen değişiklik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 100,
+     "uyari": 95,
+     "siklik": "Aylık",
+     "madde": ["A.8.28", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "Fiziksel ve Çevresel Güvenlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Ofis, sunucu odası veya arşiv varsa",
+   "amac": "Alanlara yetkisiz girişi ve ekipman kaybını önlemek.",
+   "maddeler": ["A.7.1", "A.7.2", "A.7.3", "A.7.4", "A.7.5", "A.7.6", "A.7.7", "A.7.8", "A.7.11", "A.7.12", "A.7.13", "A.7.14"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Ziyaretçinin güvenli alana refakatsiz girmesi",
+     "kontrol": "Ziyaretçi kaydı ve refakat",
+     "olcut": "Refakatsiz giriş: 0"
+    }
+   ],
+   "kanitlar": ["Giriş kaydı", "Temiz masa kontrol kaydı", "İmha tutanağı"],
+   "kpi": [
+    {
+     "ad": "Fiziksel güvenlik olayı",
+     "tur": "İş sonucu",
+     "formul": "Kayda alınan olay sayısı",
+     "birim": "adet",
+     "yon": "Düşük iyi",
+     "hedef": 0,
+     "uyari": 1,
+     "siklik": "3 aylık",
+     "madde": ["9.1"]
+    },
+    {
+     "ad": "Temiz masa uyumu",
+     "tur": "Kontrol",
+     "formul": "Uygun / kontrol edilen çalışma alanı × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 90,
+     "siklik": "3 aylık",
+     "madde": ["A.7.7", "9.1"]
+    }
+   ]
+  },
+  {
+   "ad": "İnsan Kaynakları ve Yetkinlik",
+   "tur": "Destek süreci",
+   "ne_zaman": "Her kuruluşta",
+   "amac": "İşi yapan kişilerin yetkin ve bilgili olmasını sağlamak.",
+   "maddeler": ["7.2", "7.3", "7.4", "A.6.1", "A.6.2", "A.6.3", "A.6.4", "A.6.5", "A.6.6"],
+   "riskler": [
+    {
+     "tur": "Risk",
+     "ne": "Kritik bilginin tek kişide kalması",
+     "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+     "olcut": "Yedeği olmayan kritik görev en çok 1"
+    }
+   ],
+   "kanitlar": ["Yetkinlik matrisi", "Eğitim katılım kaydı", "Eğitim etkinlik değerlendirmesi"],
+   "kpi": [
+    {
+     "ad": "Yetkinlik karşılama",
+     "tur": "İş sonucu",
+     "formul": "Gereken düzeyi karşılayan / değerlendirilen yetkinlik × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": ["7.2"]
+    },
+    {
+     "ad": "Eğitim planına uyum",
+     "tur": "Kontrol",
+     "formul": "Yapılan / planlanan eğitim × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
+     "uyari": 85,
+     "siklik": "3 aylık",
+     "madde": ["7.2"]
+    }
+   ]
+  }
+ ]
+}

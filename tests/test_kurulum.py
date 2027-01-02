@@ -6,6 +6,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -528,6 +530,104 @@ def test_baglanti_mi_yalniz_symlink_ve_junction_reparse_etiketlerini_sayar(
     ):
         monkeypatch.setattr(kurulum.os, "lstat", lambda _p, tag=etiket: SimpleNamespace(st_reparse_tag=tag))
         assert kurulum._baglanti_mi(hedef) is beklenen, f"reparse tag {hex(etiket)} hatali siniflandirildi"
+
+
+ON_ANALIZ = KOK / "skills" / "iso-on-analiz"
+ADIM_1_SKILLERI = sorted([*(KOK / "skills").glob("iso-*-dokuman-seti"),
+                          KOK / "skills" / "iso-entegre-yonetim-sistemi", ON_ANALIZ], key=lambda y: y.name)
+
+
+def test_on_uc_skill_paketlenir() -> None:
+    adlar = [p.name for p in kurulum.kaynak_skilller(KOK)]
+    assert len(adlar) == 13 and "iso-on-analiz" in adlar
+    dogrula = _modul_yukle("dogrula_on_analiz", KOK / "_ortak" / "dogrula.py")
+    assert dogrula.dogrula(str(ON_ANALIZ)) == []
+
+
+@pytest.mark.parametrize("skill", ADIM_1_SKILLERI, ids=lambda y: y.name)
+def test_adim_1_on_bilgi_akisina_baglanir(skill: Path) -> None:
+    metin = (skill / "SKILL.md").read_text(encoding="utf-8")
+    adim = re.search(r"^### 1 — .*?(?=^### 2 — )", metin, re.M | re.S)
+    assert adim, "Adım 1 yok"
+    assert "on_bilgi.py" in adim.group(0) and "references/on-analiz.md" in adim.group(0)
+    assert (skill / "references" / "on-analiz.md").is_file()
+
+
+def test_surum_her_yerde_ayni() -> None:
+    surum = json.loads((KOK / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    assert surum == "4.5.0"
+    pazar = json.loads((KOK / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert [p["version"] for p in pazar["plugins"]] == [surum]
+    for skill in kurulum.kaynak_skilller(KOK):
+        assert f'surum: "{surum}"' in (skill / "SKILL.md").read_text(encoding="utf-8"), skill.name
+    for ad in ("ys_docx.py", "ys_xlsx.py"):
+        assert f'MOTOR_SURUM = "{surum}"' in (KOK / "_ortak" / "scripts" / ad).read_text(encoding="utf-8"), ad
+
+
+def test_on_analiz_tek_basina_calisir(tmp_path: Path) -> None:
+    """Skill yalniz kuruldugunda dokuz standardin madde verisi ve surec kutuphanesi icinde bulunur."""
+    skill = tmp_path / "iso-on-analiz"
+    shutil.copytree(ON_ANALIZ, skill, ignore=shutil.ignore_patterns("__pycache__"))
+    kod = (
+        "import json, hafiza, madde_matrisi, on_bilgi\n"
+        "stdler = sorted(madde_matrisi.madde_verisi())\n"
+        "profil = {'standartlar': [{'kod': s} for s in stdler]}\n"
+        "print(json.dumps([stdler, [len(madde_matrisi.maddeler_yukle(s)) for s in stdler],"
+        " sorted(on_bilgi.kutuphaneler(profil))]))\n"
+    )
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(skill / "scripts")}
+    r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, encoding="utf-8",
+                       cwd=tmp_path, env=env)
+    assert r.returncode == 0, r.stderr
+    stdler, sayilar, kutuphaneli = json.loads(r.stdout)
+    assert len(stdler) == 9 and all(sayilar) and kutuphaneli == stdler
+
+
+def test_yonergedeki_komutlar_vardir() -> None:
+    """on-analiz.md icindeki her on_bilgi.py ve gap_analizi.py komutu betigin tanidigi bir komuttur."""
+    import gap_analizi
+    import on_bilgi
+
+    metin = (KOK / "_ortak" / "references" / "on-analiz.md").read_text(encoding="utf-8")
+    komutlar = [x.strip() for x in metin.splitlines() if re.match(r"\s*python scripts/\w+\.py ", x)]
+    bilgi = [k for k in komutlar if "scripts/on_bilgi.py" in k]
+    gap = [k for k in komutlar if "scripts/gap_analizi.py" in k]
+    assert {k.split()[2] for k in bilgi} == {"arastirma", "form", "oku", "birimler", "surecler", "cevapla", "eksik", "isle"}
+    assert {k.split()[2] for k in gap} == {"taslak", "dogrula", "tablo", "rapor", "plan"}
+    for k in bilgi:
+        on_bilgi._arg_parser().parse_args(shlex.split(k, comments=True)[2:])
+    for k in gap:
+        gap_analizi._arg_parser().parse_args(shlex.split(k, comments=True)[2:])
+
+
+def test_senkron_on_analize_betik_referans_ve_kutuphane_verir(tmp_path: Path) -> None:
+    senkron = _modul_yukle("senkron_on_analiz_test", KOK / "_ortak" / "senkron.py")
+    for alt in ("scripts", "references", "taslaklar"):
+        (tmp_path / "_ortak" / alt).mkdir(parents=True)
+    for ad in senkron.ORTAK + senkron.SURDURME:
+        (tmp_path / "_ortak" / "scripts" / ad).write_text(ad, encoding="utf-8")
+    for ad in (*senkron.ON_ANALIZ_REF, "baska.md"):
+        (tmp_path / "_ortak" / "references" / ad).write_text(ad, encoding="utf-8")
+    (tmp_path / "_ortak" / "taslaklar" / "YS-PR-07.md").write_text("govde", encoding="utf-8")
+    dok = tmp_path / "skills" / "iso-9999-dokuman-seti"
+    (dok / "assets").mkdir(parents=True)
+    (dok / "assets" / "surec_kutuphanesi.json").write_text('{"std": "iso-9999"}', encoding="utf-8")
+    yeni = tmp_path / "skills" / "iso-on-analiz"
+    yeni.mkdir()
+    (tmp_path / "skills" / "iso-surdurme").mkdir()
+
+    assert senkron.senkronla(str(tmp_path), kontrol=False)[0] == 0
+    assert (yeni / "scripts" / "on_bilgi.py").is_file()
+    assert not (yeni / "scripts" / "surdurme.py").exists()
+    assert (tmp_path / "skills" / "iso-surdurme" / "scripts" / "surdurme.py").is_file()
+    assert not (yeni / "assets" / "taslaklar").exists()
+    assert sorted(p.name for p in (yeni / "references").iterdir()) == sorted(senkron.ON_ANALIZ_REF)
+    kopya = yeni / "assets" / "surec_kutuphaneleri" / "iso-9999.json"
+    assert kopya.read_text(encoding="utf-8") == '{"std": "iso-9999"}'
+    assert senkron.senkronla(str(tmp_path), kontrol=True)[0] == 0
+    kopya.write_text("elle degisti", encoding="utf-8")
+    sapma, satirlar = senkron.senkronla(str(tmp_path), kontrol=True)
+    assert sapma == 1 and any("iso-9999.json" in s for s in satirlar)
 
 
 def test_senkron_taslaklari_kopyalar_ve_sapmayi_bulur(tmp_path):
