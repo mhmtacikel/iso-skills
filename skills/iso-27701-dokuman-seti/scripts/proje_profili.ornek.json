@@ -101,6 +101,16 @@
       "durum": "planlandi"
     }
   ],
+  "risk_etki5_esikleri": [
+    {
+      "olay": "Müşteri verisinin yetkisiz kişilere geçmesi",
+      "anahtar": ["müşteri", "yetkisiz"]
+    },
+    {
+      "olay": "Canlı hizmetin 24 saatten uzun kesintiye uğraması",
+      "anahtar": ["canlı", "24 saat", "kesinti"]
+    }
+  ],
   "onaylar": {
     "plan": "2026-12-05"
   },

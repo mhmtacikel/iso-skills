@@ -205,7 +205,7 @@ Kritik olayların kapanmasını izleyen 5 iş günü içinde kök neden analizi 
 Aşağıdaki iki paragraf aynı prosedür adımını anlatır. Birincisi kapıdan geçer; ikincisi hem deterministik doğrulamada hem bağımsız denetimde reddedilir.
 
 **İyi örnek (firmaya özgül ve ölçülebilir):**
-> Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve YS-BG-FR-11 kaydı açılır. Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir. Kişisel veri ihlali şüphesinde 72 saatlik Kurum bildirim süresi gözetilir.
+> Güvenlik şüphesi fark eden çalışan, olayı 15 dakika içinde Jira güvenlik kuyruğu üzerinden Bilgi Güvenliği Yöneticisi'ne bildirir ve YS-BG-FR-11 kaydı açılır. Kritik (Ö1) olaylarda Sistem Yöneticisi 30 dakika içinde etkilenen AWS Frankfurt sunucusunu veya Google Workspace hesabını yalıtır ve Teknoloji Direktörü'ne bilgi verir. Kişisel veri ihlali doğrulandığında en geç 72 saat içinde Kişisel Verileri Koruma Kurumu'na bildirim yapılır; etkilenen ilgili kişiler belirlendikten sonra kendilerine doğrudan veya iletişim adresleri bilinmiyorsa kurumsal web sitesi üzerinden duyuruyla bildirilir.
 
 **Kötü örnek (jenerik — REDDEDİLİR):**
 > Kuruluş bünyesinde bir bilgi güvenliği olayı tespit edildiğinde ilgili personel durumu en kısa sürede yetkili birime bildirir. Gerektiğinde SOC ekibi olaya müdahale ederek sistemleri yeterli düzeyde koruma altına alır ve düzenli olarak üst yönetime raporlama yapar.

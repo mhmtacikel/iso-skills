@@ -107,7 +107,9 @@ BDDK denetimindeki banka dışı kuruluşların ve sermaye piyasası kuruluşlar
 
 | Kayıt veya olay | Süre | Kime uygulanır |
 |---|---|---|
-| Kişisel veri ihlali bildirimi | 72 saat (Kurul) | Veri sorumlusu |
+| Kişisel veri ihlali bildirimi (Kurul) | En geç 72 saat | Veri sorumlusu |
+| Kişisel veri ihlali bildirimi (etkilenen ilgili kişiler) | Etkilenen kişiler belirlenince makul olan en kısa sürede; iletişim adresi biliniyorsa doğrudan, bilinmiyorsa web sitesi gibi uygun yolla | Veri sorumlusu |
+| Kişisel veri ihlali bildirimi (veri sorumlusuna) | Gecikmeksizin | Veri işleyen |
 | Siber olay ve zafiyet bildirimi (7545) | Gecikmeksizin | §5'teki kapsam |
 | İmha işlem kaydı | En az 3 yıl | Veri sorumlusu |
 | Vergi defter ve belgeleri | 5 yıl | Defter tutan mükellef |

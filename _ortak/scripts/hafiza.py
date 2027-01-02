@@ -450,6 +450,26 @@ def _secenek_hatalari(p: dict[str, Any]) -> list[str]:
     return hatalar
 
 
+def _etki5_esik_hatalari(esikler: Any) -> list[str]:
+    """Istege bagli risk_etki5_esikleri[]: her ogede dolu olay metni ve en az 1 dolu anahtar."""
+    if not isinstance(esikler, list):
+        return ["risk_etki5_esikleri: liste olmalı"]
+    hatalar: list[str] = []
+    for i, e in enumerate(esikler):
+        yer = f"risk_etki5_esikleri[{i}]"
+        if not isinstance(e, dict):
+            hatalar.append(f"{yer}: nesne (dict) olmalı")
+            continue
+        olay = e.get("olay")
+        if not isinstance(olay, str) or not olay.strip():
+            hatalar.append(f"{yer}.olay: boş olmayan metin (str) olmalı")
+        anahtar = e.get("anahtar")
+        if (not isinstance(anahtar, list) or not anahtar
+                or not all(isinstance(k, str) and k.strip() for k in anahtar)):
+            hatalar.append(f"{yer}.anahtar: en az 1 boş olmayan metin içeren liste olmalı")
+    return hatalar
+
+
 BAG_TURLERI = ("duz", "kesik", "teyit")
 GORSEL_ANAHTARLARI = ("kapak", "4", "5", "6", "7", "8", "9", "10", "27001", "27701", "42001", "10002")
 
@@ -720,6 +740,9 @@ def profil_dogrula(p: dict[str, Any]) -> list[str]:
         ist = p["dil_istisnalari"]
         if not isinstance(ist, list) or not all(isinstance(x, str) for x in ist):
             hatalar.append("dil_istisnalari: metin listesi olmalı")
+
+    if "risk_etki5_esikleri" in p:
+        hatalar += _etki5_esik_hatalari(p["risk_etki5_esikleri"])
 
     # onaylar
     if "onaylar" in p:
