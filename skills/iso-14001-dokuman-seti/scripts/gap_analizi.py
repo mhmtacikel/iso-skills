@@ -100,6 +100,21 @@ def _belgeler(proje: str | os.PathLike[str], stdler: dict[str, str]) -> list[dic
             hatalar.append(f"{yer}: karar şunlardan biri olmalı: {', '.join(KARARLAR)}")
         if b.get("oncelik") not in (None, "", *ONCELIKLER):
             hatalar.append(f"{yer}: oncelik şunlardan biri olmalı: {', '.join(ONCELIKLER)}")
+        for alan, beklenen in (
+            ("yol", str), ("ozet", str), ("revizyon", str),
+            ("yontem", str), ("hedef", str),
+        ):
+            if alan in b and b[alan] is not None and not isinstance(b[alan], beklenen):
+                hatalar.append(f"{yer}: {alan} metin olmalı")
+        yontem = b.get("yontem")
+        if yontem not in (None, "", "koru", "yerinde", "yeniden", "iptal"):
+            hatalar.append(f"{yer}: yontem koru, yerinde, yeniden veya iptal olmalı")
+        if yontem == "yerinde" and os.path.splitext(ad)[1].lower() != ".docx":
+            hatalar.append(f"{yer}: yerinde yöntem yalnız .docx belgesi için geçerli")
+        hedef = b.get("hedef")
+        if hedef not in (None, ""):
+            if not isinstance(hedef, str) or not hafiza.DOKUMAN_KOD_RE.fullmatch(hedef.strip()):
+                hatalar.append(f"{yer}: hedef DOKUMAN_KOD_RE biçiminde olmalı")
         atiflar: list[tuple[str, str]] = []
         maddeler = b.get("maddeler") or []
         if not isinstance(maddeler, list):

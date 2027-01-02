@@ -43,6 +43,7 @@ ORTAK = [
     "render.py",
     "hafiza.py",
     "kapi.py",
+    "revizyon.py",
     "denetim_paketi.py",
     "iskeletler.json",
     "proje_profili.ornek.json",

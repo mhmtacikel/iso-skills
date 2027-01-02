@@ -48,6 +48,7 @@ import belge_dogrula  # noqa: E402
 import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
 import risk_aday  # noqa: E402
+import revizyon  # noqa: E402
 import surec  # noqa: E402
 import taslak  # noqa: E402
 import tutarlilik_tarama  # noqa: E402
@@ -254,6 +255,14 @@ def kapi_k2(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
     dokumanlar = profil.get("dokumanlar")
     if not isinstance(dokumanlar, list) or len(dokumanlar) < 1:
         ret.append("dokumanlar: en az 1 doküman planlanmış olmalı")
+
+    if proje_koku:
+        kayit_yolu = os.path.join(os.fspath(proje_koku), "00_HAFIZA", "mevcut_belgeler.json")
+        if os.path.isfile(kayit_yolu):
+            try:
+                ret += revizyon.k2_hatalari(profil, proje_koku)
+            except (ValueError, OSError) as exc:
+                ret.append(f"revizyon denetimi çalıştırılamadı: {exc}")
 
     if not any(x.startswith("profil geçersiz") for x in ret):
         ret += _kapsama(profil, proje_koku)[1]
