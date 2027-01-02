@@ -559,3 +559,15 @@ def test_yetki_matrisi_imza_tablosu_sayilmaz(tmp_path):
 def test_basliksiz_tablonun_ilk_satiri_atlanmaz(tmp_path):
     assert _tablo_hukumleri(tmp_path, [["Kayıt saklama", "5 yıl"], ["Yedekleme", "30 gün"]]) \
         == ["Kayıt saklama | 5 yıl", "Yedekleme | 30 gün"]
+
+
+@pytest.mark.parametrize("yazi,sayi", [
+    ("elli gün", "50 gün"), ("kırk sekiz saat", "48 saat"), ("yüz yirmi gün", "120 gün"),
+    ("onbeş gün", "15 gün"), ("30 (otuz) gün", "30 gün")])
+def test_yaziyla_sure_sayiyla_esit(yazi, sayi):
+    ilk = [o for o, _ in hukum_izi.ogeler(f"Kayıtlar {yazi} içinde tutulur.")]
+    assert [hukum_izi._oge_normal(o) for o in ilk] == [sayi]
+
+
+def test_parantezdeki_kosul_silinmez():
+    assert hukum_izi._oge_normal("30 (tatil hariç) gün") != hukum_izi._oge_normal("30 gün")

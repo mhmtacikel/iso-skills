@@ -25,13 +25,21 @@ import revizyon
 IZ_KLASORU = Path("00_HAFIZA") / "revizyon"
 
 _TR_HARF = "a-zçğıöşü"
-_YAZI_SAYILAR = {
-    "bir": "1", "iki": "2", "üç": "3", "dört": "4", "beş": "5",
-    "altı": "6", "yedi": "7", "sekiz": "8", "dokuz": "9", "on": "10",
-    "on bir": "11", "onbir": "11", "on iki": "12", "oniki": "12",
-    "on beş": "15", "onbeş": "15", "yirmi": "20", "yirmi dört": "24",
-    "otuz": "30", "kırk beş": "45", "altmış": "60", "doksan": "90", "yüz": "100",
-}
+
+
+def _yazi_sayilar() -> dict[str, str]:
+    """1-199 ve yuzun katlari; "kırk sekiz" ve "kırksekiz" yazimlari."""
+    birler = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
+    onlar = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
+    sonuc: dict[str, str] = {}
+    for n in [*range(1, 200), *range(200, 1000, 100)]:
+        yuz = [] if n < 100 else ["yüz"] if n < 200 else [birler[n // 100], "yüz"]
+        parca = [x for x in (*yuz, onlar[n // 10 % 10], birler[n % 10]) if x]
+        sonuc[" ".join(parca)] = sonuc["".join(parca)] = str(n)
+    return sonuc
+
+
+_YAZI_SAYILAR = _yazi_sayilar()
 _YAZI_SAYI_ALT = "|".join(re.escape(k) for k in sorted(_YAZI_SAYILAR, key=len, reverse=True))
 _SURE_BIRIM_ALT = (
     r"iş\s+gün(?:ü|ünde|üne|ünden|lük)?"
@@ -48,6 +56,7 @@ _BIRIM_ALT = (
     + r"|dk|saniye|kg|mg|km|cm|mm|m²|m2|lt|ppm|bar|lüks|lux|kw|mb|gb|tb"
 )
 _PARANTEZ_YAZI = rf"(?:\s*\([{_TR_HARF}\s]{{2,40}}\))?"
+_PARANTEZ_SAYI_RE = re.compile(rf"\s*\((?:{_YAZI_SAYI_ALT})\)\s*")
 
 _KISALTMA_RE = re.compile(
     r"(?:^|[\s(\[/])(?:md|mad|m|vb|vs|bkz|ör|örn|s|sf|sy|dr|sn|no|rev|ltd|şti|a\.ş|inc|co)$"
@@ -214,7 +223,10 @@ def _sayi_normal(sayi: str) -> str:
 
 
 def _oge_normal(oge: str) -> str:
-    s = _temiz(re.sub(r"\s*\([^)]*\)\s*", " ", _tr_lower(_temiz(oge))))
+    s = _temiz(_PARANTEZ_SAYI_RE.sub(" ", _tr_lower(_temiz(oge))))
+    kosul = re.search(r"\([^)]*\)", s)         # "30 (tatil hariç) gün": kosul da aranir
+    if kosul:
+        return f"{_oge_normal(s.replace(kosul.group(0), ' '))} {kosul.group(0)}"
     m_yuz = _YUZDE_RE.fullmatch(s)
     if m_yuz:
         num = m_yuz.group("p1") or m_yuz.group("p2") or m_yuz.group("p3")
@@ -331,7 +343,7 @@ def _meta_tablo_mu(tbl: Any) -> bool:
 
 def _baslik_satiri_mi(satir: Any) -> bool:
     metin = " | ".join(h.text for h in satir.cells)
-    return not any(_aranacak_oge_mi(o) for o, _ in ogeler(metin)) and not _emir_kipi_mi(metin)
+    return not any(not o.startswith("atıf:") for o, _ in ogeler(metin)) and not _emir_kipi_mi(metin)
 
 
 def _atlanacak_satirlar(doc: Document) -> set[Any]:
@@ -720,7 +732,7 @@ def dogrula(
 
         if var:
             aranan: dict[str, str] = {}
-            for oge in h.get("ogeler") or []:
+            for oge in h["ogeler"] if isinstance(h.get("ogeler"), list) else []:
                 if isinstance(oge, str) and _aranacak_oge_mi(oge):
                     aranan.setdefault(_oge_normal(oge), _temiz(oge))
             for oge, _ in ogeler(str(h.get("hukum") or "")):
