@@ -32,11 +32,11 @@ dil                 {"EnYS": "EnMS"}
 ## Görevler
 
 - [ ] **1. Yükleyici ve motor bağlantısı** (agy). `standart_paketi.py`: `paketler() -> list[dict]`, `tablo(alan) -> dict[kod, deger]`. Motor tabloları paketle genişler, `senkron.py` paketleri kopyalar. Testler: `tests/test_standart_paketi.py`, kurgusal `iso-99999`.
-- [ ] **2. Denetim betiği** (Copilot). `.claude/skills/iso-standart-ekle/scripts/standart_denetle.py`: eksik alan, kod tutarlılığı, taşma, metin benzerliği, özgünlük. Testler: `tests/test_standart_denetle.py`.
-- [ ] **3. Onay dosyası** (lider). `madde_onay.py yaz|oku`: madde ve zorunlu bilgi listesi Excel'e basılır, kullanıcının kararı okunur, onay özetle saklanır. Testler: `tests/test_madde_onay.py`.
+- [x] **2. Denetim betiği** (Copilot). `.claude/skills/iso-standart-ekle/scripts/standart_denetle.py`: eksik alan, kod tutarlılığı, taşma, metin benzerliği, özgünlük. Testler: `tests/test_standart_denetle.py`.
+- [x] **3. Onay dosyası** (lider). `madde_onay.py yaz|oku`: madde ve zorunlu bilgi listesi Excel'e basılır, kullanıcının kararı okunur, onay özetle saklanır. Testler: `tests/test_madde_onay.py`.
 - [ ] **4. Çapraz inceleme ve tam test.** agy, 2 ve 3'ü; Copilot, 1'i inceler. Dokuz standardın tabloları 4.6.0 ile karşılaştırılır.
-- [ ] **5. S1 ve S2 onayı** (kullanıcı). ISO 50001 madde listesi ve zorunlu bilgiler.
-- [ ] **6. S3 araştırması ve onayı.** Mevzuat yalnız resmî kaynaktan; Claude yapar.
+- [x] **5. S1 ve S2 onayı** (kullanıcı). ISO 50001 madde listesi ve zorunlu bilgiler.
+- [x] **6. S3 araştırması ve onayı.** Mevzuat yalnız resmî kaynaktan; Claude yapar.
 - [ ] **7. ISO 50001 paketi ve skill'i.** Görevlere bölünmesi S3 onayından sonra bu plana yazılır.
 - [ ] **8. `iso-standart-ekle/SKILL.md`**: 5–7'de gerçekten izlenen yol yazılır.
 - [ ] **9. Uçtan uca deneme, son inceleme, sürüm 4.7.0, yayın onayı.**

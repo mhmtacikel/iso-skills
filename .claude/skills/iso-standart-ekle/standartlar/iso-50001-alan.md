@@ -1,6 +1,6 @@
 # ISO 50001: alan özeti (S3)
 
-Durum: kullanıcı onayı bekliyor. Okuma tarihi: 2027-01-02. Tarihler ve sayılar aşağıdaki resmî metinlerden okundu.
+Durum: kullanıcı onayladı (2027-01-02, sohbet). Okuma tarihi: 2027-01-02. Tarihler ve sayılar aşağıdaki resmî metinlerden okundu.
 
 ## Kaynaklar
 
