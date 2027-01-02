@@ -813,3 +813,19 @@ def test_antet_revizyonu_bicimleri(tmp_path, metin, rev):
     doc.sections[0].header.add_table(1, 1, 3000000).cell(0, 0).text = metin
     doc.save(str(tmp_path / "a.docx"))
     assert revizyon.antet_revizyonu(tmp_path / "a.docx") == rev
+
+
+@pytest.mark.parametrize("yeni_rev, uyari", [("03", False), ("02", True), ("00", True)])
+def test_yeniden_yazilan_belgenin_tarihcesi_ve_revizyonu(tmp_path, yeni_rev, uyari):
+    proje, kaynak, uretilen, cikti, _, _ = _temel_senaryo(tmp_path)
+    yol = uretilen / "02_Prosedurler" / "YS-PR-04 Satın Alma Prosedürü.docx"
+    _antetli(yol, yeni_rev)
+    doc = Document(str(yol))
+    t = doc.add_table(2, 2)
+    for r, (a, b) in enumerate([("Rev. No", "Değişiklik Açıklaması"), (yeni_rev, "İlk yayın")]):
+        t.cell(r, 0).text, t.cell(r, 1).text = a, b
+    doc.save(str(yol))
+    sonuc = set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    doc = Document(str(cikti / "02_Prosedurler" / "PR-04 Satın Alma Prosedürü.docx"))
+    assert doc.tables[-1].cell(1, 1).text == "PR-04 Rev. 02 yerine yeniden yazıldı"
+    assert any("revizyonunu ilerletin" in s for s in sonuc["elle"]) is uyari

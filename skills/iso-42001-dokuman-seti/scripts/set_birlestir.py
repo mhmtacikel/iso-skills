@@ -835,6 +835,30 @@ def _belge_revizyonu(
     return _dosya_revizyonu(dosya_yolu)
 
 
+def _tarihceye_yaz(yol: Path, eskiler: list[tuple[str, str]]) -> bool:
+    """Yeniden yazilan belgenin ilk surum satirina hangi belgenin yerine gectigini yazar."""
+    doc = Document(str(yol))
+    for tablo in doc.tables:
+        for satir in tablo.rows[1:]:
+            for hucre in satir.cells:
+                metin = hucre.text.strip()
+                if metin not in ("İlk yayın", "First issue"):
+                    continue
+                liste = ", ".join(f"{kod} Rev. {rev}" if rev else kod for kod, rev in eskiler)
+                yeni = f"{liste} yerine yeniden yazıldı" if metin == "İlk yayın" else f"Rewritten; replaces {liste}"
+                parcalar = [r for p in hucre.paragraphs for r in p.runs]
+                for i, parca in enumerate(parcalar):
+                    parca.text = yeni if i == 0 else ""
+                doc.save(str(yol))
+                return True
+    return False
+
+
+def _revizyon_geriledi(eski: str, yeni: str) -> bool:
+    sayilar = [re.fullmatch(r"(?i)(?:rev\.?\s*)?([0-9]{1,3})", x.strip()) for x in (eski, yeni)]
+    return bool(sayilar[0] and sayilar[1]) and int(sayilar[1].group(1)) <= int(sayilar[0].group(1))
+
+
 def _dosya_revizyonu(dosya_yolu: Path) -> str:
     uzanti = dosya_yolu.suffix.lower()
     if uzanti == ".docx" and (rev := revizyon.antet_revizyonu(dosya_yolu)):
@@ -1346,6 +1370,7 @@ def birlestir(
     okunamayan_satirlar: list[tuple[str, str]] = []
     kod_gecis_satirlari: list[list[str]] = []
     ele_alinan_esleme: set[str] = set()
+    yerine: dict[str, list[tuple[str, str]]] = {}        # hedef kod -> (eski kod, eski revizyon)
     uretimler = revizyon._nesne_oku(kok / revizyon.REVIZYON_KLASORU / "uretim.json")
     yapilmamis: list[tuple[str, str, str]] = []     # (belge, kod, neden): sete girer ama bildirilir
     izlenen: set[str] = set()
@@ -1423,6 +1448,8 @@ def birlestir(
                 ek = ek[0].upper() + ek[1:]
                 kod_gecis_satirlari.append([eski_kod, son_kod, hedef_ad, "yeniden", ek])
                 ele_alinan_esleme.add(hedef_n)
+                if eski_kod:
+                    yerine.setdefault(hedef_n, []).append((eski_kod, _metin(belge.get("revizyon")) or _dosya_revizyonu(k_yol)))
 
     if iz_hatalari:
         raise ValueError("\n".join(iz_hatalari))
@@ -1532,6 +1559,15 @@ def birlestir(
             if _kod_norm(uretim_kodu) == _ANA_LISTE_KODU and hedef.suffix.lower() in (".xlsx", ".xlsm"):
                 ana_liste_yollari.append(hedef)
 
+        # Ayni kodla yeniden yazilan belgenin revizyonu eskisinden ileri olmali
+        for _, rel_yeni, uretim_kodu, son_kod in uretilen_isleri:
+            yeni_rev = _dosya_revizyonu(gecici / rel_yeni)
+            for eski_kod, eski_rev in yerine.get(_kod_norm(uretim_kodu), []):
+                if _kod_norm(eski_kod) == _kod_norm(son_kod) and _revizyon_geriledi(eski_rev, yeni_rev):
+                    uyari = f"revizyon {yeni_rev}, eski belge {eski_rev}; yeni belgenin revizyonunu ilerletin"
+                    _ekle_tekil(elle_listesi, f"{son_kod}: {uyari}")
+                    gozden_satirlari.append(["Revizyon", _kisi_sizdirma(rel_yeni.as_posix()), "", son_kod, uyari])
+
         # 4. Ana liste (YS-FR-05) güncelleme
         islenen = [_ana_liste_guncelle(ana_yol, ek_ana_liste) for ana_yol in ana_liste_yollari]
         if ek_ana_liste and not any(islenen):
@@ -1590,6 +1626,12 @@ def birlestir(
             aciklama = "Okunamadı; sete girmedi, okunabilir kopya isteyin"
             _ekle_tekil(elle_listesi, f"{temiz_d}: {aciklama}")
             gozden_satirlari.append(["Okunamayan belge", temiz_d, "", kod, aciklama])
+
+        # Tarihce, eski kod taramasindan sonra yazilir: oradaki eski kod bilerek durur
+        for _, rel_yeni, uretim_kodu, _ in uretilen_isleri:
+            eskiler = yerine.get(_kod_norm(uretim_kodu))
+            if eskiler and rel_yeni.suffix.lower() == ".docx":
+                _tarihceye_yaz(gecici / rel_yeni, eskiler)
 
         # 6. 07_Denetim_Hazirlik Excel raporları
         _rapor_yaz(
