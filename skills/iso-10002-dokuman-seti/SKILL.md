@@ -141,7 +141,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 ## Özel durumlar
 
-- **Mevcut şikâyet setini analiz ve yenileme:** Mevcut prosedür, form ve listeleri oku; her dosya için korunacak / revize / birleştirilecek / iptal kararını gerekçesiyle `07_Denetim_Hazirlik/Mevcut Dokümanlar için Revizyon Rehberi.docx` ve gerekiyorsa `Kod Geçiş Tablosu.xlsx` olarak sun; kararı kullanıcıdan al; yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez). Mevcut şikâyet kayıtları kişisel veri içeriyorsa yalnız kategori/süre istatistiği için kullanılır, sete taşınmaz.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Mevcut şikâyet kayıtları kişisel veri içeriyorsa yalnız kategori/süre istatistiği için kullanılır, sete taşınmaz.
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, sektör, kodlama, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`/`kayitlar_10002.py --hangi`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır.
 - **Yalnız davranış kodu (10001) isteği:** Modül dokümanları (`YS-MM-PL-02`, `YS-MM-PR-09`, `YS-MM-LS-08`) kodla ilgili şikâyetlerin kaydı için en az `YS-MM-PR-03` ve `YS-MM-LS-01` ile birlikte üretilir (10001 6.4 şikâyet yolu ister).
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan (şikâyet akışı `YS-MM-` dokümanlarında kalır; memnuniyet ölçümü tek prosedürdür: `YS-MM-PR-06` 9001'in `YS-KY-PR-11`'ine birleştirilir, 9001 9.1.2 genel memnuniyet ve 10002 8.3 şikâyetçi memnuniyeti ayrı bölüm; `YS-MM-LS-07` ayrı kayıt olarak kalır). Çalışan şikâyeti veya etik/ihbar hattı bu skill'in kapsamı dışındadır. Kurumsal şablon modları için `references/ideal-sablon.md` §7.
@@ -178,6 +178,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi, baskı yönetimi, K2 plan kalıbı |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal (regüle = Kurumsal), `Z`/`M`/`İ`, özgüllük |

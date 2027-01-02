@@ -140,7 +140,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 ## Özel durumlar
 
-- **Mevcut İSG setini analiz ve yenileme:** `references/mevcut-set-analizi.md` akışını izle: `scripts/envanter.py` ile envanter çıkar → boşluk raporu, revizyon rehberi ve kod geçiş tablosunu sun → korunacak/revize/iptal kararını kullanıcıdan al → yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez; adı değişenler `_to_delete/` altına).
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Envanter ve İSG'ye özgü kontroller `references/mevcut-set-analizi.md` dosyasındadır.
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, tehlike sınıfı, kodlama, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; ilgili RD satırı ve kanıt beklentisi belirtilir, kalan set tek cümleyle önerilir.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 14001/9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. Mevcut sette başka sistem sahiplerine ait ortak prosedürleri tek taraflı birleştirme, `OKUBENI.md` karar maddesi yap. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
@@ -174,6 +174,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal (Çok Tehlikeli = Kurumsal), `Z`/`M`/`İ`, özgüllük |

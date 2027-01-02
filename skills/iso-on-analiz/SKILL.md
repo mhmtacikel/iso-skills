@@ -78,5 +78,6 @@ Platform yetenekleri için `references/calisma-ortami.md` dosyasını esas al.
 | Dosya | Ne zaman oku |
 |---|---|
 | `references/on-analiz.md` | İşe başlamadan |
+| `references/revizyon.md` | Mevcut belge verildiğinde — karar, plan, uygulama ve denetim |
 | `references/yazim-dili.md` | Kullanıcıya ve firmaya görünen her metinde |
 | `references/calisma-ortami.md` | Ortam yetenekleri ve yedek yollar |

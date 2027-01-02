@@ -141,7 +141,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 ## Özel durumlar
 
-- **Mevcut ÇYS setini analiz ve yenileme:** Mevcut klasördeki dosyaları listele ve oku; her dosya için korunacak / revize / birleştirilecek / iptal kararını gerekçesiyle `07_Denetim_Hazirlik/Mevcut Dokümanlar için Revizyon Rehberi.docx` ve gerekiyorsa `Kod Geçiş Tablosu.xlsx` olarak sun; kararı kullanıcıdan al; yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez). Mevcut önemlilik yöntemi ve eşiği, kullanıcı değiştirmek istemedikçe korunur.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Mevcut önemlilik yöntemi ve eşiği, kullanıcı değiştirmek istemedikçe korunur.
 - **2015 → 2026 geçişi:** `references/gecis-2026.md` §4 akışını izle; kodlar değişmez, içerik ve madde eşlemesi revize edilir (rev `01`).
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, çevre izni, kodlama, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`/`kayitlar_14001.py --hangi`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 45001/9001 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 45001 ile ortak acil durum planı ve kimyasal envanteri tek doküman + standart özel ek olarak kurulur. Kurumsal şablon modları için `references/ideal-sablon.md` §7.
@@ -177,6 +177,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi, baskı yönetimi, K2 plan kalıbı |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal (çevre alt sınırı), `Z`/`M`/`İ`, özgüllük |

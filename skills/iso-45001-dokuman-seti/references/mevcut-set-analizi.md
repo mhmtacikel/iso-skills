@@ -11,6 +11,15 @@ desenleri ve izlenecek yolu verir.
 
 Genel yöntem (belge taraması, Koru / Revize et / Birleştir / İptal önerisi kararları ve madde bazlı GAP analizi) `references/on-analiz.md` §7–§8'dedir; orada anlatılan yol izlenir. Bu dosya İSG klasörlerine özgü desenleri ekler.
 
+Kararların uygulanması ortak `references/revizyon.md` dosyasındadır; bu dosya yalnız İSG'ye özgü kontrolleri anlatır.
+
+## İçindekiler
+
+1. İş akışı
+2. Sık görülen bulgu desenleri ve ne yapılacağı
+3. Revizyon rehberi formatı (yol gösterici)
+4. Proje belleği (çok oturumlu işler)
+
 ## 1. İş akışı
 
 1. **Envanter (script ile, kullanıcının bilgisayarında):**
