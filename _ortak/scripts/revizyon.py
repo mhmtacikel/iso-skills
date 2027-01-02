@@ -12,6 +12,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from docx import Document
+from docx.oxml.ns import qn
+
 _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
 if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
@@ -543,6 +546,24 @@ def _belge_anahtari(belge: dict[str, Any], kayit: list[dict[str, Any]]) -> str:
     return yol or kod or _metin(belge.get("dosya")) or "belge"
 
 
+def _kalan_adlar(yol: Path) -> list[str]:
+    """Ad kalmis olabilecek yerler (adin kendisi yazilmaz); revizyon tarihcesindeki eski adlar sayilmaz."""
+    doc = Document(str(yol))
+    yerler = []
+    for s in doc.sections:
+        for parca in (s.header, s.first_page_header, s.even_page_header, s.footer, s.first_page_footer, s.even_page_footer):
+            if not parca.is_linked_to_previous and any(
+                    _kisi_adi_var("".join(t.text or "" for t in p.iter(qn("w:t")))) for p in parca._element.iter(qn("w:p"))):
+                yerler.append("üst veya alt bilgi")
+    for b in docx_duzelt.birimler(doc):
+        if b.tur == "satir" and docx_duzelt._revizyon_tarihcesi_sutunlari(b.oge.getparent()) is not None:
+            continue
+        hucreler = b.metin if isinstance(b.metin, (list, tuple)) else [b.metin]
+        if any(_kisi_adi_var(x) for x in hucreler):
+            yerler.append(b.bolum or "kapak")
+    return list(dict.fromkeys(yerler))
+
+
 def _elle_yaz(proje: Path, belge: str, islemler: list[str]) -> None:
     yol = proje / REVIZYON_KLASORU / "elle.json"
     yol.parent.mkdir(parents=True, exist_ok=True)
@@ -656,6 +677,9 @@ def _belge_uygula(
     if hatalar:
         sonuc["hatalar"] = hatalar
         return sonuc
+    kalan = _kalan_adlar(temiz)
+    if kalan:
+        manuel.append(f"temiz kopyada kişi adı olabilir ({', '.join(kalan)}); unvanla değiştirin")
     if yeni_kod and kod and yeni_kod != kod:
         kod_degisti = any(
             kod in str(x.get("eski", "")) or yeni_kod in str(x.get("yeni", ""))

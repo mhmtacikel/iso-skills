@@ -1502,13 +1502,15 @@ _TARIH_ETIKETLER = frozenset({
 _ONAY_ETIKETLER = frozenset({
     "hazirlayan", "hazirlayanlar",
     "kontrol eden", "kontrol",
-    "gozden geciren",
-    "onaylayan", "onay",
+    "gozden geciren", "duzenleyen", "yururluge koyan",
+    "onaylayan", "onay", "onayi veren", "onaylayan yonetici", "hazirlayan / onaylayan", "hazirlayan/onaylayan",
+    "prepared by", "reviewed by", "approved by",
     "imza", "imzasi", "imza / kase", "imza/kase",
     "ad soyad", "adi soyadi", "ad / soyad", "ad/soyad", "ad-soyad", "isim soyisim",
     "adi soyadi / imza", "ad soyad / imza", "adi soyadi/imza", "ad soyad/imza",
 })
 _IMZA_ETIKETLER = frozenset({"imza", "imzasi", "imza / kase", "imza/kase"})
+_IMZA_ALTI_ETIKETLER = _IMZA_ETIKETLER | {"tarih", "tarihi", "unvan", "unvani", "gorev", "gorevi"}
 _DURUM_ETIKETLER = frozenset({"durum", "dokuman durumu"})
 _META_ETIKETLER = frozenset({
     "dokuman no", "dokuman kodu", "dok no", "dokuman adi", "dokuman turu",
@@ -2450,6 +2452,8 @@ def _tablo_isle(
                 if aday is tc:
                     continue
                 if _herhangi_etiket_mi(_hucre_metni(aday)):
+                    if tur == "onay" and _etiket_normal(_hucre_metni(aday).split(":", 1)[0]) in _IMZA_ALTI_ETIKETLER:
+                        continue            # "Tarih: ..." satiri; altinda ad olabilir
                     break
                 alt_hedefler.append((rr, aday))
                 if tur != "onay":
@@ -2459,6 +2463,8 @@ def _tablo_isle(
             # belgelerin listesidir (dis dokuman listesi gibi); o degerler bu belgenin degildir.
             if alt_hedefler and not ust_alt_mi and tur != "onay" and not tablo_onay_var and (
                     durum.get("baslik_goruldu") or len(izgara) - r_son > 2):
+                if tur == "rev" and alt_hedefler and not durum.get("baslik_goruldu"):
+                    _elle_ekle(durum["elle"], f"elle: kapaktaki '{etiket_ad}' sütunu değiştirilmedi, kontrol edin")
                 alt_hedefler = []
             sag_hedefler = [x for x in sag_hedefler if _deger_uyar_mi(tur, x[1])]
             alt_hedefler = [x for x in alt_hedefler if _deger_uyar_mi(tur, x[1])]

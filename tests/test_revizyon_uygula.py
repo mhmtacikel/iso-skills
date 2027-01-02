@@ -289,3 +289,12 @@ def test_yolu_yazilmamis_liste_kodla_eslesir():
     assert revizyon._degisiklik_eslesmeleri(belge, [(Path("1.json"), {"kod": "pr.04", "degisiklikler": [1]})])
     assert not revizyon._degisiklik_eslesmeleri(
         belge, [(Path("1.json"), {"yol": "02/A.docx", "kod": "PR-04", "degisiklikler": [1]})])
+
+
+def test_temiz_kopyada_kalan_ad_elle_is_olur(tmp_path):
+    doc = Document()
+    doc.add_heading("7. Dağıtım", 1)
+    doc.add_paragraph("Kopya Ahmet Yılmaz tarafından saklanır.")
+    yol = tmp_path / "a.docx"
+    doc.save(str(yol))
+    assert revizyon._kalan_adlar(yol) == ["7. Dağıtım"]

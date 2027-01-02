@@ -657,3 +657,16 @@ def test_kapakta_sutun_basligi_altindaki_revizyon_degisir():
     doc, tablo = _tablolu([["Doküman No", "Rev. No"], ["PR-04", "02"]])
     dd.onay_bosalt(doc, "03", "Açıklama")
     assert tablo.cell(1, 1).text == "03"
+
+
+def test_tarih_satirinin_altindaki_ad_silinir():
+    doc, tablo = _tablolu([["Hazırlayan", "Onaylayan"], ["Tarih: 15.03.2022", "Tarih: 15.03.2022"],
+                           ["Ayşe Yılmaz", "Mehmet Kaya"]], True)
+    dd.onay_bosalt(doc, "03", "Açıklama")
+    metin = " ".join(h.text for s in tablo.rows for h in s.cells)
+    assert not any(k in metin for k in ("Yılmaz", "Kaya", "2022"))
+
+
+def test_kapaktaki_liste_gorunumlu_revizyon_bildirilir():
+    doc, _ = _tablolu([["Doküman No", "Rev. No"], ["PR-04", "02"], ["Sayfa", "1/4"]])
+    assert any("sütunu değiştirilmedi" in x for x in dd.onay_bosalt(doc, "03", "Açıklama"))
