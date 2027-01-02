@@ -68,7 +68,7 @@ import ys_dil
 from hafiza import kod_coz
 from ys_sablon import sablon_temasi, yabanci_unvan, yer_tutucu_doldur  # noqa: F401
 
-MOTOR_SURUM = "4.6.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "4.7.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 SAYFA = {"en": 21.0, "boy": 29.7, "sol": 2.2, "sag": 2.0, "ust": 2.5, "alt": 2.0}   # cm, A4
 GENISLIK_CM = 16.8      # kullanilabilir metin genisligi = 21.0 - 2.2 - 2.0
 ANTET_LOGO_CM = (2.8, 1.3)

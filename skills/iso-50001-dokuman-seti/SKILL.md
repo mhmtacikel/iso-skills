@@ -2,7 +2,7 @@
 name: iso-50001-dokuman-seti
 description: "Kullanıcı \"ISO 50001 dokümanları hazırla\", \"enerji yönetim sistemi kur\", \"EnYS\", \"enerji politikası yaz\", \"enerji gözden geçirmesi\", \"önemli enerji kullanımları\", \"enerji performans göstergesi\", \"enerji referans çizgisi\", \"enerji doküman setimi incele/yenile\", \"50001 belgelendirmeye hazırlan\" dediğinde; ISO 50001:2018 (+Amd 1:2024, TS EN ISO 50001) ve 5627 sayılı Enerji Verimliliği Kanunu kapsamlı enerji dokümantasyonu, mevcut enerji klasörünü yenileme veya enerji yönetim sistemi belgelendirme hazırlığı bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.6.0"
+  surum: "4.7.0"
 ---
 
 # ISO 50001 Enerji Yönetim Sistemi (EnYS) Doküman Seti Üretimi ve Yenilenmesi

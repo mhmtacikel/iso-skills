@@ -386,7 +386,7 @@ def test_soa_profil_kapsami_bossa_kapsam_satiri_yok(tmp_path: Path):
 
 # ------------------------- W1: motor surumu, 22301 İSYS-, 6 uretec x tarama
 def test_ys_xlsx_motor_surum_v3():
-    assert ys_xlsx.MOTOR_SURUM == "4.6.0"
+    assert ys_xlsx.MOTOR_SURUM == "4.7.0"
 
 
 def test_kayitlar_22301_turkce_isys_dosya_adlari(tmp_path: Path):

@@ -555,7 +555,7 @@ def test_adim_1_on_bilgi_akisina_baglanir(skill: Path) -> None:
 
 def test_surum_her_yerde_ayni() -> None:
     surum = json.loads((KOK / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
-    assert surum == "4.6.0"
+    assert surum == "4.7.0"
     pazar = json.loads((KOK / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert [p["version"] for p in pazar["plugins"]] == [surum]
     for skill in kurulum.kaynak_skilller(KOK):

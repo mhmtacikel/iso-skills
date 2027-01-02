@@ -793,9 +793,15 @@ def test_hesap_sutunlari_okunur_bicimde(tmp_path: Path):
 
 
 def test_ortak_politikali_entegre_sette_yasal_satir_ortak_kodu_gosterir(tmp_path: Path):
-    import kayitlar_50001 as k50
-    for ek, beklenen in (({}, "YS-EN-PL-01"), ({"politika_kodu": "YS-PL-01"}, "YS-PL-01")):
-        yol = tmp_path / f"{beklenen}.xlsx"
-        k50.yasal({"kurulus": "Örnek A.Ş.", **ek}, str(yol))
-        metin = " ".join(str(c.value) for r in load_workbook(yol)["Yasal Şartlar"].iter_rows() for c in r if c.value)
-        assert f"{beklenen}, YS-FR-01" in metin
+    kaynak = json.loads((Path(__file__).parent / "fikstur/taslak/cinarli_profil.json").read_text(encoding="utf-8"))
+    for kod in ("YS-EN-PL-01", "YS-PL-01"):
+        proje = tmp_path / kod
+        (proje / "00_HAFIZA").mkdir(parents=True)
+        plan = [d for d in kaynak["dokumanlar"] if not d["kod"].endswith("PL-01")]
+        profil = {**kaynak, "dokumanlar": [*plan, {**plan[0], "kod": kod, "ad": "Politika"}]}
+        yol = proje / "00_HAFIZA/proje_profili.json"
+        yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
+        r = _calistir("--profil", str(yol), "--cikti", str(proje / "set"), "--hangi", "yasal")
+        assert r.returncode == 0, r.stderr
+        ws = load_workbook(proje / "set" / BEKLENEN_DOSYALAR["yasal"])["Yasal Şartlar"]
+        assert f"{kod}, YS-FR-01" in [c.value for satir in ws.iter_rows() for c in satir]
