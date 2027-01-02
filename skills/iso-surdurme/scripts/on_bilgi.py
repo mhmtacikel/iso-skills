@@ -6,6 +6,7 @@ on_bilgi.py — On bilgi toplama: form, okuma, eksik listesi ve profile isleme.
 Kayit <proje>/00_HAFIZA/on_bilgi.json dosyasindadir. Standartlar profilden gelir.
 
 Kullanim:
+    python on_bilgi.py arastirma --proje <klasor> [--sablon | --onayla | --sonucsuz NEDEN]
     python on_bilgi.py form     --proje <klasor> --asama baslangic|birim [--birim AD]
     python on_bilgi.py oku      --proje <klasor> <dolu_form.xlsx>
     python on_bilgi.py birimler --proje <klasor> <birimler.json>
@@ -28,6 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import firma_arastirma
 import hafiza
 import madde_matrisi
 import on_bilgi_form as fm
@@ -93,7 +95,8 @@ def oku_kayit(proje: str | os.PathLike[str]) -> dict[str, Any] | None:
 
 
 def yaz_kayit(proje: str | os.PathLike[str], kayit: dict[str, Any]) -> None:
-    _json_yaz(Path(proje) / DOSYA, kayit)
+    """Onayli arastirma kendi dosyasinda durur, kayda yazilmaz."""
+    _json_yaz(Path(proje) / DOSYA, {a: x for a, x in kayit.items() if a != "arastirma"})
 
 
 def _kayit(proje: str | os.PathLike[str]) -> dict[str, Any]:
@@ -101,7 +104,16 @@ def _kayit(proje: str | os.PathLike[str]) -> dict[str, Any]:
     kayit = oku_kayit(proje) or {}
     bos = {"sema_surum": "1", "cevaplar": {}, "alan_cevaplari": {}, "alan_birim": {}, "birimler": [],
            "surecler": [], "surec_listesi_onayi": None, "farklar": [], "okunan_surecler": []}
-    return {**bos, **kayit}
+    yol = Path(proje) / firma_arastirma.ONAYLI_DOSYA
+    return {**bos, **kayit, **({"arastirma": _json_oku(yol)} if yol.is_file() else {})}
+
+
+def _banka(kayit: dict[str, Any]) -> list[dict[str, Any]]:
+    """Soru bankasi ve onayli arastirmadan gelen firmaya ozel sorular."""
+    a, cevaplar = kayit.get("arastirma") or {}, kayit.get("cevaplar") or {}
+    # listeden cikan soru cevaplanmissa kalir: firmanin verdigi bilgi kaybolmaz
+    ozel = [*(a.get("ozel_sorular") or []), *(x for x in a.get("eski_sorular") or [] if x["no"] in cevaplar)]
+    return soru_bankasi.yukle() + [firma_arastirma.banka_kaydi(x, x["no"]) for x in ozel]
 
 
 # ---------------------------------------------------------------- surec kutuphaneleri
@@ -502,6 +514,94 @@ def _alan_anahtarlari(kayit: dict[str, Any], profil: dict[str, Any]) -> None:
         kayit["alan_birim"].setdefault(alan, "")
 
 
+# ---------------------------------------------------------------- firma arastirmasi
+
+def _arastirma_sorulari(profil: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Bulgu yazilabilecek sorular: projenin baslangic formundaki banka sorulari."""
+    return {s["no"]: s for s in soru_bankasi.form_sorulari(soru_bankasi.yukle(), _standartlar(profil), "baslangic")}
+
+
+def arastirma_oku(proje: str | os.PathLike[str]) -> dict[str, Any]:
+    """Denetlenmis taslak; dosya yoksa veya hataliysa ValueError."""
+    yol = Path(proje) / firma_arastirma.DOSYA
+    if not yol.is_file():
+        raise ValueError(f"{firma_arastirma.DOSYA} yok; önce `arastirma --sablon` ile açıp doldurun")
+    veri = _json_oku(yol)
+    profil = _profil(proje)
+    sorular = _arastirma_sorulari(profil)
+
+    def coz(no: str, deger: Any) -> Any:        # donen formla ayni tur: unvan sorusunda kisi adi onerilemez
+        tanim = _tanim(no, sorular, {"surecler": []})
+        return _tek_deger(deger, tanim["tur"], tanim["secenekler"])
+
+    if hatalar := firma_arastirma.dogrula(veri, _standartlar(profil), sorular, coz, _kisi_temizle):
+        raise ValueError("\n".join(hatalar))
+    return veri
+
+
+def arastirma_sablonu(proje: str | os.PathLike[str]) -> Path:
+    """Bos arastirma dosyasi; varsa dokunmaz."""
+    yol = Path(proje) / firma_arastirma.DOSYA
+    if not yol.exists():
+        _json_yaz(yol, firma_arastirma.sablon())
+    return yol
+
+
+def _osint_yaz(proje: str | os.PathLike[str], durum: str, rapor: str | None, **ek: str) -> None:
+    profil = _profil(proje)
+    profil["osint"] = {"durum": durum, "rapor": rapor, **ek}
+    _json_yaz(_profil_yolu(proje), profil)
+
+
+def arastirma_onayla(proje: str | os.PathLike[str]) -> dict[str, Any]:
+    """Kullanicinin onayladigi taslagi kayda alir; form bundan basilir."""
+    veri, kayit = arastirma_oku(proje), _kayit(proje)
+    if not (veri.get("bulgular") or veri.get("ozel_sorular")):
+        raise ValueError("Araştırmada bulgu ve özel soru yok; bilgi bulunamadıysa --sonucsuz \"<neden>\" kullanın")
+    onceki = kayit.get("arastirma") or {}
+    ozel, sayac = firma_arastirma.numarala(veri.get("ozel_sorular") or [], onceki)
+    nolar = {x["no"] for x in ozel}
+    eski = {x["no"]: x for x in [*onceki.get("eski_sorular", []), *onceki.get("ozel_sorular", [])]}
+    sonuc = {"durum": "onaylı", "tarih": _bugun(), "taslak": veri, "bulgular": veri.get("bulgular") or [],
+             "ozel_sorular": ozel, "eski_sorular": [x for no, x in eski.items() if no not in nolar], "sayac": sayac}
+    _json_yaz(Path(proje) / firma_arastirma.ONAYLI_DOSYA, sonuc)
+    _osint_yaz(proje, "tamam", firma_arastirma.DOSYA)
+    return sonuc
+
+
+def arastirma_sonucsuz(proje: str | os.PathLike[str], neden: str) -> None:
+    """Bilgi bulunamadi veya arastirma yapilamadi; form yalniz bankadaki sorularla basilir.
+    Onceden onaylanan (ornegin yanlis firmaya ait) bulgular forma basilmaz olur; numaralar saklanir."""
+    if not _metin(neden):
+        raise ValueError("--sonucsuz için nedeni yazın")
+    if onceki := _kayit(proje).get("arastirma"):
+        eski = [*onceki.get("eski_sorular", []), *onceki.get("ozel_sorular", [])]
+        _json_yaz(Path(proje) / firma_arastirma.ONAYLI_DOSYA,
+                  {"durum": "sonuçsuz", "tarih": _bugun(), "bulgular": [], "ozel_sorular": [], "eski_sorular": eski,
+                   "sayac": onceki.get("sayac", 0)})
+    # on bilgi kaydi acilmaz: kayit acilirsa form istemeyen projede K1 formun cevaplarini bekler
+    _osint_yaz(proje, "atlandi", None, neden=_temizle(neden), tarih=_bugun())
+
+
+def _arastirma_karari(proje: str | os.PathLike[str], profil: dict[str, Any], kayit: dict[str, Any]) -> None:
+    """Baslangic formu onayli arastirma veya yazili 'sonucsuz' karari olmadan basilmaz."""
+    a = kayit.get("arastirma") or {}
+    yol = Path(proje) / firma_arastirma.DOSYA
+    if a.get("durum") == "onaylı":
+        if not yol.is_file() or _json_oku(yol) != a.get("taslak"):
+            raise ValueError("Araştırma dosyası onaydan sonra değişmiş veya silinmiş. Özeti kullanıcıya gösterin, sonra "
+                             "`arastirma --onayla` ile yeniden onaylayın.")
+        return
+    # sonucsuz karari, baska yolla tamamlanmis eski arastirma veya baslamis eski proje durdurulmaz
+    osint = profil.get("osint") or {}
+    eski_rapor = osint.get("durum") == "tamam" and osint.get("rapor") != firma_arastirma.DOSYA
+    if kayit["cevaplar"] or kayit["birimler"] or osint.get("durum") == "atlandi" or eski_rapor:
+        return
+    raise ValueError("Önce firmayı araştırın: `arastirma --sablon` ile dosyayı açın, doldurun, özeti kullanıcıya "
+                     "gösterip `arastirma --onayla` ile kaydedin. Bilgi bulunamadıysa `arastirma --sonucsuz "
+                     "\"<neden>\"` yazın.")
+
+
 # ---------------------------------------------------------------- form ve okuma
 
 def form_uret(proje: str | os.PathLike[str], asama: str, birim: str | None = None) -> Path:
@@ -510,14 +610,16 @@ def form_uret(proje: str | os.PathLike[str], asama: str, birim: str | None = Non
     kayit = _kayit(proje)
     if asama not in soru_bankasi.ASAMALAR:
         raise ValueError(f"aşama {' veya '.join(soru_bankasi.ASAMALAR)} olmalı")
-    sorular = soru_bankasi.yukle()
+    sorular = _banka(kayit)
+    if asama == "baslangic":
+        _arastirma_karari(proje, profil, kayit)
     secili = [s for s in soru_bankasi.form_sorulari(sorular, _standartlar(profil), asama, kayit["cevaplar"])
               if not _alan_yok(kayit, s)]
     if asama == "baslangic":
         if birim:
             raise ValueError("--birim yalnız birim formunda kullanılır")
         sayfalar = fm.baslangic_sayfalari(
-            secili, fm.bankadan_alanlar(sorular, _standartlar(profil), kayit["cevaplar"]))
+            secili, fm.bankadan_alanlar(sorular, _standartlar(profil), kayit["cevaplar"]), kayit.get("arastirma"))
     else:
         if not kayit["birimler"]:
             if (kayit["cevaplar"].get(fm.SEMA_SORUSU) or {}).get("durum") == "cevap":
@@ -554,7 +656,7 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
     satirlar = fm.satirlari_oku(yol)
     kayit = _kayit(proje)
     once = copy.deepcopy(kayit)
-    sorular = {s["no"]: s for s in soru_bankasi.yukle()}
+    sorular = {s["no"]: s for s in _banka(kayit)}
     hatali: list[dict[str, Any]] = []
 
     def hata(r: dict[str, Any], neden: str) -> None:
@@ -625,6 +727,11 @@ def form_oku(proje: str | os.PathLike[str], yol: str | os.PathLike[str], kaynak:
                 hata(r, "aynı soru iki satırda; ilk satır alındı")
 
     cozulen = {}
+    for grup in gruplar.values():       # "Doğru": firma formda gordugu bulguyu onayliyor
+        ana = grup["ana"]
+        if ana and grup["tanim"]["tur"] != "tablo" and _sade(_metin(ana["degerler"][0])) == _sade("Doğru"):
+            if ana["oneri"] is not None:
+                ana["degerler"] = [ana["oneri"], *ana["degerler"][1:]]
     for anahtar, grup in gruplar.items():
         if (grup["ana"] or grup["satirlar"]) and (cevap := _coz(grup["tanim"], grup, hata)):
             cozulen[anahtar] = cevap
@@ -658,7 +765,7 @@ def cevapla(proje: str | os.PathLike[str], anahtar: str, deger: str | None = Non
     """
     profil = _profil(proje)
     kayit = _kayit(proje)
-    sorular = {s["no"]: s for s in soru_bankasi.yukle()}
+    sorular = {s["no"]: s for s in _banka(kayit)}
     tanim = _tanim(anahtar, sorular, kayit)
     if tanim is None:
         raise ValueError(f"{anahtar}: böyle bir soru veya süreç alanı yok")
@@ -919,7 +1026,7 @@ _YOK_OLABILIR = {"S-007", "S-008"}      # denetleyen kurum ve logo; oteki temel 
 
 def _eksik_sorular(profil: dict[str, Any], kayit: dict[str, Any]) -> list[dict[str, Any]]:
     """Cevapsiz veya 'bilmiyor' sorular (kosulu saglananlar); 'yok' temel soru disinda eksik degildir."""
-    sorular, cevaplar = soru_bankasi.yukle(), kayit["cevaplar"]
+    sorular, cevaplar = _banka(kayit), kayit["cevaplar"]
     sonuc: list[dict[str, Any]] = []
     listede: set[str] = set()
 
@@ -1147,7 +1254,7 @@ def eksikler(proje: str | os.PathLike[str]) -> dict[str, Any]:
         liste.sort(key=lambda x: soru_bankasi.ASAMALAR.index(x["asama"]))
     kitapliklar = kutuphaneler(profil) if kayit["surecler"] or kayit["birimler"] else {}
     firma, ajan = _kart_eksikleri(proje, kayit, kitapliklar)
-    sorular = {s["no"]: s for s in soru_bankasi.yukle()}
+    sorular = {s["no"]: s for s in _banka(kayit)}
     sonuc["tamlik"] = (_celiski_sorulari(kayit) + _tamlik_satirlari(profil, kayit, kitapliklar)
                        + _fark_sorulari(kayit, sorular) + firma)
     if not kayit["surec_listesi_onayi"]:
@@ -1425,9 +1532,13 @@ def _arg_parser() -> hafiza._ArgParser:
     ap = hafiza._ArgParser(prog="on_bilgi.py", description="On bilgi formu, eksik listesi ve profile isleme.")
     alt = ap.add_subparsers(dest="komut", required=True)
     komutlar = {ad: alt.add_parser(ad) for ad in
-                ("form", "oku", "birimler", "surecler", "cevapla", "eksik", "isle")}
+                ("arastirma", "form", "oku", "birimler", "surecler", "cevapla", "eksik", "isle")}
     for p in komutlar.values():
         p.add_argument("--proje", required=True)
+    a = komutlar["arastirma"].add_mutually_exclusive_group()
+    a.add_argument("--sablon", action="store_true")
+    a.add_argument("--onayla", action="store_true")
+    a.add_argument("--sonucsuz", metavar="NEDEN")
     komutlar["form"].add_argument("--asama", required=True, choices=soru_bankasi.ASAMALAR)
     komutlar["form"].add_argument("--birim")
     komutlar["oku"].add_argument("dosya")
@@ -1449,6 +1560,27 @@ def _arg_parser() -> hafiza._ArgParser:
     komutlar["cevapla"].add_argument("--durum", choices=("bilmiyor", "yok"))
     komutlar["isle"].add_argument("--uygula", action="store_true")
     return ap
+
+
+def _arastirma_komutu(a) -> None:
+    sorular = _arastirma_sorulari(_profil(a.proje))
+    if a.sablon:
+        yol = arastirma_sablonu(a.proje)
+        print("BULGU YAZILABİLECEK SORULAR")
+        for no, s in sorular.items():
+            ek = f" [{' | '.join(s['secenekler'])}]" if s["secenekler"] else ""
+            print(f"  {no} ({s['tur']}) {s['soru']}{ek}")
+        print(f"TAMAM: {yol}")
+    elif a.sonucsuz is not None:
+        arastirma_sonucsuz(a.proje, a.sonucsuz)
+        print("TAMAM: araştırmanın sonuçsuz kaldığı kaydedildi; form yalnız bankadaki sorularla basılır.")
+    elif a.onayla:
+        sonuc = arastirma_onayla(a.proje)
+        print(f"TAMAM: araştırma onaylandı; {len(sonuc['bulgular'])} bulgu, {len(sonuc['ozel_sorular'])} özel soru.")
+    else:
+        for satir in firma_arastirma.ozet(arastirma_oku(a.proje), sorular):
+            print(satir)
+        print("Özeti kullanıcıya gösterin; onay verirse `arastirma --onayla` çalıştırın.")
 
 
 def _surec_komutu(a) -> None:
@@ -1503,7 +1635,9 @@ def main(argv: list[str] | None = None) -> int:
     a = _arg_parser().parse_args(argv)
     try:
         _profil(a.proje)
-        if a.komut == "form":
+        if a.komut == "arastirma":
+            _arastirma_komutu(a)
+        elif a.komut == "form":
             print(f"TAMAM: {form_uret(a.proje, a.asama, a.birim)}")
         elif a.komut == "oku":
             sonuc = form_oku(a.proje, a.dosya, a.kaynak)

@@ -592,7 +592,7 @@ def test_yonergedeki_komutlar_vardir() -> None:
     komutlar = [x.strip() for x in metin.splitlines() if re.match(r"\s*python scripts/\w+\.py ", x)]
     bilgi = [k for k in komutlar if "scripts/on_bilgi.py" in k]
     gap = [k for k in komutlar if "scripts/gap_analizi.py" in k]
-    assert {k.split()[2] for k in bilgi} == {"form", "oku", "birimler", "surecler", "cevapla", "eksik", "isle"}
+    assert {k.split()[2] for k in bilgi} == {"arastirma", "form", "oku", "birimler", "surecler", "cevapla", "eksik", "isle"}
     assert {k.split()[2] for k in gap} == {"taslak", "dogrula", "tablo", "rapor", "plan"}
     for k in bilgi:
         on_bilgi._arg_parser().parse_args(shlex.split(k, comments=True)[2:])

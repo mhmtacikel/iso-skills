@@ -23,6 +23,7 @@ BIRIMLER = [
 @pytest.fixture
 def proje(tmp_path: Path) -> Path:
     hafiza.profil_olustur(tmp_path, "Ardıç Metal Sanayi A.Ş.", STANDARTLAR)
+    ob.arastirma_sonucsuz(tmp_path, "deneme")
     return tmp_path
 
 

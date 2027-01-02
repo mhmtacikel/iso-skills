@@ -1,6 +1,6 @@
 ---
 name: iso-on-analiz
-description: "ISO yönetim sistemi kurmadan önce firmadan bilgi toplar, birim ve süreçleri çıkarır ve GAP analizi yapar: Excel bilgi formu basar ve okur, eksikleri görüşme listesine döker, mevcut dokümanları inceler, madde bazlı GAP Tablosu ve GAP Raporu üretir. Kullanıcı \"GAP analizi\", \"boşluk analizi\", \"bilgi formu\", \"ön analiz\", \"mevcut dokümanlarımızı incele\", \"firmaya gönderilecek soru formu\", \"mevcut durum tespiti\" dediğinde kullan. Tek bir standardın dokümanlarını üretmek veya yenilemek için ilgili iso-*-dokuman-seti skill'ini, birden çok standardı tek sette kurmak için iso-entegre-yonetim-sistemi skill'ini kullan."
+description: "ISO yönetim sistemi kurmadan önce firmadan bilgi toplar, birim ve süreçleri çıkarır ve GAP analizi yapar: firmayı araştırır, Excel bilgi formu basar ve okur, eksikleri görüşme listesine döker, mevcut dokümanları inceler, madde bazlı GAP Tablosu ve GAP Raporu üretir. Kullanıcı \"GAP analizi\", \"boşluk analizi\", \"bilgi formu\", \"ön analiz\", \"mevcut dokümanlarımızı incele\", \"firmaya gönderilecek soru formu\", \"mevcut durum tespiti\" dediğinde kullan. Tek bir standardın dokümanlarını üretmek veya yenilemek için ilgili iso-*-dokuman-seti skill'ini, birden çok standardı tek sette kurmak için iso-entegre-yonetim-sistemi skill'ini kullan."
 metadata:
   surum: "4.5.0"
 ---
@@ -15,15 +15,18 @@ Firmadan gereken bilgi baştan alınır, mevcut durum madde madde görülür, do
 
 Başlamadan `references/on-analiz.md` dosyasını baştan sona oku. Komutlar, birim ve süreç tespiti, tamlık bulguları ve GAP kuralları oradadır.
 
-### 1 — Proje ve başlangıç formu
+### 1 — Firma araştırması ve başlangıç formu
 
 Bu adımın ve sonrakilerin ayrıntısı `references/on-analiz.md` §2'dedir.
 
 1. Standartları netleştir. Belirsizse tek soruyla sor.
-2. `00_HAFIZA/proje_profili.json` yoksa profili aç, sonra `scripts/on_bilgi.py` ile başlangıç formunu bas:
+2. `00_HAFIZA/proje_profili.json` yoksa profili aç. Firmayı açık kaynaklardan ve seçilen standartlara göre araştır, `00_HAFIZA/firma_arastirmasi.json` dosyasını doldur, özeti kullanıcıya onaylat. Onaydan sonra başlangıç formunu bas:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-9001
+python scripts/on_bilgi.py arastirma --proje <proje_klasoru> --sablon
+python scripts/on_bilgi.py arastirma --proje <proje_klasoru>
+python scripts/on_bilgi.py arastirma --proje <proje_klasoru> --onayla
 python scripts/on_bilgi.py form --proje <proje_klasoru> --asama baslangic
 ```
 
@@ -57,6 +60,7 @@ Kapıları çalıştır (`scripts/kapi.py K1` ve `scripts/kapi.py K2`). Plan ona
 |---|---|
 | "Prosedür varmış, maddeyi Var yazayım." | Belge okunmadan ve maddeyi karşıladığı görülmeden "Var" yazılmaz. |
 | "Firma söyledi, o yüzden tamam." | Firma beyanı en fazla "Kısmen" olur. |
+| "Sitede yazıyor, cevap belli." | Araştırma bulgusu öneridir; firma formda doğrulamadan cevap sayılmaz. |
 | "Süreci ben tahmin edeyim, sonra düzeltiriz." | Süreç listesi firmayla onaylanmadan birim formu basılmaz. |
 | "Rapora uygunluk yüzdesi koyarsam anlaşılır olur." | Yüzde verilmez; rapor belgelendirme denetimi yerine geçmez. |
 

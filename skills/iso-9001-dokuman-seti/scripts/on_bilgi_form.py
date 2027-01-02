@@ -9,10 +9,12 @@ Sutunlar sabittir: B soru, C durum, D ve sonrasi cevap.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Any
 
+import firma_arastirma
 import soru_bankasi
 import surec_tespit
 
@@ -22,6 +24,7 @@ DURUMLAR = {"Cevaplandı": "cevap", "Bilmiyorum": "bilmiyor", "Bizde yok": "yok"
 FORMUL = object()          # formul hucresi: metin sayilmaz
 
 SEMA_SORUSU, BIRIM_SORUSU, AKIS_SORUSU, BELGE_LISTESI = "S-009", "S-010", "S-011", "S-014"
+OZEL_SAYFA = "Size Özel Sorular"
 _TABLO_SATIRI = {BIRIM_SORUSU: 12, AKIS_SORUSU: 15, BELGE_LISTESI: 15}
 _VARSAYILAN_SATIR = 8
 CEVAP_SUTUNU = 8              # cevap alani bu kadar dar sutundur; tablo sutunlari hucre birlestirerek paylasir
@@ -121,15 +124,30 @@ def ornek_satirlari(s: dict[str, Any]) -> list[tuple[str, ...]]:
     return satirlar if all(len(x) == len(s["sutunlar"]) for x in satirlar) else []
 
 
-def _soru_blogu(s: dict[str, Any], hepsi: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    notlar = []
+def _bulgu_notu(s: dict[str, Any], x: dict[str, Any]) -> str:
+    """Arastirmada bulunan bilgi ve firmanin ne yapacagi; bulgu cevap hucresine yazilmaz."""
+    metin = f"Sizin için bulduğumuz bilgi: {x['bulgu']} ({firma_arastirma.kaynak_notu(x)})"
+    if s["no"].startswith("F-") or x.get("oneri") in (None, ""):
+        return metin
+    if s["tur"] == "secenek":
+        return f"{metin}\nDoğruysa listeden \"{x['oneri']}\" seçin, değilse size uyanı seçin."
+    oneri = x["oneri"]
+    if s["tur"] == "tarih" and (m := re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", str(oneri))):
+        oneri = ".".join(reversed(m.groups()))
+    return (f"{metin}\nÖnerimiz: {oneri}\nÖneri doğruysa sarı hücrede \"Doğru\" seçin, değilse doğrusunu yazın.")
+
+
+def _soru_blogu(s: dict[str, Any], hepsi: dict[str, dict[str, Any]],
+                bulgu: dict[str, Any] | None = None) -> dict[str, Any]:
+    notlar = [_bulgu_notu(s, bulgu)] if bulgu else []
     if s["kosul"] and s["kosul"]["soru"] in hepsi:
         cevap = " veya ".join(str(x) for x in s["kosul"]["deger"])
         notlar.append(f"Yalnız \"{hepsi[s['kosul']['soru']]['soru']}\" sorusuna {cevap} dediyseniz doldurun.")
     ornekler = ornek_satirlari(s) if s["tur"] == "tablo" else []
-    if s["tur"] in _NASIL:
+    oneri = None if s["no"].startswith("F-") else (bulgu or {}).get("oneri") or None
+    if s["tur"] in _NASIL and (oneri is None or s["tur"] == "secenek"):
         notlar.append(_NASIL[s["tur"]])
-    if s["ornek"] and not ornekler:
+    if s["ornek"] and not ornekler and oneri is None:       # oneri varken baska firmanin ornegi karistirir
         notlar.append(f"Örnek: {s['ornek']}")
     notlar.append(f"Neden soruluyor: {s['neden']}")
     if s["belge"]:
@@ -140,7 +158,8 @@ def _soru_blogu(s: dict[str, Any], hepsi: dict[str, dict[str, Any]]) -> dict[str
                 "ornekler": ornekler,
                 "satir": _TABLO_SATIRI.get(s["no"], _VARSAYILAN_SATIR)}
     return {"tur": "soru", "anahtar": s["no"], "metin": s["soru"], "not": "\n".join(notlar),
-            "secenekler": s["secenekler"], "bicim": "DD.MM.YYYY" if s["tur"] == "tarih" else ""}
+            "secenekler": s["secenekler"] or (["Doğru"] if oneri is not None else []),
+            "oneri": None if s["tur"] == "secenek" else oneri, "bicim": "DD.MM.YYYY" if s["tur"] == "tarih" else ""}
 
 
 def _baslik(metin: str, notu: str = "") -> dict[str, Any]:
@@ -155,14 +174,21 @@ def _belge_listesi(sorular: list[dict[str, Any]]) -> list[dict[str, Any]]:
             *({"tur": "bilgi", "metin": b} for b in belgeler)]
 
 
-def baslangic_sayfalari(sorular: list[dict[str, Any]], alanlar: list[str]) -> list[dict[str, Any]]:
-    """Baslangic formunun sayfalari. alanlar: 'hangi birim yapar' tablosunun gorev alanlari."""
+def baslangic_sayfalari(sorular: list[dict[str, Any]], alanlar: list[str],
+                        arastirma: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Baslangic formunun sayfalari. alanlar: 'hangi birim yapar' tablosunun gorev alanlari.
+    arastirma: onayli bulgular ve firmaya ozel sorular."""
+    arastirma = arastirma or {}
+    bulgular = {**{x["soru"]: x for x in arastirma.get("bulgular") or []},
+                **{x["no"]: x for x in arastirma.get("ozel_sorular") or []}}
     hepsi = {s["no"]: s for s in sorular}
     ozel = {BIRIM_SORUSU: "Birimler", AKIS_SORUSU: "İş Akışı"}
-    bloklar: dict[str, list[dict[str, Any]]] = {"Firma": [], "Birimler": [], "İş Akışı": [], "Belgeler": []}
+    bloklar: dict[str, list[dict[str, Any]]] = {"Firma": [], OZEL_SAYFA: [], "Birimler": [], "İş Akışı": [],
+                                               "Belgeler": []}
     for s in sorular:
         belge_sorusu = s["tur"] == "dosya" or s["no"] == BELGE_LISTESI
-        bloklar[ozel.get(s["no"]) or ("Belgeler" if belge_sorusu else "Firma")].append(_soru_blogu(s, hepsi))
+        sayfa = OZEL_SAYFA if s["no"].startswith("F-") else ozel.get(s["no"]) or ("Belgeler" if belge_sorusu else "Firma")
+        bloklar[sayfa].append(_soru_blogu(s, hepsi, bulgular.get(s["no"])))
     bloklar["Birimler"] += [
         _baslik("Bu işi hangi birim yapar?",
                 "Her işin karşısındaki sarı hücreye, yukarıdaki tabloya yazdığınız birimlerden birini seçin. Bu iş "
@@ -172,6 +198,8 @@ def baslangic_sayfalari(sorular: list[dict[str, Any]], alanlar: list[str]) -> li
     bloklar["Belgeler"] += _belge_listesi(sorular)
     aciklamalar = {
         "Firma": "Firmanızı tanıtan kısa sorular. Cevabı sorunun karşısındaki sarı hücreye yazın; bir iki cümle yeter.",
+        OZEL_SAYFA: "Bu soruları firmanızı internetten araştırdıktan sonra yalnız sizin için hazırladık. Bulduğumuz "
+                    "bilgi yanlışsa veya eskiyse cevabınızda bunu yazın.",
         "Birimler": "Firmanızdaki bölümleri yazın; her bölüm bir satır. Gri satırlar örnektir, siz altındaki sarı "
                     "satırlara yazın. Birim adına firma veya kişi adı yazmayın; küçük firmada \"Merkez\" veya "
                     "\"Yönetim\" yazabilirsiniz. Birimin işlerini virgülle ayırın.",
@@ -179,10 +207,11 @@ def baslangic_sayfalari(sorular: list[dict[str, Any]], alanlar: list[str]) -> li
                     "işi, yapıldığı sırayla ayrı bir sarı satıra yazın.",
         "Belgeler": "Dosyaları formla birlikte gönderin; sarı hücreye dosyanın adını yazın.",
     }
-    kim = {"Firma": "Firmayı genel olarak bilen yönetici", "Birimler": "Yönetim veya insan kaynakları",
+    kim = {"Firma": "Firmayı genel olarak bilen yönetici", OZEL_SAYFA: "Sorulan işi bilen yönetici",
+           "Birimler": "Yönetim veya insan kaynakları",
            "İş Akışı": "İşin baştan sona nasıl yürüdüğünü bilen yönetici", "Belgeler": "Belgelerin yerini bilen kişi"}
     return [{"ad": ad, "baslik": ad, "aciklama": aciklamalar[ad], "kim": kim[ad], "bloklar": b}
-            for ad, b in bloklar.items()]
+            for ad, b in bloklar.items() if b or ad != OZEL_SAYFA]
 
 
 def _ipuclari(alan: str, girdiler: dict[str, dict[str, Any]]) -> str:
@@ -307,6 +336,8 @@ _ADIMLAR = (
     "5. Cevabınız yoksa boş bırakmak yerine \"Cevabınız yoksa seçin\" sütunundan birini seçin.",
     "6. Bitince dosyayı Excel olarak kaydedin (PDF yapmayın) ve istenen belgelerle birlikte danışmanınıza gönderin.",
 )
+_ONERI_ADIMI = ("7. Bazı soruların altında internette sizin için bulduğumuz bilgi yazar. Öneri doğruysa sarı hücrede "
+                "\"Doğru\" seçin, yanlışsa doğrusunu yazın. Siz doğrulamadan hiçbirini kullanmayız.")
 _MINI_ORNEK = (
     ("Firmanızda toplam kaç kişi çalışıyor?", "", "24", "Cevabı biliyor: sarı hücreye yazdı."),
     ("Faaliyet kodunuz nedir?", "Bilmiyorum", "", "Bilmiyor: listeden seçti, cevabı boş bıraktı."),
@@ -386,6 +417,8 @@ def ciz(asama: str, unvan: str, sayfalar: list[dict[str, Any]], ana: str, zemin:
     listeler: dict[str, str] = {}      # uzun secenek listesi -> _form araligi
     kullanilan = {"_form", "başlarken", "history"}
     basilan: dict[str, None] = {}      # bastigimiz metinler; disina yazilani okurken bulmak icin
+
+    oneriler: dict[str, Any] = {}      # firmaya gosterilen oneriler; "Doğru" cevabi bunlari onaylar
 
     def dolgu(renk: str) -> Any:
         return PatternFill("solid", fgColor="FF" + renk)
@@ -469,6 +502,8 @@ def ciz(asama: str, unvan: str, sayfalar: list[dict[str, Any]], ana: str, zemin:
         bolum("Nasıl doldurulur?")
         for metin in _ADIMLAR:
             genis(metin)
+        if oneriler:
+            genis(_ONERI_ADIMI)
         bolum("Doldurulmuş örnek")
         sira(("Soru", _DURUM_BASLIGI, _CEVAP_BASLIGI, "Ne yaptı?"), **beyaz)
         for satir_ in _MINI_ORNEK:
@@ -558,6 +593,8 @@ def ciz(asama: str, unvan: str, sayfalar: list[dict[str, Any]], ana: str, zemin:
             yaz(ws, r, 3, None, border=kenar)
             liste_ekle(formul_listesi([ad for ad in DURUMLAR if ad != "Cevaplandı"]), f"C{r}")
             if b["tur"] == "soru":
+                if b.get("oneri") is not None:
+                    oneriler[b["anahtar"]] = b["oneri"]
                 birlestir(r, None, hiza=sola, fill=dolgu(_SARI))
                 if b.get("bicim"):
                     ws.cell(r, 4).number_format = b["bicim"]
@@ -609,6 +646,8 @@ def ciz(asama: str, unvan: str, sayfalar: list[dict[str, Any]], ana: str, zemin:
     baslarken(kapak, sayfa_adlari)
     for i, metin in enumerate(basilan, start=1):
         gizli.cell(i, 4, metin).data_type = "s"
+    gizli["B2"] = json.dumps(oneriler, ensure_ascii=False)
+    gizli["B2"].data_type = "s"
     gizli.sheet_state = "hidden"
     wb.active = 0
     return wb
@@ -640,6 +679,11 @@ def satirlari_oku(yol: str | os.PathLike[str]) -> list[dict[str, Any]]:
 
     basilan = {_duz(h.value) for h in wb["_form"]["D"] if h.value is not None}
 
+    try:            # onerisi olmayan eski formda hucre bostur
+        oneriler = json.loads(wb["_form"]["B2"].value or "{}")
+    except (TypeError, ValueError):
+        oneriler = {}
+
     def yabanci(h: Any, yer: str) -> bool:
         if h.data_type == "f":
             return True
@@ -654,7 +698,7 @@ def satirlari_oku(yol: str | os.PathLike[str]) -> list[dict[str, Any]]:
         for r in range(1, ws.max_row + 1):
             anahtar = str(ws.cell(r, 1).value or "").strip()
             yer = anahtar or ws.title
-            satirlar.append({"sayfa": ws.title, "satir": r, "anahtar": anahtar,
+            satirlar.append({"sayfa": ws.title, "satir": r, "anahtar": anahtar, "oneri": oneriler.get(anahtar),
                              "soru": ws.cell(r, 2).value, "durum": deger(ws.cell(r, 3)),
                              "degerler": [deger(ws.cell(r, c)) for c in range(4, son + 1)],
                              "yabanci": [c for c in range(2, son + 1) if yabanci(ws.cell(r, c), yer)]})

@@ -36,6 +36,7 @@ def banka(monkeypatch):
 @pytest.fixture
 def proje(tmp_path: Path) -> Path:
     hafiza.profil_olustur(tmp_path, UNVAN, ["iso-9001"])
+    ob.arastirma_sonucsuz(tmp_path, "deneme")
     return tmp_path
 
 

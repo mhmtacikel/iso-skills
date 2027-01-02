@@ -118,10 +118,10 @@ def _belgeler(proje: str | os.PathLike[str], stdler: dict[str, str]) -> list[dic
     return sonuc
 
 
-def _sorular(stdler: dict[str, str], cevaplar: dict[str, Any]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+def _sorular(stdler: dict[str, str], kayit: dict[str, Any]) -> dict[tuple[str, str], list[dict[str, Any]]]:
     """{(std, madde): "cevap" veya "yok" yaniti olan sorular}. 'bilmiyor' bilgi degildir."""
     nolar = {s: [m["no"] for m in madde_matrisi.maddeler_yukle(s, v)] for s, v in stdler.items()}
-    banka = soru_bankasi.yukle()
+    banka, cevaplar = on_bilgi._banka(kayit), kayit.get("cevaplar") or {}
     sonuc: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for asama in soru_bankasi.ASAMALAR:
         for s in soru_bankasi.sec(banka, list(stdler), asama, cevaplar):
@@ -258,12 +258,12 @@ def _taslak(proje: str | os.PathLike[str]) -> tuple[list[dict[str, Any]], list[s
     """(satirlar, bildirimler)."""
     profil = on_bilgi._profil(proje)
     stdler = _standartlar(profil)
-    cevaplar = (on_bilgi.oku_kayit(proje) or {}).get("cevaplar") or {}
+    kayit = on_bilgi._kayit(proje)
     belge_of: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for b in _belgeler(proje, stdler):
         for a in dict.fromkeys(b["atiflar"]):
             belge_of.setdefault(a, []).append(b)
-    soru_of, kart_of = _sorular(stdler, cevaplar), _kartlar(proje, stdler)
+    soru_of, kart_of = _sorular(stdler, kayit), _kartlar(proje, stdler)
     rol = next((x.get("rol") for x in profil.get("standartlar") or [] if x.get("kod") == "iso-27701"), "")
 
     yol = Path(proje) / DOSYA

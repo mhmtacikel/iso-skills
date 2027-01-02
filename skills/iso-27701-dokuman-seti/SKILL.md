@@ -26,7 +26,7 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 
 ### 1 — Proje profili, sürüm, rol ve kuruluşu tanıma (`K1`)
 
-**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: önce firmayı seçilen standartlara göre araştır ve özeti kullanıcıya onaylat, sonra `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 27701'e özgü şu dört noktayı aynı turda netleştir:
@@ -35,11 +35,11 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
    - **Kişisel veri kapsamı, yurt dışı aktarım ve otomatik karar:** Özel nitelikli veri (KVKK m.6), yurt dışı aktarım (KVKK m.9/7499 — aktarım yoksa tarihli beyan + önleyici akış), otomatik karar sistemleri (A.1.3.11 / 7.3.10 — 42001 kesişimi), mevcut VERBİS/envanter durumu.
    - **Roller (yalnız unvan) ve regüle sektör:** Gerçek unvanlar (`scripts/hafiza.py` kişi adını reddeder; envanter dahil tüm doküman ve kayıtlarda yalnız rol/unvan kullanılır, kişi adı yazılmaz) ve tabi olunan mevzuat (`firma.regule` ölçeği belirler).
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
-4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"`, seçilen sürümü `standartlar` kaydında `"surum": "2019"` veya `"2025"` olarak işle — 2019 seçildiyse eskimiş sürüm uyarısı üretilmemesi için zorunlu) ve K1 kapısını geçir:
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum`: firma araştırması onaylandıysa `"tamam"` kalır, yoksa `"atlandi"`, seçilen sürümü `standartlar` kaydında `"surum": "2019"` veya `"2025"` olarak işle — 2019 seçildiyse eskimiş sürüm uyarısı üretilmemesi için zorunlu) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-27701
-# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (standartlar[].surum="2019"|"2025", logo/logo_yok_onayi, osint.durum="atlandi", calisan/roller vb.)
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (standartlar[].surum="2019"|"2025", logo/logo_yok_onayi, osint.durum="tamam" veya "atlandi", calisan/roller vb.)
 python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 

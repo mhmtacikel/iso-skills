@@ -64,6 +64,7 @@ ORTAK = [
     "soru_bankasi.py",
     "soru_bankasi.json",
     "surec_tespit.py",
+    "firma_arastirma.py",
     "on_bilgi.py",
     "on_bilgi_form.py",
     "gap_analizi.py",

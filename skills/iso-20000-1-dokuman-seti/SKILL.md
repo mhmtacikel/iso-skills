@@ -25,7 +25,7 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
 
 ### 1 — Proje profili ve kuruluşu tanıma (`K1`)
 
-**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
+**Ön bilgi formu:** Yeni projede açılış sorularından önce `references/on-analiz.md` akışını izle: önce firmayı seçilen standartlara göre araştır ve özeti kullanıcıya onaylat, sonra `scripts/on_bilgi.py` ile formu bas ve oku, eksikleri sor, cevapları profile işle. Aşağıda sorulanlardan formda cevaplananı yeniden sorma. `00_HAFIZA/on_bilgi.json` dosyası olmayan eski projede veya kullanıcı form istemediğinde aşağıdaki sırayla devam et.
 
 1. Proje klasöründe `00_HAFIZA/proje_profili.json` yoksa `references/gorusme-rehberi.md` ile açılış sorularını sor (etkileşimli soru sorma aracın varsa onunla, yoksa tek mesajda numaralı liste). Konuşmada zaten verilmiş cevapları tekrar sorma, teyit et.
 2. 20000-1'e özgü şu dört noktayı netleştir:
@@ -34,11 +34,11 @@ Set firmanın süreçleri üzerine kurulur; ölçüt doküman sayısı değil, s
    - **Diğer taraflarca işletilen prosesler (8.2.3) ve yönetişim:** hizmetin hangi parçalarını tedarikçi/iç birim işletiyor? Kuruluş yönetişim (governance) gösteremediği hizmeti kapsama alamaz.
    - **Mevcut Hizmet Düzeyi Anlaşmaları ve roller:** varsa mevcut anlaşmaları iste; roller yalnız unvan olarak alınır (`scripts/hafiza.py` kişi adını reddeder). Regüle sektör/lisans durumunu (`firma.regule`) teyit et.
 3. **Kurumsal kimlik — logo mutlaka sorulur:** PNG veya JPEG logo iste (SVG desteklenmez). Logo verilmezse `kurumsal_kimlik.logo_yok_onayi: true` **yalnız** kullanıcı açıkça "logo yok" veya logosuz devam onayı verdiğinde yazılır; ajan bunu sormadan `true` yapamaz. Mevcut `.docx`/`.dotx` şablon varsa `python scripts/sablon_analiz.py <sablon>` ile incele ve `sablon_modu`nu (`karma` / `birebir`, bkz. `references/ideal-sablon.md` §7) teyit ettir.
-4. Profili oluştur, alınan bilgilerle doldur (`osint.durum: "atlandi"` — OSINT Faz 2 kapsamındadır) ve K1 kapısını geçir:
+4. Profili oluştur, alınan bilgilerle doldur (`osint.durum`: firma araştırması onaylandıysa `"tamam"` kalır, yoksa `"atlandi"`) ve K1 kapısını geçir:
 
 ```bash
 python scripts/hafiza.py olustur <proje_klasoru> --unvan "<tam unvan>" --standart iso-20000-1
-# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="atlandi", calisan/regule/roller vb.)
+# <proje_klasoru>/00_HAFIZA/proje_profili.json dosyasını alınan bilgilerle doldur (logo veya logo_yok_onayi, osint.durum="tamam" veya "atlandi", calisan/regule/roller vb.)
 python scripts/kapi.py K1 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
