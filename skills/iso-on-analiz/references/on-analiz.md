@@ -225,6 +225,7 @@ Kararları `00_HAFIZA/mevcut_belgeler.json` dosyasına liste olarak yazın:
 
 - `maddeler` alanına yalnız belgenin gerçekten karşıladığı maddeleri yazın. "Koru" kararlı belge o maddeleri "Var" yapar.
 - Açılamayan, bozuk veya şifreli belge için `okundu: false` yazın ve kararı boş bırakın. Okunmamış belge dayanak olmaz.
+- Kararların uygulanması (yerinde düzeltme, yeniden yazma, birleştirme, kod geçişi) `references/revizyon.md` dosyasındadır.
 
 ## 8. GAP analizi
 
@@ -268,6 +269,7 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 - K1, başlangıç formunun temel soruları açıksa geçmez.
 - K2, bütün temel sorular cevaplanmadan ve süreç listesi onaylanmadan geçmez. Bilgi bekleyen dokümanları da listeler.
 - K3 ve basım, bilgisi eksik dokümanı reddeder; diğerleri basılır.
+- `mevcut_belgeler.json` varsa K2 revizyon planının onayını (`onaylar.revizyon`), K3 yeniden yazılan belgelerin hüküm izini de ister (`references/revizyon.md`).
 
 ## 10. Her adımda geçerli kurallar
 

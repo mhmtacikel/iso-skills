@@ -145,7 +145,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kırık kod atfı üretmemesi için kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; kalan set tek cümleyle önerilir.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 27701:2019 ekleniyorsa `iso-27701-dokuman-seti` ile KVYS katmanı ve kodsuz revizyon rehberi üret.
-- **Mevcut set ve şablonlar:** Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişen eski dosyaları `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez.
+- **Şablonlar:** Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
 ## Bunu düşünüyorsan dur
 
@@ -177,6 +178,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |

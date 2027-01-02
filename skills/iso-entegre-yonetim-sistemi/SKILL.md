@@ -133,7 +133,7 @@ python <alt skill taban dizini>/scripts/kapi.py K4 --profil <proje_klasoru>/00_H
 
 ## Özel durumlar
 
-- **Mevcut ayrı sistemleri birleştirme (brownfield):** Kullanıcının mevcut dosyalarını silmeden/değiştirmeden tara; önce kodsuz `Mevcut Doküman Değerlendirme ve Boşluk Raporu` çıkar. Çakışan prosedürleri ve sıklık/rol farklarını kullanıcıya sor (kendi başına seçme). Onaylanan birleşik belgeleri `YS-` (veya korunacak mevcut kurumsal kod) ile üret, eski kopyaları `_to_delete/` altına taşı. Kullanıcı yeniden yazım istemezse belge bazında "eklenecek içerik + öncelik + kabul kriteri" içeren kodsuz **Revizyon Rehberi** üret.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Ayrı sistemler birleşirken çakışan prosedürleri ve sıklık/rol farklarını kullanıcıya sor (kendi başına seçme).
 - **27701:2019 istisnası ve 42001/27701 kesişimi:** 27701:2019 Annex SL değildir — 27001 BGYS zeminine eklenir (kodsuz BGYS Revizyon Rehberi + `27002:2013→2022` eşlemesi). 42001 YZ Sistemi Etki Değerlendirmesi ile 27701 Gizlilik Etki Değerlendirmesi birleştirilmez, birbirine çapraz referans verilir.
 - **14001 + 45001 birlikteliği:** Acil durum planı ve kimyasal envanteri tek doküman + standarda özgü ek olarak kurulur (`YS-İG-PN-01` ana plan, çevre senaryoları ek veya `YS-ÇY-PN-01` çapraz referanslı); 45001 yasal şartlar listesi ile 14001 uygunluk yükümlülükleri listesi aynı biçimde ama ayrı kayıt olarak tutulur (6331 ve çevre mevzuatı farklı uygunluk değerlendirmesi ister). Değişiklik yönetimi tek `YS-PR-02`'de yazılır (45001 8.1.3 İSG bölümü, 14001 8.1 ve 2026'da 6.3 çevre bölümü; standarda özgü ayrı değişiklik prosedürü açılmaz), yüklenici/dış kaynak kontrolü ortak çerçeveyle yazılır. Çevre boyutu değerlendirmesi İSG risk değerlendirmesiyle tek tabloda birleştirilmez.
 - **9001 ortak çekirdeğin sahibidir:** Annex SL çekirdek dokümanları (`YS-`) 9001'in süreç yaklaşımıyla yazılır; diğer standartlar onlara ek yapar. 9001 risk ve fırsat kaydı (`YS-KY-LS-02`) BGYS risk envanteri, İSG risk değerlendirmesi veya çevre boyutlarıyla tek tabloda birleştirilmez; ortak olan yöntem çerçevesidir (`YS-PR-01`). 9001 hedef sürüm 2026 iken diğer standartlar 2015/2018/2022 sürümündeyse madde numaraları her standart için kendi sürümüne göre yazılır (9001:2026 10.1 = sürekli iyileştirme, 10.2 = uygunsuzluk ve DÖF; diğer HS standartlarında sıra tersidir). 9001 dış kaynak kontrolü (8.4) ortak tedarikçi kaydının ana çerçevesidir; 27001 tedarikçi güvenliği ve 45001 yüklenici şartları ek sütun veya ek sayfa olarak eklenir.
@@ -171,6 +171,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/kapsam-belirleme-ve-gorusme.md` | Adım 1 — dinamik standart keşfi, birleşik görüşme sırası ve K1/K2 onayı |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |

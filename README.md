@@ -18,6 +18,10 @@ ISO yönetim sistemi skill'leri (Agent Skills formatı):
 | `iso-surdurme` | Belgelendirme sonrası: durum, yıllık takvim, YGG ve iç tetkik hazırlığı, firmaya özel doldurulmuş örnek kayıtlar |
 | `iso-tetkik-raporu-ghostwriter` | Baş tetkikçi asistanı: Aşama 1/2 raporu ve soru listesi |
 
+## Mevcut belgelerle çalışma
+
+Firmanın elinde belge varsa set sıfırdan yazılmaz. Her belge için karar verilir: korunur, kendi Word dosyasında düzeltilir (izli ve temiz kopya), yeniden yazılır, birleştirilir veya iptali önerilir. Plan onaylanmadan üretim başlamaz, firmanın dosyaları değişmez ve firma kendi kodlarını kullanmaya devam eder. Yöntem ve sınırlar: `_ortak/references/revizyon.md`.
+
 ## Kurulum
 
 **Claude Code / agy / Copilot CLI** (önerilen):

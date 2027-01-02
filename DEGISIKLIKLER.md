@@ -1,6 +1,13 @@
 # 4.6.0 değişiklikleri (hazırlanıyor)
 
-4.3.0 "Bilinen sınırlar" bölümündeki dört kusur düzeltildi.
+Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" bölümündeki dört kusur da düzeltildi.
+
+## Yenilikler
+
+- **Mevcut belgelerin revizyonu (`revizyon.py`):** Firmanın belgeleri artık yalnız değerlendirilmez, sete işlenir. Her belge için plan çıkar (koru, yerinde düzelt, yeniden yaz, birleştir, iptal); plan onaylanmadan üretim başlamaz. Yöntem: `references/revizyon.md`.
+- **İzli ve temiz Word kopyası:** Küçük değişiklikler firmanın kendi dosyasında yapılır. Revizyon numarası yenilenir, eski onay, imza ve tarihler boşaltılır. Özgün dosya değişmez.
+- **Eski kuralların izi:** Yeniden yazılan veya birleştirilen belgede eski süre, tutar, yetki ve istisnalar tek tek izlenir; K3 açık satır varken geçmez.
+- **Firma kodları ve tek set:** Korunan, düzeltilen ve yeni belgeler tek sette birleşir; yeni belgeler firmanın kodunu alır. Kod geçiş tablosu ve gözden geçirilecekler listesi üretilir.
 
 ## Düzeltmeler
 
@@ -11,6 +18,12 @@
 
 ## Bilinen sınırlar
 
+- Excel listeleri bu sürümde korunur, içleri otomatik değiştirilmez; aktarım 4.6.1'e bırakıldı.
+- Kişi adı denetimi yaygın ön adlara bakar; listede olmayan adı kaçırabilir.
+- Antet, onay ve tarih değişiklikleri izli kopyada değişiklik olarak görünmez; yalnız metin değişiklikleri izlidir.
+- Gövdede liste görünümlü "Rev. No" sütunları değiştirilmez. Resim imza, metin kutusu ve alan kodu elle yapılacak iş olarak yazılır.
+- Resim ve PDF içindeki eski kodlar değiştirilemez; listelenir.
+- Parolalı, düzenleme kısıtlı veya açık izlenen değişikliği olan Word dosyası işlenmez; temiz kopya istenir.
 - Kural 30 sözcük eşleştirir: eşiğin bütün `anahtar` sözcükleri geçmeyen senaryoyu kaçırır, olumsuz anlatımı ayırt etmez. Yalnız Türkçe formda ve "Kuruluşa Etki" sütununda çalışır.
 - Kural 32 yalnız kodla birlikte ve aynı cümle parçasında yazılan atfı görür.
 
