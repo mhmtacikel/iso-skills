@@ -20,6 +20,11 @@ Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçle
 - Temel soruda "Bizde yok" cevabı soruyu kapatmaz; yalnız logo ve denetleyen kurum sorusunda kabul edilir.
 - Envanter "Doldurulmuş", "New Folder" ve "Eskişehir" gibi klasörleri artık arşiv saymaz.
 
+## Sınama
+
+- Tam test takımı: Windows'ta 1962 geçti, 2 atlandı; Linux'ta (WSL) 1918 geçti, 46 atlandı.
+- İki kurgusal firma başlangıç formundan GAP raporuna kadar yürütüldü: dokümanı olmayan bir yazılım firması (27001) ve eski dokümanları olan bir üretim firması (9001, 14001, 45001).
+
 ## Bilinen sınırlar
 
 - Mevcut Word ve Excel dosyaları otomatik düzeltilmez; karar ve gerekçe GAP tablosuna yazılır.
