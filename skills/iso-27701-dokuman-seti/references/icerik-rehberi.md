@@ -234,6 +234,8 @@ Faaliyette yapay zekâ da kullanılıyorsa `YS-YZ-FR-04` ayrıca doldurulur. İl
 
 En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümüdür.
 
+Tablolar elle yazılmaz: `{{tablo:risk_olasilik}}`, `{{tablo:risk_etki}}`, `{{tablo:risk_seviye}}`, `{{tablo:risk_kabul}}` (`risk-cercevesi.md` §2).
+
 1. **Değerlendirme birimi:** işleme faaliyeti (`İF`); hangi veri sorumlusu veya işleyen rolüyle.
 2. **Kişiye etki tanımları:** 1–5 her basamak için bu firmanın ilgili kişi gruplarından somut örnek; etki 5'in karşılığı.
 3. **Kuruluşa etki tanımları:** idari yaptırım, sözleşme, itibar.

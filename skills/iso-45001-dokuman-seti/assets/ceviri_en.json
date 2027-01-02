@@ -48,7 +48,7 @@
  "Esaslı — kısa sürede (≤{0} ay) önlem": "Substantial — action at short notice (≤{0} months)",
  "Etkilenen (Çalışan/Yüklenici/Ziyaretçi)": "Person affected (employee/contractor/visitor)",
  "Etkilenen Alan ve Kişiler": "Affected areas and persons",
- "Etkinlik doğrulaması kapanıştan en az {0}-{1} ay sonra yapılır.": "Effectiveness verification is carried out at least {0}-{1} months after closure.",
+ "Etkinlik doğrulaması kapanıştan en az {0}, en fazla {1} ay sonra yapılır.": "Effectiveness verification is carried out at least {0} and at most {1} months after closure.",
  "Evet ({0} m.{1})": "Yes ({0} Art. {1})",
  "Eylül": "September",
  "Eğitici": "Trainer",

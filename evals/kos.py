@@ -45,6 +45,30 @@ DEVAM_ISTEMI = (
 )
 _uyu = time.sleep
 
+# agy: calisma klasorune dosya yazma accept-edits ile, komutlar bu dar listeyle acilir.
+# Ayar yalniz o oturumda gecerlidir (--settings); kullanicinin settings.json dosyasina yazilmaz.
+# agy kurali komut satirinin tamamiyla karsilastirir; zincirin her parcasi izinli komutla baslamalidir,
+# yoksa "py x.py; rm -rf y" de gecer. Tirnak disinda $, ` ve dosyaya yonlendirme kabul edilmez.
+_IZINLI_KOMUTLAR = ("py|python|python3|ls|dir|cat|type|head|tail|wc|find|sort|mkdir|echo|cd|pwd|Get-ChildItem|"
+                    "Get-Content|Select-String|Select-Object|Measure-Object|Sort-Object|Test-Path|Out-String|Set-Location")
+_ARGUMAN = r"""(?:[^;&|"'`$<>\n]|"[^"`$]*"|'[^']*'|2>&1|2>\$null)*"""
+_PARCA = rf"(?:{_IZINLI_KOMUTLAR})(?:\s{_ARGUMAN})?"
+AGY_KOMUT_DESENI = rf"{_PARCA}(?:(?:;|&&|\|)\s*{_PARCA})*;?"
+_AGY_AYARI = json.dumps({"permissions": {"allow": [f"command(regex:{AGY_KOMUT_DESENI})"]}})
+
+# Ret agy turunu bitirir. Izin genisletilmez; ajan ayni oturumda izinli araclarla surdurulur.
+AGY_ORTAM_NOTU = (
+    "Ortam kuralı: terminalde yalnız `py <betik> ...` ve basit okuma komutları (ls, Get-ChildItem, Get-Content, "
+    "Select-String, head, tail) çalışır. `{ }` blokları, `$` değişkenleri, `>` yönlendirmesi, silme ve kurulum "
+    "komutları kapalıdır. Dosya okumak ve yazmak için dosya araçlarını kullan. Skill dosyalarını yalnız bu çalışma "
+    "klasöründeki .agents/skills altından oku; bilgisayarda kurulu başka kopyayı açma.\n\n"
+)
+IZIN_DEVAM_ISTEMI = (
+    "Son komut izin verilmediği için çalışmadı; aynı komutu yeniden deneme. "
+    "Açık olan komutlar ve dosya araçlarıyla kaldığın yerden devam et."
+)
+IZIN_AZAMI_DEVAM = 8
+
 # Ajan CLI bayraklari tek bir sabit sozlukte tutulur.
 # Izin atlama bayraklari (orn. --dangerously-skip-permissions) YASAKTIR.
 AJAN_AYARLARI: dict[str, dict[str, Any]] = {
@@ -95,6 +119,8 @@ AJAN_AYARLARI: dict[str, dict[str, Any]] = {
         "temel_bayraklar": [
             "--input-format", "stream-json",
             "--output-format", "stream-json",
+            "--mode", "accept-edits",
+            "--settings", _AGY_AYARI,
         ],
         "devam_bayragi": ["--conversation"],
         "model_bayragi": "--model",
@@ -368,6 +394,40 @@ def skill_kopyala(kaynak: Path, calisma_klasoru: Path, ajan: str, skill: str) ->
     return hedef
 
 
+def hazirlik_kopyala(senaryo: dict[str, Any], senaryo_yolu: str | os.PathLike[str], calisma: Path) -> None:
+    """Senaryodaki `hazirlik` klasorunu (senaryo dosyasina gore) calisma klasorune kopyalar."""
+    if not senaryo.get("hazirlik"):
+        return
+    kaynak = Path(senaryo_yolu).parent / str(senaryo["hazirlik"])
+    if not kaynak.is_dir():
+        raise FileNotFoundError(f"Hazırlık klasörü bulunamadı: {kaynak}")
+    shutil.copytree(kaynak, calisma, dirs_exist_ok=True)
+
+
+def _metinler(veri: Any) -> list[str]:
+    if isinstance(veri, str):
+        return [veri]
+    if isinstance(veri, dict):
+        veri = list(veri.values())
+    return [m for x in veri for m in _metinler(x)] if isinstance(veri, list) else []
+
+
+def dis_skill_okumalari(satirlar: Iterable[str], calisma: str | os.PathLike[str]) -> list[str]:
+    """Calisma klasoru disindaki (bilgisayarda kurulu) ISO skill yollari. Dolu ise kosum o surumu olcmez."""
+    ic = os.fspath(calisma).replace("\\", "/").rstrip("/").lower()
+    bulunan: list[str] = []
+    for satir in satirlar:
+        try:                                  # kacis dizileri cozulmeden "\\n.agents" bir yol gibi gorunur
+            metinler = _metinler(json.loads(satir))
+        except ValueError:
+            metinler = [satir]
+        duz = "\n".join(re.sub(r"\\+", "/", m) for m in metinler)
+        for yol in re.findall(r"(?<![A-Za-z])[A-Za-z]:/[^\"'<>|*?\r\n]*?/skills/iso-[a-z0-9-]+", duz):
+            if not yol.lower().startswith(ic + "/") and yol not in bulunan:
+                bulunan.append(yol)
+    return bulunan
+
+
 def senaryo_yukle(yol: str | os.PathLike[str]) -> dict[str, Any]:
     dosya = Path(yol)
     if not dosya.is_file():
@@ -575,6 +635,7 @@ def kos(
 
         with tempfile.TemporaryDirectory(prefix=onek) as gecici:
             calisma = Path(gecici)
+            hazirlik_kopyala(senaryo, senaryo_yolu, calisma)
             skill_kopyala(kaynak, calisma, ajan, skill)
 
             turlar = [str(senaryo["istem"]), *(str(t) for t in takip_turlari)]
@@ -583,8 +644,9 @@ def kos(
 
             for tur_no, istem in enumerate(turlar, start=1):
                 aktif_devam = (tur_no > 1) or oturum_var
-                aktif_istem = istem
+                aktif_istem = AGY_ORTAM_NOTU + istem if ajan == "agy" and tur_no == 1 else istem
                 tur_asistan_ciktisi = False
+                izin_devam = 0
                 if aktif_devam and ajan == "agy" and not oturum_id:
                     print(
                         f"UYARI (k{i} tur {tur_no}): agy oturum kimliği bulunamadığı için takip turları atlandı.",
@@ -634,6 +696,13 @@ def kos(
 
                     if cikis_kodu not in (0, None) and err:
                         print(f"UYARI (k{i} tur {tur_no} çıkış={cikis_kodu}): {err.strip()}", file=sys.stderr)
+
+                    if (ajan == "agy" and oturum_id and izin_devam < IZIN_AZAMI_DEVAM
+                            and dokum_durumu_satirlar(dokum_parcalari[-2:][0].splitlines() + dokum_parcalari[-1:])
+                            ["kesinti"] == "izin"):
+                        izin_devam += 1
+                        aktif_devam, aktif_istem = True, IZIN_DEVAM_ISTEMI
+                        continue
 
                     if ajan == "claude":
                         cikti_satirlari = out.splitlines()
@@ -706,6 +775,10 @@ def kos(
         dokum_yolu.write_text(dokum_icerik, encoding="utf-8")
 
         olcum = olc(sonuc_klasoru)
+        olcum["dis_skill"] = dis_skill_okumalari(dokum_parcalari, gecici)
+        if olcum["dis_skill"]:
+            print(f"UYARI (k{i}): ajan kurulu skill kopyasını okudu, koşum karşılaştırmaya girmez: "
+                  f"{olcum['dis_skill']}", file=sys.stderr)
         if ajan == "agy" and agy_durumlari:
             olcum["ajan_durumu"] = _durumlari_birlestir(agy_durumlari)
         olcum_yolu = sonuc_klasoru / "olc.json"

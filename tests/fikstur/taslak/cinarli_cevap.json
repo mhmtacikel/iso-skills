@@ -1,0 +1,88 @@
+{
+  "tarih": "2026-12-28",
+  "hazirlayan": "Kalite Müdürü",
+  "kontrol_eden": "Üretim Müdürü",
+  "onaylayan": "Genel Müdür",
+  "roller": {
+    "ust_yonetim": "Genel Müdür",
+    "sistem_sorumlusu": "Kalite Müdürü",
+    "egitim_sorumlusu": "İnsan Kaynakları Uzmanı",
+    "bt_sorumlusu": "Kalite Müdürü"
+  },
+  "alanlar": {
+    "YS-PR-03": {
+      "kritik_isler": "TIG ve MIG kaynağını yalnız belgeli 6 kaynakçı yapar. Üretim Müdürü vardiya listesini bu belgelere göre yazar. Basınç testini 3 teknisyen yapabilir. CNC operatörü tek başına çalışmadan önce 4 hafta usta yanında çalışır ve üç parçanın ölçüsünü tek başına tutturur.",
+      "egitim_takibi": "Kayıtlar SharePoint'te İK klasöründedir. Kaynakçı belgelerinin geçerlilik tarihini İnsan Kaynakları Uzmanı izler. İzmir Kemalpaşa Deposundaki 7 çalışan eğitim için Bursa'ya gelmez; Kalite Müdürü üç ayda bir depoya gider ve eğitimi orada verir.",
+      "farkindalik_yontemi": "Bursa fabrikasında konuları Üretim Müdürü vardiya başında anlatır. Kemalpaşa'da bu işi üç aylık ziyaretinde Kalite Müdürü yapar. Anlatımdan sonra iki çalışana kendi işiyle ilgili soru sorulur ve cevap katılım formuna yazılır."
+    },
+    "YS-PR-05": {
+      "dokuman_ortami": "Güncel dokümanlar SharePoint'te Kalite klasöründedir ve yazma yetkisi yalnız Kalite Müdüründedir. Üretim sahasında tablet olmadığı için talimat ve teknik resimler tezgâh panosunda basılı durur. 2026'da iki tezgâhta eski resim bulundu; bu nedenle Üretim Müdürü yeni resmi asarken eskisini geri alır ve Kalite Müdürüne teslim eder.",
+      "dis_dokumanlar": "Müşteri teknik resimleri e-postayla gelir. Satış Sonrası Hizmetler Sorumlusu bakım işlerinin, Üretim Müdürü yeni siparişlerin resmini aynı gün Logo Tiger ERP'de sipariş kartına ekler. Standartların güncelliğini Kalite Müdürü altı ayda bir kontrol eder.",
+      "yedek_koruma": "SharePoint yedeği her gece alınır. Test sonuçları Test Bankosu Yazılımından haftada bir SharePoint'e aktarılır. Kalite Müdürü üç ayda bir rastgele seçtiği bir test kaydını yedekten geri yükletir ve sonucu yazar."
+    },
+    "YS-PR-07": {
+      "tetkik_oncelikleri": "Kaynak hattı 2027'de şubat ve eylül aylarında olmak üzere iki kez tetkik edilir, çünkü 2026'da 11 uygunsuzluk bu hatta çıktı. Satın alma 4 uygunsuzlukla ikinci sıradadır ve mart ayında tetkik edilir. İzmir Kemalpaşa Deposu bugüne kadar hiç tetkik edilmediği için nisan programına yerinde tetkik olarak yazılır.",
+      "tetkikci_tarafsizlik": "İç tetkikçi eğitimi almış iki kişi vardır: Kalite Müdürü ve Satın Alma Sorumlusu. Kalite sürecini Satın Alma Sorumlusu, satın almayı Kalite Müdürü tetkik eder. Diğer süreçler ikisi arasında paylaşılır.",
+      "ornekleme": "Satın almada Logo Tiger ERP'den son üç ayın 10 siparişi seçilir ve tedarikçi değerlendirme kaydıyla karşılaştırılır. Test hattında Test Bankosu Yazılımından 8 silindirin basınç sonucu alınır, SharePoint'teki kayıtla eşleştirilir. Kaynak hattında o gün çalışan 3 kaynakçının belgesi vardiya listesiyle karşılaştırılır."
+    },
+    "YS-PR-08": {
+      "takvim_katilim": "Toplantı ocak ve temmuz aylarında yapılır; Genel Müdür yılda iki toplantı ister. Bütün birim yöneticileri katılır. Kemalpaşa'dan Depo Sorumlusu görüntülü bağlanır.",
+      "gosterge_kaynaklari": "Hurda oranını ve söz verilen günde teslim oranını Üretim Müdürü Logo Tiger ERP'den alır. Sızdırmazlık testindeki ret oranını Kalite Müdürü Test Bankosu Yazılımından alır."
+    },
+    "YS-PR-09": {
+      "uygunsuzluk_kaynaklari": "En çok kayıt sızdırmazlık testinden gelir; 2026'da 37 silindir ret aldı. Müşteri şikâyetini Satış Sonrası Hizmetler Sorumlusu alır ve aynı gün Kalite Müdürüne iletir.",
+      "acil_duzeltme": "Test bankosunda ret alan silindir kırmızı etiketle ayrılmış rafa konur. Üretim Müdürü hattı durdurabilir. Etiketi yalnız Kalite Müdürü kaldırır.",
+      "kok_neden": "Kalite Müdürü ve hattaki teknisyen 5 Neden yöntemini kullanır. Büyük müşteriler isterse 8D raporu hazırlanır. Örnek: silindir sızdırdı, çünkü keçe yuvası çizikti; Üretim Müdürü ile yapılan incelemede yuvanın taşıma sırasında korunmadığı görülür ve taşıma aparatı eklenir."
+    }
+  },
+  "tetkik_plani": [
+    {"surec": "SR-01", "ay": "2027-02", "tetkikci": "Kalite Müdürü"},
+    {"surec": "SR-02", "ay": "2027-03", "tetkikci": "Kalite Müdürü"}
+  ],
+  "tetkik_sorulari": [
+    {
+      "madde": "iso-9001:7.2",
+      "surec": "Kaynak",
+      "soru": "Bugün TIG kaynağı yapan kişinin belgesi geçerli mi? Üretim Müdürünün vardiya listesiyle karşılaştırın.",
+      "kanit": "Kaynakçı belgesi, vardiya listesi"
+    },
+    {
+      "madde": "iso-9001:7.5",
+      "surec": "Talaşlı imalat",
+      "soru": "Tezgâh panosundaki teknik resmin sürümü Logo Tiger ERP sipariş kartındakiyle aynı mı? Üç tezgâha bakın.",
+      "kanit": "Panodaki resim, sipariş kartı"
+    },
+    {
+      "madde": "iso-9001:8.6",
+      "surec": "Test",
+      "soru": "Son 8 silindirin basınç sonucu Test Bankosu Yazılımında ve SharePoint'te aynı mı?",
+      "kanit": "Test kaydı, haftalık aktarım dosyası"
+    },
+    {
+      "madde": "iso-9001:8.7",
+      "surec": "Test",
+      "soru": "Kırmızı etiketli raftaki silindirler için kararı kim verdi? Kalite Müdürünün etiket kaldırma kaydını isteyin.",
+      "kanit": "Ret kaydı, karar kaydı"
+    },
+    {
+      "madde": "iso-9001:8.5.4",
+      "surec": "Depo",
+      "soru": "Kemalpaşa deposunda Bursa'dan gelen silindirler hasara karşı nasıl korunuyor?",
+      "kanit": "Saha gözlemi, kabul kaydı"
+    },
+    {
+      "madde": "iso-9001:8.4.1",
+      "surec": "Satın alma",
+      "soru": "2026'da uygunsuzluk çıkan 4 satın alma işinden sonra Satın Alma Sorumlusu tedarikçi puanını değiştirdi mi?",
+      "kanit": "Tedarikçi değerlendirme kaydı"
+    }
+  ],
+  "birim_yoneticileri": [
+    "Kalite Müdürü",
+    "Üretim Müdürü",
+    "Satın Alma Sorumlusu",
+    "Depo Sorumlusu",
+    "İnsan Kaynakları Uzmanı",
+    "Satış Sonrası Hizmetler Sorumlusu"
+  ]
+}

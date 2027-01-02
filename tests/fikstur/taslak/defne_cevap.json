@@ -1,0 +1,84 @@
+{
+  "tarih": "2026-12-28",
+  "hazirlayan": "Bilgi Güvenliği Sorumlusu",
+  "kontrol_eden": "Yazılım Ekip Lideri",
+  "onaylayan": "Kurucu Ortak",
+  "roller": {
+    "ust_yonetim": "Kurucu Ortak",
+    "sistem_sorumlusu": "Bilgi Güvenliği Sorumlusu",
+    "egitim_sorumlusu": "Ofis Yöneticisi",
+    "bt_sorumlusu": "Yazılım Ekip Lideri"
+  },
+  "degerler": {
+    "program_ayi": "ocak",
+    "major_kapanis_gun": 20
+  },
+  "alanlar": {
+    "YS-PR-03": {
+      "kritik_isler": "Canlı ortama sürüm çıkmayı yalnız Yazılım Ekip Lideri ve yetki verdiği iki geliştirici yapar. Yeni geliştirici ilk sürümünü GitLab'da kıdemli geliştiriciyle birlikte çıkar. AWS yönetici yetkisi, AWS güvenlik eğitimini bitirmeyen kişiye verilmez.",
+      "egitim_takibi": "Ofis Yöneticisi eğitim ihtiyacını ocakta Jira'da açtığı formla toplar. Çalışanların 14'ü uzaktan çalıştığı için eğitimler çevrim içi yapılır ve kaydı Google Workspace'te tutulur.",
+      "farkindalik_yontemi": "Bilgi Güvenliği Sorumlusu iki ayda bir bütün ekibe deneme oltalama e-postası gönderir. Bağlantıya tıklayan kişiyle aynı hafta 15 dakikalık görüşme yapar. Sonuçları Kurucu Ortak ile paylaşır."
+    },
+    "YS-PR-05": {
+      "dokuman_ortami": "Politika ve prosedürler Google Workspace'te \"BGYS\" ortak sürücüsündedir. Yazma yetkisi Bilgi Güvenliği Sorumlusundadır, diğer herkes okur. Teknik talimatlar GitLab'da kodla aynı yerde durur ve birleştirme isteğiyle onaylanır.",
+      "dis_dokumanlar": "Müşteri sözleşmelerindeki güvenlik ekleri Destek Ekip Lideri tarafından Jira'daki müşteri kaydına eklenir. AWS ve GitLab güvenlik duyurularını Yazılım Ekip Lideri haftada bir okur.",
+      "yedek_koruma": "GitLab ve müşteri veritabanının yedeği AWS'de her gece ayrı bir hesaba alınır. Yazılım Ekip Lideri üç ayda bir yedekten geri yükleme yapar ve süreyi Jira'ya yazar."
+    },
+    "YS-PR-07": {
+      "tetkik_oncelikleri": "Erişim yetkileri ve sürüm yayımlama yılda iki kez tetkik edilir. 2026'da işten ayrılan iki kişinin GitLab hesabı 12 gün açık kaldı. AWS'ye geçiş temmuzda bittiği için bulut yapılandırması ilk kez 2026'nın programına girer.",
+      "tetkikci_tarafsizlik": "Destek Ekip Lideri iç tetkikçi eğitimi almıştır ve yazılım süreçleri ile Bilgi Güvenliği Sorumlusunun yürüttüğü işleri tetkik eder. Destek sürecini Bilgi Güvenliği Sorumlusu tetkik eder.",
+      "ornekleme": "GitLab'da son üç ayın 10 birleştirme isteği seçilir ve onaylayan kişinin kodu yazandan farklı olduğuna bakılır. Jira'dan 5 güvenlik olayı alınır, açılış ve kapanış saatleri karşılaştırılır. Uzaktan çalışan 4 kişinin dizüstü bilgisayarında disk şifrelemesi ekran paylaşımıyla görülür."
+    },
+    "YS-PR-08": {
+      "takvim_katilim": "Toplantı her yıl mart ayında Ankara Bilkent Ofisi'nde yapılır, çünkü yıllık bütçe nisanda kesinleşir. Kurucu Ortak ve bütün ekip liderleri katılır. Uzaktan çalışan Destek Ekip Lideri görüntülü bağlanır.",
+      "gosterge_kaynaklari": "Güvenlik olayı sayısını ve kapanma süresini Destek Ekip Lideri Jira'dan alır. Yama süresini Yazılım Ekip Lideri GitLab raporundan, kesinti süresini AWS izleme ekranından alır."
+    },
+    "YS-PR-09": {
+      "uygunsuzluk_kaynaklari": "Kayıtların çoğu Jira'daki olaylardan ve erişim gözden geçirmesinden gelir. 2026'da ayrılan iki çalışanın GitLab hesabı 12 gün açık kaldı. Müşteri bildirimlerini Destek Ekip Lideri alır.",
+      "acil_duzeltme": "Hatalı sürüm GitLab'dan önceki sürüme döndürülür. Yazılım Ekip Lideri veya nöbetçi geliştirici sürümü onay beklemeden geri alabilir. Şüpheli hesap önce kapatılır, sonra incelenir.",
+      "kok_neden": "Olaydan sonraki üç iş günü içinde Yazılım Ekip Lideri ve olayı çözen kişi zaman çizelgesi çıkarır ve 5 Neden sorar. Örnek: hesap açık kaldı, çünkü Ofis Yöneticisi ayrılışı e-postayla bildirdi ve e-posta görülmedi. Çözüm, Jira'da zorunlu ayrılış kaydı açmak oldu."
+    }
+  },
+  "tetkik_plani": [
+    {"surec": "SR-01", "ay": "2027-03", "tetkikci": "Destek Ekip Lideri"},
+    {"surec": "SR-02", "ay": "2027-10", "tetkikci": "Bilgi Güvenliği Sorumlusu"}
+  ],
+  "tetkik_sorulari": [
+    {
+      "madde": "iso-27001:A.5.18",
+      "surec": "İşten ayrılış",
+      "soru": "Son ayrılan üç kişinin GitLab hesabı ayrılış günü kapatıldı mı?",
+      "kanit": "Jira ayrılış kaydı, GitLab kullanıcı listesi"
+    },
+    {
+      "madde": "iso-27001:A.8.4",
+      "surec": "Yazılım geliştirme",
+      "soru": "Son 10 birleştirme isteğinde kodu yazan ile onaylayan kişi farklı mı? GitLab'dan seçin.",
+      "kanit": "Birleştirme isteği geçmişi"
+    },
+    {
+      "madde": "iso-27001:A.8.13",
+      "surec": "Bulut işletimi",
+      "soru": "AWS'deki gece yedeği en son ne zaman geri yüklendi ve ne kadar sürdü?",
+      "kanit": "Jira geri yükleme kaydı"
+    },
+    {
+      "madde": "iso-27001:A.6.7",
+      "surec": "Uzaktan çalışma",
+      "soru": "Uzaktan çalışan dört kişinin bilgisayarında disk şifrelemesi açık mı? Destek Ekip Lideri ekran paylaşımıyla göstersin.",
+      "kanit": "Ekran görüntüsü, cihaz listesi"
+    },
+    {
+      "madde": "iso-27001:7.3",
+      "surec": "Farkındalık",
+      "soru": "Deneme oltalama e-postasına tıklayan kişilerle Bilgi Güvenliği Sorumlusu aynı hafta görüştü mü?",
+      "kanit": "Oltalama sonucu, görüşme kaydı"
+    }
+  ],
+  "birim_yoneticileri": [
+    "Bilgi Güvenliği Sorumlusu",
+    "Yazılım Ekip Lideri",
+    "Destek Ekip Lideri",
+    "Ofis Yöneticisi"
+  ]
+}

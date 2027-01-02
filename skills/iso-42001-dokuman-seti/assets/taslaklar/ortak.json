@@ -1,0 +1,48 @@
+{
+  "aciklama": "Bütün taslakların ortak sözlüğü. Taslak metninde kullanılan işaretler: {{profil:<alan>}}, {{profil:rol.<rol>}}, {{dok:<bağ>}}, {{deger:<ad>}}, {{ek:<yer>}} ve [FİRMAYA ÖZEL: <alan>].",
+  "roller": {
+    "ust_yonetim": "En üst yönetici: programı ve kararları onaylar, kaynak verir.",
+    "sistem_sorumlusu": "Yönetim sistemini yürüten kişi: doküman, tetkik programı ve düzeltici faaliyet takibi.",
+    "egitim_sorumlusu": "Eğitim planını yapan ve eğitim kayıtlarını tutan kişi.",
+    "bt_sorumlusu": "Dokümanların tutulduğu sistemin yetkilerini ve yedeğini yöneten kişi."
+  },
+  "sistem_adlari": {
+    "iso-9001": "Kalite Yönetim Sistemi (KYS)",
+    "iso-14001": "Çevre Yönetim Sistemi (ÇYS)",
+    "iso-45001": "İş Sağlığı ve Güvenliği Yönetim Sistemi (İSGYS)",
+    "iso-27001": "Bilgi Güvenliği Yönetim Sistemi (BGYS)",
+    "iso-27701": "Kişisel Veri Yönetim Sistemi (KVYS)",
+    "iso-22301": "İş Sürekliliği Yönetim Sistemi (İSYS)",
+    "iso-20000-1": "Hizmet Yönetim Sistemi (HYYS)",
+    "iso-42001": "Yapay Zekâ Yönetim Sistemi (YZYS)",
+    "iso-10002": "Müşteri Memnuniyeti Yönetim Sistemi (MMYS)"
+  },
+  "dokuman_baglari": {
+    "tetkik_programi": ["YS-PN-03", "YS-BG-PN-03", "YS-KY-PN-05", "YS-ÇY-PN-05", "YS-İG-PN-06", "YS-MM-PN-05", "YS-İS-PN-07", "YS-HY-PN-03", "YS-YZ-PN-03", "YS-KV-PN-03"],
+    "yetkinlik": ["YS-FR-01"],
+    "tetkik_formu": ["YS-FR-02"],
+    "ygg_tutanagi": ["YS-FR-03"],
+    "dof": ["YS-FR-04"],
+    "dokuman_listesi": ["YS-FR-05"],
+    "hedefler": ["YS-FR-06"],
+    "beyan": ["YS-LS-03"],
+    "risk_proseduru": ["YS-PR-01"],
+    "dokuman_proseduru": ["YS-PR-05"],
+    "tetkik_proseduru": ["YS-PR-07", "YS-PR-05"],
+    "ygg_proseduru": ["YS-PR-08", "YS-PR-07", "YS-PR-05"],
+    "dof_proseduru": ["YS-PR-09", "YS-İG-PR-16", "YS-PR-05"]
+  },
+  "birlesme": {
+    "YS-PR-03": ["YS-PR-05"],
+    "YS-PR-07": ["YS-PR-05"],
+    "YS-PR-08": ["YS-PR-07", "YS-PR-05"],
+    "YS-PR-09": ["YS-İG-PR-16", "YS-PR-05"]
+  },
+  "standart_maddeleri": {
+    "YS-PR-03": {"*": ["7.2", "7.3"], "iso-10002": ["4.14", "5.4.4", "6.4"]},
+    "YS-PR-05": {"*": ["7.5"], "iso-10002": ["6.4", "8.1"], "iso-27001": ["7.5", "A.5.33"]},
+    "YS-PR-07": {"*": ["9.2"], "iso-10002": ["8.5"]},
+    "YS-PR-08": {"*": ["9.3"], "iso-10002": ["8.6"]},
+    "YS-PR-09": {"*": ["10.1", "10.2"], "iso-10002": ["8.7"], "iso-45001": ["10.2", "10.3"]}
+  }
+}

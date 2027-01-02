@@ -2,7 +2,7 @@
 name: iso-27701-dokuman-seti
 description: "Kullanıcı \"ISO 27701 dokümanları hazırla\", \"KVYS kur\", \"PIMS\", \"kişisel veri yönetim sistemi\", \"27701 belgelendirmeye hazırlan\", \"27701:2025 geçiş\", \"veri işleme envanteri\", \"DPIA yap\", \"aydınlatma metni yaz\", \"VERBİS\", \"ilgili kişi başvuru prosedürü\", \"saklama imha politikası\", \"veri ihlali prosedürü\" dediğinde; ISO/IEC 27701:2019 (27001 eklentisi), ISO/IEC 27701:2025 (bağımsız) veya 2019→2025 geçiş/boşluk analizi istendiğinde ya da standart açıkça anılmasa bile kişisel veri koruma yönetim sistemi, KVKK/GDPR uyum dokümantasyonu veya gizlilik sertifikasyonu bağlamı olduğunda kullan."
 metadata:
-  surum: "4.2.0"
+  surum: "4.3.0"
 ---
 
 # ISO/IEC 27701 Kişisel Veri Yönetim Sistemi Doküman Seti Üretimi
@@ -67,13 +67,29 @@ python scripts/kapi.py K2 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 
 ### 3 — Üretim: Anlatı kaynakları (`K3`) ve Excel kayıtları
 
+**Ortak `YS-` dokümanlarını yazma, taslaktan üret.** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08`, `YS-PR-09`, `YS-FR-02` ve `YS-FR-03` için metin ve soru listesi hazırdır; standart farklarını ve Mikro kademedeki birleştirmeyi betik yapar. Sıra:
+
+```bash
+python scripts/taslak.py alanlar --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
+python scripts/taslak.py uret --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/02_Prosedurler
+python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili.json --cikti <set_klasoru>/<formların hedef klasörü>
+```
+
+- İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra ikinci komutu çalıştır. Üçüncü komutu, aşağıdaki kayıt üreteci `YS-FR-01`, `YS-FR-04` ve `YS-FR-05` formlarını bastıktan sonra aynı klasör için çalıştır; `YS-FR-05`'in iç doküman satırlarını ve formların künyesini o yazar. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
+- **Yıllık tetkik programı:** Program planda ve profilde süreç varsa cevap dosyasına `tetkik_plani` yaz. Kayıt üreteci program dosyasını bastıktan sonra üçüncü komut boş programı ve kapsam matrisini doldurur, dolu programa dokunmaz. Komutun boş bildirdiği maddeleri bir sürecin kartına bağla.
+- **Risk yöntemi:** Olasılık, etki, seviye ve kabul tablosunu elle yazma; `references/risk-cercevesi.md` §2'deki `{{tablo:risk_…}}` işaretlerini kullan. `render.py` ve `kapi.py K3` komutlarına `--profil` ver.
+- Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
+- **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
+- Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
+- Yalnız bu ortak dokümanlar isteniyorsa aşağıdaki rehberleri okuma, taslaklar madde şartlarını içerir.
+
 Üretime başlamadan seçilen sürüm dosyasını (`references/surum-2019.md` veya `references/surum-2025.md`), `references/kontroller.md`, `references/kvkk-eslesme.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (geçişte `references/gecis-2019-2025.md`).
 
 1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_Cerceve/`, `01_Politikalar/`, `02_Prosedurler/`, `04_Formlar_ve_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir. `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash
-python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 python scripts/render.py <proje_klasoru>/03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil <proje_klasoru>/00_HAFIZA/proje_profili.json
 ```
 
@@ -86,7 +102,7 @@ python scripts/kayitlar_27701.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
 
    - Betik anahtarları: `envanter, soa, risk, dpia, basvuru, saklama, aktarim, ihlal, riza, ifsa, altyuklenici, hedef, dof, yetkinlik, dokuman, zincir, kvkk, gecis`.
    - `--surum <2019|2025>` (profilden otomatik okunur) ve `--rol <sorumlu|isleyen|her-ikisi>` `YS-LS-03` içindeki 27701 kontrollerini belirler (2019: 49; 2025: 78). Rolü profilde `standartlar[].rol` alanına yaz: el kitabı ve K2 de rol gereği uygulanmayanları `Uygulanamaz` görür; `--rol` verilmezse bu alan okunur; `zincir` ve geçişte `gecis` kodsuz yol gösterici olarak `07_Denetim_Hazirlik/` hedefine basılır. Üretim sonrası `YS-FR-05`'i üretilen kodlu dosyalarla birebir eşle.
-   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-KV-FR-00/01/02/08/13/14`, `YS-FR-03` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-FR-02`, `YS-KV-PN-03`, `YS-KV-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma.
+   - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-KV-FR-00/01/02/08/13/14` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler (boşluk raporu, revizyon rehberleri) `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27701.py` dışındaki Excel kayıtlar (`YS-LS-01`, `YS-KV-PN-03`, `YS-KV-LS-08` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur) ve `YS-FR-05` içine alma. `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir.
 
 4. **27701/KVKK zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
    - **Sürüm ve kapsam tekliği:** 2019 (`A.7.2.1`) ile 2025 (`A.1.2.2`) kontrol numaraları karıştırılmaz (`references/kontroller.md`). `kapsam.metin` `YS-KV-PL-00`, `YS-EK-01`, `YS-KV-PL-01` ve Beyan'da kelimesi kelimesine aynıdır. 2019'da her Madde 5/6 eklemesi BGYS'ye bağlanır ve 27001:2022 varsa `27002:2013→2022` eşlemesi eklenir; 2025'te 27001 varsa A.3 kontrolleri BGYS'ye atıfla karşılanır.

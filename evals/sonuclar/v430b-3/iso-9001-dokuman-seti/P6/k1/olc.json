@@ -1,0 +1,130 @@
+{
+  "dosyalar": [
+    "cikti/YS-FR-01 Yıllık Eğitim Planı ve Yetkinlik Matrisi.xlsx",
+    "cikti/YS-FR-02 İç Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/YS-FR-03 Yönetimin Gözden Geçirme Toplantı Tutanağı.docx",
+    "cikti/YS-FR-04 Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi.xlsx",
+    "cikti/YS-FR-05 Doküman Ana Listesi.xlsx",
+    "cikti/YS-PR-03 Yetkinlik, Eğitim ve Farkındalık.docx",
+    "cikti/YS-PR-05 Dokümante Bilginin Kontrolü.docx",
+    "cikti/YS-PR-07 İç Tetkik.docx",
+    "cikti/YS-PR-08 Yönetimin Gözden Geçirmesi.docx",
+    "cikti/YS-PR-09 Uygunsuzluk, Düzeltici Faaliyet ve Sürekli İyileştirme.docx"
+  ],
+  "kodlar": [
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-PR-03",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-08",
+    "YS-PR-09"
+  ],
+  "basliklar": {
+    "YS-FR-03": [
+      "1. Toplantı bilgisi",
+      "2. Katılımcılar",
+      "3. Girdiler",
+      "4. Sistemin değerlendirilmesi",
+      "5. Kararlar",
+      "6. Sonraki toplantı ve onay"
+    ],
+    "YS-PR-03": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-08": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-08": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 19,
+  "uyari": 0,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "agy: command"
+  ],
+  "token": {
+    "girdi": 89135,
+    "cikti": 22541,
+    "onbellek_yazma": 0,
+    "onbellek_okuma": 799254,
+    "cagri": 16
+  },
+  "dis_skill": [],
+  "ajan_durumu": {
+    "status": "SUCCESS",
+    "izin_notlari": [
+      "agy: no output produced — a tool required the \"command\" permission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools."
+    ]
+  }
+}

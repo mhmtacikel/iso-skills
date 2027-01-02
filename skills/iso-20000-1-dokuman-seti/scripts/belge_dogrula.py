@@ -28,6 +28,7 @@ if _BU_KLASOR not in sys.path:
 
 import hafiza
 import ys_dil
+import ys_risk
 from tutarlilik_tarama import OLCULEMEZ
 
 DESTEKLENEN_TURLER = ("PL", "EK", "PR", "PN", "TL")
@@ -37,6 +38,8 @@ _ISKELETLER_YOL = os.path.join(_BU_KLASOR, "iskeletler.json")
 _BASLIK_H2_RE = re.compile(r"^##\s+(?!#)(.+?)\s*$")
 _YER_TUTUCU_RE = re.compile(r"\{\{\s*tablo\s*:\s*([^}]*?)\s*\}\}")
 _YER_TUTUCU_BOZUK_RE = re.compile(r"\{\{\s*tablo", re.IGNORECASE)
+# Taslaktan gelen, cevaplanmadan veya cozulmeden kalmis isaret (taslak.py)
+_ACIK_ISARET_RE = re.compile(r"\[FİRMAYA ÖZEL[^\]]*\]?|\{\{\s*(?:profil|dok|deger|ek)\s*:[^}]*\}?\}?")
 _DOSYA_KOD_RE = hafiza.DOKUMAN_KOD_RE
 _SAYI_RE = re.compile(r"\d")
 
@@ -254,6 +257,10 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     if ek_alanlar is not None and not isinstance(ek_alanlar, dict):
         hatalar.append(f"{kod}: 'kimlik.ek_alanlar' nesne olmalı")
 
+    for isaret in dict.fromkeys(m.group(0) for metin in (govde, *_tum_metinler(sozlesme)) if isinstance(metin, str)
+                                for m in _ACIK_ISARET_RE.finditer(metin)):
+        hatalar.append(f"{kod}: doldurulmamış taslak işareti kaldı: {isaret}")
+
     iskeletler = _iskeletleri_yukle()
     if kod != "<kodsuz>" and not _DOSYA_KOD_RE.fullmatch(kod):
         hatalar.append(
@@ -354,6 +361,9 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
                             )
     else:
         tablolar = {}
+    for t_ad in ys_risk.RISK_TABLOLARI:
+        if t_ad in tablolar:
+            hatalar.append(f"{kod}: 'tablolar.{t_ad}' ayrılmış addır, silin; '{{{{tablo:{t_ad}}}}}' hazır basılır")
 
     # Govde MD kontrolleri
     if not isinstance(govde, str) or not govde.strip():
@@ -445,7 +455,7 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
                 veri = sozlesme.get(t_ad)
                 if not (isinstance(veri, list) and len(veri) > 0) and t_ad not in tablolar:
                     hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' için sözleşmede '{t_ad}' verisi yok")
-            elif t_ad not in tablolar:
+            elif t_ad not in tablolar and t_ad not in ys_risk.RISK_TABLOLARI:
                 hatalar.append(f"{kod}: '{{{{tablo:{t_ad}}}}}' sözleşmede tanımlı değil")
             continue
 
@@ -613,6 +623,181 @@ def dogrula_klasor(klasor: str, dil: str = "tr",
     return dict(sorted(sonuclar.items()))
 
 
+# ------------------------------------------------------------------ risk yontemi (K3)
+# Metin kucuk harfe cevrilmis olarak aranir. {ad}: seviye adlari, {y}: formda olmayan seviye adlari.
+_YABANCI_AD = {"tr": r"(?:kritik|çok yüksek|çok düşük)", "en": r"(?:critical|very high|very low)"}
+_SEVIYE_ADI = {"tr": ("düşük", "orta", "yüksek"), "en": ("low", "medium", "high")}
+_TUM_AD = {"tr": r"(?:düşük|orta|yüksek|kritik|çok yüksek|çok düşük)",
+           "en": r"(?:low|medium|high|critical|very high|very low)"}
+_HUCRE_EKI = {"tr": r"(?: risk| seviye\w*| düzey\w*)?", "en": r"(?: risk| level)?"}
+_RISK_SOZU_RE = {"tr": re.compile(r"risk|olasılık"), "en": re.compile(r"risk|likelihood")}
+_ARALIK_HUCRE_RE = re.compile(r"(?:\d+\s*[-–]\s*\d+|[<>≥≤]\s*\d+)(?:\s*puan)?")
+_PUAN_ARALIGI = (r"(?<![\d.,])\d{{1,2}}\s*[-–]\s*\d{{1,2}}(?: puan| arası| points)*\s*[:=]?\s*\(?{ad}\b",
+                 r"\b{ad}(?: risk)?\s*[:=(]\s*\d{{1,2}}\s*[-–]\s*\d{{1,2}}"
+                 r"(?![\d.,]|\s*(?:gün|saat|dakika|hafta|ay|iş|day|hour|week|month))")
+_DEGER_KALIP = {
+    "tr": (r"\b{y} risk(?:ler|li|i|in)?\b", r"\b{y} (?:seviye|düzey|derece)\w* (?:\w+ )?risk",
+           r"\brisk (?:seviye|düzey|derece)\w*(?: ?[:=])? (?:(?:düşük|orta|yüksek)(?:,| veya| ya da| ve) )*{y}\b",
+           r"\brisk\w* {y} (?:ise|olarak|olur|sayılır)\b"),
+    "en": (r"\b{y}[- ]risks?\b", r"\b{y}[- ]level risk",
+           r"\brisk (?:level|rating)s?(?: ?[:=]| is| of)? (?:(?:low|medium|high)(?:,| or| and) )*{y}\b",
+           r"\brisks? (?:is|are|rated|classed)(?: as)? {y}\b")}
+_ETKI5_RE = {"tr": re.compile(r"\betki\w*(?: puanı)?(?: =)? 5\b"), "en": re.compile(r"\bimpact(?: score)?(?: of| =)? 5\b")}
+# Cumle baska olasilik veya basamak yukseltme kosulu tasiyorsa en dusuk olasilik kurali degildir.
+_ETKI5_KOSUL_RE = {"tr": re.compile(r"olasılı\w*(?: puanı)? [2-5]\b|kırılgan|geri çevril"),
+                   "en": re.compile(r"likelihood(?: score)?(?: of| is)? [2-5]\b|vulnerable|irreversib")}
+_ETKI5_HUKUM = {
+    "tr": (r"\b(?:en az|daima|her zaman|doğrudan|otomatik(?: olarak)?) (?:yüksek|kritik|düşük)\b",
+           r"\b(?:yüksek|kritik|düşük)(?:tir|tır|tür|tur|(?: risk| seviye\w*)? (?:sayılır|kabul edilir|olur|"
+           r"olarak (?:değerlendirilir|sınıflandırılır|kabul edilir)))\b",
+           r"(?:olsa bile|olsa da|olasılıkta bile|olasılıkta da) (?:\w+ )?(?:yüksek|kritik)\b"),
+    "en": (r"\b(?:at least|always|automatically) (?:high|critical|low)\b",
+           r"\b(?:is|are) (?:rated |treated as |classed as )?(?:high|critical|low)\b",
+           r"\beven (?:at|if|with) [\w ]*?(?:likelihood|1)\b.{0,20}\b(?:high|critical)\b")}
+_CUMLE_RE = re.compile(r"[.!?;](?:\s+|$)|\n\s*\n|\n(?=\s*(?:[-*|#>]|\d+\. ))")
+
+
+def standart_kodlari(profil: dict[str, Any] | None) -> list[str]:
+    return list(dict.fromkeys(s["kod"] for s in (profil or {}).get("standartlar") or []
+                              if isinstance(s, dict) and s.get("kod")))
+
+
+def _tablolari_topla(sozlesme: dict[str, Any], govde: str) -> list[list[list[str]]]:
+    """Sozlesme tablolari ve govdedeki boru tablolari; ilk satir basliktir."""
+    tablolar = [[t.get("basliklar") or [], *(t.get("satirlar") or [])]
+                for t in (sozlesme.get("tablolar") or {}).values() if isinstance(t, dict)]
+    blok: list[list[str]] = []
+    for satir in [*govde.splitlines(), ""]:
+        if satir.strip().startswith("|"):
+            blok.append(satir.strip().strip("|").split("|"))
+        elif blok:
+            tablolar.append(blok)
+            blok = []
+    return tablolar
+
+
+def _risk_celiskileri(sozlesme: dict[str, Any], govde: str, dil: str) -> list[str]:
+    """Elle yazilmis seviye tablosu, puan araligi, baska seviye degeri ve farkli etki 5 kurali."""
+    kucuk = _tr_lower if dil == "tr" else str.lower
+    yabanci, tum = _YABANCI_AD[dil], _TUM_AD[dil]
+    tablo_var = aralik_var = False
+    bulunan_ad: list[str] = []
+    kural: list[str] = []
+    for tablo in _tablolari_topla(sozlesme, govde):
+        satirlar = [[kucuk(str(h)).replace("*", "").strip() for h in s] for s in tablo if isinstance(s, list)]
+        adlar: set[str] = set()
+        aralikli = 0
+        for satir in satirlar:
+            satir_adlari = {m.group(1) for h in satir
+                            if (m := re.fullmatch(rf"({tum}){_HUCRE_EKI[dil]}", re.sub(r"\(.*?\)|[\d:–-]", "", h).strip()))}
+            adlar |= satir_adlari
+            aralikli += bool(satir_adlari) and any(_ARALIK_HUCRE_RE.fullmatch(h) for h in satir)
+        tablo_var |= len(adlar) >= 2 and any(_RISK_SOZU_RE[dil].search(h) for s in satirlar for h in s)
+        aralik_var |= aralikli >= 2
+
+    aralik_sayisi = 0
+    for metin in (govde, *_tum_metinler(sozlesme)):
+        for cumle in _CUMLE_RE.split(kucuk(metin)):
+            c = " ".join(cumle.replace("*", "").split())
+            if c.startswith("|"):
+                continue                                # tablolar yukarida
+            if "cvss" not in c:                         # acik puani risk seviyesi degildir
+                aralik_sayisi += sum(len(re.findall(k.format(ad=tum), c)) for k in _PUAN_ARALIGI)
+            ad = re.search(rf"\b{yabanci}\b", c)
+            if ad and any(re.search(k.format(y=yabanci), c) for k in _DEGER_KALIP[dil]):
+                bulunan_ad.append(ad.group(0))
+            if (_ETKI5_RE[dil].search(c) and not _ETKI5_KOSUL_RE[dil].search(c)
+                    and any(re.search(k, c) for k in _ETKI5_HUKUM[dil])):
+                kural.append(c[:90])
+
+    seviye = "silin, seviyeler için '{{tablo:risk_seviye}}' yeterlidir"
+    hatalar = ["elle yazılmış risk seviyesi tablosu var. Seviye tanımı ise tabloyu silip '{{tablo:risk_seviye}}' "
+               "işaretini kullanın. Önlem süresi, aksiyon gibi ek bilgi ise madde listesi olarak yazın"] if tablo_var else []
+    if aralik_var or aralik_sayisi >= 2:
+        hatalar.append(f"seviyeler puan aralığıyla yazılmış; form puan çarpmaz. O metni veya tabloyu {seviye}")
+    hatalar += [f"'{a}' risk seviyesi olamaz; seviyeler {', '.join(_SEVIYE_ADI[dil])}. O cümleyi {seviye}"
+                for a in dict.fromkeys(bulunan_ad)]
+    return hatalar + [f"etki 5 kuralı formdan farklı: \"{k}\". Cümleyi silin veya 'Etki 5, en düşük olasılıkta "
+                      "bile en az Orta sayılır' yazın" for k in dict.fromkeys(kural)]
+
+
+def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[list[str], list[str]]:
+    """(hatalar, uyarilar). Risk yontemini anlatan belge hazir tablolari icermeli ve formla celismemeli.
+
+    Denetlenecek belge plandan bulunur: standardin yontem belgesi (planda yoksa YS-PR-01) ve her
+    durumda plandaki YS-PR-01. Klasorde olmayan belge denetlenmez, koduyla uyariya yazilir.
+    """
+    standartlar = standart_kodlari(profil)
+    riskli = [s for s in standartlar if s in ys_risk.YONTEM_BELGESI]
+    if not riskli or not os.path.isdir(klasor):
+        return [], []
+    plan = {str(d.get("kod", "")).replace(".", "-") for d in profil.get("dokumanlar") or [] if isinstance(d, dict)}
+    gerekli: dict[str, set[str]] = {}
+    for standart in riskli:
+        belge = ys_risk.YONTEM_BELGESI[standart]
+        belge = belge if belge in plan else "YS-PR-01"
+        if belge in plan:
+            etki = ys_risk.etki_sutunlari(standart, standartlar)
+            gerekli.setdefault(belge, set()).update(a for a in ys_risk.RISK_TABLOLARI if a != "risk_etki" or etki)
+    if "YS-PR-01" in plan:
+        gerekli.setdefault("YS-PR-01", set()).update(("risk_olasilik", "risk_seviye", "risk_kabul"))
+
+    hatalar: list[str] = []
+    uyarilar: list[str] = []
+    eksik_belge = [ys_risk.YONTEM_BELGESI[s] for s in riskli if ys_risk.YONTEM_BELGESI[s] not in plan]
+    if len(riskli) > 1 and plan and eksik_belge:
+        gerekli.pop("YS-PR-01", None)                   # once plan duzelir; YS-PR-01 sonra denetlenir
+        hatalar.append(f"risk yöntemi: birden çok risk standardında ayrı yöntem belgesi gerekir. "
+                       f"{', '.join(eksik_belge)} belgelerini plana ekleyin ve yöntemi orada yazın")
+
+    bulunan: set[str] = set()
+    for anahtar, yollar in ciftleri_tara(klasor).items():
+        kod = os.path.basename(anahtar)
+        if kod not in gerekli or not (yollar["json"] and yollar["md"]):
+            continue
+        bulunan.add(kod)
+        try:
+            with open(yollar["json"], encoding="utf-8-sig") as f:
+                sozlesme = json.load(f)
+            with open(yollar["md"], encoding="utf-8-sig") as f:
+                govde = f.read()
+            dil = sozlesme["kimlik"].get("dil") or ys_dil.profil_dili(profil)[0]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue                                    # bozuk kaynagi dogrula_klasor bildirir
+        if dil not in ys_dil.DILLER:
+            continue
+        yazili = {m.group(1) for s in govde.splitlines() if (m := _YER_TUTUCU_RE.fullmatch(s.strip()))}
+        try:
+            for ad in sorted(gerekli[kod] | (yazili & set(ys_risk.RISK_TABLOLARI))):
+                ys_risk.hazir_tablo(ad, kod, standartlar, dil)
+        except ValueError as exc:
+            if dil != "tr":                             # Ingilizce basilamayan tablo istenmez
+                uyarilar.append(f"risk yöntemi denetlenmedi: {exc}")
+                continue
+            hatalar.append(str(exc))
+        hatalar += [f"{kod}: risk yöntemi tablosu eksik. Yöntemin anlatıldığı bölümde tek başına bir satıra "
+                    f"'{{{{tablo:{a}}}}}' yazın; kendi tablonuzu yazmayın"
+                    for a in ys_risk.RISK_TABLOLARI if a in gerekli[kod] - yazili]
+        hatalar += [f"{kod}: {h}" for h in _risk_celiskileri(sozlesme, govde, dil)]
+
+    if bulunan and set(gerekli) - bulunan:
+        uyarilar.append(f"risk yöntemi denetlenmedi: {', '.join(sorted(set(gerekli) - bulunan))} kaynak "
+                        "klasöründe yok. Belgeyi yazınca K3'ü yeniden çalıştırın")
+    if not bulunan and not hatalar:
+        aranan = dict.fromkeys(["YS-PR-01", *(ys_risk.YONTEM_BELGESI[s] for s in riskli)])
+        uyarilar.append(f"risk yöntemi denetlenmedi: planda ve kaynak klasöründe yöntemi anlatan belge "
+                        f"bulunamadı (aranan: {', '.join(aranan)})")
+    return hatalar, uyarilar
+
+
+def risk_yontemi_hatalari(klasor: str, profil: dict[str, Any] | None) -> list[str]:
+    return risk_yontemi_denetimi(klasor, profil)[0]
+
+
+def risk_yontemi_uyarilari(klasor: str, profil: dict[str, Any] | None) -> list[str]:
+    return risk_yontemi_denetimi(klasor, profil)[1]
+
+
 class _ArgParser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         print(f"HATA: {message}", file=sys.stderr)
@@ -634,6 +819,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         profil = hafiza.profil_oku(args.profil) if args.profil else None
         sonuclar = dogrula_klasor(args.kaynak_klasoru, *ys_dil.profil_dili(profil), isg_kapsami(profil))
+        risk, uyarilar = risk_yontemi_denetimi(args.kaynak_klasoru, profil)
+        for h in risk:                                  # hata belge koduyla baslar; plan hatasi ayri girdi olur
+            anahtar = next((k for k in sonuclar if os.path.basename(k) == h.split(":")[0]), "risk yöntemi")
+            sonuclar.setdefault(anahtar, []).append(h)
+        for u in uyarilar:
+            print(f"UYARI: {u}", file=sys.stderr)
     except (OSError, ValueError) as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         return 1

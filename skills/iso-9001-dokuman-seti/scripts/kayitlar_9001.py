@@ -767,7 +767,7 @@ def dokuman(bilgi, yol):
                     kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
-            [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
+            [], listeler={"Durum": ["Taslak", "Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat / Müşteri Şartnamesi", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
     return k.kaydet(yol)

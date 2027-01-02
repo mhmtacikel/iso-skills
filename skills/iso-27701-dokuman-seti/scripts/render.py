@@ -29,6 +29,7 @@ import hafiza
 import surec as surec_tanimi
 import ys_dil
 import ys_kimlik
+import ys_risk
 from belge_dogrula import (
     _BASLIK_H2_RE,
     _YER_TUTUCU_BOZUK_RE,
@@ -38,6 +39,7 @@ from belge_dogrula import (
     dogrula_klasor,
     isg_basliklari,
     isg_kapsami,
+    standart_kodlari,
     tur_kodu_coz,
 )
 from docx.oxml.ns import qn
@@ -106,10 +108,15 @@ def _kimlik_kur(sozlesme: dict[str, Any], kurulus: str | None = None,
     return Kimlik(**kw)
 
 
-def _tablo_ogesi_uret(ad: str, sozlesme: dict[str, Any], dil: str = "tr") -> tuple[str, Any]:
+def _tablo_ogesi_uret(ad: str, sozlesme: dict[str, Any], dil: str = "tr",
+                      standartlar: tuple[str, ...] | list[str] = (),
+                      ust_roller: tuple[str, ...] | list[str] = ()) -> tuple[str, Any]:
     """{{tablo:<ad>}} yer tutucusunu standart_belge ogesine donusturur."""
     ad = ad.strip()
     tablolar = sozlesme.get("tablolar") or {}
+
+    if ad in ys_risk.RISK_TABLOLARI:
+        return ("tablo", ys_risk.hazir_tablo(ad, sozlesme["kimlik"]["kod"].strip(), standartlar, dil, ust_roller))
 
     def e(*basliklar: str) -> list[str]:
         return [ys_dil.etiket(b, dil) for b in basliklar]
@@ -181,7 +188,9 @@ def _ogelerde_yer_tutucu_var_mi(veri: Any) -> bool:
     return False
 
 
-def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> list[tuple[str, Any]]:
+def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr",
+                   standartlar: tuple[str, ...] | list[str] = (),
+                   ust_roller: tuple[str, ...] | list[str] = ()) -> list[tuple[str, Any]]:
     """Markdown govdesini ys_docx.standart_belge bolum listesine donusturur."""
     ogeler: list[tuple[str, Any]] = []
     satirlar = govde.splitlines()
@@ -246,7 +255,7 @@ def _govde_cozumle(govde: str, sozlesme: dict[str, Any], dil: str = "tr") -> lis
         m_tablo = _YER_TUTUCU_RE.fullmatch(temiz)
         if m_tablo:
             tamponu_bosalt()
-            ogeler.append(_tablo_ogesi_uret(m_tablo.group(1), sozlesme, dil))
+            ogeler.append(_tablo_ogesi_uret(m_tablo.group(1), sozlesme, dil, standartlar, ust_roller))
             i += 1
             continue
 
@@ -337,7 +346,9 @@ def _isg_basliklari(ogeler: list[tuple[str, Any]], tur: str, dil: str, isg: bool
 
 
 def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, dil: str = "tr", esas_dil: str = "",
-              istisnalar: tuple[str, ...] | list[str] = (), isg: bool | None = None) -> tuple[Kimlik, list[tuple[str, Any]]]:
+              istisnalar: tuple[str, ...] | list[str] = (), isg: bool | None = None,
+              standartlar: tuple[str, ...] | list[str] = (),
+              ust_roller: tuple[str, ...] | list[str] = ()) -> tuple[Kimlik, list[tuple[str, Any]]]:
     """<kod>.json + <kod>.md ciftini dogrular; (kimlik, bolum ogeleri) doner. Hata varsa ValueError."""
     with open(sozlesme_yolu, encoding="utf-8-sig") as f:
         sozlesme = json.load(f)
@@ -358,7 +369,7 @@ def belge_oku(sozlesme_yolu: str, govde_yolu: str, kurulus: str | None = None, d
         raise ValueError("\n".join(hatalar))
 
     kimlik = _kimlik_kur(sozlesme, kurulus=kurulus, dil=dil, esas_dil=esas_dil)
-    bolumler = _govde_cozumle(govde, sozlesme, kimlik.dil)
+    bolumler = _govde_cozumle(govde, sozlesme, kimlik.dil, standartlar, ust_roller)
     if isg is not None:
         bolumler = _isg_basliklari(bolumler, tur_kodu_coz(kimlik.kod), kimlik.dil, isg)
     if _ogelerde_yer_tutucu_var_mi(bolumler):
@@ -381,6 +392,8 @@ def render_bir(
     dizin: dict[str, str] | None = None,
     adlar: dict[str, str] | None = None,
     isg: bool | None = None,
+    standartlar: tuple[str, ...] | list[str] = (),
+    ust_roller: tuple[str, ...] | list[str] = (),
 ) -> str:
     """Tek bir <kod>.json + <kod>.md ciftini dogrular ve .docx olarak uretir.
 
@@ -389,7 +402,7 @@ def render_bir(
     dizin: {kod: dosya yolu}, adlar: {kod: dokuman adi}; ilgili dokuman kopruleri icin.
     Donus: olusturulan .docx dosyasinin yolu.
     """
-    kimlik, bolumler = belge_oku(sozlesme_yolu, govde_yolu, kurulus, dil, esas_dil, istisnalar, isg)
+    kimlik, bolumler = belge_oku(sozlesme_yolu, govde_yolu, kurulus, dil, esas_dil, istisnalar, isg, standartlar, ust_roller)
     klasor = os.path.dirname(os.path.abspath(cikti)) if cikti.lower().endswith(".docx") else os.path.abspath(cikti)
     bolumler = _koprulari_coz(bolumler, dizin or {}, adlar or {}, klasor)
     belge = standart_belge(
@@ -430,6 +443,8 @@ def _profil_oku(profil_yolu: str) -> dict[str, Any]:
         "adlar": {d["kod"]: d.get("ad") or "" for d in veri.get("dokumanlar") or []
                   if isinstance(d, dict) and d.get("kod")},
         "isg": isg_kapsami(veri),
+        "standartlar": standart_kodlari(veri),
+        "ust_roller": veri.get("risk_kabul_ust_yonetim_rolleri") or [],
         **_dil_ayari(veri),
     }
 
@@ -518,6 +533,8 @@ def main(argv: list[str] | None = None) -> int:
         "sablon_modu": "karma",
         "tema": None,
         "isg": None,
+        "standartlar": [],
+        "ust_roller": [],
         **_dil_ayari(None),
     }
     if args.profil:
@@ -619,6 +636,8 @@ def main(argv: list[str] | None = None) -> int:
                 dizin=dizin,
                 adlar=profil_ayar.get("adlar"),
                 isg=profil_ayar["isg"],
+                standartlar=profil_ayar["standartlar"],
+                ust_roller=profil_ayar["ust_roller"],
             )
         except Exception as exc:
             print(f"HATA: {anahtar}: {exc}", file=sys.stderr)

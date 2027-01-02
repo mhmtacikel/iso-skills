@@ -352,6 +352,8 @@ def test_kos_agy_stdin_ve_komut_kurucu():
         "agy",
         "--input-format", "stream-json",
         "--output-format", "stream-json",
+        "--mode", "accept-edits",
+        "--settings", kos_mod._AGY_AYARI,
         "--model", "gemini-2.5-pro",
     ]
     assert stdin_metni is not None
@@ -1091,3 +1093,129 @@ def test_olc_profil_varsa_taramaya_gecirir(tmp_path: Path):
     assert olc_mod._profil_bul(kok2) == kok2 / "cikti" / "00_HAFIZA" / "proje_profili.json"
     d_eksik.save(str(kok2 / "cikti" / "YS-BG-EK-01 El Kitabi.docx"))
     assert olc(kok2)["bloker"] >= 1
+
+
+# ----------------------------------------------------------------- token olcumu (4.3)
+def _agy_adim(kimlik: str, girdi: int, cikti: int, okuma: int, durum: str = "DONE") -> str:
+    return json.dumps({"event": "step_update", "conversation_id": kimlik, "step_update": {
+        "step_type": "agent_response", "state": durum,
+        "usage": {"input_tokens": girdi, "output_tokens": cikti, "cache_read_tokens": okuma}}})
+
+
+def _agy_sonuc(kimlik: str, girdi: int, cikti: int, okuma: int) -> str:
+    return json.dumps({"event": "result", "result": {"conversation_id": kimlik, "status": "SUCCESS", "usage": {
+        "input_tokens": girdi, "output_tokens": cikti, "cache_read_tokens": okuma}}})
+
+
+def test_token_agy_oturum_toplami_iki_kez_sayilmaz():
+    # result.usage oturum boyunca birikir: ikinci turun degeri birinciyi de icerir
+    satirlar = [_agy_adim("c1", 100, 10, 0), _agy_sonuc("c1", 100, 10, 0),
+                _agy_adim("c1", 40, 5, 90), _agy_sonuc("c1", 140, 15, 90)]
+    assert olc_mod.token_topla(satirlar) == {
+        "girdi": 140, "cikti": 15, "onbellek_yazma": 0, "onbellek_okuma": 90, "cagri": 2}
+
+
+def test_token_agy_sonucsuz_kesilen_kosum_adimlardan_sayilir():
+    satirlar = [_agy_adim("c1", 100, 10, 0), _agy_adim("c1", 7, 0, 0, "ACTIVE"), _agy_adim("c1", 40, 5, 90)]
+    assert olc_mod.token_topla(satirlar)["cikti"] == 15
+    assert olc_mod.token_topla(satirlar)["cagri"] == 2
+
+
+def test_token_claude_turlari_toplanir_cagri_tekil():
+    def tur(kimlikler, cikti):
+        return [json.dumps({"type": "assistant", "message": {"id": k, "usage": {"output_tokens": 1}}})
+                for k in kimlikler] + [json.dumps({"type": "result", "usage": {
+                    "input_tokens": 3, "output_tokens": cikti, "cache_creation_input_tokens": 50,
+                    "cache_read_input_tokens": 200}})]
+    satirlar = tur(["m1", "m1", "m2"], 30) + tur(["m3"], 12)
+    assert olc_mod.token_topla(satirlar) == {
+        "girdi": 6, "cikti": 42, "onbellek_yazma": 100, "onbellek_okuma": 400, "cagri": 3}
+
+
+def test_token_kullanim_yoksa_none(tmp_path: Path):
+    assert olc_mod.token_topla(['{"event":"init"}', "bozuk"]) is None
+    assert olc(tmp_path)["token"] is None
+
+
+def test_karsilastir_token_ortalama_ve_aralik():
+    def o(cikti, tamam=True):
+        return {"tamamlandi": tamam, "token": {"girdi": 1, "cikti": cikti, "onbellek_yazma": 0,
+                                               "onbellek_okuma": 0, "cagri": 4}}
+    ozet = karsilastir([o(100), o(200), o(5, tamam=False), {"tamamlandi": True}])
+    assert ozet["token"]["cikti"] == {"ortalama": 150, "en_az": 100, "en_cok": 200}
+    assert ozet["token"]["kosum"] == 2                 # yarim ve olculemeyen kosum ortalamaya girmez
+    assert karsilastir([{}])["token"] is None
+
+
+def test_kos_agy_dar_izin():
+    komut, _ = kos_mod.komut_olustur(ajan="agy", istem="x")
+    assert komut[komut.index("--mode") + 1] == "accept-edits"
+    [izin] = json.loads(komut[komut.index("--settings") + 1])["permissions"]["allow"]
+    assert izin == f"command(regex:{kos_mod.AGY_KOMUT_DESENI})"
+    izinli = lambda k: re.fullmatch(kos_mod.AGY_KOMUT_DESENI, k) is not None  # noqa: E731
+    for evet in ("py scripts/kapi.py K3 --kaynak x", "python -V", 'py -c "import a; print(1 | 2)"',
+                 "cd cikti; py x.py 2>&1 | Select-Object -First 5", 'Get-ChildItem "a b" -Recurse', "py x.py && ls"):
+        assert izinli(evet), evet
+    for hayir in ("rm -rf x", "git push", "curl http://x", "py x.py; rm -rf y", "py x.py && git push",
+                  "echo a | iex", 'echo "$(whoami)"', "echo `whoami`", "echo a > C:/x.txt", "py x.py\nrm y", "pyfoo x"):
+        assert not izinli(hayir), hayir
+
+
+def test_kos_hazirlik_klasoru_calisma_klasorune_kopyalanir(tmp_path: Path):
+    (tmp_path / "hazir" / "00_HAFIZA").mkdir(parents=True)
+    (tmp_path / "hazir" / "00_HAFIZA" / "a.json").write_text("{}", encoding="utf-8")
+    calisma = tmp_path / "is"
+    calisma.mkdir()
+    kos_mod.hazirlik_kopyala({"hazirlik": "hazir"}, tmp_path / "S.json", calisma)
+    assert (calisma / "00_HAFIZA" / "a.json").is_file()
+    kos_mod.hazirlik_kopyala({}, tmp_path / "S.json", calisma)      # alan yoksa islem yok
+    try:
+        kos_mod.hazirlik_kopyala({"hazirlik": "yok"}, tmp_path / "S.json", calisma)
+    except FileNotFoundError as exc:
+        assert "yok" in str(exc)
+    else:
+        raise AssertionError("olmayan hazırlık klasörü kabul edildi")
+
+
+def test_dis_skill_okumasi_bulunur():
+    ic = json.dumps({"p": r"C:\Temp\is\.agents\skills\iso-9001-dokuman-seti\SKILL.md"})
+    dis = json.dumps({"p": r"C:\Users\X\.agents\skills\iso-9001-dokuman-seti\SKILL.md"})
+    assert kos_mod.dis_skill_okumalari([ic], r"C:\Temp\is") == []
+    assert len(kos_mod.dis_skill_okumalari([ic, dis, dis], r"C:\Temp\is")) == 1
+    listeleme = json.dumps({"output": "Command output:\r\n\r\n> .agents\\skills\\iso-9001-dokuman-seti\r\n"})
+    assert kos_mod.dis_skill_okumalari([listeleme], r"C:\Temp\is") == []     # goreli yol, calisma klasorunde
+
+
+def test_p6_hazir_projesi_k1_ve_k2_gecer():
+    import kapi
+    kok = KOK / "evals" / "senaryolar" / "P6_hazirlik"
+    profil = hafiza.profil_oku(kok / "00_HAFIZA" / "proje_profili.json")
+    assert kapi.kapi_k1(profil, kok) == [] and kapi.kapi_k2(profil, kok) == []
+
+
+def test_agy_izin_reddiyle_biten_tur_yarim_sayilir():
+    def satirlar(cevap):
+        return [json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": cevap,
+                                                          "denied_actions": [{"action": "command"}]}}),
+                json.dumps({"kos_olay": "ajan_durumu", "ajan_durumu": {"status": "SUCCESS"}})]
+    d = dokum_durumu_satirlar(satirlar(""))
+    assert (d["tamamlandi"], d["kesinti"], d["izin_reddi"]) == (False, "izin", ["agy: command"])
+    assert dokum_durumu_satirlar(satirlar("Bitti."))["tamamlandi"] is True
+
+
+def test_agy_ret_sonrasi_ayni_oturumda_surer(tmp_path: Path, monkeypatch):
+    istemler: list[str] = []
+
+    def sahte(komut, calisma, stdin_metni=None, zaman_asimi_sn=0):
+        istemler.append(json.loads(stdin_metni)["message"]["content"])
+        assert ("--conversation" in komut) is (len(istemler) > 1)
+        sonuc = {"conversation_id": "c1", "status": "SUCCESS", "response": "" if len(istemler) == 1 else "Bitti."}
+        if len(istemler) == 1:
+            sonuc["denied_actions"] = [{"action": "command"}]
+        return 0, json.dumps({"event": "result", "result": sonuc}), "", False
+
+    monkeypatch.setattr(kos_mod, "_tur_calistir", sahte)
+    [yol] = kos_mod.kos("agy", "iso-9001-dokuman-seti", KOK / "evals" / "senaryolar" / "P6.json", 1, "t",
+                        sonuclar_koku=tmp_path)
+    assert istemler[0].startswith(kos_mod.AGY_ORTAM_NOTU) and istemler[1:] == [kos_mod.IZIN_DEVAM_ISTEMI]
+    assert json.loads(yol.read_text(encoding="utf-8"))["tamamlandi"] is True

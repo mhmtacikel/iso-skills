@@ -1,0 +1,382 @@
+{
+  "dosyalar": [
+    "cikti/00_Kapsam_ve_El_Kitabi/YS-BG-PL-00 BGYS Kapsam Dokümanı.docx",
+    "cikti/01_Politikalar/YS-BG-PL-01 Bilgi Güvenliği Politikası.docx",
+    "cikti/01_Politikalar/YS-BG-PL-07 Kişisel Verilerin Korunması Politikası.docx",
+    "cikti/02_Prosedurler/YS-BG-PR-09 Bilgi Güvenliği İhlal Olayı Yönetim Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-BG-PR-19 Kayıt (Log) ve İzleme Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-01 Risk Yönetimi Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-05 Doküman ve Kayıt Kontrol Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-07 İç Tetkik ve Yönetimin Gözden Geçirmesi Prosedürü.docx",
+    "cikti/02_Prosedurler/YS-PR-09 Düzeltici Faaliyet ve Uygunsuzluk Prosedürü.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-BG-FR-03 Risk Envanteri ve Risk İşleme Planı.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-BG-FR-09 Gizlilik Taahhütnamesi.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-BG-LS-01 Varlık Envanteri.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-BG-LS-03 Yasal ve Sözleşmesel Yükümlülükler Matrisi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-01 Yetkinlik ve Eğitim Matrisi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-02 İç Tetkik Soru Listesi ve Bulgu Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-03 Yönetimin Gözden Geçirmesi Toplantı Formu.docx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-04 DÖF Takip Formu.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-05 Doküman Ana Listesi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-FR-06 Hedef ve KPI Takibi.xlsx",
+    "cikti/04_Formlar_ve_Listeler/YS-LS-03 Uygulanabilirlik Beyanı ve Madde Karşılama Listesi.xlsx",
+    "cikti/05_Planlar/YS-BG-PN-03 Yıllık İç Tetkik Programı.xlsx",
+    "cikti/06_Surec_Kartlari/YS-SK-01 Süreç Kartı - Yönetim ve İyileştirme.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-02 Süreç Kartı - Bilgi Güvenliği Risk Yönetimi.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-03 Süreç Kartı - B2B SaaS Güvenli Yazılım Geliştirme.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-04 Süreç Kartı - Bulut İşletim, Zafiyet, Yama ve Değişiklik Yönetimi.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-05 Süreç Kartı - Müşteri Destek ve Hizmet Yönetimi.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-06 Süreç Kartı - Varlık ve Bilgi Sınıflandırma.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-07 Süreç Kartı - Kimlik ve Erişim Yönetimi.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-08 Süreç Kartı - Tedarikçi ve Bulut Güvenliği.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-09 Süreç Kartı - Olay Yönetimi ve İhlal Müdahale.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-10 Süreç Kartı - Yedekleme ve BİT Sürekliliği.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-11 Süreç Kartı - Fiziksel ve Çevresel Güvenlik.docx",
+    "cikti/06_Surec_Kartlari/YS-SK-12 Süreç Kartı - İnsan Kaynakları ve Yetkinlik.docx",
+    "cikti/07_Denetim_Hazirlik/Denetçi Soru Listesi.xlsx",
+    "cikti/07_Denetim_Hazirlik/Öz Değerlendirme.xlsx"
+  ],
+  "kodlar": [
+    "YS-BG-FR-03",
+    "YS-BG-FR-09",
+    "YS-BG-LS-01",
+    "YS-BG-LS-03",
+    "YS-BG-PL-00",
+    "YS-BG-PL-01",
+    "YS-BG-PL-07",
+    "YS-BG-PN-03",
+    "YS-BG-PR-09",
+    "YS-BG-PR-19",
+    "YS-FR-01",
+    "YS-FR-02",
+    "YS-FR-03",
+    "YS-FR-04",
+    "YS-FR-05",
+    "YS-FR-06",
+    "YS-LS-03",
+    "YS-PR-01",
+    "YS-PR-05",
+    "YS-PR-07",
+    "YS-PR-09",
+    "YS-SK-01",
+    "YS-SK-02",
+    "YS-SK-03",
+    "YS-SK-04",
+    "YS-SK-05",
+    "YS-SK-06",
+    "YS-SK-07",
+    "YS-SK-08",
+    "YS-SK-09",
+    "YS-SK-10",
+    "YS-SK-11",
+    "YS-SK-12"
+  ],
+  "basliklar": {
+    "YS-BG-FR-09": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları ve Gizlilik Yükümlülükleri",
+      "3. Sonuç ve Onay"
+    ],
+    "YS-BG-PL-00": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "YS-BG-PL-01": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "YS-BG-PL-07": [
+      "1. Amaç ve Kapsam",
+      "2. Taahhütler",
+      "3. Sorumluluklar ve Gözden Geçirme"
+    ],
+    "YS-BG-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-BG-PR-19": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-FR-03": [
+      "1. Kayıt Üst Bilgisi",
+      "2. Veri Alanları — Zorunlu YGG Girdileri (Madde 9.3.2)",
+      "3. Sonuç ve Onay (Madde 9.3.3 Çıktıları)"
+    ],
+    "YS-PR-01": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-05": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-07": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-PR-09": [
+      "1. Amaç",
+      "2. Kapsam",
+      "3. Tanımlar",
+      "4. Roller ve Sorumluluklar",
+      "5. Uygulama",
+      "6. Kayıtlar ve Saklama",
+      "7. İlgili Dokümanlar"
+    ],
+    "YS-SK-01": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-02": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-03": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-04": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-05": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-06": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-07": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-08": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-09": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-10": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-11": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ],
+    "YS-SK-12": [
+      "1. Kimlik",
+      "2. Akış",
+      "3. Standart karşılığı",
+      "4. Risk, fırsat ve kontrol",
+      "5. Ölçüm",
+      "6. Kanıt",
+      "7. İlgili dokümanlar"
+    ]
+  },
+  "sayfa": {
+    "YS-BG-FR-09": [
+      21.0,
+      29.7
+    ],
+    "YS-BG-PL-00": [
+      21.0,
+      29.7
+    ],
+    "YS-BG-PL-01": [
+      21.0,
+      29.7
+    ],
+    "YS-BG-PL-07": [
+      21.0,
+      29.7
+    ],
+    "YS-BG-PR-09": [
+      21.0,
+      29.7
+    ],
+    "YS-BG-PR-19": [
+      21.0,
+      29.7
+    ],
+    "YS-FR-03": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-01": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-05": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-07": [
+      21.0,
+      29.7
+    ],
+    "YS-PR-09": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-01": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-02": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-03": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-04": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-05": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-06": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-07": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-08": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-09": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-10": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-11": [
+      21.0,
+      29.7
+    ],
+    "YS-SK-12": [
+      21.0,
+      29.7
+    ]
+  },
+  "bloker": 0,
+  "uyari": 2,
+  "uretim_yapildi": true,
+  "okunamayan": [],
+  "tamamlandi": true,
+  "kesinti": null,
+  "izin_reddi": [
+    "agy: command"
+  ],
+  "token": {
+    "girdi": 249726,
+    "cikti": 110413,
+    "onbellek_yazma": 0,
+    "onbellek_okuma": 6443033,
+    "cagri": 41
+  },
+  "dis_skill": [
+    "C:/Users/MSI/.agents/skills/iso-27001-dokuman-seti"
+  ],
+  "ajan_durumu": {
+    "status": "SUCCESS",
+    "izin_notlari": [
+      "agy: no output produced — a tool required the \"command\" permission that headless mode cannot prompt for, so it was auto-denied. Add an allow-rule under permissions.allow in settings.json (e.g. command(<target>)). Alternatively, re-run with --dangerously-skip-permissions to auto-approve all tools."
+    ]
+  }
+}

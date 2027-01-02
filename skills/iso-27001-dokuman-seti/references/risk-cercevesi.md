@@ -53,6 +53,20 @@ Diğer yöntemlerin karşılığı yalnız kabul yetkisi içindir, puan çevrilm
 | 45001 L matrisi | Önemsiz, Kabul Edilebilir | Orta | Önemli, Tolere Edilemez |
 | 45001 Fine-Kinney | Katlanılabilir, Olası | Önemli | Esaslı, Tolere Edilemez |
 
+**Belgeye tabloyu elle yazma.** Kaynak `.md` dosyasında işaret tek başına bir satıra yazılır; `render.py` tabloyu formla aynı kaynaktan basar. `.json` içinde tablo tanımlanmaz.
+
+| İşaret | Basılan tablo |
+|---|---|
+| `{{tablo:risk_olasilik}}` | Olasılık tanımları |
+| `{{tablo:risk_etki}}` | Standardın etki tanımları |
+| `{{tablo:risk_seviye}}` | Olasılık × etki seviye tablosu |
+| `{{tablo:risk_kabul}}` | Seviye ve kabul makamı |
+
+- Yöntemi anlatan belge dört işareti de taşır.
+- Planda `YS-PR-01` varsa `risk_olasilik`, `risk_seviye` ve `risk_kabul` işaretlerini her zaman taşır.
+- Birden çok risk standardı varsa her birinin yöntem belgesi plana yazılır.
+- `render.py` ve K3 `--profil` ile çalıştırılır. K3 şunları reddeder: eksik işaret, elle yazılmış seviye tablosu, puan aralığı, "Kritik" gibi ek seviye değeri, farklı etki 5 kuralı.
+
 ## 3. Riskler nasıl belirlenir: beş adım
 
 Hazır risk listesi kullanılmaz ve hedef risk sayısı verilmez. Riskler standarda ve firmanın faaliyet alanına göre çıkarılır.

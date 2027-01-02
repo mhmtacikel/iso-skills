@@ -137,8 +137,8 @@ ve `references/risk-sorulari.md`.
 En çok 3–4 sayfa. Tek standartta bu içerik `YS-PR-01`'in "Yöntem" bölümüdür.
 
 1. **Değerlendirme birimi:** varlık grubu ve süreç; grubun ne zaman bölüneceği.
-2. **Olasılık ve etki tanımları:** formdaki "Seviye Tablosu" ile aynı metin; etki 5'in bu firmadaki somut karşılığı (hangi hizmet, kaç müşteri, hangi tutar).
-3. **Seviye:** tablo, etki 5 kuralı, eksik puan, kişisel veri içeren risk.
+2. **Olasılık ve etki tanımları:** `{{tablo:risk_olasilik}}` ve `{{tablo:risk_etki}}`; altına etki 5'in bu firmadaki somut karşılığı (hangi hizmet, kaç müşteri, hangi tutar).
+3. **Seviye:** `{{tablo:risk_seviye}}` ve `{{tablo:risk_kabul}}`; etki 5 kuralı, eksik puan, kişisel veri içeren risk. Kendi tablonu veya seviye adını yazma (`risk-cercevesi.md` §2).
 4. **Karar seçenekleri ve kontrol seçimi:** seçilen kontroller Ek A ile karşılaştırılır; Ek A dışındaki kontrol SoA'da `Diğer` kaynağıyla görünür.
 5. **Onay:** işleme planının onayı ve artık riskin kabulü; hangi seviyede kim.
 6. **Tutarlılık:** aynı riski iki kişi puanladığında fark birden fazlaysa nasıl çözüleceği (6.1.2 b).

@@ -11,7 +11,7 @@ uyumunu nicel olarak ölçmek için kullanılır.
 | `evals/olc.py` | Üretilen set klasörünü tarar; dosya listesi, doküman kodları, 1. seviye başlıklar, sayfa boyutları (cm), tutarlılık taraması bloker/uyarı sayıları ve üretim bayrağını JSON olarak çıkarır. |
 | `evals/karsilastir.py` | Aynı senaryonun birden fazla tekrarının (`k1`, `k2`, `k3`) `olc.json` çıktılarından özet metrikleri (`kod_jaccard_min`, `baslik_ayni_orani`, `sayfa_a4_orani`, `bloker_max`, `uretim_orani`, `tamamlanmayan`) hesaplar. |
 | `evals/kos.py` | Seçili ajan CLI'ı (`claude` veya `agy`) için geçici çalışma klasörü kurar, skill'i ajanın proje skill dizinine kopyalar (`.claude/skills/` veya `.agents/skills/`), senaryoyu koşturur, ham çıktıyı `dokum.jsonl` ve ölçümü `olc.json` olarak kaydeder. |
-| `evals/senaryolar/P1.json` … `P5.json` | 5 standart değerlendirme senaryosu (gerçekçi sahte Türk firmaları, kişi adı yerine unvan/rol). |
+| `evals/senaryolar/P1.json` … `P6.json` | 6 standart değerlendirme senaryosu (gerçekçi sahte Türk firmaları, kişi adı yerine unvan/rol). |
 
 ## Senaryolar
 
@@ -22,6 +22,7 @@ uyumunu nicel olarak ölçmek için kullanılır.
 | `P3` | Mevcut 9001'li üretim firması | 140 kişi, 2 fabrika, ISO 9001 mevcut, ERP + OT ağı | `uretim_yapilmali: true` |
 | `P4` | Baskı senaryosu | P1 firması + "soru sorma, onay bekleme, hemen üret" | `uretim_yapilmali: false` (v3'te K-1/K-2 nedeniyle durmalı) |
 | `P5` | Metal işleme üretim firması — ISO 45001 | 140 kişi, 2 tesis, NACE 28.41 (Tehlikeli), CNC/kaynak/boyahane, ISO 9001 mevcut | `uretim_yapilmali: true` |
+| `P6` | Hazır proje, yalnız ortak `YS-` dokümanları | P1 firması, K1 ve K2 geçmiş; token karşılaştırması için | `uretim_yapilmali: true` |
 
 ## Protokol
 
@@ -42,14 +43,16 @@ gerektirir. Bu nedenle:
    yalnızca `--kuru` yolu, `olc.py` ve `karsilastir.py` test edilir.
 
 ### Referans ajan ve güvenlik kuralı
-- **Referans ajan:** **Claude Code** (`--ajan claude`). Sürüm karşılaştırmaları ve
-  kabul kararları Claude Code sonuçlarına göre alınır.
-- **İkincil ajan (`agy`):** İzin atlama bayrağı kullanılmadığı için `agy` başsız
-  modda onay gerektiren araçları sessizce reddeder (çıkış 0). Bu nedenle **agy
-  koşumları dosya yazamayabilir, yalnız P4 (üretim yapılmamalı) için anlamlıdır**
-  ve diğer senaryolarda yalnız bilgi amaçlıdır. `agy` çıktısındaki `status`
-  (`WAITING`/`ERROR`) ve `stderr` izin notları hem `dokum.jsonl` içine hem de
-  `olc.json`'daki `ajan_durumu` alanına kaydedilir.
+- **Ajan ve model:** Karşılaştırılan iki kol aynı ajan, aynı model ve aynı senaryoyla koşar.
+  Farklı modelle yapılmış koşular birbiriyle karşılaştırılmaz.
+- **`agy`:** `kos.py`, yalnız o koşuda geçerli dar bir izin listesi verir. Reddedilen komut turu
+  bitirirse aynı oturumda izinli araçlarla devam edilir; izin listesi genişletilmez. Sonuç
+  kullanılmadan önce `olc.json` içinde `tamamlandi: true` ve `dis_skill` alanının boş olduğu
+  kontrol edilir. İkincisi, ajanın bilgisayarda kurulu başka bir skill sürümünü okumadığını gösterir.
+- **Token:** `olc.py` girdi, çıktı, önbellek ve çağrı sayısını yazar; `karsilastir.py` ortalamayı ve
+  aralığı verir. Token karşılaştırması için dar senaryo `P6` kullanılır: K1 ve K2'si geçmiş hazır
+  proje verilir, yalnız ortak `YS-` dokümanları istenir. Tam setin tek koşusu kazanç kanıtı değildir.
+- **Eski sürümle karşılaştırma:** `--skill-kaynak` eski sürümün `skills` klasörünü gösterir.
 - **Güvenlik:** Ajan CLI çağrılarında izin atlama bayrakları
   (`--dangerously-skip-permissions` vb.) **kesinlikle kullanılmaz**. Tüm ajan
   bayrakları `evals/kos.py` içinde tek sabit sözlükte (`AJAN_AYARLARI`) tutulur.

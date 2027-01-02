@@ -1,0 +1,192 @@
+{
+  "sema_surum": "1",
+  "firma": {
+    "unvan": "Defne Bulut Yazılım Ltd. Şti.",
+    "kisa_ad": "Defne Bulut",
+    "nace": "62.01",
+    "tehlike_sinifi": "Az Tehlikeli",
+    "calisan_sayisi": 32,
+    "lokasyonlar": [
+      "Ankara Bilkent Ofisi",
+      "Uzaktan Çalışma"
+    ],
+    "regule": false,
+    "regule_aciklama": ""
+  },
+  "olcek": "kobi",
+  "standartlar": [
+    {
+      "kod": "iso-27001",
+      "surum": "2022",
+      "durum": "planlandi"
+    }
+  ],
+  "kapsam": {
+    "metin": "Defne Bulut Yazılım Ltd. Şti. tarafından bulut tabanlı randevu yazılımının geliştirilmesi, işletilmesi ve destek hizmeti (Ankara Bilkent Ofisi ve uzaktan çalışma).",
+    "onay_tarihi": "2026-12-21"
+  },
+  "kurumsal_kimlik": {
+    "logo": null,
+    "logo_yok_onayi": true,
+    "sablon": null,
+    "sablon_modu": "karma"
+  },
+  "roller": [
+    {
+      "unvan": "Kurucu Ortak",
+      "sorumluluk": "Politika onayı ve kaynak kararı."
+    },
+    {
+      "unvan": "Bilgi Güvenliği Sorumlusu",
+      "sorumluluk": "BGYS'nin yürütülmesi ve tetkik programı."
+    },
+    {
+      "unvan": "Yazılım Ekip Lideri",
+      "sorumluluk": "Kod geliştirme, sürüm ve erişim yetkileri."
+    },
+    {
+      "unvan": "Destek Ekip Lideri",
+      "sorumluluk": "Müşteri talepleri ve olay kayıtları."
+    },
+    {
+      "unvan": "Ofis Yöneticisi",
+      "sorumluluk": "İşe giriş, eğitim ve özlük kayıtları."
+    }
+  ],
+  "sistemler": [
+    {
+      "ad": "GitLab",
+      "tur": "kod"
+    },
+    {
+      "ad": "Jira",
+      "tur": "talep"
+    },
+    {
+      "ad": "Google Workspace",
+      "tur": "dokuman"
+    },
+    {
+      "ad": "AWS",
+      "tur": "bulut"
+    }
+  ],
+  "surecler": [
+    {"no": "SR-01", "ad": "Yazılım geliştirme", "tur": "Ana süreç", "sahip_rol": "Yazılım Ekip Lideri", "kart": "YS-SK-01"},
+    {"no": "SR-02", "ad": "Müşteri desteği", "tur": "Ana süreç", "sahip_rol": "Destek Ekip Lideri", "kart": "YS-SK-02"}
+  ],
+  "dokumanlar": [
+    {
+      "kod": "YS-EK-01",
+      "ad": "Yönetim Sistemi El Kitabı",
+      "tur": "el_kitabi",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-01",
+      "ad": "Risk Değerlendirme ve İşleme Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-03",
+      "ad": "Yetkinlik ve Farkındalık Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-05",
+      "ad": "Dokümante Bilgi Kontrolü Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-07",
+      "ad": "İç Tetkik Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-08",
+      "ad": "Yönetimin Gözden Geçirmesi Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-PR-09",
+      "ad": "Uygunsuzluk ve Düzeltici Faaliyet Prosedürü",
+      "tur": "prosedur",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-BG-PN-03",
+      "ad": "İç Tetkik Programı",
+      "tur": "plan",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-01",
+      "ad": "Eğitim Planı ve Yetkinlik Matrisi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-02",
+      "ad": "İç Tetkik Soru Listesi ve Bulgu Formu",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-03",
+      "ad": "Yönetimin Gözden Geçirme Toplantı Tutanağı",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-04",
+      "ad": "Uygunsuzluk ve Düzeltici Faaliyet Takip Listesi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-05",
+      "ad": "Doküman Ana Listesi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-FR-06",
+      "ad": "Hedef ve KPI Takibi",
+      "tur": "form",
+      "rev": "00",
+      "durum": "planlandi"
+    },
+    {
+      "kod": "YS-LS-03",
+      "ad": "Uygulanabilirlik Beyanı",
+      "tur": "liste",
+      "rev": "00",
+      "durum": "planlandi"
+    }
+  ],
+  "onaylar": {
+    "plan": "2026-12-21"
+  },
+  "osint": {
+    "durum": "atlandi",
+    "rapor": null
+  }
+}

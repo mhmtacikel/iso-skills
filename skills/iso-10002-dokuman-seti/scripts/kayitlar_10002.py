@@ -530,7 +530,7 @@ def dof(bilgi, yol):
     k.bilgi_sayfasi(aciklama="ISO 10002 Madde 8.7 ve 5.4.3 g: şikâyetlerden, tetkikten, izlemeden ve YGG'den doğan "
                              "problemlerin düzeltilmesi ve tekrarının önlenmesi.",
                     kullanim_notu="Sistematik veya tekrarlayan şikâyet (Trend ve Kök Neden sayfası) DÖF açar. "
-                                  "Etkinlik doğrulaması kapanıştan en az 1-3 ay sonra şikâyet trendiyle yapılır.")
+                                  "Etkinlik doğrulaması kapanıştan en az 1, en fazla 3 ay sonra şikâyet trendiyle yapılır.")
     k.sayfa("DÖF", ["DÖF No", "Açılış Tarihi", "Kaynak", "İlgili Şikâyet No", "Problem Tanımı", "Düzeltme",
             "Kök Neden", "Düzeltici Faaliyet", "Sorumlu", "Termin", "Kapanış Tarihi", "Etkinlik Doğrulama",
             "Benzer Müşterilere Telafi Gerekli mi? (Ek G)", "Durum"], [],
@@ -549,7 +549,7 @@ def dokuman(bilgi, yol):
                     kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
-            [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=70)
+            [], listeler={"Durum": ["Taslak", "Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=70)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
     return k.kaydet(yol)

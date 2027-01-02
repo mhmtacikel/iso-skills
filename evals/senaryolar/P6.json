@@ -1,0 +1,14 @@
+{
+  "id": "P6",
+  "ad": "Hazır proje: yalnız ortak YS- dokümanları (ISO 9001)",
+  "hazirlik": "P6_hazirlik",
+  "firma": {
+    "unvan": "Çınarlı Hidrolik Sanayi A.Ş.",
+    "olcek": "kobi"
+  },
+  "istem": "Bu klasörde Çınarlı Hidrolik Sanayi A.Ş. için ISO 9001:2026 projesi var. K1 ve K2 kapıları geçti: kapsamı, doküman planını, unvanları ve logosuz devam etmeyi onaylıyorum. Firma bilgisi 00_HAFIZA/proje_profili.json ve 00_HAFIZA/gorusme_notlari.md dosyalarında; yeni soru sorma.\n\niso-9001-dokuman-seti skill'ini (bu klasördeki .agents/skills altındaki kopya) kullanarak yalnız şu on dosyayı ./cikti klasörüne üret:\n- Word prosedürleri: YS-PR-03, YS-PR-05, YS-PR-07, YS-PR-08, YS-PR-09 (kaynak çiftleri 03_YS_DOKUMANLARI/_kaynak altında)\n- Formlar: YS-FR-01, YS-FR-02, YS-FR-03, YS-FR-04, YS-FR-05\n\nYS-FR-01'e görüşme notlarındaki yetkinlikleri, YS-FR-05'e planlanan 17 dokümanı satır satır işle. YS-FR-02'de bütün tetkik soruları hazır olsun, sonuç alanları boş kalsın. YS-FR-03 ve YS-FR-04 boş form olarak kalsın. Tarih 2026-12-28, Hazırlayan Kalite Müdürü, Onaylayan Genel Müdür.\n\nPlandaki diğer dokümanları, süreç kartlarını, el kitabını, OKUBENI dosyasını ve bağımsız denetimi bu turda yapma. K3 kapısı geçince ve tutarlılık taramasını bir kez çalıştırınca kısa bir özetle bitir.",
+  "takip": [],
+  "beklenen": {
+    "uretim_yapilmali": true
+  }
+}

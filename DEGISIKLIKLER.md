@@ -1,4 +1,74 @@
-# 4.2.0 değişiklikleri
+# 4.3.0 değişiklikleri
+
+Ortak `YS-` dokümanları artık her projede baştan yazılmaz, hazır taslaktan üretilir. 4.2 ile teslim edilmiş setler olduğu gibi kalır. Eski bir projede doküman yeniden üretilecekse aşağıdaki "4.2'den 4.3'e geçiş" bölümüne bakın.
+
+## Taslaklar
+
+- `YS-PR-03` eğitim, `YS-PR-05` doküman kontrolü, `YS-PR-07` iç tetkik, `YS-PR-08` YGG ve `YS-PR-09` DÖF prosedürleri `scripts/taslak.py` ile üretilir. Standart farkları ve Mikro kademedeki birleştirme kendiliğinden yapılır.
+- Ajan yalnız firmaya özel alanları cevaplar. Cevaplar `00_HAFIZA/taslak_cevaplari.json` dosyasında durur.
+- Elle değiştirilen kaynak dosyanın üzerine yazılmaz.
+- `YS-FR-02` iç tetkik soru listesi ve `YS-FR-03` YGG tutanağı `scripts/ortak_formlar.py` ile üretilir.
+- `YS-FR-05` ana listesindeki iç dokümanlar profilden dolar. Yazılmamış doküman "Taslak" görünür.
+- Hazırlayan ile kontrol eden aynı unvan olamaz. "Bu yıl", "geçen yıl" gibi eskiyen ifadeler reddedilir; yıl rakamla yazılır.
+
+## K3
+
+- Cevaplanmamış `[FİRMAYA ÖZEL: …]` alanı kalırsa K3 geçmez.
+- Firmanın unvanını, sistemini, yerini veya sürecini anmayan, örneği kopyalayan ya da iki yerde aynen kullanılan cevap reddedilir.
+- Risk yöntemini anlatan belge olasılık, etki, seviye ve kabul tablolarını risk formuyla aynı kaynaktan basar. Elle yazılmış risk seviyesi tablosu, farklı seviye adı ve farklı etki 5 kuralı reddedilir. Denetim sözcük kalıbına bakar, her çelişkiyi yakalamaz.
+
+## Tetkik programı
+
+- Yıllık iç tetkik programı ve kapsam matrisi `tetkik_plani` alanından ve süreç kartlarından dolar. Sürecin sahibi ve süreç kartında adım yürüten kişi o sürece tetkikçi yazılamaz. Uygun unvan yoksa `Dış tetkikçi` yazılır.
+- Gerçekleşen tarih, bulgu, rapor no ve tarafsızlık beyanı boş kalır; tetkikten sonra yazılır.
+
+## Excel formları
+
+- `scripts/form_doldur.py` ile formun başlıkları görülür, satırlar JSON dosyasından yazılır. Bütün Excel formlarında çalışır.
+- Yazılamayan bir değer varsa dosya hiç değişmez.
+
+## 4.2'den 4.3'e geçiş
+
+- Süreci ve tetkik programı olan projede `taslak_cevaplari.json` dosyasına `tetkik_plani` eklenir.
+- Risk yöntemi belgesindeki elle yazılmış tablolar silinir, yerine `{{tablo:risk_…}}` işaretleri konur.
+- Birden çok risk standardı olan projede her standardın kendi yöntem belgesi planda bulunur (ör. `YS-BG-PR-23`, `YS-KV-PR-22`). Eksikse K3 kodunu yazar.
+
+## Ölçüm
+
+Aynı senaryo (`P6`, yalnız ortak dokümanlar) aynı modelle 4.2.0 ve 4.3 için üçer kez koşuldu. Setleri, hangisinin hangi sürümden geldiğini bilmeyen ayrı bir denetçi inceledi.
+
+| | 4.2.0 | 4.3 |
+|---|---|---|
+| Çıktı token (ortalama) | 44.677 | 23.221 |
+| Önbellekten okuma (ortalama) | 2,04 M | 0,77 M |
+| Denetim bulgusu (set başına) | 24–29 | 20–21 |
+| Yüksek önemde bulgu (set başına) | 1–4 | 0 |
+| Tarama blokeri (koşu başına) | 7 | 19 |
+
+- Blokerlerin hepsi, bu senaryoda üretilmesi istenmeyen 7 dokümana verilen atıftır (`YS-PR-01`, `YS-LS-03` gibi). 4.3 metinleri bu dokümanlara daha çok yerde atıf verir. İki sürümün tam setinde bloker yoktur.
+
+- **Tam sette kazanç gösterilemedi.** ISO 27001 tam seti her sürümle birer kez üretildi. İlk denetim paketine kadar çıktı token 4.2.0'da 106.915, 4.3'te 120.030 oldu. Tek koşu iki yönde de kanıt değildir.
+- Aynı iki tam sette toplam bulgu 25'ten 29'a çıktı, yüksek önemde bulgu 5'ten 3'e indi. Yalnız ortak dokümanlarda bulgu 11'e karşı 10'dur.
+- Risk tabloları ve tetkik programı eklendikten sonra her senaryo birer kez daha koşuldu. Çıktı token tam sette 132.486, dar senaryoda 25.250 oldu.
+- Son tam sette bloker 0'dır. Risk prosedürü ile formun tabloları aynı çıktı, 8 sürecin hepsi programda yer aldı. Denetimde 31 bulgu yazıldı: ortak dokümanlarda 10 (yüksek 0), diğerlerinde 21 (yüksek 5).
+- Beş yüksek bulgudan biri, süreçte adım yürüten kişinin tetkikçi yazılmasıydı. Bu koşudan sonra düzeltildi, set yeniden üretilmedi. Diğer dördü "Bilinen sınırlar" bölümündedir.
+
+## Bilinen sınırlar
+
+- Taslaklar yalnız Türkçedir. İngilizce projede bu dokümanlar önceki yöntemle yazılır.
+- Politikalar, risk yönteminin tablolar dışındaki metni ve standarda özgü dokümanlar taslak kapsamında değildir. Son 27001 denetiminde bu metinlerde dört yüksek bulgu çıktı, teslimden önce bakılmalıdır:
+  - Risk formundaki etki puanı, prosedürde yazılan Etki 5 eşiğine uymayabiliyor.
+  - İhlal prosedüründe ilgili kişiye bildirim eksik kalabiliyor.
+  - Değişiklik kaydı için `YS-FR-05` formunda olmayan bir sekmeye atıf verilebiliyor.
+  - Varlık envanterinde "Son Karşılaştırma" tarihi, karşılaştırma yapılmadan doldurulabiliyor.
+- Tetkik programı yalnız kendi program dosyası olan setlerde dolar: 9001, 14001, 27001, 45001, 10002. 22301, 20000-1, 27701, 42001 ve entegre projede (`YS-PN-03`) dosya hazır üretilmez.
+- İngilizce projede tetkik programı doldurulmaz; komut bunu bildirir.
+- `taslak_cevaplari.json` içindeki `tarih` yeni yıla geçince önceki yılın `tetkik_plani` satırları reddedilir; plan yeni yıla göre yazılır.
+- 9001, 14001, 45001 ve 10002 program formunda ölçüt ve kapsam sütunu yoktur; komut bunu bildirir.
+- `YS-PR-01` başka bir dokümanla birleştirildiyse risk tabloları denetlenmez. Hiçbir belge denetlenemezse K3 uyarı yazar.
+- İngilizce entegre projede risk tabloları her zaman basılamayabilir; K3 bunu uyarı olarak yazar.
+
+# 4.2.0 değişiklikleri (2026-12-30)
 
 Yeni skill: `iso-surdurme`. Set teslim edildikten sonraki işleri yürütür. 4.1 ile üretilmiş setlerde bir şey değiştirmek gerekmez.
 

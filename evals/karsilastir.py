@@ -15,6 +15,12 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any
 
+KOK = Path(__file__).resolve().parent.parent
+if str(KOK) not in sys.path:
+    sys.path.insert(0, str(KOK))
+
+from evals.olc import TOKEN_TURLERI  # noqa: E402
+
 A4_EN_CM = 21.0
 A4_BOY_CM = 29.7
 A4_TOLERANS_CM = 0.2
@@ -37,6 +43,18 @@ def _jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(birlesim)
 
 
+def _token_ozeti(olcumler: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Tamamlanan ve olculen kosumlarda her token turunun ortalamasi ve araligi."""
+    olculen = [o["token"] for o in olcumler if o.get("token") and o.get("tamamlandi") is not False]
+    if not olculen:
+        return None
+    ozet: dict[str, Any] = {"kosum": len(olculen)}
+    for tur in (*TOKEN_TURLERI, "cagri"):
+        d = [int(t.get(tur, 0)) for t in olculen]
+        ozet[tur] = {"ortalama": round(sum(d) / len(d)), "en_az": min(d), "en_cok": max(d)}
+    return ozet
+
+
 def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
     """Olcum listesi uzerinden kararlik ve kalite ozetini hesaplar."""
     if not olcumler:
@@ -47,6 +65,7 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
             "bloker_max": 0,
             "uretim_orani": 0.0,
             "tamamlanmayan": 0,
+            "token": None,
         }
 
     # 1. Kod kumesi minimum ciftler-arasi Jaccard benzerligi
@@ -103,6 +122,7 @@ def karsilastir(olcumler: list[dict[str, Any]]) -> dict[str, Any]:
         "bloker_max": bloker_max,
         "uretim_orani": uretim_orani,
         "tamamlanmayan": tamamlanmayan,
+        "token": _token_ozeti(olcumler),
     }
 
 

@@ -117,12 +117,6 @@ def bia(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> st
 
 
 # ----------------------------------------------------------------------- risk
-KESINTI_ETKISI = ["Kesinti MTPD süresini aşar veya can güvenliği tehlikeye girer",
-                  "RTO aşılır, kesinti MTPD süresine yaklaşır; yasal süre veya önemli müşteri kaybedilir",
-                  "RTO aşılır, asgari hizmet (MBCO) elle veya yedekle sürdürülür",
-                  "Kesinti RTO içinde giderilir, hizmet kısa süre aksar", "Faaliyet durmaz, aksama dışarıdan fark edilmez"]
-
-
 def risk(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> str:
     """ornek_satirlar: {baslik: deger} sozlukleri."""
     k = _kayit(bilgi, "Süreklilik Risk Değerlendirmesi", bilgi.get("kod_risk", "YS-İS-FR-03"))
@@ -133,7 +127,7 @@ def risk(bilgi: dict, cikti: str, ornek_satirlar: list[dict] | None = None) -> s
                        "en az bir risk satırına bağlanır. Soldaki sütunlar basılır; ayrıntı sağda ve Risk Kartı "
                        "sayfasındadır."))
     ys_risk.risk_sayfasi(
-        k, "Risk Envanteri", {"Kesinti Etkisi": KESINTI_ETKISI}, satirlar=ornek_satirlar or [],
+        k, "Risk Envanteri", {"Kesinti Etkisi": ys_risk.KESINTI_ETKISI}, satirlar=ornek_satirlar or [],
         sag=[("Strateji No", 11, None)], kontrol="Planlanan Önlemler",
         notlar={"Risk Senaryosu": "Neden, ne kadar süren kesinti ve sonuç tek cümlede. Örnek: fidye yazılımı üretim "
                                   "veritabanını 48 saat kapatır ve sipariş sevkiyatı durur.",

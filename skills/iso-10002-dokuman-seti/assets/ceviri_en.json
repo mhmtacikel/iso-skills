@@ -181,7 +181,7 @@
  "Sipariş sistemi raporu": "Order system report",
  "Sistematik": "Systemic",
  "Sistematik / Tekrarlayan / Tekil": "Systemic / Recurring / Isolated",
- "Sistematik veya tekrarlayan şikâyet (Trend ve Kök Neden sayfası) DÖF açar. Etkinlik doğrulaması kapanıştan en az {0}-{1} ay sonra şikâyet trendiyle yapılır.": "A systematic or recurring complaint (Trend and Root Cause sheet) triggers a CAPA. Effectiveness verification is carried out using the complaint trend at least {0}-{1} months after closure.",
+ "Sistematik veya tekrarlayan şikâyet (Trend ve Kök Neden sayfası) DÖF açar. Etkinlik doğrulaması kapanıştan en az {0}, en fazla {1} ay sonra şikâyet trendiyle yapılır.": "A systematic or recurring complaint (Trend and Root Cause sheet) triggers a CAPA. Effectiveness verification is carried out using the complaint trend at least {0} and at most {1} months after closure.",
  "Son Uygunluk Değerlendirmesi": "Latest compliance evaluation",
  "Sonraki Seviye": "Next level",
  "Sonuç Memnuniyeti ({0}-{1})": "Outcome satisfaction ({0}-{1})",

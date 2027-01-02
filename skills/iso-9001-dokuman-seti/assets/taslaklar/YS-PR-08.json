@@ -1,0 +1,246 @@
+{
+  "ad": "Yönetimin Gözden Geçirmesi Prosedürü",
+  "sahip": "sistem_sorumlusu",
+  "saklama_suresi": "10 yıl",
+  "erisim_grubu": "Tüm Çalışanlar",
+  "degerler": {
+    "ygg_sikligi_ay": 12,
+    "hazirlik_is_gunu": 10,
+    "dagitim_is_gunu": 3,
+    "tutanak_is_gunu": 5,
+    "karar_takip_gun": 30,
+    "durma_is_gunu": 1,
+    "musteri_kaybi_yuzde": 10
+  },
+  "alanlar": {
+    "takvim_katilim": {
+      "ne": "Toplantı hangi aylarda yapılır, kimler katılır, uzaktaki lokasyon nasıl katılır? Neden bu dönem seçildi? Toplantı sıklığı metinde zaten yazılıdır, tekrar etmeyin.",
+      "zayif": "Toplantıya ilgili yöneticiler katılır.",
+      "guclu": "Toplantı şubat ve ağustosta yapılır, çünkü bütçe martta kesinleşir. Kurucu Müdür, Lojistik Şefi ve Müşteri Temsilcisi katılır. Gebze deposundan Vardiya Amiri görüntülü bağlanır."
+    },
+    "gosterge_kaynaklari": {
+      "ne": "Toplantıya gelen rakamlar hangi sistemden, kim tarafından alınır? En az iki gösterge yazın. Bu metin her dönem kullanılan tutanağa da girer; geçmiş dönemin rakamını yazmayın.",
+      "zayif": "Gösterge verileri ilgili birimlerden alınır.",
+      "guclu": "Söz verilen günde teslim oranını Lojistik Şefi Netsis sevkiyat raporundan alır. Hasarlı koli sayısını Vardiya Amiri Gebze deposunun iade defterinden aylık olarak toplar."
+    }
+  },
+  "ekler": [
+    {
+      "yer": "karar",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "Çalışanları ilgilendiren kararlar {{deger:tutanak_is_gunu}} iş günü içinde çalışan temsilcisine ve çalışanlara duyurulur."
+    },
+    {
+      "yer": "karar",
+      "standartlar": [
+        "iso-14001"
+      ],
+      "metin": "Tutanakta, çevre amaçlarına ulaşılamadıysa yapılacak iş ve sonuçların firmanın genel yönüne etkisi ayrıca yazılır."
+    },
+    {
+      "yer": "karar",
+      "standartlar": [
+        "iso-10002"
+      ],
+      "metin": "Tutanakta, şikâyetlerden çıkan ürün ve hizmet iyileştirme önerileri ayrı karar olarak yazılır."
+    },
+    {
+      "yer": "karar",
+      "standartlar": [
+        "iso-22301"
+      ],
+      "metin": "İş etki analizi, plan veya tatbikat takviminde değişiklik gerekiyorsa ayrı karar olarak yazılır."
+    }
+  ],
+  "roller": [
+    {
+      "rol": "ust_yonetim",
+      "sorumluluk": "Toplantıya başkanlık eder, kararları verir ve kaynağı sağlar."
+    },
+    {
+      "rol": "sistem_sorumlusu",
+      "sorumluluk": "Bilgileri toplar, tutanağı yazar ve kararların durumunu izler."
+    },
+    {
+      "rol": "=Süreç sahibi",
+      "sorumluluk": "Kendi sürecinin rakamını, açık işlerini ve önerisini getirir."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Bitiş tarihinde tamamlanan karar oranı",
+      "deger": ">= 85",
+      "birim": "%",
+      "siklik": "Üç ayda bir"
+    },
+    {
+      "ad": "Planlanan toplantıların yapılma oranı",
+      "deger": "100",
+      "birim": "%",
+      "siklik": "Yılda bir"
+    }
+  ],
+  "kayitlar": [
+    {
+      "bag": "ygg_tutanagi",
+      "ad": "Yönetimin gözden geçirme tutanağı ve kararlar",
+      "saklama_suresi": "10 yıl",
+      "sorumlu": "sistem_sorumlusu"
+    }
+  ],
+  "ilgili": [
+    "ygg_tutanagi",
+    "hedefler",
+    "dof",
+    "tetkik_programi",
+    "tetkik_proseduru",
+    "dof_proseduru"
+  ],
+  "tanimlar": [
+    [
+      "YGG",
+      "Yönetimin gözden geçirmesi. Üst yönetimin sistemi rakam ve kayıtla değerlendirip karar verdiği toplantı."
+    ],
+    [
+      "Girdi",
+      "Toplantıda ele alınan konu ve bu konunun rakamı veya kaydı."
+    ]
+  ],
+  "tablolar": {
+    "girdiler": {
+      "basliklar": [
+        "Konu",
+        "Bakılan bilgi"
+      ],
+      "satirlar": [
+        [
+          "Önceki kararların durumu",
+          "Biten, süren ve geciken kararlar"
+        ],
+        [
+          "İç ve dış değişiklikler",
+          "Yeni müşteri, ürün, yer, mevzuat, çalışan sayısı ve iklim değişikliğinin işe etkisi"
+        ],
+        [
+          "İlgili tarafların beklentileri",
+          "Müşteri, çalışan, kamu kurumu ve tedarikçilerin yeni veya değişen istekleri"
+        ],
+        [
+          "Hedefler ve göstergeler",
+          "Hedef, gerçekleşen ve sapmanın nedeni"
+        ],
+        [
+          "Uygunsuzluklar ve düzeltici faaliyetler",
+          "Açık ve geciken kayıtlar, tekrarlayan nedenler"
+        ],
+        [
+          "İzleme ve ölçme sonuçları",
+          "Ölçülen değerlerin önceki döneme göre yönü"
+        ],
+        [
+          "İç ve dış tetkik sonuçları",
+          "Bulgu sayısı, sınıfı ve kapanma durumu"
+        ],
+        [
+          "Riskler ve fırsatlar",
+          "Değişen riskler ile risk için yapılan işlerin sonucu; fırsat için yapılan işlerin sonucu"
+        ],
+        [
+          "Kaynakların yeterliliği",
+          "Kişi, bütçe, makine, yazılım ve eğitim ihtiyacı"
+        ],
+        [
+          "İyileştirme fırsatları",
+          "Çalışan, müşteri ve süreç sahiplerinden gelen öneriler"
+        ],
+        {
+          "standartlar": [
+            "iso-9001"
+          ],
+          "satir": [
+            "Müşteri memnuniyeti ve tedarikçiler",
+            "Memnuniyet sonucu, şikâyet ve iadeler, ürün uygunluğu ve tedarikçi puanları"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-14001"
+          ],
+          "satir": [
+            "Çevre boyutları ve uygunluk yükümlülükleri",
+            "Önemli boyutlardaki değişiklik, uygunluk değerlendirmesinin sonucu ve dışarıdan gelen çevre şikâyetleri"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-45001"
+          ],
+          "satir": [
+            "Kaza, ramak kala ve çalışan katılımı",
+            "Olay sayısı ve eğilimi, yasal uygunluk sonucu, çalışanlardan gelen görüşler"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-27001"
+          ],
+          "satir": [
+            "Bilgi güvenliği riskleri ve olayları",
+            "Risk değerlendirme sonucu, risk işleme planının durumu ve güvenlik olayları"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-27701"
+          ],
+          "satir": [
+            "Kişisel veri işleme",
+            "İhlaller, ilgili kişi başvuruları ve kişisel veri risklerinin durumu"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-22301"
+          ],
+          "satir": [
+            "Süreklilik ve tatbikatlar",
+            "İş etki analizi ile risk değerlendirmesinin güncelliği, tatbikat ve gerçek kesinti sonuçları"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-20000-1"
+          ],
+          "satir": [
+            "Hizmet performansı",
+            "Hizmet seviyesi sonuçları, büyük olaylar, kapasite ve talep değişikliği"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-42001"
+          ],
+          "satir": [
+            "Yapay zekâ sistemleri",
+            "Etki değerlendirmesi sonuçları, hatalı çıktı kayıtları ve envantere eklenen sistemler"
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-10002"
+          ],
+          "satir": [
+            "Şikâyet süreci",
+            "Şikâyet sayısı, yanıt süresi, tekrar eden nedenler ve şikâyetçi memnuniyeti"
+          ]
+        }
+      ],
+      "genislikler": [
+        6.0,
+        10.8
+      ]
+    }
+  }
+}

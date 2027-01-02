@@ -531,7 +531,7 @@ def dof(bilgi, yol):
     k.bilgi_sayfasi(aciklama="Madde 10.2: uygunsuzluk ve düzeltici faaliyet; olumsuz çevresel etkinin "
                              "hafifletilmesi dahil. 'Önleyici faaliyet' ayrı süreç değildir; risk ve fırsat "
                              "sürecinde ele alınır.",
-                    kullanim_notu="Etkinlik doğrulaması kapanıştan en az 1-3 ay sonra yapılır. Yasal uymama, "
+                    kullanim_notu="Etkinlik doğrulaması kapanıştan en az 1, en fazla 3 ay sonra yapılır. Yasal uymama, "
                                   "düzenleyici kurumla mutabakat gerektiriyorsa bu mutabakat yeni yükümlülük olur.")
     k.sayfa("DÖF", ["DÖF No", "Açılış Tarihi", "Kaynak", "Uygunsuzluk Tanımı", "Düzeltme ve Etki Azaltma",
             "Kök Neden", "Benzer Uygunsuzluk Var mı?", "Düzeltici Faaliyet", "Sorumlu", "Termin", "Kapanış Tarihi",
@@ -552,7 +552,7 @@ def dokuman(bilgi, yol):
                     kullanim_notu="Kodu olmayan yol gösterici dosyalar bu listeye yazılmaz.")
     k.sayfa("İç Kaynaklı", ["Doküman Kodu", "Doküman Adı", "Tür", "Sahibi", "Yürürlük Tarihi",
             "Revizyon No", "Revizyon Tarihi", "Son Gözden Geçirme", "Dağıtım", "Saklama Süresi", "Durum"],
-            [], listeler={"Durum": ["Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
+            [], listeler={"Durum": ["Taslak", "Yürürlükte", "Revizyonda", "İptal"]}, bos_satir=80)
     k.sayfa("Dış Kaynaklı", ["No", "Doküman / Standart / Mevzuat / İzin", "Kaynak", "Sürüm / Tarih",
             "Güncellik Kontrolü", "Bulunduğu Yer"], [], bos_satir=30)
     return k.kaydet(yol)

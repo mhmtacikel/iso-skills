@@ -17,6 +17,7 @@
 Word anlatı dokümanları doğrudan `.docx` olarak değil, önce doğrulanabilir **iki kaynak dosya** halinde yazılır:
 - **Kapsamdaki türler (5 tür):** `PL`, `EK`, `PR`, `PN`, `TL`.
 - **Kapsam dışı türler:** `FR` (Form) ve `LS` (Liste/Envanter) mevcut `kayitlar_<std>.py` üreteçleriyle üretilir.
+- **Taslaktan üretilenler:** `YS-PR-03`, `YS-PR-05`, `YS-PR-07`, `YS-PR-08` ve `YS-PR-09` çiftlerini `scripts/taslak.py uret` yazar; bu rehber diğer belgeler içindir. K3, cevaplanmamış `[FİRMAYA ÖZEL: …]` alanını ve firmadan bilgi taşımayan cevabı reddeder.
 - **Dosya eşleştirme:** Kaynak klasöründe (ör. `03_YS_DOKUMANLARI/_kaynak/`) her belge aynı kod adıyla bir `.json` (sözleşme) ve bir `.md` (gövde) çiftidir: ör. `YS-BG-PR-09.json` + `YS-BG-PR-09.md`.
 - **Dosya adı biçimi:** `YS-[TÜR]-[NO]` veya `YS-[KISALTMA]-[TÜR]-[NO]` (ör. `YS-PR-01`, `YS-BG-PR-09`; kısaltmalar `ideal-sablon.md` §4). Eşi eksik tekil `.json` veya `.md` dosyası K-3 kapısında reddedilir.
 - El kitabının çifti `_kaynak/00_Kapsam_ve_El_Kitabi/YS-EK-01.{json,md}` yolundadır. `render.py` bu çifti doğrular ama Word basmaz; sunumu `ys_pptx.py` üretir (`surec-temelli-yapi.md` §7).
@@ -46,6 +47,7 @@ Anlatı metni `.md` dosyasında yazılır; `belge_dogrula.py` ve `render.py` şu
    - **TEK BAŞINA bir satırda** olmalıdır; aynı satırda önünde veya arkasında başka metin, liste işareti veya noktalama bulunamaz.
    - Yerleşik tablo adları sözleşmedeki ilgili diziden otomatik basılır: `{{tablo:roller}}`, `{{tablo:olcutler}}`, `{{tablo:kayitlar}}`, `{{tablo:risk_baglari}}`, `{{tablo:ilgili_dokumanlar}}`.
    - Özel tablolar `tablolar.<ad>` anahtarıyla çağrılır (ör. `{{tablo:tanimlar}}`, `{{tablo:oncelik_matrisi}}`).
+   - Risk tabloları hazırdır: `{{tablo:risk_olasilik}}`, `{{tablo:risk_etki}}`, `{{tablo:risk_seviye}}`, `{{tablo:risk_kabul}}`. `.json` içinde tanımlanmaz. Risk yöntemini anlatan belge bunları kullanır (`risk-cercevesi.md` §2).
    - **`PR` kuralı:** `## Roller ve Sorumluluklar` bölümünde tek başına bir satırda `{{tablo:roller}}` **zorunludur**.
 4. **Diğer öğeler (`render.py` dönüşümü):**
    - `- ` veya `* ` → madde listesi; `1. ` → numaralı liste.
@@ -77,7 +79,7 @@ Anlatım dili, kullanılmayan kalıplar ve örnekler `yazim-dili.md` dosyasında
 
 ```
 # 1) K-3 doğrulaması (hata varsa çıkış kodu 2)
-python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak
+python scripts/kapi.py K3 --kaynak 03_YS_DOKUMANLARI/_kaynak --profil 00_HAFIZA/proje_profili.json
 
 # 2) Doğrulanmış kaynakları .docx olarak bas (hata varsa hiçbir dosya yazılmaz)
 python scripts/render.py 03_YS_DOKUMANLARI/_kaynak --cikti <set_klasoru> --profil 00_HAFIZA/proje_profili.json

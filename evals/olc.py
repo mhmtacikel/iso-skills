@@ -164,6 +164,7 @@ def _izin_reddi_bicimle(red: dict[str, Any]) -> str:
 def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
     """Stream-json dokum satirlarindan kosum tamamlanma durumunu cikarir."""
     zaman_asimi = False
+    agy_ret = False         # agy: son tur izin reddiyle, cevap yazmadan bitti
     son_sonuc: dict[str, Any] | None = None
     son_ajan_durumu: dict[str, Any] | None = None
     son_rate_limit_info: dict[str, Any] | None = None
@@ -187,6 +188,15 @@ def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
             zaman_asimi = True
         elif kos_olay == "ajan_durumu" and isinstance(ev.get("ajan_durumu"), dict):
             son_ajan_durumu = ev["ajan_durumu"]
+
+        if ev.get("event") == "result" and isinstance(ev.get("result"), dict):
+            redler = ev["result"].get("denied_actions") or []
+            agy_ret = bool(redler) and not str(ev["result"].get("response") or "").strip()
+            for red in redler:
+                oge = f"agy: {red.get('action', '?')}" if isinstance(red, dict) else f"agy: {red}"
+                if oge not in gorulen_redler:
+                    gorulen_redler.add(oge)
+                    izin_reddi.append(oge)
 
         ev_tip = ev.get("type")
         if ev_tip == "rate_limit_event":
@@ -242,6 +252,9 @@ def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
         elif st in ("ERROR", "WAITING", "NO_RESULT"):
             tamamlandi = False
             kesinti = "hata"
+        elif agy_ret:
+            tamamlandi = False
+            kesinti = "izin"
         else:
             tamamlandi = True
             kesinti = None
@@ -255,6 +268,72 @@ def dokum_durumu_satirlar(satirlar: Iterable[str]) -> dict[str, Any]:
         "izin_reddi": izin_reddi,
         "limit_sifirlanma": limit_sifirlanma,
     }
+
+
+TOKEN_TURLERI = ("girdi", "cikti", "onbellek_yazma", "onbellek_okuma")
+_USAGE_ALANLARI = {
+    "claude": ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"),
+    "agy": ("input_tokens", "output_tokens", "cache_write_tokens", "cache_read_tokens"),
+}
+
+
+def token_topla(satirlar: Iterable[str]) -> dict[str, int] | None:
+    """Dokumdeki token kullanimi ve model cagrisi sayisi; kullanim bilgisi yoksa None.
+
+    Claude: her tur ayri `result` yazar, turlar toplanir. agy: `result.usage` oturum boyunca
+    birikir, bu yuzden oturumun en buyuk degeri alinir; sonuc yazmadan kesilen kosumda adimlar toplanir.
+    agy onbellege yazmayi ayri bildirmez, o tur 0 kalir (deger `girdi` icindedir).
+    """
+    def oku(usage: dict[str, Any], ajan: str) -> list[int]:
+        return [int(usage.get(a) or 0) for a in _USAGE_ALANLARI[ajan]]
+
+    claude = [0, 0, 0, 0]
+    claude_var = False
+    claude_cagri: set[str] = set()
+    adimlar: dict[str, list[int]] = {}
+    sonuclar: dict[str, list[int]] = {}
+    agy_cagri = 0
+    for satir in satirlar:
+        temiz = satir.lstrip("\ufeff").strip()
+        if not temiz.startswith("{"):
+            continue
+        try:
+            ev = json.loads(temiz)
+        except json.JSONDecodeError:
+            continue
+        if ev.get("type") == "assistant" and isinstance(ev.get("message"), dict):
+            if ev["message"].get("id"):
+                claude_cagri.add(ev["message"]["id"])
+        elif ev.get("type") == "result" and isinstance(ev.get("usage"), dict):
+            claude_var = True
+            claude = [a + b for a, b in zip(claude, oku(ev["usage"], "claude"))]
+        elif ev.get("event") in ("step_update", "result"):
+            ic = ev.get(ev["event"])
+            if not isinstance(ic, dict) or not isinstance(ic.get("usage"), dict):
+                continue
+            kimlik = str(ic.get("conversation_id") or ev.get("conversation_id") or "")
+            deger = oku(ic["usage"], "agy")
+            if ev["event"] == "result":
+                sonuclar[kimlik] = [max(x) for x in zip(sonuclar.get(kimlik, deger), deger)]
+            elif ic.get("state") == "DONE":
+                agy_cagri += 1
+                adimlar[kimlik] = [a + b for a, b in zip(adimlar.get(kimlik, [0] * 4), deger)]
+    if claude_var:
+        return {**dict(zip(TOKEN_TURLERI, claude)), "cagri": len(claude_cagri)}
+    if not adimlar and not sonuclar:
+        return None
+    toplam = [0, 0, 0, 0]
+    for kimlik in {*adimlar, *sonuclar}:
+        toplam = [a + max(b, c) for a, b, c in zip(toplam, adimlar.get(kimlik, [0] * 4), sonuclar.get(kimlik, [0] * 4))]
+    return {**dict(zip(TOKEN_TURLERI, toplam)), "cagri": agy_cagri}
+
+
+def dokum_token(dokum_yolu: Path | str) -> dict[str, int] | None:
+    yol = Path(dokum_yolu)
+    if not yol.is_file():
+        return None
+    with yol.open("r", encoding="utf-8", errors="replace") as f:
+        return token_topla(f)
 
 
 def dokum_durumu(dokum_yolu: Path | str) -> dict[str, Any]:
@@ -343,6 +422,7 @@ def olc(klasor: str | os.PathLike[str]) -> dict[str, Any]:
         "tamamlandi": durum["tamamlandi"],
         "kesinti": durum["kesinti"],
         "izin_reddi": durum["izin_reddi"],
+        "token": dokum_token(kok / "dokum.jsonl"),
     }
     if tarama_hatasi is not None:
         sonuc["tarama_hatasi"] = tarama_hatasi

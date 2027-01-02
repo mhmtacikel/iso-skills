@@ -1,0 +1,36 @@
+{
+  "kod_jaccard_min": 1.0,
+  "baslik_ayni_orani": 1.0,
+  "sayfa_a4_orani": 1.0,
+  "bloker_max": 19,
+  "uretim_orani": 1.0,
+  "tamamlanmayan": 0,
+  "token": {
+    "kosum": 3,
+    "girdi": {
+      "ortalama": 79645,
+      "en_az": 64024,
+      "en_cok": 89135
+    },
+    "cikti": {
+      "ortalama": 23221,
+      "en_az": 21593,
+      "en_cok": 25530
+    },
+    "onbellek_yazma": {
+      "ortalama": 0,
+      "en_az": 0,
+      "en_cok": 0
+    },
+    "onbellek_okuma": {
+      "ortalama": 772931,
+      "en_az": 731513,
+      "en_cok": 799254
+    },
+    "cagri": {
+      "ortalama": 15,
+      "en_az": 15,
+      "en_cok": 16
+    }
+  }
+}
