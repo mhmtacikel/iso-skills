@@ -33,7 +33,7 @@ if _BU_KLASOR not in sys.path:
 import hafiza  # noqa: E402
 
 COP = re.compile(r"(^~\$|^thumbs\.db$|\.tmp$|^debug\.log$|^plot\.log$|^desktop\.ini$|\.bak$)", re.I)
-ARSIV = re.compile(r"(ar[sş][iı]v|eski|old|iptal|orijinal)", re.I)
+ARSIV = re.compile(r"(?<![^\W\d_])(ar[sş][iı]v|eski(?![sş]ehir)|old(?![^\W\d_])|iptal|orijinal)", re.I)
 KOPYA = re.compile(r"(^kopya|\bcopy\b|\(\d\)|_?filigran)", re.I)
 TUR = r"(PO|PR|TA|PL|LS|FR|SM|ŞM|TN|ŞR|ŞT|ST|GT|KK|EK|YSEK|TD|SZ|MSDS)"
 # YS-PR-03 | YS-BG-PR-09 (hafiza'daki dokuman kodu; alt cizgiden sonra da taninir)
@@ -95,7 +95,7 @@ def _antet(yol: str) -> dict:
             for row in ws.iter_rows(max_row=8, values_only=True):
                 bak([str(v) if v is not None else "" for v in row])
                 for v in row:
-                    if isinstance(v, str) and v.startswith("#"):
+                    if isinstance(v, str) and re.match(r"#(REF|DIV/0|VALUE|NAME|N/A|NUM|NULL|SPILL|CALC)", v):
                         sonuc["formul_hatasi"] = v
             wb.close()
     except Exception as e:  # bozuk / şifreli dosya

@@ -24,6 +24,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -88,8 +89,8 @@ def _belgeler(proje: str | os.PathLike[str], stdler: dict[str, str]) -> list[dic
     hatalar, sonuc = [], []
     for i, b in enumerate(liste, start=1):
         ad = _metin(b.get("dosya"))
-        if os.path.isabs(ad):                     # tam yolda kullanici adi bulunur
-            ad = os.path.basename(ad)
+        if re.match(r"([A-Za-z]:)?[\\/]", ad):      # tam yolda kullanici adi bulunur
+            ad = re.split(r"[\\/]", ad)[-1]
         yer = f"{i}. belge ({ad or 'adsız'})"
         if not ad:
             hatalar.append(f"{yer}: dosya boş")
@@ -198,6 +199,7 @@ def _satir(std: str, surum: str, m: dict[str, Any], belgeler: list[dict[str, Any
                 f"{b['dosya']} belgesini " + ("güncelleyin" if b["karar"] == "Revize et" else "birleştirin")
                 + (f" (yeni kod: {b['yeni_kod']})" if b["yeni_kod"] else "") for b in degisecek) + "."
             x["oncelik"] = min((b["oncelik"] for b in degisecek if b.get("oncelik")), key=ONCELIKLER.index, default="")
+        eksik += yok_notu
     elif okunamayan:                # okunmamis belge varken cevaptan sonuc yazilmaz
         eksik = [f"{ad} belgesi var ama okunamadı; okunmadan sonuç yazılamaz." for ad in okunamayan] + yok_notu
         if beyan or kartlar:

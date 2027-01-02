@@ -701,3 +701,20 @@ def test_komut_satiri(proje, tmp_path, capsys):
     with pytest.raises(SystemExit) as exc:
         ga.main(["sil", *p])
     assert exc.value.code == 1
+
+
+def test_windows_tam_yolundan_yalniz_dosya_adi_kalir(proje):
+    belgeler(proje, belge(r"C:\Users\ornek\Belgeler\Politika.docx", ["iso-27001:5.2"]))
+    metin = json.dumps(ga.taslak(proje), ensure_ascii=False)
+    assert "Politika.docx" in metin and "ornek" not in metin
+    import unittest.mock as um
+    with um.patch.object(ga.os.path, "isabs", lambda _: False):          # Linux'ta Windows yolu mutlak sayilmaz
+        assert "ornek" not in json.dumps(ga.taslak(proje), ensure_ascii=False)
+
+
+def test_belge_gorulse_de_bizde_yok_cevabi_kaybolmaz(proje):
+    cevaplar(proje, S_901="yok", S_902="yok")
+    ilk = next(s for s in ga.taslak(proje) if s["durum"] == "Yok")
+    belgeler(proje, belge("Plan.docx", [f"{ilk['std']}:{ilk['madde']}"]))
+    son = next(s for s in ga.taslak(proje) if s["madde"] == ilk["madde"])
+    assert son["dayanak"] == "belge görüldü" and "Bizde yok" in son["eksik"]

@@ -209,3 +209,19 @@ def test_bozuk_docx_okunamayan_dosya(ev, tmp_path):
     kayitlar, bulgular, _, _ = ev.tara(str(tmp_path))
     assert len(kayitlar) == 1
     assert "Okunamayan dosya" in [b[0] for b in bulgular]
+
+
+@pytest.mark.parametrize("klasor,arsiv", [
+    ("Doldurulmuş Formlar", False), ("New Folder", False), ("Eskişehir Şubesi", False),
+    ("Eski", True), ("Eskiler", True), ("ARŞİV 2019", True), ("İptal Edilenler", True), ("01_old", True)])
+def test_arsiv_klasoru_sozcukten_taninir(ev, klasor, arsiv):
+    assert bool(ev.ARSIV.search(klasor)) is arsiv
+
+
+def test_diyez_ile_baslayan_baslik_formul_hatasi_degildir(ev, tmp_path):
+    for ad, deger in (("a.xlsx", "#"), ("b.xlsx", "#REF!")):
+        wb = openpyxl.Workbook()
+        wb.active["A1"] = deger
+        wb.save(tmp_path / ad)
+    assert "formul_hatasi" not in ev._antet(str(tmp_path / "a.xlsx"))
+    assert ev._antet(str(tmp_path / "b.xlsx"))["formul_hatasi"] == "#REF!"

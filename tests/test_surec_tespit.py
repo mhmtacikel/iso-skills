@@ -806,3 +806,35 @@ def test_buyuk_harfle_yazilan_ve_iki_unvandir_harf_farki_cift_sahip_degildir():
 def test_karttaki_birimde_kisi_adi_yazilmaz():
     kart, _ = st.kart_taslagi({"no": "SR-01", "ad": "Satış", "tur": "Ana süreç", "birim": "Ali Yılmaz"}, None)
     assert kart["birim"] == ""
+
+
+def test_yeniden_kurulan_liste_yeni_birim_ve_standardi_isler():
+    kit = {"iso-9001": {"surecler": [{"ad": "Satın Alma", "tur": "Destek süreci", "ne_zaman": "Her kuruluşta"}]}}
+    kit2 = {**kit, "iso-27001": {"surecler": [{"ad": "Satın Alma", "tur": "Destek süreci", "ne_zaman": "Her kuruluşta"}]}}
+    eski = st.surec_adaylari([], [], kit)
+    assert eski[0]["karar"] == "aday"
+    birim = [{"birim": "Depo", "yonetici_rol": "Depo Müdürü", "isler": ["Satın Alma"]}]
+    s = st.liste_birlestir(eski, st.surec_adaylari([], birim, kit2))[0]
+    assert (s["karar"], s["birim"]) == ("var", "Depo") and set(s["kutuphane"]) == {"iso-9001", "iso-27001"}
+    assert set(s["kaynak"]) == {"kutuphane", "birim"}
+
+    yok = st.liste_birlestir([{**eski[0], "karar": "yok", "gerekce": "Merkez yapar"}],
+                             st.surec_adaylari([], birim, kit2))[0]
+    assert yok["karar"] == "yok"                       # firmanin karari degismez
+
+
+def test_birlesen_adin_yeni_standart_maddeleri_kaybolmaz():
+    kit = {"iso-27001": {"surecler": [{"ad": "Tedarik", "tur": "Destek süreci", "ne_zaman": "Her kuruluşta"}]}}
+    eski = [{"no": "SR-01", "ad": "Satın Alma", "karar": "var", "birim": "Depo", "birlesen": ["Tedarik"],
+             "kaynak": ["birim"], "kutuphane": {}}]
+    sonuc = st.liste_birlestir(eski, st.surec_adaylari([], [], kit))
+    assert len(sonuc) == 1 and sonuc[0]["kutuphane"] == {"iso-27001": "Tedarik"} and sonuc[0]["birim"] == "Depo"
+
+
+def test_birlestirmede_hedefin_sahibi_bilmiyorum_cevabiyla_ezilmez():
+    liste = [{"no": "SR-01", "ad": "Montaj", "cevaplar": {"sahip_rol": {"durum": "cevap", "deger": "Montaj Şefi"}}},
+             {"no": "SR-02", "ad": "Üretim", "sahip_rol": "Üretim Müdürü",
+              "cevaplar": {"sahip_rol": {"durum": "bilmiyor", "deger": None}}}]
+    hedef = st.birlestir(liste, "SR-01", "SR-02")[0]
+    assert st._sahip(hedef) == "Üretim Müdürü"
+    assert hedef["birlesen_cevaplar"]["sahip_rol"][0]["deger"] == "Montaj Şefi"

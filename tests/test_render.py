@@ -747,3 +747,11 @@ def test_bozuk_on_bilgi_render_cikis_1(tmp_path):
     r = _bas(kaynak, profil, proje / "set")
     assert r.returncode == 1 and "Ön bilgi kaydı okunamadı" in r.stderr
     assert "Traceback" not in r.stderr and not (proje / "set").exists()
+
+
+def test_profil_verilmese_de_bekleyen_belge_atlanir(tmp_path):
+    proje, _, kaynak = _bekleyen_proje(tmp_path, ("YS-BG-PR-03", "YS-PR-07"))
+    yeni = proje / "kaynak"
+    shutil.move(str(kaynak), str(yeni))
+    r = run_cli("render.py", str(yeni), "--cikti", str(proje / "set"))
+    assert "ATLANDI: YS-PR-07" in r.stdout, r.stdout + r.stderr

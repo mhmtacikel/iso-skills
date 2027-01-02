@@ -370,7 +370,7 @@ def _coz(tanim: dict[str, Any], grup: dict[str, Any], hata) -> tuple[str, Any] |
             deger = _tablo_satirlari(tanim, grup, hata) or None
     else:
         ham = ana["degerler"][0]
-        if not durum and tanim["tur"] != "alan" and _sade(_metin(ham)) in ("bilmiyorum", "bizde yok"):
+        if not durum and _sade(_metin(ham)) in ("bilmiyorum", "bizde yok"):
             durum, ham = ("bilmiyor" if _sade(_metin(ham)) == "bilmiyorum" else "yok"), None
         if ham is fm.FORMUL or _metin(ham):
             try:
@@ -382,7 +382,7 @@ def _coz(tanim: dict[str, Any], grup: dict[str, Any], hata) -> tuple[str, Any] |
         if deger is not None and hafiza._kisi_adi_mi(deger, birim=True):
             hata(ana, _KISI_HATASI)
             return None
-        if durum == "yok":
+        if durum == "yok" and (deger is None or _sade(deger) == "bizde yok"):
             return "cevap", "Bizde yok"
     if durum in ("bilmiyor", "yok"):
         if deger is not None:
@@ -465,7 +465,7 @@ def _birlestir_cevap(kayit: dict[str, Any], anahtar: str, durum: str, deger: Any
         sonuc["yeni"].append(anahtar)
         return
     korunur = kaynak != "gorusme" and (eski.get("kaynak") == "gorusme"
-                                       or (durum == "bilmiyor" and eski.get("durum") == "cevap"))
+                                       or (durum == "bilmiyor" and eski.get("durum") in ("cevap", "yok")))
     fark = {"soru": anahtar, "eski": eski.get("deger") if eski.get("durum") == "cevap" else eski.get("durum"),
             "yeni": deger if durum == "cevap" else durum, "kaynak": kaynak, "tarih": _bugun()}
     if korunur and any(f["soru"] == anahtar and f["yeni"] == fark["yeni"] for f in kayit["farklar"]):
@@ -485,7 +485,7 @@ def _uygula(kayit: dict[str, Any], cozulen: dict[str, tuple[str, Any]], kaynak: 
     tablo = kayit["cevaplar"].get(fm.BIRIM_SORUSU)
     if tablo != onceki and tablo.get("durum") == "cevap":
         birimler = _birim_kayitlari(tablo["deger"])
-        if birimler != kayit["birimler"]:
+        if birimler and birimler != kayit["birimler"]:
             kayit["birimler"], kayit["surec_listesi_onayi"] = birimler, None
     _alan_birimini_kur(kayit)
     return sonuc
@@ -911,8 +911,11 @@ def _cevapli(cevaplar: dict[str, Any], no: str) -> bool:
     return (cevaplar.get(no) or {}).get("durum") == "cevap"
 
 
+_YOK_OLABILIR = {"S-007", "S-008"}      # denetleyen kurum ve logo; oteki temel sorular "Bizde yok" ile kapanmaz
+
+
 def _eksik_sorular(profil: dict[str, Any], kayit: dict[str, Any]) -> list[dict[str, Any]]:
-    """Cevapsiz veya 'bilmiyor' sorular (kosulu saglananlar); 'yok' eksik degildir."""
+    """Cevapsiz veya 'bilmiyor' sorular (kosulu saglananlar); 'yok' temel soru disinda eksik degildir."""
     sorular, cevaplar = soru_bankasi.yukle(), kayit["cevaplar"]
     sonuc: list[dict[str, Any]] = []
     listede: set[str] = set()
@@ -929,7 +932,7 @@ def _eksik_sorular(profil: dict[str, Any], kayit: dict[str, Any]) -> list[dict[s
                 kayitli = no in (fm.SEMA_SORUSU, fm.BIRIM_SORUSU) and kayit["birimler"]
                 if kayitli or _cevapli(cevaplar, es) or es in listede or (yok(no) and not yok(es)):
                     continue
-            elif yok(no):
+            elif yok(no) and (s["onem"] != "temel" or no in _YOK_OLABILIR):
                 continue
             listede.add(no)
             sonuc.append(s)
@@ -1075,7 +1078,7 @@ def _celiski_sorulari(kayit: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _fark_sorulari(kayit: dict[str, Any], sorular: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     son = {f["soru"]: f for f in kayit["farklar"]}
-    adlar = {s["no"]: s["ad"] for s in kayit["surecler"]}
+    adlar = {s["no"]: s["ad"] for s in kayit["surecler"] if s.get("karar") != "yok"}
 
     def goster(x: Any) -> str:
         return "(tablo)" if isinstance(x, list) else f"\"{x}\""
@@ -1087,8 +1090,10 @@ def _fark_sorulari(kayit: dict[str, Any], sorular: dict[str, dict[str, Any]]) ->
             konu = sorular[anahtar]["soru"]
         elif no == "alan":
             konu = fm.ALAN_ETIKETLERI.get(alan, alan)
+        elif no not in adlar:           # birlestirilen veya "yok" denen surec
+            continue
         else:
-            konu = f"{adlar.get(no, no)}: {fm.ALAN_ADLARI.get(alan, alan)}"
+            konu = f"{adlar[no]}: {fm.ALAN_ADLARI.get(alan, alan)}"
         eski, yeni = f["eski"], f["yeni"]
         ayrinti = (f". {_tablo_farki(eski, yeni)}" if isinstance(eski, list) and isinstance(yeni, list)
                    else f": {goster(eski)} ve {goster(yeni)}.")
@@ -1343,7 +1348,7 @@ def _taslakla_birlestir(yeni: dict[str, Any], eski: dict[str, Any], son: dict[st
     return kart, kalan
 
 
-def _kartlar(proje, kayit: dict[str, Any], uygun: set[str], kitapliklar, rapor: list[str]) \
+def _kartlar(proje, kayit: dict[str, Any], uygun: set[str], dizin: set[str], kitapliklar, rapor: list[str]) \
         -> list[tuple[Path, dict[str, Any], Path | None]]:
     """Yazilacak kartlar: (yol, kart, kaldirilacak taslak). Var olan kart dosyasi ezilmez."""
     yazilacak = []
@@ -1368,7 +1373,10 @@ def _kartlar(proje, kayit: dict[str, Any], uygun: set[str], kitapliklar, rapor: 
                 rapor.append(f"FARK: {no} taslağında elle yazılan alanlar korundu; formdan gelen yeni bilgi: "
                              f"{', '.join(kalan)}")
         s["son_taslak"] = yeni
-        if hatalar := surec.surec_dogrula(kart):
+        hatalar = surec.surec_dogrula(kart)
+        if no not in dizin:
+            hatalar.append(f"{no}.sahip_rol: süreç listesinde sorumlu yok (surecler --karar {no}=var --rol UNVAN)")
+        if hatalar:
             if kart != eski:
                 yazilacak.append((taslak, kart, None))
             ilk = hatalar[0].removeprefix(f"{no}.")
@@ -1394,7 +1402,7 @@ def isle(proje: str | os.PathLike[str], uygula: bool = False) -> list[str]:
     _profile_sema(yeni, kayit, rapor)
     if hatalar := sorted(set(hafiza.profil_dogrula(yeni)) - set(hafiza.profil_dogrula(profil))):
         raise ValueError("\n".join(["İşlem yapılmadı; profil şu hataları verirdi:", *hatalar]))
-    kartlar = _kartlar(proje, kayit, uygun, kutuphaneler(profil) if uygun else {}, rapor)
+    kartlar = _kartlar(proje, kayit, uygun, {x["no"] for x in yeni.get("surecler") or []}, kutuphaneler(profil) if uygun else {}, rapor)
     if uygula:
         if yeni != profil:
             _json_yaz(_profil_yolu(proje), yeni)
@@ -1423,15 +1431,16 @@ def _arg_parser() -> hafiza._ArgParser:
     komutlar["oku"].add_argument("--kaynak", default="form", choices=KAYNAKLAR)
     komutlar["birimler"].add_argument("dosya")
     s = komutlar["surecler"]
-    s.add_argument("--karar", metavar="SR-NN=var|yok")
+    is_ = s.add_mutually_exclusive_group()
+    is_.add_argument("--karar", metavar="SR-NN=var|yok")
     s.add_argument("--gerekce")
     s.add_argument("--birim")
     s.add_argument("--rol")
-    s.add_argument("--ekle", metavar="AD")
+    is_.add_argument("--ekle", metavar="AD")
     s.add_argument("--tur", default="Destek süreci", choices=hafiza.SUREC_TURLERI)
-    s.add_argument("--birlestir", nargs=2, metavar=("KAYNAK", "HEDEF"))
-    s.add_argument("--ad", nargs=2, metavar=("SR-NN", "AD"))
-    s.add_argument("--onayla", action="store_true")
+    is_.add_argument("--birlestir", nargs=2, metavar=("KAYNAK", "HEDEF"))
+    is_.add_argument("--ad", nargs=2, metavar=("SR-NN", "AD"))
+    is_.add_argument("--onayla", action="store_true")
     komutlar["cevapla"].add_argument("anahtar")
     komutlar["cevapla"].add_argument("deger", nargs="?")
     komutlar["cevapla"].add_argument("--durum", choices=("bilmiyor", "yok"))
@@ -1440,6 +1449,8 @@ def _arg_parser() -> hafiza._ArgParser:
 
 
 def _surec_komutu(a) -> None:
+    if (a.birim or a.rol or a.gerekce) and not (a.karar or a.ekle):
+        raise ValueError("--birim, --rol ve --gerekce yalnız --karar veya --ekle ile kullanılır")
     if a.karar:
         no, ayrac, karar = a.karar.partition("=")
         if not ayrac:

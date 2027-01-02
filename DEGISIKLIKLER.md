@@ -12,17 +12,21 @@ Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçle
 ## GAP analizi
 
 - `scripts/gap_analizi.py` madde bazlı `GAP Tablosu.xlsx` ve kısa `GAP Raporu.docx` üretir, eksik dokümanları plana ekleyebilir.
-- "Var" yalnız okunmuş belgeyle yazılır; firma beyanı en fazla "Kısmen" olur. Uygunluk yüzdesi verilmez.
+- "Var" yalnız okunmuş belgeyle yazılır; firma beyanı (form cevabı veya tamamlanmış süreç kartı) en fazla "Kısmen" olur. Uygunluk yüzdesi verilmez.
 
 ## Kapılar ve basım
 
 - `00_HAFIZA/on_bilgi.json` olan projede K1 ve K2 temel soruları denetler. K3 ve basım, bilgisi eksik dokümanı reddeder.
+- Temel soruda "Bizde yok" cevabı soruyu kapatmaz; yalnız logo ve denetleyen kurum sorusunda kabul edilir.
+- Envanter "Doldurulmuş", "New Folder" ve "Eskişehir" gibi klasörleri artık arşiv saymaz.
 
 ## Bilinen sınırlar
 
 - Mevcut Word ve Excel dosyaları otomatik düzeltilmez; karar ve gerekçe GAP tablosuna yazılır.
 - Tek birimli firmada birim başına 25 soru sınırı aşılabilir.
 - GAP raporu 3 sayfaya uzayabilir.
+- Serbest metindeki kişi adı yalnız "Sayın", "Bey" ve "Hanım" kalıplarıyla yakalanır; küçük harfle yazılan ad kaçabilir.
+- Bir projede en çok 99 süreç olabilir.
 - "Yasal risk" önceliğini betik atamaz; ajan mevzuat kaynağına bakarak işaretler.
 - Formlar ve GAP çıktıları Türkçedir.
 - Rapor belgelendirme denetiminin yerine geçmez.

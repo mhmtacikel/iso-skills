@@ -21,6 +21,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 from typing import Any
 
 _BU_KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -578,7 +579,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     ciftler = ciftleri_tara(args.kaynak_klasoru)
-    kok = hafiza.proje_koku(args.profil) if args.profil else None
+    kaynak = Path(args.kaynak_klasoru).resolve()
+    kok = hafiza.proje_koku(args.profil) if args.profil else next(
+        (str(k) for k in (kaynak, *kaynak.parents) if (k / "00_HAFIZA").is_dir()), None)
     try:
         bekleyen = kapi.bekleyen_belgeler(kok)
     except ValueError as exc:

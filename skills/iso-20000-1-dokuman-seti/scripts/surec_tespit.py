@@ -234,7 +234,7 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
 
     for alan, cevap in (kaynak.get("cevaplar") or {}).items():
         mevcut = cevaplar.get(alan)
-        if alan == "sahip_rol" and mevcut is None and _yazi(hedef.get("sahip_rol")):
+        if alan == "sahip_rol" and _sahip(hedef):
             sakla(alan, cevap)
         elif mevcut is None:
             cevaplar[alan] = cevap
@@ -295,7 +295,8 @@ def birlestir(surecler: list[dict[str, Any]], kaynak_no: str, hedef_no: str) -> 
 def liste_birlestir(eski: list[dict[str, Any]], yeni: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """surec_adaylari yeniden kosulunca: eski kayit (numara, karar, cevap, sahip) kalir, yalniz yeni ad eklenir.
 
-    Birlestirilmis ad geri gelmez. Eski kaydin bos kutuphane, kaynak ve benzer alanlari tazelenir.
+    Birlestirilmis ad geri gelmez. Yeni standart ve kaynak eklenir, bos birim ve sahip dolar, firmada
+    goruldugu ogrenilen aday "var" olur; verilmis "yok" karari degismez.
     """
     sonuc = copy.deepcopy(eski)
     harita = _surec_haritasi(sonuc)
@@ -313,13 +314,19 @@ def liste_birlestir(eski: list[dict[str, Any]], yeni: list[dict[str, Any]]) -> l
             sonuc.append(kayit)
             harita[_sade(kayit.get("ad"))] = kayit
             continue
-        if _sade(y.get("ad")) != _sade(kayit.get("ad")):
-            continue                    # birlestirilen ad: yalniz geri gelmesi engellenir
-        tazesi = {"kutuphane": y.get("kutuphane"), "kaynak": y.get("kaynak"),
-                  "benzer": [b for b in benzer if _sade(b) != _sade(kayit.get("ad"))]}
-        for alan, deger in tazesi.items():
-            if not kayit.get(alan) and deger:
-                kayit[alan] = copy.deepcopy(deger)
+        # birlestirilen ad geri gelmez, ama getirdigi standart ve birim bilgisi surecin kendisine islenir
+        for std, adlar in (y.get("kutuphane") or {}).items():
+            kutuphane = kayit.get("kutuphane") or {}
+            hepsi = _birlikte(_liste(kutuphane.get(std)), _liste(adlar))
+            kayit["kutuphane"] = {**kutuphane, std: hepsi[0] if len(hepsi) == 1 else hepsi}
+        kayit["kaynak"] = _birlikte(kayit.get("kaynak"), y.get("kaynak"))
+        for alan in ("birim", "sahip_rol"):
+            if _karar(kayit) != "yok" and not _yazi(kayit.get(alan)) and _yazi(y.get(alan)):
+                kayit[alan] = y[alan]
+        if _karar(kayit) == "aday" and _karar(y) == "var":
+            kayit["karar"] = "var"
+        if _sade(y.get("ad")) == _sade(kayit.get("ad")) and not kayit.get("benzer"):
+            kayit["benzer"] = [b for b in benzer if _sade(b) != _sade(kayit.get("ad"))]
     return sonuc
 
 

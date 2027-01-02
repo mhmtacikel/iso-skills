@@ -263,7 +263,7 @@ def _duz(deger: Any) -> str:
 def _sayfa_adi(ad: str, kullanilan: set[str]) -> str:
     """Excel kurali: 31 karakter, yasak karakter yok, ad tekrari yok."""
     temiz = _YASAK_SAYFA.sub("-", ad).strip().strip("'") or "Sayfa"
-    aday, n = temiz[:31].rstrip(), 2
+    aday, n = temiz[:31].rstrip(" '"), 2
     while aday.casefold() in kullanilan:
         ek = f" ({n})"
         aday, n = temiz[:31 - len(ek)].rstrip() + ek, n + 1

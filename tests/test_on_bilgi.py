@@ -257,13 +257,13 @@ def test_form_cevabi_yeni_formla_guncellenir_ve_bildirilir(proje):
 
 
 def test_bilmiyorum_eksik_bizde_yok_degil(proje):
-    yol = doldur(ob.form_uret(proje, "baslangic"), durumlar={"S-002": "Bilmiyorum", "S-017": "Bizde yok"},
+    yol = doldur(ob.form_uret(proje, "baslangic"), durumlar={"S-002": "Bilmiyorum", "S-008": "Bizde yok"},
                  cevaplar={"S-003": "bilmiyorum"})            # cevap hucresine yazilan da durum sayilir
     assert ob.form_oku(proje, yol)["hatali"] == []
     c = ob.oku_kayit(proje)["cevaplar"]
-    assert c["S-002"]["durum"] == "bilmiyor" and c["S-017"]["durum"] == "yok" and c["S-003"]["durum"] == "bilmiyor"
+    assert c["S-002"]["durum"] == "bilmiyor" and c["S-008"]["durum"] == "yok" and c["S-003"]["durum"] == "bilmiyor"
     temel = [x["no"] for x in ob.eksikler(proje)["temel"]]
-    assert "S-002" in temel and "S-003" in temel and "S-017" not in temel
+    assert "S-002" in temel and "S-003" in temel and "S-008" not in temel
 
 
 def test_sayi_okuma(proje):
@@ -1245,3 +1245,89 @@ def test_degismeyen_taslak_da_eksigiyle_bildirilir(proje):
     ob.isle(proje, uygula=True)
     ikinci = [x for x in ob.isle(proje, uygula=True) if x.startswith("TASLAK:")]
     assert ikinci and all("eksik: " in x for x in ikinci)
+
+
+# ---------------------------------------------------------------- dal denetimi
+
+def test_temel_soruda_bizde_yok_soruyu_kapatmaz(proje):
+    ob.cevapla(proje, "S-005", durum="yok")
+    ob.cevapla(proje, "S-008", durum="yok")
+    acik = {x["no"] for x in ob.eksikler(proje)["temel"]}
+    assert "S-005" in acik and "S-008" not in acik          # calisan sayisi sorulur, logo olmayabilir
+
+
+def test_silinen_ve_yok_denen_surecin_celiskisi_sorulmaz(proje):
+    kayit = onayli_liste(proje)
+    a, b = [s["no"] for s in kayit["surecler"] if s["karar"] == "var"][:2]
+    kayit["farklar"] = [{"soru": f"{n}.amac", "eski": "Bir", "yeni": "İki", "kaynak": "form", "tarih": "2027-01-02"}
+                        for n in (a, b)]
+    ob.yaz_kayit(proje, kayit)
+    ob.surec_birlestir(proje, a, b)
+    sorulan = {x["no"] for x in ob.eksikler(proje)["tamlik"]}
+    assert f"{a}.amac" not in sorulan and f"{b}.amac" in sorulan
+    ob.surec_karar(proje, b, "yok", "Firmada yapılmıyor")
+    assert f"{b}.amac" not in {x["no"] for x in ob.eksikler(proje)["tamlik"]}
+
+
+def test_formdaki_bilmiyorum_bizde_yok_cevabini_ezmez(proje):
+    for durum in ("yok", "bilmiyor"):
+        yol = doldur(ob.form_uret(proje, "baslangic"), durumlar={"S-008": {"yok": "Bizde yok",
+                                                                         "bilmiyor": "Bilmiyorum"}[durum]})
+        ob.form_oku(proje, yol)
+    assert ob.oku_kayit(proje)["cevaplar"]["S-008"]["durum"] == "yok"
+
+
+def test_gorev_alanina_yazilan_bilmiyorum_birim_adi_olmaz(proje):
+    yol = doldur(ob.form_uret(proje, "baslangic"), {"alan.ik": "Bilmiyorum"})
+    ob.form_oku(proje, yol)
+    assert ob.oku_kayit(proje)["alan_birim"].get("ik", "") == ""
+
+
+def test_gorev_alaninda_cevap_ve_bizde_yok_celiskisi_bildirilir(proje):
+    yol = doldur(ob.form_uret(proje, "baslangic"), {"alan.ik": "Satış"}, {"alan.ik": "Bizde yok"})
+    assert any("hem cevap" in h["neden"] for h in ob.form_oku(proje, yol)["hatali"])
+
+
+def test_birim_adi_bos_tablo_kayitli_birimleri_silmez(proje):
+    onayli_liste(proje)
+    once = ob.oku_kayit(proje)
+    yol = doldur(ob.form_uret(proje, "baslangic"), tablolar={"S-010": [["", "Genel Müdürlük", "Satış Müdürü"]]})
+    ob.form_oku(proje, yol)
+    sonra = ob.oku_kayit(proje)
+    assert sonra["birimler"] == once["birimler"] and sonra["surec_listesi_onayi"] == once["surec_listesi_onayi"]
+
+
+@pytest.mark.parametrize("ek", [["--karar", "SR-01=var", "--onayla"], ["--birim", "Satış"]])
+def test_surecler_komutu_yok_sayilan_secenegi_reddeder(proje, ek, capsys):
+    onayli_liste(proje)
+    try:
+        kod = ob.main(["surecler", "--proje", str(proje), *ek])
+    except SystemExit as exc:
+        kod = exc.code
+    assert kod != 0
+
+
+def test_sayfa_adi_kirpilinca_tirnakla_bitmez():
+    assert not ob.fm._sayfa_adi("SR-01 Ar-Ge ve Tasarım Merkezi'nin Yönetimi", set()).endswith("'")
+    assert not ob.fm._sayfa_adi("A" * 30 + "'nin", set()).endswith("'")
+
+
+def test_profil_dizininde_olmayan_surecin_karti_taslakta_kalir(proje):
+    no, _ = surec_formu_oku(proje)
+    ob.isle(proje, uygula=True)
+    p = profil(proje)
+    p["surecler"] = [s for s in p["surecler"] if s["no"] != no]
+    (proje / "00_HAFIZA" / "proje_profili.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+    klasor = proje / "00_HAFIZA" / "surecler"
+    hazir, taslak = klasor / f"{no}.json", klasor / "taslak" / f"{no}.json"
+    kart = json.loads((hazir if hazir.is_file() else taslak).read_text(encoding="utf-8"))
+    kayit = ob.oku_kayit(proje)
+    s = next(x for x in kayit["surecler"] if x["no"] == no)
+    s["sahip_rol"] = ""
+    s["cevaplar"].pop("sahip_rol", None)
+    ob.yaz_kayit(proje, kayit)
+    hazir.unlink(missing_ok=True)
+    taslak.parent.mkdir(parents=True, exist_ok=True)
+    taslak.write_text(json.dumps(kart, ensure_ascii=False), encoding="utf-8")
+    ob.isle(proje, uygula=True)
+    assert taslak.is_file() and not hazir.is_file()

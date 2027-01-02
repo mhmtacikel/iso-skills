@@ -137,7 +137,7 @@ python scripts/on_bilgi.py isle --proje <proje_klasoru> --uygula
 
 - Bir turda en çok 15 soru sorun. `eksik` listesi bu sırayla gelir: temel, tamlık, doküman, yararlı.
 - "Ajanın tamamlayacakları" başlığındaki işler firmaya sorulmaz.
-- "Bilmiyorum" cevap sayılmaz. "Bizde yok" cevaptır ve GAP tablosuna eksik olarak geçer.
+- "Bilmiyorum" cevap sayılmaz. "Bizde yok" cevaptır ve GAP tablosuna eksik olarak geçer. Temel sorularda (çalışan sayısı, kapsam, tehlike sınıfı gibi) "Bizde yok" soruyu kapatmaz; yalnız logo ve denetleyen kurum sorusunda kabul edilir.
 - Tablo cevabı JSON satır listesidir. Sütun adları yanlışsa komut doğru adları yazar.
 - Firmanın ticari tercihini (hedef değer, sorumluluk sınırı, kapsam dışı bırakma) siz seçmeyin; sorun.
 
