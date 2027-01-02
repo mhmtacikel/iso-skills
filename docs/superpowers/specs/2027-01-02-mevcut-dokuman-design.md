@@ -1,6 +1,6 @@
 # 4.6 Mevcut dokümanı olan projeler: tasarım
 
-Durum: taslak, kullanıcı onayı bekliyor. Kod yazılmadı. Taslağı ayrı bir model (Gemini) inceledi; bulguları işlendi.
+Durum: kullanıcı 2027-01-02'de dört öneriyle birlikte onayladı. Taslağı ayrı bir model (Gemini) inceledi; bulguları işlendi.
 
 ## Amaç
 
@@ -66,7 +66,7 @@ Yaşayan listeler (risk, çevre boyutu, varlık, tedarikçi) ya olduğu gibi kor
 
 ## Teknik yerleşim
 
-- Yeni ortak betik: `_ortak/scripts/revizyon.py` (`plan`, `uygula`, `iz`, `gecis`, `aktar`).
+- Yeni ortak betik: `_ortak/scripts/revizyon.py` (`plan`, `uygula`, `iz`, `birlestir`); Word motoru `docx_duzelt.py`, hüküm karşılaştırması `hukum_izi.py`.
 - `mevcut_belgeler.json` geriye uyumlu genişler: `yol` (klasöre göre), `revizyon`, `yontem`, `hedef` (birleştirmede).
 - Kullanılan mevcut parçalar: `envanter.py`, `gap_analizi.py`, `ys_sablon.py` (`karma`), `render.py`, `tutarlilik_tarama.py`.
 - Yöntem `on-analiz.md` §7'nin devamı olarak ortak bir referansta durur. Dokuz standart skill'i ve entegre skill oraya bağlanır. Yeni skill açılmaz.
@@ -87,7 +87,7 @@ Yaşayan listeler (risk, çevre boyutu, varlık, tedarikçi) ya olduğu gibi kor
 - Ölçülen: düzelen kusur, kaybolan hüküm, istenmeyen değişiklik. Son ikisinin hedefi 0.
 - Kopyalar PDF'e çevrilip sayfa sayfa bakılır. Gerçek belge çeşitliliği ancak firma denemelerinde görülür.
 
-## Kullanıcının kararına kalanlar
+## Kullanıcının onayladığı kararlar
 
 1. **Yol:** A, B veya C. Öneri C.
 2. **Kodlar:** Firmanın kodları mı kalsın, `YS-` düzenine mi geçilsin? Öneri: düzen tutarlıysa kalsın, yeni belgeler de o düzende kod alsın; çakışma varsa yalnız çakışan belgeler yeni kod alsın. Bütün seti `YS-`e geçirmek bütün belgeleri yeniden onaya sokar.
