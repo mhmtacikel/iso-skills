@@ -67,7 +67,7 @@
      ]
     },
     {
-     "ad": "Zamanında biten enerji işi",
+     "ad": "Termininde biten enerji işi",
      "tur": "Kontrol",
      "formul": "Termininde biten / termini gelen enerji işi × 100",
      "birim": "%",
@@ -193,9 +193,9 @@
    ],
    "kpi": [
     {
-     "ad": "Zamanında yapılan okuma",
+     "ad": "Planlanan sürede yapılan okuma",
      "tur": "Kontrol",
-     "formul": "Zamanında yapılan / planlanan okuma × 100",
+     "formul": "Planlanan sürede yapılan / planlanan okuma × 100",
      "birim": "%",
      "yon": "Yüksek iyi",
      "hedef": 98,
@@ -225,6 +225,19 @@
      "birim": "%",
      "yon": "Yüksek iyi",
      "hedef": 100,
+     "uyari": 90,
+     "siklik": "Aylık",
+     "madde": [
+      "9.1.1"
+     ]
+    },
+    {
+     "ad": "Verisi eksiksiz gösterge",
+     "tur": "İş sonucu",
+     "formul": "Bütün ayların verisi tam olan / izlenen gösterge × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 95,
      "uyari": 90,
      "siklik": "Aylık",
      "madde": [
@@ -366,7 +379,7 @@
    "ad": "Enerji Odaklı Bakım",
    "tur": "Destek süreci",
    "ne_zaman": "Bakım gerektiren enerji tüketen ekipman varsa",
-   "amac": "Enerji tüketimini etkileyen bakımı zamanında yapmak.",
+   "amac": "Enerji tüketimini etkileyen bakımı planlanan sürede yapmak.",
    "maddeler": [
     "8.1"
    ],
@@ -390,9 +403,9 @@
    ],
    "kpi": [
     {
-     "ad": "Zamanında yapılan enerji bakımı",
+     "ad": "Planlanan sürede yapılan enerji bakımı",
      "tur": "Kontrol",
-     "formul": "Zamanında yapılan / planlanan bakım × 100",
+     "formul": "Planlanan sürede yapılan / planlanan bakım × 100",
      "birim": "%",
      "yon": "Yüksek iyi",
      "hedef": 95,
@@ -525,6 +538,19 @@
      "madde": [
       "8.3"
      ]
+    },
+    {
+     "ad": "Beklenen tüketimi aşmayan alım",
+     "tur": "İş sonucu",
+     "formul": "Beklenen tüketimi aşmayan / devreye alınıp ölçülen alım × 100",
+     "birim": "%",
+     "yon": "Yüksek iyi",
+     "hedef": 90,
+     "uyari": 80,
+     "siklik": "6 aylık",
+     "madde": [
+      "8.3"
+     ]
     }
    ]
   },
@@ -629,9 +655,9 @@
      ]
     },
     {
-     "ad": "Zamanında yapılan değerlendirme",
+     "ad": "Planlanan sürede yapılan değerlendirme",
      "tur": "Kontrol",
-     "formul": "Zamanında yapılan / planlanan değerlendirme × 100",
+     "formul": "Planlanan sürede yapılan / planlanan değerlendirme × 100",
      "birim": "%",
      "yon": "Yüksek iyi",
      "hedef": 100,

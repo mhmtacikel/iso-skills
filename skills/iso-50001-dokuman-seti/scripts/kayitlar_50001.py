@@ -1017,8 +1017,7 @@ def dof(bilgi, yol):
         aciklama=("ISO 50001 Madde 10.1: uygunsuzluk ve düzeltici faaliyet takibi. Enerji "
                   "tüketimindeki açıklanamayan sapma önce sapma formuyla incelenir; sistem "
                   "eksiği bulunursa buraya uygunsuzluk olarak açılır."),
-        kullanim_notu=("Etkinlik doğrulaması kapanıştan sonra 1-3 ay içinde yapılır. "
-                       "Sütun adları sürdürme paket eşlemesiyle birebir uyumludur."))
+        kullanim_notu=("Etkinlik doğrulaması kapanıştan sonra 1-3 ay içinde yapılır."))
     k.sayfa("DÖF",
             ["DÖF No", "Açılış Tarihi", "Kaynak", "Uygunsuzluk Tanımı", "Düzeltme",
              "Kök Neden", "Benzer Uygunsuzluk Var mı?", "Düzeltici Faaliyet",

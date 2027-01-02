@@ -102,7 +102,7 @@ def test_k3_tablolu_yontem_belgesi_gecer(tmp_path):
     assert kapi.kapi_k3(tmp_path, _profil("iso-27001")) == []
 
 
-@pytest.mark.parametrize("standart", ["iso-9001", "iso-14001", "iso-45001", "iso-10002"])
+@pytest.mark.parametrize("standart", ["iso-9001", "iso-14001", "iso-45001", "iso-10002", "iso-50001"])
 def test_k3_risk_disi_standartta_calismaz(tmp_path, standart):
     _yaz(tmp_path, "YS-PR-01", "Risk seviyesi Kritik olabilir.")
     assert _risk(tmp_path, _profil(standart)) == []

@@ -45,8 +45,10 @@ def test_dosyaya_uygulama_kuru_ve_satir_sonu(tmp_path: Path):
 
 
 def test_onek_tablosu_hafiza_ile_ayni():
+    # Paketle gelen standardin eski bicimli (BGYS-...) kodu hic olmadi; gecis tablosunda yeri yoktur.
+    paketli = {p["kisaltma"] for p in hafiza.standart_paketi.paketler()}
     assert kod_gecir.ONEK_ESLEME == {
-        sistem: f"YS-{kis}" for kis, sistem in hafiza.KISALTMA_SISTEMI.items()
+        sistem: f"YS-{kis}" for kis, sistem in hafiza.KISALTMA_SISTEMI.items() if kis not in paketli
     }
 
 

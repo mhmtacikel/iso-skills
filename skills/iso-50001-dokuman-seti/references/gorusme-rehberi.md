@@ -18,15 +18,15 @@ Tek mesajda sorulur. Cevap yoksa son sütundaki yol izlenir, bilgi uydurulmaz.
 
 | # | Soru | Neden | Cevap yoksa |
 |---|---|---|---|
-| 1 | Firmanın tam ticaret unvanı, faaliyet kodu ve işi nedir? | Belgelerin kimliği ve süreçlerin seçimi | K1 geçmez |
-| 2 | Hangi adresler, binalar, hatlar ve araçlar sistemin içinde olacak? | Kapsam ve sınırlar | K2 geçmez |
-| 3 | Bu sınırda hangi enerji türlerini kullanıyorsunuz? | Hiçbir tür dışarıda bırakılamaz | Faturalardan çıkarılır, teyit ettirilir |
+| 1 | Firmanın tam ticaret unvanı, faaliyet kodu ve işi nedir? | Belgelerin kimliği ve süreçlerin seçimi | **Zorunlu**, K1 geçmez |
+| 2 | Hangi adresler, binalar, hatlar ve araçlar sistemin içinde olacak? Binaların toplam inşaat alanı kaç m²? | Kapsam, sınırlar ve yasal eşik | **Zorunlu**, K2 geçmez |
+| 3 | Bu sınırda hangi enerji türlerini kullanıyorsunuz? | Hiçbir tür dışarıda bırakılamaz | **Zorunlu**; faturalardan çıkarılırsa teyit ettirilir |
 | 4 | Son üç yılın yıllık enerji tüketimi ne kadar? | Yasal yükümlülük ve ölçek | Faturalar istenir; sonuç `[TEYİT]` kalır |
-| 5 | Kaç kişi çalışıyor, kaç vardiya var? | Ölçek ve statik faktör | K1 geçmez |
+| 5 | Kaç kişi çalışıyor, kaç vardiya var? | Ölçek ve statik faktör | **Zorunlu**, K1 geçmez |
 | 6 | En çok enerji harcayan makine ve sistemler neler? | Önemli enerji kullanımı adayları | Ekipman listesi istenir |
 | 7 | Hangi sistemlerde alt sayaç var, kim okuyor? | Veri toplama planı | Planda ölçüm eksiği olarak yazılır |
 | 8 | Tüketimi en çok ne değiştiriyor: üretim, hava, doluluk? | Göstergede kullanılacak değişken | Veriyle birlikte yeniden sorulur |
-| 9 | Enerji yöneticisi veya enerji ekibi var mı? Hangi unvanlar? | Görevler ve yasal şart | Unvan önerilir, onay alınır |
+| 9 | Enerji yöneticisi veya enerji ekibi var mı? Hangi unvanlar? | Görevler ve yasal şart | **Zorunlu**; kimse yoksa unvan önerilir, onay alınır |
 | 10 | Önümüzdeki iki yılda yatırım veya büyük tadilat var mı? | Tasarım ve satın alma formları | "Plan yok" cevabı da yazılır |
 | 11 | Kullandığınız enerji belgeleri ve Word şablonu var mı? | Mevcut set korunur | Yeni set kurulur |
 | 12 | Logo dosyanızı (PNG veya JPEG) gönderir misiniz? | Kurumsal kimlik | Açık "logo yok" onayı alınır |

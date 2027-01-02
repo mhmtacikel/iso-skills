@@ -81,7 +81,7 @@ def test_iki_firmanin_ozel_metni_farkli(tmp_path):
 
 
 @pytest.mark.parametrize("std", ["iso-9001", "iso-14001", "iso-45001", "iso-27001", "iso-27701", "iso-22301",
-                                 "iso-20000-1", "iso-42001", "iso-10002"])
+                                 "iso-20000-1", "iso-42001", "iso-10002", "iso-50001"])
 @pytest.mark.parametrize("olcek", ["mikro", "kobi"])
 def test_her_standart_tek_basina_gecerli(std, olcek):
     profil, cevap = _oku("cinarli_profil.json"), _oku("cinarli_cevap.json")

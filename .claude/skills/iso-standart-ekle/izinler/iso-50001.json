@@ -1,5 +1,6 @@
 [
  {"dosya": "skills/iso-50001-dokuman-seti/SKILL.md", "ifade": "9001", "neden": "Birden çok standart kurulurken entegre skill'e yönlendiren satır"},
  {"dosya": "skills/iso-50001-dokuman-seti/SKILL.md", "ifade": "14001", "neden": "Birden çok standart kurulurken entegre skill'e yönlendiren satır"},
- {"dosya": "skills/iso-50001-dokuman-seti/SKILL.md", "ifade": "45001", "neden": "Birden çok standart kurulurken entegre skill'e yönlendiren satır"}
+ {"dosya": "skills/iso-50001-dokuman-seti/SKILL.md", "ifade": "45001", "neden": "Birden çok standart kurulurken entegre skill'e yönlendiren satır"},
+ {"dosya": "skills/iso-50001-dokuman-seti/scripts/kayitlar_50001.py", "ifade": "20000", "neden": "Bina alanı eşiği: 20.000 m² (Yönetmelik md. 9/2)"}
 ]

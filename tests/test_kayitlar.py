@@ -30,6 +30,7 @@ URETECLER = [
     ("iso-14001-dokuman-seti", "kayitlar_14001.py", "boyut"),
     ("iso-10002-dokuman-seti", "kayitlar_10002.py", "sikayet"),
     ("iso-9001-dokuman-seti", "kayitlar_9001.py", "surec"),
+    ("iso-50001-dokuman-seti", "kayitlar_50001.py", "gozden"),
 ]
 
 
@@ -429,6 +430,7 @@ TUM_URETEC_TARAMA = [
     ("iso-42001-dokuman-seti", "kayitlar_42001.py", "iso-42001", "2023", False),
     ("iso-14001-dokuman-seti", "kayitlar_14001.py", "iso-14001", "2015", True),
     ("iso-10002-dokuman-seti", "kayitlar_10002.py", "iso-10002", "2018", True),
+    ("iso-50001-dokuman-seti", "kayitlar_50001.py", "iso-50001", "2018", False),
     ("iso-9001-dokuman-seti", "kayitlar_9001.py", "iso-9001", "2026", True),
     ("iso-9001-dokuman-seti", "kayitlar_9001.py", "iso-9001", "2015", True),
 ]
@@ -490,13 +492,13 @@ def test_alti_uretec_tam_cikti_taramada_sifir_bloker(
         assert sonuc["bloker"] == {}, f"{dosya} taramada bloker uretti: {sonuc['bloker']}"
         return
 
-    # 27001/27701/42001 SoA ve risk kitaplari Word/ek dokuman kodlarina atif verir;
+    # 27001/27701/42001 SoA ve risk kitaplari ile 50001 yasal sartlar listesi Word/ek dokuman kodlarina atif verir;
     # kendi urettigi Excel kodlarindan hicbiri kirik olmamali ve eslesik Word kodlari eklenince bloker = 0 olmali.
     kirik_satirlar = sonuc["bloker"].get("6 Kirik dokuman kodu atfi", [])
     eksik_eslesikler: set[str] = set()
     for satir in kirik_satirlar:
         dosya_parcasi, detay = satir.split(": ", 1)
-        assert ("Uygulanabilirlik" in dosya_parcasi) or ("Risk Envanteri" in dosya_parcasi), (
+        assert any(x in dosya_parcasi for x in ("Uygulanabilirlik", "Risk Envanteri", "YS-EN-LS-06 Yasal")), (
             f"Beklenmeyen kitapta Bloker 6: {satir}"
         )
         atif_kodu = detay.split(" ", 1)[0]

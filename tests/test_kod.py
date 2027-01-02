@@ -45,11 +45,11 @@ def test_gecersiz_kod_cozulmez_ve_metinde_parcasi_da_bulunmaz(kod):
     assert hafiza.DOKUMAN_KOD_METIN_RE.findall(f"Metin {kod} sonu") == []
 
 
-def test_kisaltmalar_dokuz_standart_ve_tur_koduyla_cakismaz():
+def test_kisaltmalar_on_standart_ve_tur_koduyla_cakismaz():
     assert hafiza.STANDART_KISALTMA == {
         "BG": "iso-27001", "KV": "iso-27701", "KY": "iso-9001", "ÇY": "iso-14001",
         "İG": "iso-45001", "İS": "iso-22301", "HY": "iso-20000-1", "YZ": "iso-42001",
-        "MM": "iso-10002",
+        "MM": "iso-10002", "EN": "iso-50001",
     }
     assert not set(hafiza.STANDART_KISALTMA) & set(hafiza.DOKUMAN_TURLERI)
 

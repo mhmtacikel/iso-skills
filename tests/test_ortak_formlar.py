@@ -36,7 +36,7 @@ def _calistir(tmp_path: Path, profil: dict, cevap: dict) -> tuple[int, Path]:
 
 def test_her_maddenin_sorusu_var():
     banka = taslak.soru_bankasi()
-    maddeler = json.loads((Path(madde_matrisi.__file__).parent / "maddeler.json").read_text(encoding="utf-8"))
+    maddeler = madde_matrisi.madde_verisi()
     adlar = {m["ad"] for v in maddeler.values() for l in v["surumler"].values() for m in l if m["no"][0].isdigit()}
     assert adlar == set(banka) and all(s.endswith((".", "?")) for s in banka.values())
 

@@ -537,9 +537,9 @@ ADIM_1_SKILLERI = sorted([*(KOK / "skills").glob("iso-*-dokuman-seti"),
                           KOK / "skills" / "iso-entegre-yonetim-sistemi", ON_ANALIZ], key=lambda y: y.name)
 
 
-def test_on_uc_skill_paketlenir() -> None:
+def test_on_dort_skill_paketlenir() -> None:
     adlar = [p.name for p in kurulum.kaynak_skilller(KOK)]
-    assert len(adlar) == 13 and "iso-on-analiz" in adlar
+    assert len(adlar) == 14 and "iso-on-analiz" in adlar
     dogrula = _modul_yukle("dogrula_on_analiz", KOK / "_ortak" / "dogrula.py")
     assert dogrula.dogrula(str(ON_ANALIZ)) == []
 
@@ -565,7 +565,7 @@ def test_surum_her_yerde_ayni() -> None:
 
 
 def test_on_analiz_tek_basina_calisir(tmp_path: Path) -> None:
-    """Skill yalniz kuruldugunda dokuz standardin madde verisi ve surec kutuphanesi icinde bulunur."""
+    """Skill yalniz kuruldugunda on standardin madde verisi ve surec kutuphanesi icinde bulunur."""
     skill = tmp_path / "iso-on-analiz"
     shutil.copytree(ON_ANALIZ, skill, ignore=shutil.ignore_patterns("__pycache__"))
     kod = (
@@ -580,7 +580,7 @@ def test_on_analiz_tek_basina_calisir(tmp_path: Path) -> None:
                        cwd=tmp_path, env=env)
     assert r.returncode == 0, r.stderr
     stdler, sayilar, kutuphaneli = json.loads(r.stdout)
-    assert len(stdler) == 9 and all(sayilar) and kutuphaneli == stdler
+    assert len(stdler) == 10 and all(sayilar) and kutuphaneli == stdler
 
 
 def test_yonergedeki_komutlar_vardir() -> None:

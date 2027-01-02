@@ -37,14 +37,14 @@ dil                 {"EnYS": "EnMS"}
 - [ ] **4. Çapraz inceleme ve tam test.** agy, 2 ve 3'ü; Copilot, 1'i inceler. Dokuz standardın tabloları 4.6.0 ile karşılaştırılır.
 - [x] **5. S1 ve S2 onayı** (kullanıcı). ISO 50001 madde listesi ve zorunlu bilgiler.
 - [x] **6. S3 araştırması ve onayı.** Mevzuat yalnız resmî kaynaktan; Claude yapar.
-- [ ] **7. ISO 50001 paketi ve skill'i.**
+- [x] **7. ISO 50001 paketi ve skill'i.**
   - [x] 7.1 Doküman listesi ve paket JSON'u (lider)
   - [x] 7.2 Mevzuat, yöntem, madde, görüşme, içerik, risk ve öz kontrol rehberleri; `SKILL.md` (lider; Copilot'un ilk hâlleri yeniden yazıldı)
   - [x] 7.3 Süreç kütüphanesi (lider)
   - [x] 7.4 Entegre, sürdürme, ön analiz, README ve eklenti tanımı (lider)
-  - [ ] 7.5 `kayitlar_50001.py` ve testleri (agy)
-  - [ ] 7.6 İçeriğin bağımsız incelemesi (Copilot)
-  - [ ] 7.7 `ceviri_en.json` (7.5'ten sonra)
+  - [x] 7.5 `kayitlar_50001.py` ve testleri (agy)
+  - [x] 7.6 İçeriğin bağımsız incelemesi (Copilot)
+  - [x] 7.7 `ceviri_en.json` (7.5'ten sonra)
 - [x] **8. `iso-standart-ekle/SKILL.md`**: 5–7'de gerçekten izlenen yol yazılır.
 - [ ] **9. Uçtan uca deneme, son inceleme, sürüm 4.7.0, yayın onayı.**
 

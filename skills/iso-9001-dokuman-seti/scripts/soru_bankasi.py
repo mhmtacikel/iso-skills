@@ -42,11 +42,14 @@ def yukle() -> list[dict[str, Any]]:
     by_no = {s["no"]: s for s in sorular if isinstance(s, dict) and isinstance(s.get("no"), str)}
     for p in standart_paketi.paketler():
         kod = p["kod"]
-        for no, maddeler in p["ortak_sorular"].items():
+        for no, baglar in p["ortak_sorular"].items():     # "iso-…:madde" veya belge kodu
             if s := by_no.get(no):
                 if s.get("std") != ["*"] and kod not in s["std"]:
                     s["std"].append(kod)
-                s["maddeler"] += [m for m in maddeler if m not in s["maddeler"]]
+                for b in baglar:
+                    liste = s["maddeler" if ":" in b else "dokumanlar"]
+                    if b not in liste:
+                        liste.append(b)
         sorular.extend(copy.deepcopy(p["sorular"]))
     return sorular
 

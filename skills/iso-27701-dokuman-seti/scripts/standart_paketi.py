@@ -232,9 +232,10 @@ def _paketi_dogrula(
         if yerlesik_sorular and qno not in yerlesik_sorular:
             raise _hata(dosya, yer, f"'{qno}' yerleşik soru bankasında yok")
         if not isinstance(atiflar, list) or not all(isinstance(x, str) for x in atiflar):
-            raise _hata(dosya, yer, "madde atfı listesi olmalı")
+            raise _hata(dosya, yer, "madde atfı ve belge kodu listesi olmalı")
         for atif in atiflar:
-            atif_denetle(atif, yer)
+            if not re.fullmatch(rf"YS-{veri['kisaltma']}-[A-Z]{{2}}-\d{{2}}", atif):     # paketin kendi belge kodu
+                atif_denetle(atif, yer)
 
     # risk
     risk = veri["risk"]

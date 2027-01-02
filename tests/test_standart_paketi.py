@@ -328,6 +328,12 @@ def test_ret_olmayan_madde_atfi_ortak_sorular(tmp_path: Path) -> None:
     _ret_bekle(tmp_path, {"iso-99999.json": p}, "iso-99999.json", "ortak_sorular.S-022")
 
 
+def test_ret_baska_standardin_belge_kodu_ortak_sorular(tmp_path: Path) -> None:
+    p = kurgusal_paket()
+    p["ortak_sorular"] = {"S-022": ["iso-99999:6.3", "YS-KY-LS-01"]}
+    _ret_bekle(tmp_path, {"iso-99999.json": p}, "iso-99999.json", "ortak_sorular.S-022")
+
+
 def test_ret_olmayan_yerlesik_ortak_soru(tmp_path: Path) -> None:
     p = kurgusal_paket()
     p["ortak_sorular"] = {"S-998": ["iso-99999:6.3"]}
