@@ -130,6 +130,12 @@ def test_eski_kayit_yontem_hedef_tasima(tmp_path):
     assert "yontem" in kayit[0]
 
 
+def _plan_isle(proje):
+    yol = revizyon._plan_yolu(proje)
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_text(json.dumps({"ozet": revizyon._plan_ozeti(revizyon._kayit(proje))}), encoding="utf-8")
+
+
 def test_k2_revizyon_denetimi(tmp_path):
     proje = _proje(tmp_path)
     profil_yolu = proje / "00_HAFIZA" / "proje_profili.json"
@@ -141,6 +147,8 @@ def test_k2_revizyon_denetimi(tmp_path):
         proje,
         _belge("Prosedür.docx", "Revize et", yontem="yerinde", hedef="YS-PR-04"),
     )
+    assert any("plan --uygula" in x for x in revizyon.k2_hatalari(profil, proje))
+    _plan_isle(proje)
     assert revizyon.k2_hatalari(profil, proje) == []
     profil["onaylar"]["revizyon"] = "02.01.2027"
     assert any("onaylar.revizyon" in x for x in revizyon.k2_hatalari(profil, proje))
@@ -415,4 +423,22 @@ def test_iptal_sayfasi_yonteme_bakar_ve_formul_kacirilir(tmp_path):
 def test_k2_eksik_kayitlari_reddeder(tmp_path, ek):
     proje = _proje(tmp_path)
     _belgeler_yaz(proje, _belge(**{"dosya": "A.docx", **ek}))
+    _plan_isle(proje)
     assert len(revizyon.k2_hatalari({"onaylar": {"revizyon": "2027-01-02"}}, proje)) == 1
+
+
+@pytest.mark.parametrize("geri, beklenen", [("", "PR-04"), ("YS-PR-04", None)])
+def test_geri_alinan_yeni_kod_plandan_da_kalkar(tmp_path, geri, beklenen):
+    proje = _proje(tmp_path)
+    kayit_yolu = proje / "00_HAFIZA" / "mevcut_belgeler.json"
+    def firma_kodu():
+        profil = json.loads((proje / "00_HAFIZA" / "proje_profili.json").read_text(encoding="utf-8"))
+        return [d.get("firma_kodu") for d in profil["dokumanlar"] if d["kod"] == "YS-PR-04"]
+    _belgeler_yaz(proje, _belge("A.docx", "Revize et", kod="PR-04", yontem="yeniden", hedef="YS-PR-04", yeni_kod="PR-14"))
+    revizyon.plan_uygula(proje)
+    assert firma_kodu() == ["PR-14"]
+    kayit = json.loads(kayit_yolu.read_text(encoding="utf-8"))
+    kayit[0]["yeni_kod"] = geri
+    kayit_yolu.write_text(json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
+    revizyon.plan_uygula(proje)
+    assert firma_kodu() == [beklenen]

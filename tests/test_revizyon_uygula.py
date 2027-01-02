@@ -57,6 +57,7 @@ def _hazirla(tmp_path: Path, ad: str = "PR-04 Politika.docx", kod: str = "PR-04"
     profil["onaylar"]["plan"] = "2027-01-02"
     profil_yolu.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
     revizyon.plan_uygula(proje, kaynak)
+    _onayla(proje)
     rev = proje / "00_HAFIZA" / "revizyon"
     rev.mkdir(parents=True, exist_ok=True)
     degisim = {
@@ -122,6 +123,7 @@ def test_reddedilirken_ikinci_belge_uretilir(tmp_path):
         json.dumps(kayit, ensure_ascii=False), encoding="utf-8")
     _kaydet_docx(kaynak / "PR-05 Politika.docx")
     revizyon.plan_uygula(proje, kaynak)
+    _onayla(proje)
     rev = proje / "00_HAFIZA" / "revizyon"
     (rev / "2-PR-05.json").write_text(json.dumps({
         "yol": "PR-05 Politika.docx", "kod": "PR-05", "yeni_revizyon": "03",

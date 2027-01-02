@@ -443,6 +443,15 @@ def _kaynak_eslestir(kayit: dict[str, Any], kaynaklar: list[dict[str, Any]]) -> 
     return None
 
 
+def iz_yolu_bul(proje: Path, hedef: str) -> Path:
+    """Hedefin iz dosyasi; kod noktali veya tireli yazilmis olabilir."""
+    hedef_k = revizyon._kod_karsilastirma(hedef)
+    for yol in sorted((Path(proje) / IZ_KLASORU).glob("iz-*.json")):
+        if revizyon._kod_karsilastirma(yol.stem.removeprefix("iz-")) == hedef_k:
+            return yol
+    return Path(proje) / IZ_KLASORU / f"iz-{hedef}.json"
+
+
 def taslak(proje: str | os.PathLike[str], hedef: str, kaynak: str | os.PathLike[str]) -> Path:
     kok = Path(proje)
     hedef = hedef.strip()
@@ -459,7 +468,7 @@ def taslak(proje: str | os.PathLike[str], hedef: str, kaynak: str | os.PathLike[
     if not revizyon._gecerli_hedef(hedef):
         raise ValueError(f"{hedef}: hedef üretim kodu biçiminde olmalı (ör. YS-PR-04)")
     roller = _roller(revizyon._profil(kok))
-    iz_yolu = kok / IZ_KLASORU / f"iz-{hedef}.json"
+    iz_yolu = iz_yolu_bul(kok, hedef)
     eski = revizyon._nesne_oku(iz_yolu)     # bozuksa durur; denetci notlarinin uzerine yazilmaz
     eski_kaynaklar = eski.get("kaynaklar") if isinstance(eski.get("kaynaklar"), list) else []
 
@@ -544,10 +553,10 @@ def _hedef_dosyalari(proje: Path, hedef: str) -> list[Path]:
     klasor = proje / "03_YS_DOKUMANLARI"
     if not klasor.is_dir():
         return []
-    beklenen = {f"{hedef}.md", f"{hedef}.json"}
+    hedef_k = revizyon._kod_karsilastirma(hedef)
     return [
         x for x in sorted(klasor.rglob("*"))
-        if x.is_file() and x.name in beklenen and "_to_delete" not in x.parts
+        if x.is_file() and x.suffix.lower() in (".md", ".json") and revizyon._kod_karsilastirma(x.stem) == hedef_k and "_to_delete" not in x.parts
     ]
 
 
@@ -624,7 +633,7 @@ def dogrula(
 ) -> list[str]:
     kok = Path(proje)
     hedef = hedef.strip()
-    iz_yolu = kok / IZ_KLASORU / f"iz-{hedef}.json"
+    iz_yolu = iz_yolu_bul(kok, hedef)
     if not iz_yolu.is_file():
         return [f"iz dosyası yok: {iz_yolu.as_posix()}"]
     try:

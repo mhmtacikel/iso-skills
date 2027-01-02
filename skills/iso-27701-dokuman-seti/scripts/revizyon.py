@@ -428,6 +428,8 @@ def plan_uygula(
     yeni_dokumanlar = [dict(x) if isinstance(x, dict) else x
                        for x in (profil.get("dokumanlar") or [])]
     mevcut_kodlar = {_kod_karsilastirma(x.get("kod")) for x in yeni_dokumanlar if isinstance(x, dict)}
+    eski_plan = _nesne_oku(_plan_yolu(proje))
+    yazilan = dict(eski_plan.get("firma_kodu") or {})       # programin yazdigi firma kodlari: hedef -> kod
 
     for kayit_bilgisi, satir in zip(yeni_kayit, satirlar):
         if not satir["_okundu"]:
@@ -456,6 +458,8 @@ def plan_uygula(
                     **({"firma_kodu": son_kod} if son_kod and _kod_karsilastirma(son_kod) != hedef_kod else {}),
                 })
                 mevcut_kodlar.add(hedef_kod)
+                if _metin(yeni_dokumanlar[-1].get("firma_kodu")):
+                    yazilan[hedef_kod] = son_kod
                 degisimler.append(f"{satir['Belge']}: hedef {hedef} doküman planına eklendi")
             else:
                 son_kod = _son_kod(kayit_bilgisi)
@@ -464,8 +468,23 @@ def plan_uygula(
                         if isinstance(dok, dict) and _kod_karsilastirma(dok.get("kod")) == hedef_kod:
                             if not _metin(dok.get("firma_kodu")) or (
                                     _metin(kayit_bilgisi.get("yeni_kod")) and _metin(dok.get("firma_kodu")) != son_kod):
-                                dok["firma_kodu"] = son_kod
+                                dok["firma_kodu"] = yazilan[hedef_kod] = son_kod
                                 degisimler.append(f"{satir['Belge']}: firma_kodu {son_kod}")
+
+    # Programin yazdigi firma kodu hicbir kayitta kalmadiysa (yeni_kod geri alindi) kayittaki koda doner
+    for hedef_kod, kod in list(yazilan.items()):
+        adaylar = [_son_kod(b) for b in yeni_kayit
+                   if b.get("yontem") == "yeniden" and _kod_karsilastirma(b.get("hedef")) == hedef_kod and _son_kod(b)]
+        if not adaylar or _kod_karsilastirma(kod) in {_kod_karsilastirma(x) for x in adaylar}:
+            continue
+        for dok in yeni_dokumanlar:
+            if isinstance(dok, dict) and _kod_karsilastirma(dok.get("kod")) == hedef_kod and dok.get("firma_kodu") == kod:
+                if _kod_karsilastirma(adaylar[0]) == hedef_kod:
+                    dok.pop("firma_kodu")
+                    yazilan.pop(hedef_kod)
+                else:
+                    dok["firma_kodu"] = yazilan[hedef_kod] = adaylar[0]
+                degisimler.append(f"{dok.get('kod')}: firma_kodu {dok.get('firma_kodu') or 'kaldırıldı'}")
 
     # Artik yeniden yazilmayan belgenin plandaki kaydi: programin ekledigi silinir, firmaninki yalniz kodunu birakir
     hedefler = {_kod_karsilastirma(b.get("hedef")) for b in yeni_kayit if b.get("yontem") == "yeniden"}
@@ -497,13 +516,14 @@ def plan_uygula(
         elif not eski_ozet:
             kayit_bilgisi["ozet"] = yeni_ozet
 
-    onceki, simdiki = _nesne_oku(_plan_yolu(proje)).get("ozet"), _plan_ozeti(yeni_kayit)
-    if onceki and onceki != simdiki and (profil.get("onaylar") or {}).get("revizyon"):
+    onceki, simdiki = eski_plan.get("ozet"), _plan_ozeti(yeni_kayit)
+    if onceki != simdiki and (profil.get("onaylar") or {}).get("revizyon"):
         profil["onaylar"] = {**profil["onaylar"], "revizyon": None}
         profil_degisti = True
         degisimler.append("plan onaydan sonra değişmiş; revizyon planını yeniden onaylatın")
-    if onceki != simdiki:
-        on_bilgi._json_yaz(_plan_yolu(proje), {"ozet": simdiki})
+    yeni_plan = {"ozet": simdiki, "firma_kodu": yazilan}
+    if eski_plan != yeni_plan:
+        on_bilgi._json_yaz(_plan_yolu(proje), yeni_plan)
     if yeni_kayit != eski_kayit:
         _kayit_yaz(proje, yeni_kayit)
     if yeni_dokumanlar != (profil.get("dokumanlar") or []):
@@ -648,7 +668,7 @@ def _kalan_adlar(yol: Path) -> list[str]:
             continue
         hucreler = b.metin if isinstance(b.metin, (list, tuple)) else [b.metin]
         if any(_kisi_adi_var(x) for x in hucreler):
-            yerler.append(b.bolum or "kapak")
+            yerler.append("bir başlık veya altı" if _kisi_adi_var(b.bolum or "") else b.bolum or "kapak")
     return list(dict.fromkeys(yerler))
 
 
@@ -656,7 +676,6 @@ _KOD_ETIKETLERI = frozenset({"dokuman no", "dokuman kodu", "dokuman numarasi", "
 _KOD_BICIMI_RE = re.compile(r"[A-ZÇĞİÖŞÜ][\w.-]*[-.]\d+[\w.-]*")
 
 
-_BITISIK_REV_RE = re.compile(r"(?i)rev(?:izyon)?(?:\.|\s)*(?:no)?[.:\s]*(\d{1,3})(?=\s*(?:/|\||$))")
 _REV_ETIKETLERI = frozenset({"rev no", "revizyon no", "revizyon", "rev", "revizyon numarasi"})
 
 
@@ -668,15 +687,16 @@ def _antet_degerleri(yol: Path, etiketler: frozenset[str], bicim: re.Pattern[str
         satirlar += [list(docx_duzelt._satir_metni(tr)) for tr in kok.iter(qn("w:tr"))]
         satirlar += [[docx_duzelt._paragraf_metni(p)] for p in kok.iter(qn("w:p"))]
     for b in docx_duzelt.birimler(doc):
-        if not b.bolum:
+        if not b.bolum and not (
+                b.tur == "satir" and docx_duzelt._revizyon_tarihcesi_sutunlari(b.oge.getparent()) is not None):
             satirlar.append(list(b.metin) if isinstance(b.metin, (list, tuple)) else [b.metin])
     degerler = []
     for hucreler in satirlar:
         for i, hucre in enumerate(hucreler):
             etiket, ayrac, deger = hucre.partition(":")
-            bitisik = _BITISIK_REV_RE.match(hucre.strip()) if etiketler is _REV_ETIKETLERI else None
+            bitisik = docx_duzelt._INLINE_REV_RE.match(hucre.strip()) if etiketler is _REV_ETIKETLERI else None
             if bitisik:                                 # "Rev. 01 / 2027-01-02"
-                degerler.append(bitisik.group(1))
+                degerler.append(bitisik.group("rev"))
                 continue
             if docx_duzelt._etiket_normal(etiket) not in etiketler:
                 continue
@@ -693,8 +713,14 @@ def _antet_kodlari(yol: Path) -> list[str]:
 
 def antet_revizyonu(yol: Path) -> str:
     """Antetteki revizyon; farkli degerler varsa bos (tahmin edilmez)."""
-    bulunan = _antet_degerleri(yol, _REV_ETIKETLERI, re.compile(r"(?i)(?:rev\.?\s*)?[0-9]{1,3}|[A-Z]"))
-    return bulunan[0] if len(bulunan) == 1 else ""
+    bulunan = {rev_degeri(x) for x in _antet_degerleri(
+        yol, _REV_ETIKETLERI, re.compile(r"(?i:rev\.?\s*)?(?:[0-9]{1,3}(?:\.[0-9]{1,2})?|[A-Z])"))}
+    return bulunan.pop() if len(bulunan) == 1 else ""
+
+
+def rev_degeri(metin: str) -> str:
+    """"Rev. 02", "Revizyon 02", "R.02" -> "02"."""
+    return re.sub(r"^(?i:rev(?:[iİı]zyon)?(?:\s*no)?|r(?=\.))[.:\s]*(?=[0-9]|[A-Z]$)", "", metin.strip())
 
 
 def _yanlis_antet_kodlari(yol: Path, kod: str) -> list[str]:
@@ -887,7 +913,9 @@ def k2_hatalari(profil: dict[str, Any], proje: str | os.PathLike[str]) -> list[s
 
     kayit = _kayit(kok)
     onaylanan = _nesne_oku(_plan_yolu(kok)).get("ozet")
-    if onaylanan and onaylanan != _plan_ozeti(kayit):
+    if kayit and not onaylanan:
+        ret.append("revizyon planı uygulanmamış; plan --uygula komutunu çalıştırıp kullanıcıya onaylatın")
+    elif onaylanan and onaylanan != _plan_ozeti(kayit):
         ret.append("revizyon planı değişmiş; plan --uygula komutunu yeniden çalıştırıp kullanıcıya onaylatın")
     for belge in kayit:
         dosya = _metin(belge.get("dosya")) or "adsız belge"

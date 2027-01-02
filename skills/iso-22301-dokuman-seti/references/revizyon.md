@@ -129,7 +129,7 @@ Belgeyi düzeltme, satır silme, genel "kayıp yok" cümlesi yazma.
 ## 6. Kodlar ve birleştirme
 
 - Firma kendi kodlarını kullanmaya devam eder. Yeni belgeler `YS-` koduyla üretilir; `birlestir` bunları profildeki `dokumanlar[].firma_kodu` değerine çevirir. Alan boşsa `YS-` kodu kalır.
-- `birlestir`, hüküm izini firmanın özgün dosyasıyla yeniden karşılaştırır; eksik satır varsa set üretilmez.
+- `birlestir`, hüküm izini firmanın özgün dosyasıyla yeniden karşılaştırır; eksik satır varsa set üretilmez. İz hiç yoksa bunu `ELLE` satırıyla bildirir: iz hazırlanmadan seti teslim etme.
 - Yeni kod yalnız `mevcut_belgeler.json` kaydındaki `yeni_kod` alanına yazılır. Kod seçerken firmanın düzenine uy ve kullanıcıya sor. İki belgeye aynı kod verilemez; birleştirilen belgelerin hepsine aynı `yeni_kod` yazılır.
 - `Kod Geçiş Tablosu.xlsx` eski ve yeni kodları, `Gözden Geçirilecekler.xlsx` programın düzeltemediği atıfları listeler (resim ve PDF içindeki kod, bölüm numaralı atıf). İkisini de kullanıcıya göster.
 - Komut `EKSİK` yazıyorsa set tamam değildir. Eksikleri kullanıcıya say; seti tamamlanmış gibi sunma.

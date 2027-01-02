@@ -60,6 +60,9 @@ def _kayit_yaz(proje: Path, kayitlar: list[dict]) -> None:
     (proje / "00_HAFIZA" / "mevcut_belgeler.json").write_text(
         json.dumps(kayitlar, ensure_ascii=False), encoding="utf-8"
     )
+    plan = revizyon._plan_yolu(proje)
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(json.dumps({"ozet": revizyon._plan_ozeti(revizyon._kayit(proje))}), encoding="utf-8")
 
 
 def _docx_yaz(yol: Path, paragraflar: list[str], baslik: str = "1. Amaç") -> Path:
@@ -801,13 +804,16 @@ def test_ana_listeye_yeni_belge_ve_antetteki_revizyon_girer(tmp_path):
 
 
 @pytest.mark.parametrize("kod, ad, tur", [
+    ("PL-01", "Acil_Durum_Planı", "Plan"), ("PL-01", "Acil Durum Planı (2026)", "Plan"), ("PL-01", "Acil Durum Planı Rev.02", "Plan"),
     ("PL-01", "Acil Durum Planı", "Plan"), ("PL-01", "Kalite Politikası", "Politika"), ("PR-04", "Satın Alma", "Prosedür"), ("", "", ""),
 ])
 def test_belge_turu_once_addan_okunur(kod, ad, tur):
     assert set_birlestir._belge_turu(kod, ad) == tur
 
 
-@pytest.mark.parametrize("metin, rev", [("Rev. 01 / 2027-01-02", "01"), ("Rev. No: 03", "03"), ("Revizyon: B", "B"), ("Rev. 2024 sürümü", "")])
+@pytest.mark.parametrize("metin, rev", [
+    ("Rev. B / 2027-01-02", "B"), ("Rev. B", "B"), ("Revizyon: 15/03/2026", ""), ("Revizyon No: Rev. 04", "04"),
+    ("Rev. 01 / 2027-01-02", "01"), ("Rev. No: 03", "03"), ("Revizyon: B", "B"), ("Rev. 2024 sürümü", "")])
 def test_antet_revizyonu_bicimleri(tmp_path, metin, rev):
     doc = Document()
     doc.sections[0].header.add_table(1, 1, 3000000).cell(0, 0).text = metin
@@ -829,3 +835,82 @@ def test_yeniden_yazilan_belgenin_tarihcesi_ve_revizyonu(tmp_path, yeni_rev, uya
     doc = Document(str(cikti / "02_Prosedurler" / "PR-04 Satın Alma Prosedürü.docx"))
     assert doc.tables[-1].cell(1, 1).text == "PR-04 Rev. 02 yerine yeniden yazıldı"
     assert any("revizyonunu ilerletin" in s for s in sonuc["elle"]) is uyari
+
+
+@pytest.mark.parametrize("eski, yeni, geri", [
+    ("02", "03", False), ("02", "02", True), ("Revizyon 02", "00", True), ("R. 02", "01", True), ("1.2", "1.0", True),
+    ("1.2", "2", False), ("B", "A", True), ("B", "C", False), ("B", "00", True), ("B", "01", False), ("", "00", False),
+])
+def test_revizyon_gerilemesi_bicimleri(eski, yeni, geri):
+    assert set_birlestir._revizyon_geriledi(eski, yeni) is geri
+
+
+def test_antet_revizyonu_onekli_deger_ve_tarihce_tablosu(tmp_path):
+    doc = Document()
+    doc.sections[0].header.add_table(1, 1, 3000000).cell(0, 0).text = "Rev. 02 / 2027-01-02"
+    kapak = doc.add_table(1, 2)
+    kapak.cell(0, 0).text, kapak.cell(0, 1).text = "Revizyon No", "Rev. 02"
+    doc.add_paragraph("")
+    tarihce = doc.add_table(3, 3)
+    for r, satir in enumerate([("Rev. No", "Tarih", "Açıklama"), ("Rev. 00", "01.01.2024", "İlk yayın"), ("Rev. 01", "01.01.2025", "Düzeltme")]):
+        for c, metin in enumerate(satir):
+            tarihce.cell(r, c).text = metin
+    doc.add_heading("1. Amaç", 1)
+    doc.save(str(tmp_path / "a.docx"))
+    assert revizyon.antet_revizyonu(tmp_path / "a.docx") == "02"
+
+
+def test_eski_revizyon_kendi_dosyasindan_okunur(tmp_path):
+    proje, kaynak, uretilen, cikti, koru_yol, _ = _temel_senaryo(tmp_path)
+    _antetli(koru_yol, "09")
+    eski = _antetli(kaynak / "Prosedürler" / "PR-04 Satın Alma.docx", "05")
+    kayit = revizyon._kayit(proje)
+    kayit[0].update(ozet=revizyon._ozet(koru_yol))
+    kayit[2].update(ozet=revizyon._ozet(eski), revizyon="")
+    _kayit_yaz(proje, kayit)
+    yol = uretilen / "02_Prosedurler" / "YS-PR-04 Satın Alma Prosedürü.docx"
+    _antetli(yol, "06")
+    doc = Document(str(yol))
+    govde = doc.add_table(2, 2)                     # tarihce olmayan tablo degismez
+    govde.cell(0, 0).text, govde.cell(1, 1).text = "Aşama", "İlk yayın"
+    doc.add_paragraph("")
+    t = doc.add_table(2, 2)
+    t.cell(0, 0).text, t.cell(1, 1).text = "Rev. No", "İlk yayın"
+    doc.save(str(yol))
+    sonuc = set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    doc = Document(str(cikti / "02_Prosedurler" / "PR-04 Satın Alma Prosedürü.docx"))
+    assert doc.tables[-1].cell(1, 1).text == "PR-04 Rev. 05 yerine yeniden yazıldı"
+    assert doc.tables[-2].cell(1, 1).text == "İlk yayın"
+    assert not any("revizyonunu ilerletin" in s for s in sonuc["elle"])
+
+
+def test_bozuk_belgenin_revizyonu_bos_doner(tmp_path):
+    (tmp_path / "a.docx").write_bytes(b"bozuk")
+    assert set_birlestir._dosya_revizyonu(tmp_path / "a.docx") == ""
+
+
+def test_kapatilan_elle_isi_yolsuz_kayitta_bulunur_ve_ad_sizmaz(tmp_path):
+    proje, kaynak, uretilen, cikti, _, temiz_yol = _temel_senaryo(tmp_path)
+    (proje / "00_HAFIZA" / "revizyon" / "uretim.json").write_text(json.dumps({"PR-02": {
+        "ozet": revizyon._ozet(temiz_yol), "elle": ["kişi adı olabilir (4. Ahmet Yılmaz Yetkileri)"]}}), encoding="utf-8")
+    kayit = revizyon._kayit(proje)
+    kayit[1].pop("yol")
+    _kayit_yaz(proje, kayit)
+    degisiklik = proje / "00_HAFIZA" / "revizyon" / "1-PR-02.json"
+    veri = json.loads(degisiklik.read_text(encoding="utf-8"))
+    veri["yol"] = "PR-02 Yedekleme.docx"
+    degisiklik.write_text(json.dumps(veri, ensure_ascii=False), encoding="utf-8")
+    elle = set_birlestir.birlestir(proje, kaynak, uretilen, cikti)["elle"]
+    assert any("elle işi kapatılmış" in x for x in elle)
+    assert not any("Ahmet" in x for x in elle)
+
+
+def test_noktali_hedefin_izi_atlanmaz(tmp_path):
+    proje, kaynak, uretilen, cikti, _, _ = _temel_senaryo(tmp_path)
+    kayit = revizyon._kayit(proje)
+    kayit[2]["hedef"] = "YS.PR.04"
+    _kayit_yaz(proje, kayit)
+    (proje / "00_HAFIZA" / "revizyon" / "iz-YS-PR-04.json").write_text('{"hukumler": "bozuk"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="iz dosyası"):
+        set_birlestir.birlestir(proje, kaynak, uretilen, cikti)
+    assert not cikti.exists()

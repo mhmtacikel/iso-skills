@@ -839,12 +839,14 @@ def _tarihceye_yaz(yol: Path, eskiler: list[tuple[str, str]]) -> bool:
     """Yeniden yazilan belgenin ilk surum satirina hangi belgenin yerine gectigini yazar."""
     doc = Document(str(yol))
     for tablo in doc.tables:
+        if not hafiza._tr_lower(tablo.rows[0].cells[0].text if tablo.rows else "").strip().startswith("rev"):
+            continue
         for satir in tablo.rows[1:]:
             for hucre in satir.cells:
                 metin = hucre.text.strip()
                 if metin not in ("İlk yayın", "First issue"):
                     continue
-                liste = ", ".join(f"{kod} Rev. {rev}" if rev else kod for kod, rev in eskiler)
+                liste = ", ".join(f"{kod} Rev. {revizyon.rev_degeri(rev)}" if rev else kod for kod, rev in eskiler)
                 yeni = f"{liste} yerine yeniden yazıldı" if metin == "İlk yayın" else f"Rewritten; replaces {liste}"
                 parcalar = [r for p in hucre.paragraphs for r in p.runs]
                 for i, parca in enumerate(parcalar):
@@ -855,22 +857,34 @@ def _tarihceye_yaz(yol: Path, eskiler: list[tuple[str, str]]) -> bool:
 
 
 def _revizyon_geriledi(eski: str, yeni: str) -> bool:
-    sayilar = [re.fullmatch(r"(?i)(?:rev\.?\s*)?([0-9]{1,3})", x.strip()) for x in (eski, yeni)]
-    return bool(sayilar[0] and sayilar[1]) and int(sayilar[1].group(1)) <= int(sayilar[0].group(1))
+    """Yeni revizyon eskisinden ileri degil mi; harften sayiya gecis yalniz sifirdan baslarsa gerilemedir."""
+    e, y = revizyon.rev_degeri(eski), revizyon.rev_degeri(yeni)
+    sayi = re.compile(r"[0-9]+(?:\.[0-9]+)*")
+    if sayi.fullmatch(e) and sayi.fullmatch(y):
+        a, b = ([int(p) for p in x.split(".")] for x in (e, y))
+        boy = max(len(a), len(b))
+        return b + [0] * (boy - len(b)) <= a + [0] * (boy - len(a))
+    if re.fullmatch(r"[A-Z]", e):
+        return y <= e if re.fullmatch(r"[A-Z]", y) else bool(re.fullmatch(r"0+", y))
+    return False
 
 
 def _dosya_revizyonu(dosya_yolu: Path) -> str:
     uzanti = dosya_yolu.suffix.lower()
-    if uzanti == ".docx" and (rev := revizyon.antet_revizyonu(dosya_yolu)):
-        return rev
-    if uzanti in (".docx", ".xlsx", ".xlsm"):
-        return _metin(envanter._antet(str(dosya_yolu)).get("rev"))
+    try:
+        if uzanti == ".docx" and (rev := revizyon.antet_revizyonu(dosya_yolu)):
+            return rev
+        if uzanti in (".docx", ".xlsx", ".xlsm"):
+            return _metin(envanter._antet(str(dosya_yolu)).get("rev"))
+    except (OSError, ValueError, KeyError, BadZipFile, PackageNotFoundError, etree.XMLSyntaxError):
+        pass                                            # bozuk dosya tarama adiminda bildirilir
     return ""
 
 
 def _belge_turu(kod: str, ad: str = "") -> str:
     """Once addaki tur sozcugu ("Acil Durum Planı"), yoksa koddaki kisaltma; firmanin kisaltmasi bizimkinden farkli olabilir."""
-    son = hafiza._tr_lower(ad).split()[-1:] or [""]
+    son = [x for x in re.findall(r"[^\W\d_]+", hafiza._tr_lower(ad))
+           if x not in ("rev", "revizyon", "no", "r", "v", "taslak", "son", "sürüm")][-1:] or [""]
     for tur in ("Prosedür", "Politika", "Talimat", "Form", "Plan", "Liste"):
         if re.fullmatch(rf"{hafiza._tr_lower(tur)}(?:[ıiuü]|s[ıi])?", son[0]):
             return tur
@@ -1414,7 +1428,7 @@ def birlestir(
                 eksik_satirlar.append((dosya, eski_kod, neden))
                 kod_gecis_satirlari.append([eski_kod, yeni_kod, dosya, "yerinde", f"Eksik: {neden}"])
                 continue
-            uretim = uretimler.get(_metin(belge.get("yol"))) or {}
+            uretim = uretimler.get(_metin(belge.get("yol")) or revizyon._belge_anahtari(belge, kayit)) or {}
             if uretim.get("elle") and uretim.get("ozet") == revizyon._ozet(temiz_yol):
                 yapilmamis.append((dosya, eski_kod, "elle işi kapatılmış ama temiz kopya değişmemiş: "
                                    + "; ".join(uretim["elle"])))
@@ -1432,7 +1446,7 @@ def birlestir(
             bulunan = uretilen_kod_dosya.get(hedef_n, [])
             if bulunan and hedef_n not in izlenen:
                 izlenen.add(hedef_n)
-                if hukum_izi._hedef_dosyalari(kok, hedef_kod) or (kok / hukum_izi.IZ_KLASORU / f"iz-{hedef_kod}.json").is_file():
+                if hukum_izi._hedef_dosyalari(kok, hedef_kod) or hukum_izi.iz_yolu_bul(kok, hedef_kod).is_file():
                     iz_hatalari += [f"{hedef_kod}: {h}" for h in hukum_izi.dogrula(kok, hedef_kod, kaynak_kok)]
                 else:
                     yapilmamis.append((dosya, eski_kod, f"{hedef_kod} için hüküm izi yok; eski kuralları elle karşılaştırın"))
@@ -1449,7 +1463,7 @@ def birlestir(
                 kod_gecis_satirlari.append([eski_kod, son_kod, hedef_ad, "yeniden", ek])
                 ele_alinan_esleme.add(hedef_n)
                 if eski_kod:
-                    yerine.setdefault(hedef_n, []).append((eski_kod, _metin(belge.get("revizyon")) or _dosya_revizyonu(k_yol)))
+                    yerine.setdefault(hedef_n, []).append((eski_kod, _metin(belge.get("revizyon")) or _dosya_revizyonu(kaynak_yollar[i])))
 
     if iz_hatalari:
         raise ValueError("\n".join(iz_hatalari))
@@ -1612,6 +1626,7 @@ def birlestir(
                 _ekle_tekil(elle_listesi, f"{temiz_an}: {temiz_is}")
 
         for dosya, kod, neden in yapilmamis:
+            neden = _kisi_sizdirma(neden)
             _ekle_tekil(elle_listesi, f"{_kisi_sizdirma(dosya)}: {neden}")
             gozden_satirlari.append(["Elle yapılacak iş", _kisi_sizdirma(dosya), "", kod, neden])
 

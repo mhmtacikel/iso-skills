@@ -294,7 +294,7 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     )
     for kayit in kayitlar:
         sure = kayit.get("saklama_suresi") if isinstance(kayit, dict) else None
-        if isinstance(sure, str) and re.match(r"(?i)\s*(belirtilme|belirlenme|belirsiz|bilinmiyor|tanımsız|yok\b|-\s*$)", sure):
+        if isinstance(sure, str) and re.match(r"(?i)\s*(?:bel[iİ]rt[iİ]lme(?:m[iİ]ş|d[iİ])|bel[iİ]rlenme(?:m[iİ]ş|d[iİ])|bel[iİ]rs[iİ]z|b[iİ]l[iİ]nm[iİ]yor|tan[ıI]ms[ıI]z|yok|[-–—]+)[\s.]*$", sure):
             hatalar.append(f"{kod}: '{kayit.get('ad')}' kaydının saklama süresi yazılmamış ({sure.strip()}); firmaya sorun")
 
     ilgili = sozlesme.get("ilgili_dokumanlar")

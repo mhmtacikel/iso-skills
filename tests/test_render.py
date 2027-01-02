@@ -758,7 +758,8 @@ def test_profil_verilmese_de_bekleyen_belge_atlanir(tmp_path):
 
 
 @pytest.mark.parametrize("sure, hata", [
-    ("Belirtilmemiş", True), ("belirlenmedi", True), ("-", True), ("5 yıl", False), ("Süresiz", False), ("PR-06'ya göre", False),
+    ("Belirtilmemiş", True), ("belirlenmedi", True), ("-", True), ("5 yıl", False), ("Süresiz", False),
+    ("BELİRTİLMEMİŞ", True), ("yok", True), ("Yok edilene kadar", False), ("Belirsiz süreli sözleşme boyunca + 10 yıl", False), ("Belirtilmedikçe 5 yıl", False), ("PR-06'ya göre", False),
 ])
 def test_kayit_saklama_suresi_bos_sozle_gecilmez(sure, hata):
     sozlesme, govde = yukle("kaynak/YS-BG-PR-03")
