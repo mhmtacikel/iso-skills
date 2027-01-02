@@ -344,3 +344,75 @@ def test_cli_cikis_kodlari(tmp_path):
 
     _belgeler_yaz(proje, _belge("A.docx", kod="PR-01"), _belge("B.docx", kod="PR-01"))
     assert revizyon.main(["plan", "--proje", str(proje), "--uygula"]) == 2
+
+
+def test_excel_ve_okunmamis_belge_digerlerini_durdurmaz(tmp_path):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge("Risk.xlsx", kod="FR-01"), _belge("Bozuk.pdf", "", kod="", okundu=False),
+                  _belge("A.pdf", kod="PR-01", hedef="YS-PR-01"))
+    satirlar, _ = revizyon._satirlar(proje)
+    assert [s["Yöntem"] for s in satirlar] == ["koru", "", "yeniden"]
+    revizyon.plan_uygula(proje)
+    kayit = revizyon._kayit(proje)
+    assert kayit[0]["yontem"] == "koru" and "yontem" not in kayit[1] and kayit[2]["hedef"] == "YS-PR-01"
+
+
+@pytest.mark.parametrize("dosya,karar,elle,beklenen", [
+    ("R.xlsx", "Koru", "yerinde", "koru"), ("R.xlsx", "Revize et", "yeniden", "koru"),
+    ("R.xlsx", "Revize et", "iptal", "iptal"), ("R.pdf", "Revize et", "yerinde", "yeniden"),
+    ("R.docx", "Revize et", "yeniden", "yeniden")])
+def test_elle_yazilan_yontem(tmp_path, dosya, karar, elle, beklenen):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge(dosya, karar, yontem=elle, hedef="YS-PR-04"))
+    assert revizyon._satirlar(proje)[0][0]["Yöntem"] == beklenen
+
+
+def test_kodsuz_korunan_belgeye_kod_verilirse_yerinde():
+    assert revizyon.yontem_oner(_belge("P.docx", "Koru", kod="", yeni_kod="PL-01"), 0) == "yerinde"
+    assert revizyon.yontem_oner(_belge("R.xlsx", "Birleştir"), 0) == "koru"
+
+
+def test_yazim_hatali_karar_durdurur(tmp_path):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge("A.docx", "Güncelle", hedef="YS-PR-01"))
+    with pytest.raises(ValueError, match="Revize et"):
+        revizyon.plan_uygula(proje)
+
+
+def test_ust_madde_alt_gap_satirlarina_baglanir(tmp_path):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge("A.docx", maddeler=["iso-27001:6.1"]))
+    (proje / "00_HAFIZA" / "gap.json").write_text(json.dumps([
+        {"std": "iso-27001", "madde": m, "durum": "Yok", "dokuman": [], "yapilacak": f"iş {m}"}
+        for m in ("6.1.1", "6.1.3", "7.4")]), encoding="utf-8")
+    satir = revizyon._satirlar(proje)[0][0]
+    assert "iş 6.1.1" in satir["Yapılacak Değişiklik"] and "iş 6.1.3" in satir["Yapılacak Değişiklik"]
+    assert "iş 7.4" not in satir["Yapılacak Değişiklik"]
+
+
+def test_hedef_korunan_belgenin_koduyla_cakisir(tmp_path):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge("A.docx", "Koru", kod="YS-PR-01"), _belge("B.pdf", kod="PR-02", hedef="YS-PR-01"))
+    with pytest.raises(ValueError, match="çakışma"):
+        revizyon.plan_uygula(proje)
+
+
+def test_turkce_i_farki_cakismayi_gizlemez():
+    assert len({revizyon._kod_karsilastirma(x) for x in ("İSG-PR-01", "isg.pr.01", "ISG-PR-01", "ısg-pr-01")}) == 1
+
+
+def test_iptal_sayfasi_yonteme_bakar_ve_formul_kacirilir(tmp_path):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge("A.docx", "Revize et", kod="PR-01", yontem="iptal", gerekce="=Eski politika"),
+                  _belge("B.docx", "İptal önerisi", kod="PR-02", yontem="koru"))
+    ws = load_workbook(revizyon.plan(proje))["İptal Önerilenler"]
+    hucreler = [h for s in ws.iter_rows() for h in s if h.value]
+    assert any(h.value == "A.docx" for h in hucreler) and not any(h.value == "B.docx" for h in hucreler)
+    assert not any(h.data_type == "f" for h in hucreler)
+
+
+@pytest.mark.parametrize("ek", [{}, {"yontem": "yeniden", "yeni_kod": "YS-PR-04"}, {"yontem": "yerinde", "dosya": "A.pdf"}])
+def test_k2_eksik_kayitlari_reddeder(tmp_path, ek):
+    proje = _proje(tmp_path)
+    _belgeler_yaz(proje, _belge(**{"dosya": "A.docx", **ek}))
+    assert len(revizyon.k2_hatalari({"onaylar": {"revizyon": "2027-01-02"}}, proje)) == 1
