@@ -2,7 +2,7 @@
 name: iso-surdurme
 description: "Teslim edilmiş bir ISO yönetim sistemi setini belgelendirmeden sonra yaşatır: sistemin durumunu çıkarır, denetim tarihinden geriye takvim kurar, YGG ve iç tetkik hazırlığını gerçek kayıtlardan yapar, tetkik, DÖF, KPI ve YGG formlarının firmaya özel doldurulmuş örneklerini üretir. Kullanıcı \"örnek doldurulmuş tetkik formu\", \"YGG formu nasıl doldurulur\", \"DÖF örneği\", \"gözetim denetimi geliyor\", \"YGG hazırlığı\", \"iç tetkik zamanı\", \"yıllık takvim\", \"sistemde ne eksik\", \"yeniden belgelendirme\" dediğinde kullan. Sıfırdan set kurmak için ilgili iso-*-dokuman-seti skill'ini, belgelendirme tetkik raporu yazmak için iso-tetkik-raporu-ghostwriter skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # Yönetim Sistemini Sürdürme

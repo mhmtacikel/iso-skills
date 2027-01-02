@@ -2,7 +2,7 @@
 name: iso-9001-dokuman-seti
 description: "Kullanıcı \"9001 dokümanları hazırla\", \"kalite yönetim sistemi kur\", \"KYS prosedürü yaz\", \"kalite el kitabı\", \"kalite politikası\", \"süreç haritası\", \"risk ve fırsat tablosu\", \"tedarikçi değerlendirme formu\", \"kalibrasyon takip listesi\", \"müşteri memnuniyeti anketi\", \"uygun olmayan ürün prosedürü\", \"9001 doküman setimi incele/yenile\", \"9001:2026 geçişi\", \"kalite belgelendirmeye hazırlan\" dediğinde; ISO 9001:2026 veya ISO 9001:2015 (+Amd 1:2024, TS EN ISO 9001) kalite yönetim sistemi dokümantasyonu, 2015→2026 boşluk analizi, mevcut kalite klasörünü yenileme veya KYS belgelendirme hazırlığı bağlamı olduğunda kullan — standart açıkça anılmasa bile kalite güvence, süreç yönetimi veya müşteri şartı uygunluğu dokümantasyonu geçiyorsa devreye gir. Sürüm geçişi dışında yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # ISO 9001 Kalite Yönetim Sistemi (KYS) Doküman Seti Üretimi ve Yenilenmesi
@@ -142,7 +142,7 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 ## Özel durumlar
 
-- **Mevcut KYS setini analiz ve yenileme:** Mevcut klasördeki dosyaları listele ve oku; her dosya için korunacak / revize / birleştirilecek / iptal kararını gerekçesiyle `07_Denetim_Hazirlik/Mevcut Dokümanlar için Revizyon Rehberi.docx` ve gerekiyorsa `Kod Geçiş Tablosu.xlsx` olarak sun; kararı kullanıcıdan al; yeni alt klasörde üret (orijinal dosyalar değiştirilmez ve silinmez). Kuruluşun alıştığı süreç adları ve tedarikçi puanlama ağırlıkları, kullanıcı değiştirmek istemedikçe korunur.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Kuruluşun alıştığı süreç adları ve tedarikçi puanlama ağırlıkları, kullanıcı değiştirmek istemedikçe korunur.
 - **2015 → 2026 geçişi:** `references/gecis-2015-2026.md` §4 akışını izle; kodlar değişmez, içerik ve madde eşlemesi revize edilir (rev `01`); `YS-KY-PL-02` ve `YS-KY-PN-07` kademeye göre eklenir veya birleştirilir.
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, tasarım durumu, kodlama, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`/`kayitlar_9001.py --hangi`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 14001, 45001, 27001 veya 10002 ile birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 10002 kapsamdaysa şikâyet akışı `YS-MM-` dokümanlarında kalır, `YS-KY-PR-11` memnuniyet ve geri bildirim analizine odaklanır ve 10002'nin memnuniyet ölçümü prosedürünü (`YS-MM-PR-06`, 10002 8.3 şikâyetçi memnuniyeti bölümü) içine alır; `YS-MM-LS-07` ayrı kayıt olarak kalır. Sektörel KYS standartları (IATF 16949, AS9100, ISO 13485, ISO 22000) bu skill'in kapsamı dışındadır; ek şartlar yazılmaz, kullanıcıya bildirilir. Kurumsal şablon modları için `references/ideal-sablon.md` §7.
@@ -178,6 +178,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, tasarım/fason/özel proses kararları, baskı yönetimi, K2 plan kalıbı |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük |

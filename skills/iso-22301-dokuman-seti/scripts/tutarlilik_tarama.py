@@ -27,6 +27,11 @@ Cikis kodlari:
     0  bloker yok (uyari veya bosluk olabilir)
     2  en az bir bloker var (teslim reddi)
     1  kullanim veya girdi hatasi
+
+Kurallar:
+    23-26, 29 ve 30: kayit_bagi.py
+    31 Karsilastirma tarihi dayanaksiz (uyari): "Son Karsilastirma" dolu, "Karsilastirma Kaydi" bos.
+    32 Olmayan sayfaya atif (uyari): Word metni, kodu yazilan Excel dosyasinda olmayan bir sayfayi aniyor.
 """
 from __future__ import annotations
 
@@ -188,6 +193,8 @@ def tckn_gecerli_mi(deger: str) -> bool:
 def profilden_sozluk(profil: dict[str, Any]) -> dict[str, Any]:
     """Profil sozlugunu uretir ve 27701:2019 istisnasi icin standart bilgisini ekler."""
     sozluk = hafiza.sozluk_uret(profil)
+    esikler = profil.get("risk_etki5_esikleri")
+    sozluk["risk_etki5_esikleri"] = esikler if isinstance(esikler, list) else []
     standartlar = profil.get("standartlar")
     if isinstance(standartlar, list):
         sozluk["standartlar"] = standartlar
@@ -446,18 +453,48 @@ def pptx_metin(yol: str) -> str:
                          for n in slaytlar for p in ET.fromstring(z.read(n)).iter(a + "p"))
 
 
-def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, list[str]]) -> None:
-    """Bloker 12 (etiketsiz gecmis kayit) ve Bloker 13 (Excel formul hatasi) kontrolleri."""
+def _k31_karsilastirma_tarihi(ws: Any, rel: str, uyari: dict[str, list[str]]) -> None:
+    """31: Son Karsilastirma tarihini Karşılaştırma Kaydı ile çaprazlar."""
+    baslik_satiri = kayit_bagi.BASLIK_SATIRI
+    baslik_hucreleri = next(ws.iter_rows(
+        min_row=baslik_satiri, max_row=baslik_satiri, values_only=True), ())
+    basliklar = list(baslik_hucreleri)
+    son_idx = next((i for i, b in enumerate(basliklar, start=1)
+                    if str(b or "").strip() in ("Son Karşılaştırma", "Last Comparison")), None)
+    if son_idx is None:
+        return
+    kayit_idx = next((i for i, b in enumerate(basliklar, start=1)
+                      if str(b or "").strip() in ("Karşılaştırma Kaydı", "Comparison Record")), None)
+    satirlar: list[int] = []
+    for ri, row in enumerate(ws.iter_rows(min_row=baslik_satiri + 1, values_only=True), start=baslik_satiri + 1):
+        if len(row) < son_idx or not _hucreden_tarihler(row[son_idx - 1]):
+            continue
+        kayit = row[kayit_idx - 1] if kayit_idx is not None and len(row) >= kayit_idx else None
+        if not str(kayit or "").strip():
+            satirlar.append(ri)
+    if satirlar:
+        uyari["31 Karsilastirma tarihi dayanaksiz"].append(
+            f"{rel} [{ws.title} satır {', '.join(str(x) for x in satirlar)}]: "
+            "Son Karşılaştırma dolu, Karşılaştırma Kaydı boş veya sütun yok"
+        )
+
+
+def _xlsx_tara(yol: str, rel: str, referans: datetime.date,
+               bloker: dict[str, list[str]], uyari: dict[str, list[str]] | None = None) -> list[str]:
+    """Bloker 12/13 ve uyari 31 kontrolleri; açılan kitabın sayfa adlarını döndürür."""
     from openpyxl import load_workbook
     from openpyxl.utils import get_column_letter
 
     wb = load_workbook(yol, read_only=True, data_only=False)
     try:
+        sayfa_adlari = list(wb.sheetnames)
         sayfa_adlari_kucuk = {_tr_lower(ad) for ad in wb.sheetnames}
         for ws in wb.worksheets:
             sayfa_kucuk = _tr_lower(ws.title)
             gecmis_kontrol = any(k in sayfa_kucuk for k in GECMIS_KAYIT_SAYFALARI)
             baslik_goruldu = False
+            if uyari is not None:
+                _k31_karsilastirma_tarihi(ws, rel, uyari)
 
             for ri, row in enumerate(ws.iter_rows(values_only=True), start=1):
                 # 13: Excel formul hatalari (tum sayfalarda, tum hucrelerde)
@@ -506,6 +543,7 @@ def _xlsx_tara(yol: str, rel: str, referans: datetime.date, bloker: dict[str, li
                         break
     finally:
         wb.close()
+    return sayfa_adlari
 
 
 def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
@@ -532,6 +570,50 @@ def _dosyalari_oku_detayli(kok: str) -> tuple[dict[str, str], dict[str, str]]:
                 hatalar[rel] = str(e) or type(e).__name__
                 print(f"UYARI: {rel} okunamadi: {e}", file=sys.stderr)
     return metinler, hatalar
+
+
+_SAYFA_SOZU_RE = {False: re.compile(r"\b(?:sekme(?:si|leri)|sayfa(?:sı|ları))\w*"),
+                  True: re.compile(r"\b(?:tab|sheet|worksheet)\b")}
+# Kod ile sayfa adi arasinda gecen, ada ait olmayan sozcukler
+_SAYFA_DOLGU = frozenset("""ve veya ile bir olan adlı içindeki içinde dosyasındaki dosyasının formundaki formunun
+listesindeki kaydındaki üzerindeki kitabındaki tablosundaki ilgili the in of its on and""".split())
+# Excel sekmesi olmayan "sayfa" anlatimlari
+_SAYFA_DISI = frozenset("kapak web internet intranet portal ilk son imza onay her aynı ayrı cover first last".split())
+_SOZCUK_RE = re.compile(r"[^\W_]+")
+
+
+def _ayni_sozcuk(a: str, b: str) -> bool:
+    """Ek almis bicimleri esler: risk/riskler, doküman/dokümanlar."""
+    return a == b or (min(len(a), len(b)) >= 3 and (a[:5] == b[:5] or a.startswith(b) or b.startswith(a)))
+
+
+def _sayfa_atif_bulgulari(metin: str, sayfalar: dict[str, list[str]], belge_adlari: dict[str, set[str]],
+                          en: bool = False) -> list[str]:
+    """Kural 32: kodu yazilan Excel dosyasinda bulunmayan sayfa adlari. Yalniz ayni cumle parcasina bakar."""
+    kucult = str.lower if en else _tr_lower
+    sonuc: list[str] = []
+    for m in KOD_RE.finditer(metin):
+        kod = m.group(1)
+        if not sayfalar.get(kod):
+            continue
+        # koddan sonraki ek, kapanan parantez ve parantez icindeki belge adi atlanir
+        kalan = re.sub(r"^(?:['’]\w+)?\)?(?:\s*\([^()\n]*\))?", "", metin[m.end():m.end() + 200])
+        parca = re.split(r"[.,;:()\n]", kalan, maxsplit=1)[0]
+        sayfa = _SAYFA_SOZU_RE[en].search(kucult(parca))
+        if not sayfa or KOD_RE.search(parca[:sayfa.start()]):
+            continue
+        ara = [x for x in _SOZCUK_RE.findall(kucult(parca[:sayfa.start()])) if x not in _SAYFA_DOLGU]
+        if any(x in _SAYFA_DISI or x.isdigit() for x in ara):
+            continue
+        adsiz = [x for x in ara if not any(_ayni_sozcuk(x, y) for y in belge_adlari.get(kod, ()))]
+        if not 1 <= len(adsiz) <= 4:
+            continue
+        adlar = [_SOZCUK_RE.findall(kucult(ad)) for ad in sayfalar[kod]]
+        if any(all(any(_ayni_sozcuk(x, y) for y in ad) for x in sozcukler) for ad in adlar for sozcukler in (ara, adsiz)):
+            continue
+        sonuc.append(f"{kod} '{' '.join(ara)}' sayfası dosyada yok; sayfalar: {', '.join(sayfalar[kod])}. "
+                     "Atfı düzeltin")
+    return list(dict.fromkeys(sonuc))
 
 
 def dosyalari_oku(kok: str) -> dict[str, str]:
@@ -669,6 +751,26 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         k: v for k, v in (sozluk.get("roller") if isinstance(sozluk.get("roller"), dict) else {}).items()
         if isinstance(k, str) and k
     }
+    # 12, 13 ve 31 burada denetlenir; sayfa adlari kural 32 icin {dil: {kod: [...]}} olarak toplanir
+    xlsx_sayfalari: dict[bool, dict[str, list[str]]] = {False: {}, True: {}}
+    xlsx_adlari: dict[bool, dict[str, set[str]]] = {False: {}, True: {}}
+    for rel in metinler:
+        if rel in okuma_hatalari or not rel.lower().endswith((".xlsx", ".xlsm")):
+            continue
+        try:
+            adlar = _xlsx_tara(os.path.join(kok, rel), rel, referans_tarih, bloker, uyari)
+        except Exception as e:
+            hata = str(e) or type(e).__name__
+            bloker["18 Okunamayan dosya"].append(f"{rel}: Excel taramasi basarisiz ({hata})")
+            print(f"UYARI: {rel} Excel taramasi atlandi: {e}", file=sys.stderr)
+            continue
+        ad = os.path.splitext(os.path.basename(rel))[0]
+        m = KOD_RE.match(ad)
+        if m and not any(p.startswith("_") for p in rel.split(os.sep)):
+            en = ingilizce_mi(rel)
+            xlsx_sayfalari[en].setdefault(m.group(1), []).extend(adlar)
+            xlsx_adlari[en].setdefault(m.group(1), set()).update(
+                _SOZCUK_RE.findall(ad[m.end():].lower() if en else _tr_lower(ad[m.end():])))
 
     tarihler: Counter[str] = Counter()
     for rel, metin in metinler.items():
@@ -677,6 +779,10 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
         tam_yol = os.path.join(kok, rel)
         en = ingilizce_mi(rel)
         kucuk = metin.lower() if en else _tr_lower(metin)
+
+        if rel.lower().endswith(".docx"):
+            for atif in _sayfa_atif_bulgulari(metin, xlsx_sayfalari[en], xlsx_adlari[en], en):
+                uyari["32 Olmayan sayfaya atif"].append(f"{rel}: {atif}")
 
         # 19 Ingilizce belgede Turkce kalinti (bloker)
         if en:
@@ -760,15 +866,6 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             bloker["11 Eski surum/mulga atif"].append(f"{rel}: '{ek_a}'")
         if not izinli_27701_2019 and ESKI_27701_RE.search(metin):
             bloker["11 Eski surum/mulga atif"].append(f"{rel}: '27701:2019'")
-
-        # 12 etiketsiz gecmis kayit & 13 Excel formul hatasi (bloker)
-        if rel.lower().endswith((".xlsx", ".xlsm")):
-            try:
-                _xlsx_tara(tam_yol, rel, referans_tarih, bloker)
-            except Exception as e:
-                hata = str(e) or type(e).__name__
-                bloker["18 Okunamayan dosya"].append(f"{rel}: Excel taramasi basarisiz ({hata})")
-                print(f"UYARI: {rel} Excel taramasi atlandi: {e}", file=sys.stderr)
 
         # 14 teyitsiz OSINT (bloker)
         teyit_adet = kucuk.count("[teyit gerekli")

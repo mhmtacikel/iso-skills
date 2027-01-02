@@ -2,7 +2,7 @@
 name: iso-27701-dokuman-seti
 description: "Kullanıcı \"ISO 27701 dokümanları hazırla\", \"KVYS kur\", \"PIMS\", \"kişisel veri yönetim sistemi\", \"27701 belgelendirmeye hazırlan\", \"27701:2025 geçiş\", \"veri işleme envanteri\", \"DPIA yap\", \"aydınlatma metni yaz\", \"VERBİS\", \"ilgili kişi başvuru prosedürü\", \"saklama imha politikası\", \"veri ihlali prosedürü\" dediğinde; ISO/IEC 27701:2019 (27001 eklentisi), ISO/IEC 27701:2025 (bağımsız) veya 2019→2025 geçiş/boşluk analizi istendiğinde ya da standart açıkça anılmasa bile kişisel veri koruma yönetim sistemi, KVKK/GDPR uyum dokümantasyonu veya gizlilik sertifikasyonu bağlamı olduğunda kullan. Sürüm geçişi dışında yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # ISO/IEC 27701 Kişisel Veri Yönetim Sistemi Doküman Seti Üretimi
@@ -144,7 +144,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 ## Özel durumlar
 
 - **2019 → 2025 geçişi:** `references/gecis-2019-2025.md` ile 49 kontrolün yeniden numaralanması, yeni 29 A.3 kontrolü ve bağımsız Madde 4–10 gövdesi için boşluk analizi yap; geçiş son tarihini asla uydurma.
-- **Mevcut dokümanlar ve uyum yazılımı:** Kullanıcının mevcut dosyalarını silmeden/değiştirmeden önce kodsuz `Mevcut Doküman Değerlendirme ve Boşluk Raporu` üret (sütun kayması, "süresiz" saklama, yanlış m.6/3-b veya m.5/2-c dayanakları, gerekçesiz Beyan). Uyum yazılımında (VERBİS/JUS vb.) tutulan kurum düzeyi metinler ve 2019'da BGYS dokümanları kullanıcı aksini istemedikçe yeniden yazılmaz; kodsuz **Revizyon Rehberi** üretilir. Adı değişen eskiler `_to_delete/` altına taşınır; şablon modları için `references/ideal-sablon.md` §7.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Özellikle ara: sütun kayması, "süresiz" saklama, yanlış m.6/3-b veya m.5/2-c dayanakları, gerekçesiz Beyan. Uyum yazılımında (VERBİS/JUS vb.) tutulan kurum düzeyi metinler ve 2019'da BGYS dokümanları kullanıcı aksini istemedikçe yeniden yazılmaz.
+- **Şablonlar:** Şablon modları için `references/ideal-sablon.md` §7.
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (sürüm, rol, kuruluş, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; kalan set tek cümleyle önerilir.
 - **Çoklu standart (27001 / 42001):** Ortak Annex SL dokümanları `YS-` ön ekiyle kodlanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 42001'in YZ Sistemi Etki Değerlendirmesi ile 27701'in Gizlilik Etki Değerlendirmesi **aynı şey değildir** — birleştirme, çapraz referans ver.
 
@@ -178,6 +179,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, sürüm/rol netleştirme, belge talebi ve baskı yönetimi |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |

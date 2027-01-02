@@ -31,7 +31,7 @@ Kullanim:
 
 from __future__ import annotations
 
-MOTOR_SURUM = "4.5.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
+MOTOR_SURUM = "4.6.0"   # _ortak/scripts kaynagindan senkronlanir; elle degistirme
 
 import copy
 import datetime

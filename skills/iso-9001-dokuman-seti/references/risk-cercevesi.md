@@ -66,6 +66,7 @@ Diğer yöntemlerin karşılığı yalnız kabul yetkisi içindir, puan çevrilm
 - Planda `YS-PR-01` varsa `risk_olasilik`, `risk_seviye` ve `risk_kabul` işaretlerini her zaman taşır.
 - Birden çok risk standardı varsa her birinin yöntem belgesi plana yazılır.
 - `render.py` ve K3 `--profil` ile çalıştırılır. K3 şunları reddeder: eksik işaret, elle yazılmış seviye tablosu, puan aralığı, "Kritik" gibi ek seviye değeri, farklı etki 5 kuralı.
+- **Etki 5 eşikleri:** Firmanın Etki 5 için somut eşikleri önce `proje_profili.json` dosyasındaki `risk_etki5_esikleri` alanına (`olay` ve senaryoda aranacak sözcük kökleri `anahtar`) yazılır. Yöntem belgesinde her eşiğin `olay` metni aynen kullanılır; risk formundaki `Kuruluşa Etki` puanları bu eşiklere göre verilir. K3 belgedeki eşik ile profili, K4 taraması (kural 30) senaryodaki eşik ile form puanını karşılaştırır.
 
 ## 3. Riskler nasıl belirlenir: beş adım
 

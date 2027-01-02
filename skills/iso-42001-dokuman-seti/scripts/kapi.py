@@ -48,6 +48,7 @@ import belge_dogrula  # noqa: E402
 import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
 import risk_aday  # noqa: E402
+import revizyon  # noqa: E402
 import surec  # noqa: E402
 import taslak  # noqa: E402
 import tutarlilik_tarama  # noqa: E402
@@ -255,6 +256,14 @@ def kapi_k2(profil: dict[str, Any], proje_koku: str | os.PathLike[str] | None = 
     if not isinstance(dokumanlar, list) or len(dokumanlar) < 1:
         ret.append("dokumanlar: en az 1 doküman planlanmış olmalı")
 
+    if proje_koku:
+        kayit_yolu = os.path.join(os.fspath(proje_koku), "00_HAFIZA", "mevcut_belgeler.json")
+        if os.path.isfile(kayit_yolu):
+            try:
+                ret += revizyon.k2_hatalari(profil, proje_koku)
+            except (ValueError, OSError) as exc:
+                ret.append(f"revizyon denetimi çalıştırılamadı: {exc}")
+
     if not any(x.startswith("profil geçersiz") for x in ret):
         ret += _kapsama(profil, proje_koku)[1]
     return ret + _temel_eksikler(proje_koku)
@@ -296,6 +305,29 @@ def kapi_k3(kaynak_klasoru: str | os.PathLike[str],
         kod = os.path.basename(anahtar).replace(".", "-")
         if kod in bekleyen:
             ret.append(f"{kod}: bilgi eksik, doküman bekliyor (cevapsız soru: {', '.join(bekleyen[kod])})")
+    if kok and os.path.isfile(os.path.join(kok, "00_HAFIZA", "mevcut_belgeler.json")):
+        try:
+            import hukum_izi
+            hedefler: list[str] = []
+            gorulen: set[str] = set()
+            for kayit in revizyon._kayit(kok):
+                if kayit.get("yontem") != "yeniden":
+                    continue
+                hedef = kayit.get("hedef").strip() if isinstance(kayit.get("hedef"), str) else ""
+                anahtar = revizyon._kod_karsilastirma(hedef)
+                if hedef and anahtar not in gorulen:
+                    gorulen.add(anahtar)
+                    hedefler.append(hedef)
+            if hedefler:
+                adlar = {
+                    p.name for p in Path(klasor).rglob("*")
+                    if p.is_file() and p.suffix.lower() in (".json", ".md") and "_to_delete" not in p.parts
+                }
+                for hedef in hedefler:
+                    if f"{hedef}.json" in adlar or f"{hedef}.md" in adlar:
+                        ret += [f"{hedef}: {h}" for h in hukum_izi.dogrula(kok, hedef)]
+        except (OSError, ValueError) as exc:
+            ret.append(f"hüküm izi denetimi çalıştırılamadı: {exc}")
     return ret
 
 

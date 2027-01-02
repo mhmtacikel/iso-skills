@@ -292,6 +292,10 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     kayitlar = _liste_nesneleri_dogrula(
         kod, "kayitlar", sozlesme.get("kayitlar"), ("kod", "ad", "saklama_suresi", "sorumlu_rol"), hatalar
     )
+    for kayit in kayitlar:
+        sure = kayit.get("saklama_suresi") if isinstance(kayit, dict) else None
+        if isinstance(sure, str) and re.match(r"(?i)\s*(?:bel[iİ]rt[iİ]lme(?:m[iİ]ş|d[iİ])|bel[iİ]rlenme(?:m[iİ]ş|d[iİ])|bel[iİ]rs[iİ]z|b[iİ]l[iİ]nm[iİ]yor|tan[ıI]ms[ıI]z|yok|[-–—]+)[\s.]*$", sure):
+            hatalar.append(f"{kod}: '{kayit.get('ad')}' kaydının saklama süresi yazılmamış ({sure.strip()}); firmaya sorun")
 
     ilgili = sozlesme.get("ilgili_dokumanlar")
     if ilgili is not None:
@@ -473,6 +477,9 @@ def dogrula_belge(sozlesme: dict[str, Any], govde: str, dil: str = "tr",
     for ifade in OLCULEMEZ if dil == "tr" else ys_dil.OLCULEMEZ_EN:
         if ifade in tum_metin:
             hatalar.append(f"{kod}: ölçülemez ifade bulundu: '{ifade}' (sayı/sıklık verin)")
+
+    if tur in ("PR", "PL", "PN", "TL"):
+        hatalar += _ihlal_ilgili_kisi_hatasi(kod, sozlesme, govde, dil)
 
     if dil != "tr":
         # Standart alan degerleri (Taslak, Yıllık ...) uretimde kendiliginden cevrilir.
@@ -656,6 +663,132 @@ _ETKI5_HUKUM = {
            r"\beven (?:at|if|with) [\w ]*?(?:likelihood|1)\b.{0,20}\b(?:high|critical)\b")}
 _CUMLE_RE = re.compile(r"[.!?;](?:\s+|$)|\n\s*\n|\n(?=\s*(?:[-*|#>]|\d+\. ))")
 
+# Etki 5 firma esigi tanimi (risk_yontemi_denetimi)
+_ETKI5_ANMA_RE = re.compile(r"\betki(?:si|nin)?(?:\s+puanı)?\s*(?:=)?\s*5(?:['’][a-zçğıöşü]+)?\b")
+_ETKI5_ESIK_RE = re.compile(
+    r"\beşi[kğ]\w*"
+    r"|\bkarşılı[kğ]\w*"
+    r"|\bgerçekleşmesi(?:dir)?\b"
+    r"|\b(?:şu|aşağıdaki)\s+(?:somut\s+)?(?:durum|olay|h[aâ]l|koşul|senaryo|kriter|örnek)\w*"
+    r"|\b(?:durumlarında|hallerinde|hâllerinde|olaylarında)\s+(?:verilir|uygulanır|sayılır|kabul edilir)\b"
+)
+
+# Kisisel veri ihlalinde ilgili kisilere bildirim (dogrula_belge)
+_IHLAL_SOZU = {"tr": re.compile(r"ihlal"), "en": re.compile(r"\bbreach\w*\b")}
+_KISISEL_VERI = {"tr": re.compile(r"kişisel veri|veri ihlal|kvkk"), "en": re.compile(r"personal data|data breach|kvkk")}
+_IHLAL_72 = {
+    "tr": re.compile(r"\b(?:72(?:\s*\(yetmiş\s+iki\))?|yetmiş\s+iki)\s*saat\w*\b"),
+    "en": re.compile(r"\b(?:72|seventy[- ]two)\s*hours?\b"),
+}
+_IHLAL_KURUL = {
+    "tr": re.compile(
+        r"\b(?:kurul(?:['’]?(?:a|u|un|una|da|dan)|u['’]?(?:na|nu|nun|nda|ndan))?"
+        r"|kurum(?!\s+içi\b)(?:['’]?(?:a|u|un|una|da|dan)|u['’]?(?:na|nu|nun|nda|ndan))?"
+        r"|kvkk(?:['’]?[a-zçğıöşü]+)?)\b"
+    ),
+    "en": re.compile(r"\b(?:board|authority|kvkk)\b"),
+}
+_ISLEYEN_HARIC = {
+    "tr": re.compile(
+        r"\b(?:bildirmez|bildirilmez|bildirim(?:de)?\s+(?:yapmaz|yapılmaz|bulunmaz|bulunulmaz|yoktur))"
+        r"|\bveri\s+sorumlusu(?:nun|nca|na|\s+tarafından|\s+(?:yapar|bildirir|yükümlü|sorumlu))"
+    ),
+    "en": re.compile(
+        r"\b(?:does not|do not|will not|shall not|not directly)\s+(?:notify|report)\b"
+        r"|\bno\s+(?:direct\s+)?(?:obligation|duty)\s+to\s+notify\b"
+        r"|\b(?:data\s+)?controller(?:'s|’s|\s+(?:is\s+responsible|notifies|shall\s+notify|to\s+meet|can\s+meet|obligation))"
+        r"|\bnotify\s+(?:the\s+)?(?:data\s+)?controller\b|\bby\s+the\s+(?:data\s+)?controller\b"
+    ),
+}
+_ISLEYEN_ROL = {"tr": re.compile(r"\bveri\s+işleyen\b"), "en": re.compile(r"\bdata\s+processor\b")}
+_SORUMLU_ROL = {
+    "tr": re.compile(r"\bveri\s+sorumlusu\s+(?:olarak|sıfatıyla|rolünde)\b"),
+    "en": re.compile(r"\bas\s+a\s+(?:data\s+)?controller\b"),
+}
+_KURULA_BILDIRMEZ = {
+    "tr": re.compile(r"\b(?:bildirmez|bildirilmez|bildirim(?:de)?\s+(?:yapmaz|yapılmaz|bulunmaz|yoktur)|yükümlülüğ\w*\s+yoktur)\b"),
+    "en": re.compile(r"\b(?:does not|do not|will not|shall not|not directly)\s+(?:notify|report)\b|\bno\s+(?:direct\s+)?(?:obligation|duty)\s+to\s+notify\b"),
+}
+_ILGILI_KISI = {
+    "tr": re.compile(r"\b(?:(?:etkilenen\s+)?ilgili\s+kişi\w*|etkilenen\s+(?:kişi|birey)\w*|veri\s+sahip\w*)\b"),
+    "en": re.compile(r"\b(?:(?:affected\s+)?data\s+subjects?|affected\s+(?:individuals?|persons?))\b"),
+}
+_ILGILI_BILDIRIM = {
+    "tr": re.compile(r"\b(?:bildir\w*|bilgilendir\w*|duyur\w*)\b"),
+    "en": re.compile(r"\b(?:notif\w*|inform\w*)\b"),
+}
+_ILGILI_OLUMSUZ = {
+    "tr": re.compile(r"\b(?:bildirilmez|bildirmez|bildirim\s+yapılmaz|bilgilendirilmez)\b"),
+    "en": re.compile(r"\b(?:not|never)\s+(?:notif\w*|inform\w*)\b"),
+}
+_ILGILI_BASVURU = {
+    "tr": re.compile(
+        r"\bilgili\s+kişi\w*\s+başvur\w*"
+        r"|\bbaşvur\w*\s+(?:30\s+gün|yanıt|cevap|sonuç|incele|alın)"
+        r"|\b(?:30\s+gün\w*|m\.?\s*1[13]\b|madde\s+1[13]\b).{0,60}\bbaşvur\w*"
+        r"|\bbaşvur\w*.{0,60}\b(?:30\s+gün\w*|m\.?\s*1[13]\b|madde\s+1[13]\b)"
+    ),
+    "en": re.compile(r"\bdata\s+subject\s+(?:request|access\s+request|application)s?\b"),
+}
+
+
+def _cumlelere_ayir(metinler: list[str], dil: str) -> list[str]:
+    kucuk = _tr_lower if dil == "tr" else str.lower
+    sonuc: list[str] = []
+    for metin in metinler:
+        hazir = re.sub(r"(?m)^(#+\s+.+)$", r"\1\n\n", metin)
+        for parca in _CUMLE_RE.split(kucuk(hazir)):
+            temiz = " ".join(parca.replace("*", "").lstrip("#").split())
+            if temiz:
+                sonuc.append(temiz)
+    return sonuc
+
+
+def _ihlal_ilgili_kisi_hatasi(kod: str, sozlesme: dict[str, Any], govde: str, dil: str) -> list[str]:
+    """Kurula 72 saatlik kisisel veri ihlali bildirimi anlatilan belgede ilgili kisi bildirimi arar."""
+    metinler = [govde, *_sozlesme_metinlerini_topla(sozlesme)]
+    cumleler = _cumlelere_ayir(metinler, dil)
+    tum = "\n".join(cumleler)
+    if not (_IHLAL_SOZU[dil].search(tum) and _KISISEL_VERI[dil].search(tum)):
+        return []
+    # Yalniz veri isleyen rolunu anlatan ve Kurula kendisi bildirmeyen belgede calismaz.
+    if (_ISLEYEN_ROL[dil].search(tum) and not _SORUMLU_ROL[dil].search(tum)
+            and any(_IHLAL_KURUL[dil].search(c) and _KURULA_BILDIRMEZ[dil].search(c) for c in cumleler)):
+        return []
+    kurul_var = any(
+        _IHLAL_72[dil].search(c) and _IHLAL_KURUL[dil].search(c) and not _ISLEYEN_HARIC[dil].search(c)
+        and (_IHLAL_SOZU[dil].search(c) or _ILGILI_BILDIRIM[dil].search(c))
+        # sure ve makam art arda iki cumlede de yazilabilir
+        for c in (*cumleler, *(f"{x} {y}" for x, y in zip(cumleler, cumleler[1:])))
+    )
+    if not kurul_var:
+        return []
+    kisi_var = any(
+        _ILGILI_KISI[dil].search(c) and _ILGILI_BILDIRIM[dil].search(c)
+        and not _ILGILI_OLUMSUZ[dil].search(c)
+        and not (_ILGILI_BASVURU[dil].search(c) and not _IHLAL_SOZU[dil].search(c))
+        for c in cumleler
+    )
+    if kisi_var:
+        return []
+    return [
+        f"{kod}: Kurul'a 72 saatlik kişisel veri ihlali bildirimi anlatılmış ama etkilenen ilgili "
+        "kişilere bildirim eksik (KVKK m.12/5); etkilenen kişilere doğrudan veya uygun yöntemle "
+        "bildirim adımını ekleyin"
+    ]
+
+
+def _metin_norm(metin: str) -> str:
+    return " ".join(_tr_lower(metin).replace("*", "").split())
+
+
+def _etki5_esik_cumlesi_var(sozlesme: dict[str, Any], govde: str) -> bool:
+    """Belgede Etki 5'e firma esigi tanimlayan cumle var mi?"""
+    for c in _cumlelere_ayir([govde, *_tum_metinler(sozlesme)], "tr"):
+        if _ETKI5_ANMA_RE.search(c) and _ETKI5_ESIK_RE.search(c):
+            return True
+    return False
+
 
 def standart_kodlari(profil: dict[str, Any] | None) -> list[str]:
     return list(dict.fromkeys(s["kod"] for s in (profil or {}).get("standartlar") or []
@@ -750,6 +883,9 @@ def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[l
         hatalar.append(f"risk yöntemi: birden çok risk standardında ayrı yöntem belgesi gerekir. "
                        f"{', '.join(eksik_belge)} belgelerini plana ekleyin ve yöntemi orada yazın")
 
+    esikler = [e for e in (profil or {}).get("risk_etki5_esikleri") or []
+               if isinstance(e, dict) and isinstance(e.get("olay"), str) and e["olay"].strip()]
+    etki_belgeleri: list[tuple[str, str]] = []
     bulunan: set[str] = set()
     for anahtar, yollar in ciftleri_tara(klasor).items():
         kod = os.path.basename(anahtar)
@@ -779,6 +915,34 @@ def risk_yontemi_denetimi(klasor: str, profil: dict[str, Any] | None) -> tuple[l
                     f"'{{{{tablo:{a}}}}}' yazın; kendi tablonuzu yazmayın"
                     for a in ys_risk.RISK_TABLOLARI if a in gerekli[kod] - yazili]
         hatalar += [f"{kod}: {h}" for h in _risk_celiskileri(sozlesme, govde, dil)]
+        if dil == "tr":
+            if not esikler and _etki5_esik_cumlesi_var(sozlesme, govde):
+                uyarilar.append(
+                    f"{kod}: belgede Etki 5 eşiği tanımlanmış ama profilde 'risk_etki5_esikleri' yok; "
+                    "eşikleri profile de yazın, yoksa form puanlarıyla karşılaştırılamaz"
+                )
+            elif esikler and "risk_etki" in gerekli[kod]:
+                etki_belgeleri.append((kod, _metin_norm("\n".join([govde, *_tum_metinler(sozlesme)]))))
+
+    if esikler and etki_belgeleri:
+        if len(etki_belgeleri) == 1:
+            kod_e, metin_e = etki_belgeleri[0]
+            for e in esikler:
+                olay = e["olay"].strip()
+                if _metin_norm(olay) not in metin_e:
+                    hatalar.append(
+                        f"{kod_e}: profildeki Etki 5 eşiği belgede aynen geçmiyor: '{olay}'. "
+                        "Eşiğin 'olay' metnini belgeye aynen yazın ya da profili güncelleyin"
+                    )
+        else:
+            birlesik = "\n".join(m for _, m in etki_belgeleri)
+            for e in esikler:
+                olay = e["olay"].strip()
+                if _metin_norm(olay) not in birlesik:
+                    hatalar.append(
+                        f"risk yöntemi: profildeki Etki 5 eşiği yöntem belgelerinde aynen geçmiyor: '{olay}'. "
+                        "Eşiğin 'olay' metnini belgeye aynen yazın ya da profili güncelleyin"
+                    )
 
     if bulunan and set(gerekli) - bulunan:
         uyarilar.append(f"risk yöntemi denetlenmedi: {', '.join(sorted(set(gerekli) - bulunan))} kaynak "

@@ -6,7 +6,7 @@
       "name": "iso-skills",
       "source": "./",
       "description": "ISO yönetim sistemi doküman setleri, entegre yönetim sistemi, ön bilgi toplama ve GAP analizi, sürdürme ve baş tetkikçi asistanı skill'leri (v4: süreç temelli set, standarda özgü risk formları, PowerPoint el kitabı, K1–K4 kapıları ve bağımsız denetim).",
-      "version": "4.5.0"
+      "version": "4.6.0"
     }
   ]
 }

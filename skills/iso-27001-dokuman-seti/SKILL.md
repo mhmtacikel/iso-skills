@@ -2,7 +2,7 @@
 name: iso-27001-dokuman-seti
 description: "Kullanıcı \"ISO 27001 dokümanları hazırla\", \"BGYS kur\", \"bilgi güvenliği politikası yaz\", \"Uygulanabilirlik Bildirgesi\" veya \"SoA oluştur\", \"risk envanteri hazırla\", \"27001 belgelendirmeye hazırlan\", \"bilgi güvenliği prosedürü\", \"BGYS doküman seti\" dediğinde; ISO/IEC 27001:2022 (TS EN ISO/IEC 27001:2023) denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile bilgi güvenliği yönetim sistemi (ISMS) dokümantasyonu ve bilgi güvenliği sertifikasyonu bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # ISO/IEC 27001:2022 Doküman Seti Üretimi
@@ -107,6 +107,7 @@ python scripts/kayitlar_27001.py --profil <proje_klasoru>/00_HAFIZA/proje_profil
    - **Word `FR` formları ve diğer kayıt/yol göstericiler:** Word formlar (`YS-BG-FR-09` vb.) `scripts/ys_docx.py` (`standart_belge(..., saha=True)`), Word yol göstericiler `Kimlik(..., tur="yol_gosterici")` ile üretilir. `kayitlar_27001.py` dışındaki Excel kayıtlar (`YS-BG-LS-03`, `YS-LS-01` vb.) ve `07_Denetim_Hazirlik/` kodsuz Excel yol göstericileri (`Öz Değerlendirme.xlsx`, `Denetçi Soru Listesi.xlsx`) `scripts/ys_xlsx.py` ile üretilir; Excel yol göstericilerde `YSKayit(..., kod="Yol Gösterici")` ver (`YSKayit` üzerinde `tur` parametresi yoktur). `YS-FR-02` ve `YS-FR-03` `scripts/ortak_formlar.py` ile üretilir.
 
 4. **27001 zinciri, özgüllük ve kayıt dürüstlüğü (`references/olcek-ve-bayraklar.md` §4–5):**
+   - Varlık envanterinde `Son Karşılaştırma` tarihi yalnız kullanıcı karşılaştırmanın yapıldığını ve `Karşılaştırma Kaydı` bilgisini bildirdiğinde yazılır.
    - **Kapsam tekliği ve Amd 1:2024:** `kapsam.metin` `YS-BG-PL-00`, `YS-EK-01`, `YS-BG-PL-01` ve `YS-LS-03`'te kelimesi kelimesine aynı olur; 4.1/4.2'de iklim değişikliği gerekçeli değerlendirilir.
    - **Risk–Beyan–Onay zinciri:** `YS-PR-01` → `YS-BG-LS-01` → `YS-BG-FR-03` (senaryo: zayıflık, olay, sonuç; 6.1.3 f plan onayı ve artık risk kabulü ayrı tarihli) → `YS-LS-03`.
    - **Derinlik = firmaya özgüllük:** Her `##` bölümünde profildeki onaylı unvan, sistem, lokasyon veya kısa ad operasyonel bağlamda geçer; 8 ölçülemez ifade (`references/kaynak-yazimi.md` §4) yasaktır; kişi adı yazılmaz; Türkçe büyük harf (K1) ve Türkçe terim (K3, İngilizce karşılık yalnız `Tanımlar` tablosunda) korunur.
@@ -144,7 +145,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kırık kod atfı üretmemesi için kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; kalan set tek cümleyle önerilir.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan. 27701:2019 ekleniyorsa `iso-27701-dokuman-seti` ile KVYS katmanı ve kodsuz revizyon rehberi üret.
-- **Mevcut set ve şablonlar:** Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişen eski dosyaları `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez.
+- **Şablonlar:** Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
 ## Bunu düşünüyorsan dur
 
@@ -176,6 +178,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |

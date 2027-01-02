@@ -1,3 +1,42 @@
+# 4.6.0 değişiklikleri
+
+Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" bölümündeki dört kusur da düzeltildi.
+
+## Yenilikler
+
+- **Mevcut belgelerin revizyonu (`revizyon.py`):** Firmanın belgeleri artık yalnız değerlendirilmez, sete işlenir. Her belge için plan çıkar (koru, yerinde düzelt, yeniden yaz, birleştir, iptal); plan onaylanmadan üretim başlamaz. Yöntem: `references/revizyon.md`.
+- **İzli ve temiz Word kopyası:** Küçük değişiklikler firmanın kendi dosyasında yapılır. Revizyon numarası yenilenir, eski onay, imza ve tarihler boşaltılır. Özgün dosya değişmez.
+- **Eski kuralların izi:** Yeniden yazılan veya birleştirilen belgede eski süre, tutar, yetki ve istisnalar tek tek izlenir; K3 açık satır varken geçmez.
+- **Plan uyarıları:** Antette yanlış kod veya kabul edilmemiş izlenen değişiklik varsa plan adımı bildirir.
+- **Firma kodları ve tek set:** Korunan, düzeltilen ve yeni belgeler tek sette birleşir; yeni belgeler firmanın kodunu alır. Kod geçiş tablosu ve gözden geçirilecekler listesi üretilir.
+
+## Düzeltmeler
+
+- **Etki 5 eşiği:** Firmanın eşikleri artık profildeki isteğe bağlı `risk_etki5_esikleri` alanında durur (`olay` ve senaryoda aranan `anahtar` sözcükleri). K3, eşiğin yöntem belgesinde aynen geçtiğini denetler. Tarama (kural 30), eşiğe uyan senaryoda "Kuruluşa Etki" 5'ten küçükse uyarır.
+- **İhlalde ilgili kişi:** Kurula 72 saatlik bildirimi anlatan prosedür, politika, plan veya talimatta etkilenen ilgili kişilere bildirim yoksa K3 geçmez. 27001 mevzuat tablosuna ilgili kişi ve veri işleyen satırları eklendi.
+- **`YS-FR-05` değişiklik kaydı:** Mikro sette forma "Değişiklik Kayıtları" sayfası eklendi. Word belgesinde olmayan bir Excel sayfasına atıf varsa tarama uyarır (kural 32).
+- **Karşılaştırma tarihi:** Varlık envanterine "Karşılaştırma Kaydı" sütunu eklendi. Kaydı olmayan "Son Karşılaştırma" tarihi yazılmaz; eski setlerde tarama uyarır (kural 31).
+- **Saklama süresi:** "Belirtilmemiş" gibi sözle geçilen saklama süresi K3'ten geçmez.
+
+## Sınama
+
+- Tam test takımı: Windows'ta 2351 geçti, 2 atlandı; Linux'ta (WSL) 2307 geçti, 46 atlandı (45'i Excel gerektirir ve Windows'ta koşar).
+- Kurgusal bir metal firmasının 12 eski belgesi uçtan uca işlendi: 2'si korundu, 5'i yerinde düzeltildi, 4'ünden 3 yeni belge yazıldı, 1'i iptal edildi. Özgün dosyalar değişmedi. Gerçek firma belgesiyle deneme yapılmadı.
+
+## Bilinen sınırlar
+
+- Excel listeleri bu sürümde korunur, içleri otomatik değiştirilmez; aktarım 4.6.1'e bırakıldı.
+- Kişi adı denetimi yaygın ön adlara bakar; listede olmayan adı kaçırabilir.
+- Antet, onay ve tarih değişiklikleri izli kopyada değişiklik olarak görünmez; yalnız metin değişiklikleri izlidir.
+- Gövdede liste görünümlü "Rev. No" sütunları değiştirilmez. Resim imza, metin kutusu ve alan kodu elle yapılacak iş olarak yazılır.
+- Resim ve PDF içindeki eski kodlar değiştirilemez; listelenir.
+- Birleşik sette firmanın eski klasörleri ile yeni belgelerin klasörleri yan yana durur; klasörler tek düzene çevrilmez.
+- PDF ve `.doc` belgelerin kuralları otomatik çıkarılmaz; hüküm izine elle yazılır.
+- Hüküm izi, tablonun ilk satırında süre, yetki veya zorunluluk yoksa o satırı başlık sayar ve atlar.
+- Parolalı, düzenleme kısıtlı veya açık izlenen değişikliği olan Word dosyası işlenmez; temiz kopya istenir.
+- Kural 30 sözcük eşleştirir: eşiğin bütün `anahtar` sözcükleri geçmeyen senaryoyu kaçırır, olumsuz anlatımı ayırt etmez. Yalnız Türkçe formda ve "Kuruluşa Etki" sütununda çalışır.
+- Kural 32 yalnız kodla birlikte ve aynı cümle parçasında yazılan atfı görür.
+
 # 4.5.0 değişiklikleri
 
 Yeni `iso-on-analiz` skill'i firmadan bilgiyi baştan toplar, birim ve süreçleri çıkarır ve madde bazlı GAP analizi yapar. Dokuz standart skill'i ve entegre skill yeni projede bu akışı kullanır.

@@ -3,18 +3,21 @@
 """
 kayit_bagi.py — Envanter, etki degerlendirmesi ve risk kayitlari arasindaki numara baglari.
 
-Tutarlilik taramasinin 23-26. ve 29. kurallari buradadir:
+Tutarlilik taramasinin 23-26., 29. ve 30. kurallari buradadir:
   23 Kirik kayit numarasi (bloker): numara sette tanimli degil veya iki kez tanimli.
   24 Riske baglanmayan kayit (uyari): envanter satirinin ne riski ne de gerekcesi var.
   25 Firmaya ozgu olmayan risk (uyari): senaryoda firmanin kaydi, sistemi, yeri veya sureci gecmiyor.
   26 Eski risk formu yapisi (uyari): 3.x sutunlari; bu dosyada 23-25 calismaz.
   29 Kayitlar arasi uyumsuzluk (uyari): iki kayit ayni olguyu farkli gosteriyor. Ilgili dosya sette yoksa
      kontrol atlanir; bos ve [DOLDURULACAK]/[teyit] hucre uyumsuzluk sayilmaz.
+  30 Etki 5 esigi ile puan uyusmuyor (uyari): senaryo profildeki Etki 5 esiginin butun anahtarlarini
+     tasiyor ama Kurulusa Etki 5'ten kucuk.
 """
 from __future__ import annotations
 
 import functools
 import json
+import math
 import os
 import re
 from collections import defaultdict
@@ -86,6 +89,15 @@ def _dosyalar(kok: str, uzanti: tuple[str, ...]) -> list[str]:
 Sayfalar = dict[tuple[str, str], list[str]]      # {(dosya, sayfa): basliklar}; bos formun sayfasi da burada
 
 
+def _hucre_metin(h: Any) -> str:
+    """Formulleri atlar; metin ve sayisal hucre degerlerini metne cevirir."""
+    if isinstance(h, str):
+        return "" if h.startswith("=") else h
+    if isinstance(h, (int, float)) and not isinstance(h, bool) and math.isfinite(h):
+        return str(int(h)) if isinstance(h, int) or h.is_integer() else str(h)
+    return ""
+
+
 def _satirlar(kok: str) -> tuple[list[Satir], list[str], Sayfalar]:
     """Butun formlarin veri satirlari, eski yapidaki risk dosyalari ve sayfalar. Okunamayan dosya kural 18'dedir."""
     from openpyxl import load_workbook
@@ -113,7 +125,7 @@ def _satirlar(kok: str) -> tuple[list[Satir], list[str], Sayfalar]:
                                 and "Kaynak No" not in bas and _en().get("Kaynak No") not in bas and set(ESKI_SUTUNLAR) & set(bas)):
                             eski_mi = True
                         continue
-                    deger = [h if isinstance(h, str) and not h.startswith("=") else "" for h in hucreler]
+                    deger = [_hucre_metin(h) for h in hucreler]
                     if any(deger):
                         bu.append(Satir(rel, ws.title, r, _ingilizce(os.path.basename(rel)),
                                         {b: d for b, d in zip(bas, deger) if b and d}, deger[0]))
@@ -439,8 +451,52 @@ def _capraz(satirlar: list[Satir], sayfalar: Sayfalar, tanim: dict[tuple[bool, s
     return list(dict.fromkeys(m for k in setler for kontrol in CAPRAZ_KONTROLLER for m in kontrol(k)))
 
 
+def _etki_puani(deger: str) -> float | None:
+    temiz = deger.strip().replace(",", ".")
+    if not temiz:
+        return None
+    try:
+        puan = float(temiz)
+    except ValueError:
+        return None
+    return puan if math.isfinite(puan) else None
+
+
+def _esik_uyusmazliklari(riskler: list[Satir], esikler: Any) -> list[str]:
+    """Kural 30: senaryo profildeki Etki 5 esiginin butun anahtarlarini iceriyorsa Kurulusa Etki 5 olmali."""
+    if not isinstance(esikler, list):
+        return []
+    gecerli: list[tuple[str, list[str]]] = []
+    for e in esikler:
+        if not isinstance(e, dict):
+            continue
+        olay = e.get("olay")
+        anahtar = e.get("anahtar")
+        if (isinstance(olay, str) and olay.strip() and isinstance(anahtar, list)
+                and anahtar and all(isinstance(k, str) and k.strip() for k in anahtar)):
+            gecerli.append((olay.strip(), [" ".join(_kucuk(k).split()) for k in anahtar]))
+    if not gecerli:
+        return []
+    sonuc: list[str] = []
+    for s in riskler:
+        if s.en:
+            continue
+        etki_ham = _al(s, "Kuruluşa Etki").strip()
+        puan = _etki_puani(etki_ham)
+        if puan is None or puan >= 5:
+            continue
+        senaryo = " ".join(_kucuk(_al(s, "Risk Senaryosu")).split())
+        for olay, anahtarlar in gecerli:
+            if all(re.search(rf"(?<!\w){re.escape(k)}", senaryo) for k in anahtarlar):
+                sonuc.append(
+                    f"{_yer(s)}: {s.ilk.strip()} senaryosu '{olay}' eşiğiyle örtüşüyor ama Kuruluşa Etki "
+                    f"{etki_ham}; puanı 5 yapın ya da eşiği ve senaryoyu netleştirin"
+                )
+    return sonuc
+
+
 def bulgular(kok: str, sozluk: dict[str, Any], metinler: dict[str, str]) -> dict[str, dict[str, list[str]]]:
-    """Kural 23-26 ve 29. metinler: {dosya: metin}; yalniz Word ve sunum metnindeki atiflar icin kullanilir."""
+    """Kural 23-26, 29 ve 30. metinler: {dosya: metin}; yalniz Word ve sunum metnindeki atiflar icin kullanilir."""
     bloker: dict[str, list[str]] = defaultdict(list)
     uyari: dict[str, list[str]] = defaultdict(list)
     satirlar, eski, sayfalar = _satirlar(kok)
@@ -485,4 +541,6 @@ def bulgular(kok: str, sozluk: dict[str, Any], metinler: dict[str, str]) -> dict
                 f"{s.dosya} [{s.sayfa} satır {s.no}]: {s.ilk} senaryosunda firmanın kaydı, sistemi, yeri veya süreci geçmiyor")
     for mesaj in _capraz(satirlar, sayfalar, tanim):
         uyari["29 Kayitlar arasi uyumsuzluk"].append(mesaj)
+    for mesaj in _esik_uyusmazliklari(riskler, sozluk.get("risk_etki5_esikleri")):
+        uyari["30 Etki 5 esigi ile puan uyusmuyor"].append(mesaj)
     return {"bloker": dict(bloker), "uyari": dict(uyari)}

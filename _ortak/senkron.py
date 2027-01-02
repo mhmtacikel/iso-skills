@@ -43,6 +43,10 @@ ORTAK = [
     "render.py",
     "hafiza.py",
     "kapi.py",
+    "revizyon.py",
+    "docx_duzelt.py",
+    "hukum_izi.py",
+    "set_birlestir.py",
     "denetim_paketi.py",
     "iskeletler.json",
     "proje_profili.ornek.json",
@@ -71,7 +75,7 @@ ORTAK = [
 ]
 SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")
-ON_ANALIZ_REF = ("calisma-ortami.md", "on-analiz.md", "yazim-dili.md")
+ON_ANALIZ_REF = ("calisma-ortami.md", "on-analiz.md", "revizyon.md", "yazim-dili.md")
 
 
 def _utf8_cikti() -> None:

@@ -2,7 +2,7 @@
 name: iso-20000-1-dokuman-seti
 description: "Kullanıcı \"ISO 20000 dokümanları hazırla\", \"hizmet yönetim sistemi kur\", \"HYYS\", \"SMS\", \"ITSM dokümantasyonu\", \"hizmet kataloğu oluştur\", \"SLA yaz\", \"olay yönetimi prosedürü\", \"problem yönetimi\", \"değişiklik yönetimi prosedürü\", \"CMDB kur\", \"20000 belgelendirmeye hazırlan\" dediğinde; ISO/IEC 20000-1:2018 denetim hazırlığı, boşluk analizi veya eksik doküman tamamlama istendiğinde ya da standart açıkça anılmasa bile BT hizmet yönetimi, servis masası, ITIL süreçleri veya hizmet seviyesi yönetimi dokümantasyonu bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.5.0"
+  surum: "4.6.0"
 ---
 
 # ISO/IEC 20000-1:2018 Hizmet Yönetimi Doküman Seti Üretimi
@@ -144,7 +144,8 @@ python scripts/kapi.py K4 --profil <proje_klasoru>/00_HAFIZA/proje_profili.json 
 
 - **Tek doküman isteği:** Tüm seti dayatma; K1–K3 disiplinini uygula (kuruluş, hizmet, kapsam, unvan, logo onayı → tek belgelik plan teyidi → anlatı belgeyse `_kaynak/` + `kapi.py K3` + `render.py`, Word `FR`/Excel ise `ys_docx.py`/`ys_xlsx.py`, sonra `tutarlilik_tarama.py --profil`; K4 tam-set denetimi zorunlu değildir). Üretilmeyen kardeş dokümanlar kodsuz adıyla ve `(henüz kurulmadı)` notuyla anılır; katalog veya Hizmet Düzeyi Anlaşması istenirse zincirin diğer halkaları tek cümleyle hatırlatılır.
 - **Çoklu standart / Entegre sistem:** Ortak Annex SL dokümanları zaten `YS-` ön ekiyle kodlanır; 27001 varsa 8.7.3 atıfla, 22301 varsa 8.7.2 atıfla karşılanır; iki veya daha fazla standart birlikte kuruluyorsa `iso-entegre-yonetim-sistemi` skill'ini kullan.
-- **Mevcut set ve şablonlar:** Önce kodsuz Boşluk Raporu (katalog–anlaşma–tedarikçi çelişkileri, doğrulamasız konfigürasyon kayıtları, olay/problem ayrımı) ve istenirse Revizyon Rehberi üret. Kullanıcının mevcut dosyalarını değiştirme ve silme; adı değişenleri `_to_delete/` altına taşı. Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
+- **Mevcut set:** Kullanıcının mevcut belgeleri için `references/revizyon.md` akışını izle: plan, onay, sonra üretim. Özgün dosyalar değiştirilmez, taşınmaz, silinmez. Özellikle ara: katalog–anlaşma–tedarikçi çelişkileri, doğrulamasız konfigürasyon kayıtları, olay/problem ayrımı.
+- **Şablonlar:** Kurumsal şablon modları (`karma`/`birebir`) için `references/ideal-sablon.md` §7.
 
 ## Bunu düşünüyorsan dur
 
@@ -176,6 +177,7 @@ Platform yetenekleri (web araması, alt ajan / ayrı oturum yedek yolu, dosya ya
 
 | Dosya | Ne zaman oku |
 |---|---|
+| `references/revizyon.md` | Mevcut belge verildiğinde — plan, onay, değişiklik, iz ve birleştirme |
 | `references/gorusme-rehberi.md` | Adım 1 başında — açılış soruları, belge talebi ve baskı yönetimi |
 | `references/surec-temelli-yapi.md` | Adım 1'den önce — süreç, KPI, madde karşılığı, el kitabı, renk ve dil, isteğe bağlı profil alanları |
 | `references/olcek-ve-bayraklar.md` | Adım 2–3 — Mikro/KOBİ/Kurumsal, `Z`/`M`/`İ`, özgüllük ve kayıt kuralları |
