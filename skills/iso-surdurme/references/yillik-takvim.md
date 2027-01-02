@@ -41,7 +41,7 @@ Belgelendirme denetimi yılda bir kez yapılır ama sistemin yaşaması yıl iç
 | Aylık (öneri) | KPI ölçümlerinin girilmesi ve hedef dışı göstergede aksiyon açılması | Süreç Sahipleri | `YS-FR-06` |
 | 3 ayda bir (öneri) | Açık DÖF terminlerinin, risk aksiyonlarının ve değişiklik kayıtlarının gözden geçirilmesi | Yönetim Sistemi Sorumlusu | `YS-FR-04`, ilgili risk ve değişiklik kayıtları |
 | En geç 6 ayda bir (mevzuat) / ara kontrol (öneri) | Periyodik kişisel veri imha işlemi (altı aylık üst sınır 27701'den değil İmha Yönetmeliği m.11/2'den gelir; saklama ve imha politikası hazırlamış her veri sorumlusu için geçerlidir); diğer standartlarda ara hedef kontrolü (öneri) | Kişisel Veri Sorumlu Rolü / Yönetim Sistemi Sorumlusu | `YS-KV-LS-02`, `YS-BG-PR-07`, `YS-FR-06` |
-| Yılda en az bir (öneri / standart planı) | Bağlam ve ilgili taraf değerlendirmesi, risk değerlendirme yenilemesi, yetkinlik ve farkındalık eğitimi, uygunluk değerlendirmesi (14001/45001), tatbikatlar (14001/45001/22301) | İlgili Süreç Sahipleri ve Yönetim Sistemi Sorumlusu | `YS-LS-01`, `YS-FR-01`, standart risk, uygunluk ve tatbikat kayıtları |
+| Yılda en az bir (öneri / standart planı) | Bağlam ve ilgili taraf değerlendirmesi, risk değerlendirme yenilemesi, yetkinlik ve farkındalık eğitimi, enerji gözden geçirmesi (50001), uygunluk değerlendirmesi (14001/45001/50001), tatbikatlar (14001/45001/22301) | İlgili Süreç Sahipleri ve Yönetim Sistemi Sorumlusu | `YS-LS-01`, `YS-FR-01`, standart risk, uygunluk ve tatbikat kayıtları |
 
 ## 4. `surdurme.json` dosyasını güncel tutma
 

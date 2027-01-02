@@ -4,7 +4,7 @@ Bu dosya, dokuz ISO yönetim sistemi standardının YGG girdilerini ve bu girdil
 
 ## 1. YGG maddesi ve ana kayıtlar
 
-Sekiz standartta YGG maddesi **9.3**'tür (ISO/IEC 27701:2019 eklenti sürümünde **5.7.3**); ISO 10002'de **8.6**'dır (kılavuz standarttır; aşağıda "Şart" etiketi kılavuz çekirdeğini gösterir). Tüm standartlarda toplantı tutanağı `YS-FR-03` koduyla tutulur. Prosedür kodu 9001, 14001, 45001, 27001, 22301 ve 10002'de `YS-PR-08`; 20000-1, 27701 ve 42001'de `YS-PR-07` içindedir.
+Dokuz standartta YGG maddesi **9.3**'tür (ISO/IEC 27701:2019 eklenti sürümünde **5.7.3**); ISO 10002'de **8.6**'dır (kılavuz standarttır; aşağıda "Şart" etiketi kılavuz çekirdeğini gösterir). Tüm standartlarda toplantı tutanağı `YS-FR-03` koduyla tutulur. Prosedür kodu 9001, 14001, 45001, 50001, 27001, 22301 ve 10002'de `YS-PR-08`; 20000-1, 27701 ve 42001'de `YS-PR-07` içindedir.
 
 `surdurme.py hazirlik --tur ygg` komutu açık DÖF'leri, hedef dışı ve ölçülmemiş KPI'ları, 12 ayı aşan tetkik/YGG tarihlerini otomatik toplayıp `<proje>/06_HAZIRLIK/YGG Girdi Dosyası.docx` dosyasını üretir. Karar ve sonuç alanlarını boş bırakır; bu alanlar toplantıda doldurulur.
 
@@ -39,6 +39,11 @@ Ortak çıktılar üç karar başlığında toplanır: iyileştirme fırsatları
 
 - **Şart:** Olaylar, iş kazaları ve ramak kala eğilimleri (`10.2`; `YS-İG-LS-06`, `YS-İG-FR-01`, `YS-İG-FR-02`); çalışanların danışılması ve katılımı sonuçları (`5.4`; `YS-İG-LS-11`, `YS-İG-FR-12`); yasal ve diğer şartlara uygunluk değerlendirmesi (`6.1.3`, `9.1.2`; `YS-İG-LS-04`); İSG riskleri ve fırsatları (`6.1.2.1`–`6.1.2.3`; `YS-İG-LS-01`, `YS-İG-LS-02`); kaynak yeterliliği (`7.1`; `YS-FR-03`). Çıktı şartı: YGG'nin ilgili sonuçları çalışanlara ve çalışan temsilcilerine iletilir (`YS-FR-03`, `YS-İG-LS-11`).
 - **Öneri:** Acil durum tatbikat sonuçları (`8.2`; `YS-İG-LS-12`, `YS-İG-FR-08`).
+
+### ISO 50001 (`9.3`, 2018)
+
+- **Şart:** Enerji politikasının uygunluğu (`5.2`; `YS-EN-PL-01`); amaç ve enerji hedeflerine ulaşma (`6.2`; `YS-FR-06`); göstergelerle izlenen enerji performansı ve iyileşme (`6.4`, `9.1.1`; `YS-EN-LS-02`); eylem planlarının durumu (`6.2`; `YS-EN-PN-02`); yasal ve diğer şartlara uygunluk ile bunlardaki değişiklikler (`9.1.2`; `YS-EN-LS-06`); risk ve fırsatlar (`6.1`; `YS-EN-LS-07`). Çıktılarda gösterge, referans çizgisi, hedef, eylem planı, kaynak ve yetkinlik kararları (`YS-FR-03`).
+- **Öneri:** Açık enerji sapmaları (`YS-EN-FR-03`); çalışan önerileri (`7.4`; `YS-EN-LS-08`); enerji etüdü sonuçları.
 
 ### ISO/IEC 27001 (`9.3`, 2022)
 
