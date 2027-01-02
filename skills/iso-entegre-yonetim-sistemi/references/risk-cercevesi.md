@@ -23,7 +23,7 @@ Her standardın envanteri, risk formu, etki ölçütü ve hesabı ayrıdır. Ris
 | Numara düzeni, atıf kuralı | Envanter alanları ve risk formu sütunları |
 | Beş belirleme adımı | Standarda özgü sorular (`references/risk-sorulari.md`) |
 
-Yöntem belgesi: 27001 `YS-BG-PR-23`, 27701 `YS-KV-PR-22`, 42001 `YS-YZ-PR-17`, 20000-1 `YS-HY-PR-18`, 22301 `YS-İS-PR-03`, 14001 `YS-ÇY-PR-03`, 45001 `YS-İG-PR-03`. 9001 ve 10002'de yöntem, formun "Yöntem" sayfasındadır.
+Yöntem belgesi: 27001 `YS-BG-PR-23`, 27701 `YS-KV-PR-22`, 42001 `YS-YZ-PR-17`, 20000-1 `YS-HY-PR-18`, 22301 `YS-İS-PR-03`, 14001 `YS-ÇY-PR-03`, 45001 `YS-İG-PR-03`. 9001, 10002 ve 50001'de yöntem, formun "Yöntem" sayfasındadır.
 
 **Tek standart varsa** çerçeve ve yöntem `YS-PR-01` içinde birleşir, ayrı yöntem belgesi açılmaz. İkinci standart eklenince yöntem kendi belgesine taşınır ve iki belge birlikte revize edilir.
 
@@ -53,6 +53,8 @@ Diğer yöntemlerin karşılığı yalnız kabul yetkisi içindir, puan çevrilm
 | 45001 L matrisi | Önemsiz, Kabul Edilebilir | Orta | Önemli, Tolere Edilemez |
 | 45001 Fine-Kinney | Katlanılabilir, Olası | Önemli | Esaslı, Tolere Edilemez |
 
+**9001, 10002 ve 50001** bu tabloyu kullanmaz: formdaki "Yöntem" sayfasında olasılık × etki puanı ve eşikleri yazar. 14001 ve 45001 kendi yöntem belgesindeki ölçeği kullanır. Projede 27001, 27701, 42001, 22301 veya 20000-1 yoksa hiçbir belge aşağıdaki işaretleri taşımaz; yöntem metni formdaki eşikleri anlatır.
+
 **Belgeye tabloyu elle yazma.** Kaynak `.md` dosyasında işaret tek başına bir satıra yazılır; `render.py` tabloyu formla aynı kaynaktan basar. `.json` içinde tablo tanımlanmaz.
 
 | İşaret | Basılan tablo |
@@ -62,8 +64,8 @@ Diğer yöntemlerin karşılığı yalnız kabul yetkisi içindir, puan çevrilm
 | `{{tablo:risk_seviye}}` | Olasılık × etki seviye tablosu |
 | `{{tablo:risk_kabul}}` | Seviye ve kabul makamı |
 
-- Yöntemi anlatan belge dört işareti de taşır.
-- Planda `YS-PR-01` varsa `risk_olasilik`, `risk_seviye` ve `risk_kabul` işaretlerini her zaman taşır.
+- Seviye tablosunu kullanan standardın yöntem belgesi dört işareti de taşır.
+- Seviye tablosunu kullanan bir standart varsa `YS-PR-01`, `risk_olasilik`, `risk_seviye` ve `risk_kabul` işaretlerini taşır.
 - Birden çok risk standardı varsa her birinin yöntem belgesi plana yazılır.
 - `render.py` ve K3 `--profil` ile çalıştırılır. K3 şunları reddeder: eksik işaret, elle yazılmış seviye tablosu, puan aralığı, "Kritik" gibi ek seviye değeri, farklı etki 5 kuralı.
 - **Etki 5 eşikleri:** Firmanın Etki 5 için somut eşikleri önce `proje_profili.json` dosyasındaki `risk_etki5_esikleri` alanına (`olay` ve senaryoda aranacak sözcük kökleri `anahtar`) yazılır. Yöntem belgesinde her eşiğin `olay` metni aynen kullanılır; risk formundaki `Kuruluşa Etki` puanları bu eşiklere göre verilir. K3 belgedeki eşik ile profili, K4 taraması (kural 30) senaryodaki eşik ile form puanını karşılaştırır.

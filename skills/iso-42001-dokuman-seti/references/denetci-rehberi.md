@@ -50,6 +50,10 @@ Profildeki her standart, onaylı kapsam ve ölçek kademesine göre zorunlu gere
 - Profildeki ölçek (`mikro`/`kobi`/`kurumsal`) ve yürürlükteki Türkiye mevzuatı (`M` bayraklı dokümanlar) eksiksiz karşılanmış mı?
 - Planlanan doküman listesi ile üretilen kodlu dosyalar birebir örtüşüyor mu?
 
+**Yeni kurulan sistem:** Profilde ve `YS-LS-03`'te durum `Planlandı` (profilde `planlandi`) ise denetlenen şey kurulumdur, işletim değil. Maddeyi anlatan belge, kaydı tutacak form, sorumlu ve takvim varsa madde `"E"` alır; henüz yapılmamış tetkik, toplantı, eğitim veya ölçümün boş formu `"H"` nedeni değildir, `OKUBENI.md`'de işletim kanıtı olarak izlenir. Belge veya form yoksa, sorumlu ya da takvim yazılmamışsa, kural firmaya uymuyorsa madde `"H"` alır.
+
+**Formül hücreleri:** Betikle üretilen Excel'de formülün sonucu dosya Excel'de açılınca hesaplanır; metin dökümünde hücre boş görünür. "Boş" bulgusu yazmadan önce hücrede formül olup olmadığına bakılır.
+
 **Karar kuralı:** Aşama 1'de tek bir madde bile `"H"` alırsa karar `"GECTI"` olamaz (`kapi.py` bunu reddeder).
 
 ### Aşama 2 — Kalite Rubriği (Altı Boyut, İkili)
@@ -101,7 +105,7 @@ Bağımsız denetim, setin belgelendirme Aşama 1 ve Aşama 2 denetiminden geçe
 8. **Teyitli rol ve sistem eşleşmesi:** Dokümanlarda geçen tüm unvanlar ve kullanılan yazılımlar `proje_profili.json` ile uyumludur; kuruluşta bulunmayan ekip veya araç yazılmamıştır.
 9. **Ölçekle orantılı yapı:** Doküman adedi ve onay hiyerarşisi kuruluşun ölçek kademesiyle uyumludur; küçük kuruluşlarda aynı rolde toplanan görevler Telafi Edici Kontrol Tablosu ile dengelenmiştir.
 10. **Güncel standart sürümü ve iklim hususu:** Şubat 2024 iklim değişikliği tadilatı (Madde 4.1/4.2) bağlam/ilgili taraf kayıtlarında değerlendirilmiş; yürürlükteki standart sürümü ve güncel kontrol numaraları kullanılmıştır.
-11. **Yürürlükteki Türkiye mevzuatı entegrasyonu:** Mülga mevzuata atıf yoktur; 6331 sayılı Kanun, 6698 sayılı KVKK (7499 sayılı Kanun ile değişen yurt dışı aktarım kuralları dahil), 5651 sayılı Kanun ve sektörel düzenlemeler (BDDK, BTK, Siber Güvenlik Başkanlığı) operasyonel adımlara işlenmiştir.
+11. **Yürürlükteki Türkiye mevzuatı entegrasyonu:** Mülga mevzuata atıf yoktur; 6331 sayılı Kanun, 6698 sayılı KVKK (7499 sayılı Kanun ile değişen yurt dışı aktarım kuralları dahil), 5651 sayılı Kanun, 50001'de 5627 sayılı Kanun ve sektörel düzenlemeler (BDDK, BTK, Siber Güvenlik Başkanlığı) operasyonel adımlara işlenmiştir.
 12. **Doğrulanmış OSINT kullanımı:** Dış kaynak araştırmasından elde edilen hiçbir bilgi kuruluş onayı olmadan kesin olgu gibi dokümanlara aktarılmamıştır.
 13. **Doküman kontrol bütünlüğü:** Geçerli Doküman Listesi klasördeki kodlu dosyalarla birebir eşleşir; kırık kod referansı yoktur; denetim hazırlık rehberleri kodsuz üretilmiştir.
 14. **Biçim, Türkçe ve formül sağlamlığı:** İdeal şablon (veya seçilen kurumsal şablon modu), logo/yer tutucusu, antet, revizyon geçmişi, sayfa numaralandırması, doğru Türkçe `İ/I` dönüşümü ve hatasız canlı Excel formülleri sağlanmıştır.

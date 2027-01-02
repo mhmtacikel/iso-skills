@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -877,13 +878,14 @@ def test_form_metinlerinde_kalip_ifade_yok():
     import ast
     kok = Path(__file__).resolve().parents[1]
     bulgu = []
+    durum = re.compile(r'\bNOT\(|"[A-ZÇĞİÖŞÜ ]+"')      # formüldeki Excel işlevi ve "UYGUN DEĞİL" gibi sonuç değeri
     for f in [*kok.glob("skills/iso-*/scripts/kayitlar_*.py"), *(kok / "_ortak/scripts").glob("ys_*.py"),
               kok / "_ortak/scripts/kpi_takip.py", kok / "_ortak/scripts/surec.py"]:
         agac = ast.parse(f.read_text(encoding="utf-8"))
         aciklama = {id(n.value) for n in ast.walk(agac) if isinstance(n, ast.Expr)}      # docstring kullaniciya cikmaz
         for n in ast.walk(agac):
             if id(n) not in aciklama and isinstance(n, ast.Constant) and isinstance(n.value, str) and " " in n.value:
-                bulgu += [f"{f.name}:{n.lineno}: {b}" for b in tt.kalip_ifadeler(n.value)]
+                bulgu += [f"{f.name}:{n.lineno}: {b}" for b in tt.kalip_ifadeler(durum.sub("", n.value))]
     assert bulgu == []
 
 
@@ -894,3 +896,15 @@ def test_yayin_tarihi_profilden_okunur(tmp_path: Path):
     assert tt.profilden_sozluk(profil)["yayin_tarihi"] == "2026-12-05"
     assert "yayin_tarihi" not in tt.profilden_sozluk(_temel_profil())      # yazilmazsa bugun esas alinir
     assert any("yayin_tarihi" in h for h in hafiza.profil_dogrula({**_temel_profil(), "yayin_tarihi": "05.12.2026"}))
+
+
+def test_kod_ad_eki_olan_kendi_adi_uyusmazlik_degil():
+    adlar = {"YS-KY-PR-10": tt._ad_sade("Altyapı, Bakım ve Proses Ortamı"),
+             "YS-KY-LS-08": tt._ad_sade("Altyapı, Bakım ve Proses Ortamı Kaydı")}
+    assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı Kaydına işlenir.", adlar) == []
+    assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı prosedürü", adlar) == [
+        ("YS-KY-LS-08", "YS-KY-PR-10")]
+    adlar = {"YS-PR-07": "iç tetkik", "YS-EN-PN-05": "iç tetkik programı"}
+    assert tt.kod_ad_uyusmazliklari("YS-EN-PN-05 İç Tetkik Programına göre yapılır.", adlar) == []
+    assert tt.kod_ad_uyusmazliklari("YS-EN-PN-05 İç Tetkik Prosedürü uyarınca yapılır.", adlar) == [
+        ("YS-EN-PN-05", "YS-PR-07")]

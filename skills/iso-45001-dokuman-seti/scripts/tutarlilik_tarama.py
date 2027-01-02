@@ -54,6 +54,7 @@ if _BU_KLASOR not in sys.path:
 
 import hafiza  # noqa: E402
 import kayit_bagi  # noqa: E402
+import standart_paketi  # noqa: E402
 import ys_dil  # noqa: E402
 
 KOD_RE = hafiza.DOKUMAN_KOD_METIN_RE
@@ -119,8 +120,8 @@ _GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabili
 # Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
 ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
                             "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
-ETIKETLER = ["[DOLDURULACAK", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
-             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED"]
+ETIKETLER = ["[DOLDURULACAK", "[TEYİT", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
+             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED", "[CONFIRM"]
 TARIH_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.20\d{2})\b")
 
 # v3 kurallari
@@ -131,6 +132,7 @@ ESKI_SURUM_KALIPLARI = (
     ("14001:2004", re.compile(r"14001\s*:\s*2004")),
     ("10002:2014", re.compile(r"10002\s*:\s*(?:2004|2014)")),
     ("10001:2007", re.compile(r"10001\s*:\s*2007")),
+    *((etiket, re.compile(desen)) for liste in standart_paketi.tablo("eski_surumler").values() for etiket, desen in liste),
 )
 ESKI_EK_A_RE = re.compile(r"\bA\.1[0-8]\.\d(?:\.\d+)*")
 ESKI_27701_RE = re.compile(r"27701:2019")
@@ -685,6 +687,9 @@ def kod_ad_uyusmazliklari(metin: str, adlar: dict[str, str]) -> list[tuple[str, 
             continue
         devam = _ad_sade(ilerisi).removeprefix("en ") + " "
         uyan = [(len(ad), kod) for kod, ad in adlar.items() if " " in ad and devam.startswith(ad + " ")]
+        kendi = adlar.get(m.group(1), "")
+        if uyan and len(kendi) > max(uyan)[0] and devam.startswith(kendi):
+            continue        # kendi adi ekle yazilmis: "... Ortamı Kaydı" yerine "... Ortamı Kaydına"
         if uyan and m.group(1) not in {k for n, k in uyan if n == max(uyan)[0]}:
             bulgu[m.group(1), max(uyan)[1]] = None
     return list(bulgu)
@@ -844,7 +849,7 @@ def tara(kok: str, sozluk: dict[str, Any] | None = None) -> dict[str, Any]:
             bloker["7 Yol gosterici kodlu (K2)"].append(f"{rel}: denetim hazirlik dosyasi kodsuz olmali")
 
         # 8 etiket sayimi (bosluk)
-        sayim[rel] = {e.strip("[ —"): metin.count(e) for e in ETIKETLER if metin.count(e)}
+        sayim[rel] = {e.strip("[] —"): metin.count(e) for e in ETIKETLER if metin.count(e)}
 
         # 9 tarih toplama (uyari — dongu sonunda kontrol)
         for t in TARIH_RE.findall(metin):

@@ -29,8 +29,9 @@ from conftest import KOK, ORTAK_SCRIPTS
 BANT = "ÖRNEKTİR, KAYIT DEĞİLDİR"
 STD = {"iso-27001": ("27001", "2022"), "iso-20000-1": ("20000", "2018"), "iso-22301": ("22301", "2019"),
        "iso-27701": ("27701", "2025"), "iso-42001": ("42001", "2023"), "iso-45001": ("45001", "2018"),
-       "iso-14001": ("14001", "2026"), "iso-10002": ("10002", "2018"), "iso-9001": ("9001", "2026")}
-PROGRAMLI = {"iso-27001", "iso-45001", "iso-14001", "iso-10002", "iso-9001"}
+       "iso-14001": ("14001", "2026"), "iso-10002": ("10002", "2018"), "iso-9001": ("9001", "2026"),
+       "iso-50001": ("50001", "2018")}
+PROGRAMLI = {"iso-27001", "iso-45001", "iso-14001", "iso-10002", "iso-9001", "iso-50001"}
 ROLLER = ["Genel Müdür", "Kalite Yöneticisi", "Destek Sorumlusu", "Sistem Yöneticisi"]
 
 
@@ -538,17 +539,17 @@ def test_kullanim_hatasi_cikis_1(tmp_path: Path):
     assert surdurme.main(["takvim", "--proje", str(tmp_path / "yok")]) == 1
 
 
-def test_esleme_dokuz_standart():
-    esleme = json.loads((ORTAK_SCRIPTS / "surdurme_esleme.json").read_text(encoding="utf-8"))
-    assert set(esleme["standartlar"]) == set(STD)
-    for std, kayit in esleme["standartlar"].items():
+def test_esleme_on_standart():
+    esleme = surdurme._esleme()
+    assert set(esleme) == set(STD)
+    for std, kayit in esleme.items():
         assert bool(kayit["tetkik_programi"]) == (std in PROGRAMLI)
         assert kayit["tetkik_programi"] or kayit["tetkik_programi_notu"]
 
 
 def test_esleme_basliklari_uretilen_formda_var(projeler):
-    esleme = json.loads((ORTAK_SCRIPTS / "surdurme_esleme.json").read_text(encoding="utf-8"))
-    for std, kayit in esleme["standartlar"].items():
+    esleme = surdurme._esleme()
+    for std, kayit in esleme.items():
         kok = projeler(std)
         dizin = hafiza.belge_dizini(kok)
         for form in filter(None, (kayit["dof"], kayit["tetkik_programi"])):
@@ -761,7 +762,7 @@ def test_yazilamayan_alan_listelenir_ve_cikis_3(proje, capsys):
 
 @pytest.mark.parametrize("std", list(STD))
 def test_eslenen_butun_sutunlar_dolar(proje, std):
-    esleme = json.loads((ORTAK_SCRIPTS / "surdurme_esleme.json").read_text(encoding="utf-8"))["standartlar"][std]
+    esleme = surdurme._esleme()[std]
     kok = proje(std)
     assert _calistir("ornek", kok) == 0
     wb = load_workbook(_ornek(kok, "FR-04"))

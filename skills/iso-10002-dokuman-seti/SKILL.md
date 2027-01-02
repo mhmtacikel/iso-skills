@@ -2,7 +2,7 @@
 name: iso-10002-dokuman-seti
 description: "Kullanıcı \"10002 dokümanları hazırla\", \"müşteri memnuniyeti yönetim sistemi kur\", \"şikâyet yönetimi prosedürü yaz\", \"müşteri şikâyet formu\", \"şikâyet takip listesi\", \"müşteri memnuniyeti anketi\", \"davranış kodu / 10001 hazırla\", \"şikâyet doküman setimi incele/yenile\", \"10002 belgelendirmeye hazırlan\" dediğinde; ISO 10002:2018 müşteri memnuniyeti ve şikâyet yönetimi (isteğe bağlı ISO 10001:2018 davranış kodu modülü), 6502 sayılı Tüketici Kanunu, KVKK ve düzenlenmiş sektör (BDDK, BTK, EPDK, sigorta, sağlık, kamu) şikâyet süreçleri kapsamlı dokümantasyon, boşluk analizi veya belgelendirme hazırlığı bağlamı olduğunda kullan. Yalnız GAP/boşluk analizi veya bilgi formu istenirse iso-on-analiz skill'ini kullan."
 metadata:
-  surum: "4.6.0"
+  surum: "4.7.0"
 ---
 
 # ISO 10002:2018 Müşteri Memnuniyeti ve Şikâyet Yönetim Sistemi (MMYS) Doküman Seti
@@ -78,7 +78,7 @@ python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili
 ```
 
 - İlk komut cevaplanacak alanları basar. Cevapları görüşme notlarından ve kullanıcıdan alıp `00_HAFIZA/taslak_cevaplari.json` dosyasına yaz, sonra ikinci komutu çalıştır. Üçüncü komutu, aşağıdaki kayıt üreteci `YS-FR-01`, `YS-FR-04` ve `YS-FR-05` formlarını bastıktan sonra aynı klasör için çalıştır; `YS-FR-05`'in iç doküman satırlarını ve formların künyesini o yazar. Firmanın unvanını, sistemini, yerini veya sürecini anmayan ya da örneği kopyalayan cevap reddedilir. Bilinmeyen bilgiyi uydurma, `[DOLDURULACAK]` ile başlat.
-- **Yıllık tetkik programı:** Program planda ve profilde süreç varsa cevap dosyasına `tetkik_plani` yaz. Kayıt üreteci program dosyasını bastıktan sonra üçüncü komut boş programı ve kapsam matrisini doldurur, dolu programa dokunmaz. Komutun boş bildirdiği maddeleri bir sürecin kartına bağla.
+- **Yıllık tetkik programı:** Program planda ve profilde süreç varsa cevap dosyasına `tetkik_plani` yaz. Tetkikçi, sahibi olduğu veya kartında bir adımını yürüttüğü süreci tetkik edemez. Kayıt üreteci program dosyasını bastıktan sonra üçüncü komut boş programı ve kapsam matrisini doldurur, dolu programa dokunmaz. Komutun boş bildirdiği maddeleri bir sürecin kartına bağla.
 - Taslakta olmayan bir firma kuralını `ek_bolumler`, farklı bir süreyi `degerler` alanıyla ver. Bütün cevaplar tek dosyada kalırsa set yeniden üretilebilir; üretilen kaynağı elle değiştirirsen betik o belgeyi bir daha yazmaz.
 - **Excel formu doldururken betik yazma:** `python scripts/form_doldur.py basliklar <form.xlsx>` başlıkları ve seçenekleri gösterir. `python scripts/form_doldur.py doldur <form.xlsx> --veri <satirlar.json>` satırları yazar. JSON biçimi `{"<sayfa>": [{"<başlık>": "<değer>"}]}` şeklindedir. Hazır satırı güncellemek için `--anahtar "<başlık>"`, gösterim satırını silmek için `--ornekleri-sil` ekle. Bütün Excel formlarında çalışır.
 - Üretim betiklerinin kaynak kodunu okuma; `--help` ve hata iletisi yeterlidir.
@@ -86,7 +86,7 @@ python scripts/ortak_formlar.py --profil <proje_klasoru>/00_HAFIZA/proje_profili
 
 Üretime başlamadan `references/ilkeler-ve-maddeler.md`, `references/sikayet-sureci.md`, `references/mevzuat-ve-sektor.md`, `references/icerik-rehberi.md`, `references/kaynak-yazimi.md` ve `references/ideal-sablon.md` dosyalarını baştan sona oku (kısmi okuma yapma; modül seçildiyse `references/davranis-kodu-10001.md` dahil).
 
-1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-MM-PL-01` `PL`/`tek_sayfa` 1 sayfa, müşteriye yayımlanabilir; talimat `TL` otomatik `saha` profilinde basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
+1. **Anlatı dokümanları (`PL`, `EK`, `PR`, `PN`, `TL`):** Doğrudan `.docx` yazma; `<proje_klasoru>/03_YS_DOKUMANLARI/_kaynak/` altında hedef alt klasör yapısıyla (`00_Kapsam_ve_El_Kitabi/`, `01_Politikalar/`, `02_Prosedurler/`, `03_Talimatlar/`, `05_Planlar/`) her kod için `<KOD>.json` (sözleşme) + `<KOD>.md` (gövde) çifti yaz (`references/kaynak-yazimi.md`). `##` başlıkları `scripts/iskeletler.json` ile birebir eşleşmelidir (`YS-MM-PL-01` `PL`/`tek_sayfa` 1 sayfa, müşteriye yayımlanabilir; talimat `TL` otomatik `talimat` profilinde basılır). `belge_dogrula.py` ve `render.py` yalnız bu 5 türü işler; Word `FR` formlarını `_kaynak/` içine koyma.
 2. K3 kapısını geçir ve anlatı Word belgelerini bas (K3 çıkış kodu `2` ise hataları kapatmadan `render.py` çalıştırma):
 
 ```bash

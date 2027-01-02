@@ -282,6 +282,11 @@ ZORUNLU_SATIRLAR = {
     ("iso-20000-1", "2"): ["S-003", "S-004", "S-096"],
     ("iso-20000-1", "3"): ["S-005", "S-018", "S-006"],
     ("iso-20000-1", "5"): ["S-008"],
+    ("iso-50001", "1"): ["S-001", "S-002"],
+    ("iso-50001", "2"): ["S-003", "S-004", "S-203"],
+    ("iso-50001", "3"): ["S-202"],
+    ("iso-50001", "5"): ["S-005", "S-018", "S-006"],
+    ("iso-50001", "9"): ["S-204"],
 }
 _ZORUNLU_IZI = re.compile(r"Zorunlu(?! değil)|mutlaka sorulur|teyit edilmeden üretime geçilmez")
 
@@ -365,7 +370,8 @@ def test_banka_bagimsiz_denetim_duzeltmeleri():
     assert "Çevre İzin ve Lisans Yönetmeliği" in banka["S-032"]["soru"]
     for std, kod in (("iso-14001", "YS-ÇY-LS-04"), ("iso-45001", "YS-İG-LS-04"), ("iso-10002", "YS-MM-LS-04")):
         assert std in banka["S-027"]["std"] and kod in banka["S-027"]["dokumanlar"]
-    assert banka["S-022"]["std"] == ["iso-9001", "iso-14001", "iso-45001"]
+    assert banka["S-022"]["std"] == ["iso-9001", "iso-14001", "iso-45001", "iso-50001"]
+    assert "YS-EN-LS-03" in banka["S-039"]["dokumanlar"]
     assert "bilgi teknolojisi" in banka["S-105"]["soru"] and "iş ve hizmet" in banka["S-052"]["soru"]
     for no in ("S-016", "S-037", "S-057", "S-061", "S-075", "S-099"):
         assert _FIRMA_ADI in banka[no]["sutunlar"], no

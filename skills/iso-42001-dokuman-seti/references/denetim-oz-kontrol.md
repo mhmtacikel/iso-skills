@@ -87,7 +87,7 @@ Bunlar diğer yönetim sistemi standartlarında karşılığı olmayan, atlanır
 
 ### D — Biçim ve Görsel Kabuk
 
-- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`PL` tek sayfa, `EK`/`PR`/`PN` kapaklı, `TL`/`FR` saha).
+- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`PL` tek sayfa, `EK`/`PR`/`PN` kapaklı, `TL` talimat, `FR` saha).
 - [ ] Logo dosyası (`PNG`/`JPEG`) veya onaylı logosuz antet doğru basılmış; kurumsal şablon verildiyse seçilen mod (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf (K1) ve Türkçe terim (K3 — AIMS, AIIA, SoA, bias, provenance gibi İngilizce terimler yerine Türkçe karşılıkları; İngilizce karşılık yalnız `Tanımlar` tablosunda) eksiksiz.
 - [ ] Excel dosyalarında Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller çalışıyor (`#REF!` / `#N/A` yok).

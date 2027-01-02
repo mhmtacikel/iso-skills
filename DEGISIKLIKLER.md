@@ -1,3 +1,43 @@
+# 4.7.0 değişiklikleri
+
+Onuncu standart eklendi: **ISO 50001 enerji yönetimi**. Yeni standart artık motor kodu değiştirilmeden, bir "standart paketi" ile eklenir.
+
+## Yenilikler
+
+- **`iso-50001-dokuman-seti`:** ISO 50001:2018 (+ Amd 1:2024) için görüşme, doküman planı, süreç kartları, prosedür ve talimatlar, 17 Excel formu ve denetim hazırlığı. Enerji verimliliği mevzuatı ve yükümlülük eşikleri işlenmiştir.
+- **Hesaplı enerji formları:** Önemli enerji kullanımları, fırsat sırası, referans çizgisi (doğrusal model veya basit oran), aylık sapma, TEP yükümlülüğü ve ömür boyu maliyet Excel formülüyle hesaplanır. Zayıf model, eksik veri ve yinelenen gösterge numarası uyarı verir.
+- **Risk ve fırsat listesi puanlıdır:** Olasılık × etki (5×5); 15 ve üstü Yüksek, 8–14 Orta, 7 ve altı Düşük.
+- **Entegre set, ön analiz ve sürdürme 50001'i tanır:** 14001 ve 9001 ile ortak noktalar yazıldı. Enerji politikası ortak politikada birleşirse formlar ortak kodu gösterir.
+- **Standart paketi (`_ortak/standartlar/iso-50001.json`):** Kod ön eki, maddeler, sorular ve risk ayarı tek dosyadadır. Sonraki standart için yöntem `.claude/skills/iso-standart-ekle` skill'indedir; madde listesi kullanıcı onayı olmadan içeriğe dönüşmez.
+
+## Düzeltmeler
+
+- `YS-FR-01` `05_Planlar` klasöründeyken de künyesi doldurulur.
+- Süreç kartları `YS-FR-05`'te "Form" yerine "Süreç Kartı" türüyle yazılır.
+- Tarama `[TEYİT]` ve `[TEYİT: …]` etiketlerini de sayar.
+- Ek almış belge adı ("... Kaydına") artık kod–ad uyuşmazlığı sayılmaz.
+- Denetçi rehberi yeni kurulan sistemde neyin eksik sayılacağını ve formül hücrelerinin nasıl okunacağını anlatır.
+- Talimatın basım profili ve yalnız 9001, 10002 veya 50001 olan projede risk tablosu kuralı yönergelerde düzeltildi.
+
+## Sınama
+
+- Tam test, Windows: 2480 geçti, 4 atlandı, düşen yok. Linux: 2431 geçti, 53 atlandı, düşen yok (Excel isteyen testler Linux'ta atlanır).
+- Form hesapları gerçek Excel'de kurgusal veriyle denendi: önem payı, doğrusal model, sapma, TEP ve risk puanı beklenen değerlerle aynı çıktı.
+- Kurgusal bir döküm firması için iki set üretildi: yalnız 50001 (53 dosya) ve 9001 + 50001 (95 dosya). İkisi de K1, K2 ve K3 kapılarından geçti; taramada teslimi durduran hata kalmadı.
+- İki setin de bağımsız denetim kararı "KALDI" oldu, bu yüzden K4 geçilmedi. Geçerli bulgular deneme verisindeki eksikler, firmanın dolduracağı alanlar ve genel kalan bölümlerdi; bir ret gerekçesi (sette olmayan belgeye atıf) dosyalarda doğrulanmadı.
+
+## Bilinen sınırlar
+
+- `ortak_formlar.py` iç tetkik programını bulamazsa üst klasörün tamamında arar. Orada aynı kodla başlayan başka bir `.xlsx` varsa onu doldurabilir; seti ayrı klasörde tutun.
+- ISO 9001 ürün mevzuatı listesi künyesi boş hazır satırlarla gelir; firmaya uymayanlar silinir, kalanlar teyit edilir.
+- Gerçek firmayla deneme yapılmadı.
+- ISO 50001'in yeni baskısı olup olmadığı ISO sitesinden doğrulanamadı; ikincil kaynaklarda yeni baskı görülmedi. Set 2018 baskısına göredir.
+- Çevrim katsayıları hazır verilmez; firma kaynağı ve tarihiyle girer.
+- Doğrusal model tek değişkenlidir. Birden çok değişkenli model formda yoktur.
+- Sıfır veya eksi girilen sıklık ile eksi TEP değeri formda ayrıca uyarılmaz.
+- Enerji mevzuatına göre yükümlü kuruluşta ölçek otomatik yükselmez; profile elle en az `kobi` yazılır.
+- `YS-EN-FR-01`, `YS-EN-FR-03` ve `YS-EN-FR-04` Word formlarının hazır üreteci yoktur; yönergeye göre yazılır.
+
 # 4.6.0 değişiklikleri
 
 Firmanın mevcut belgeleri artık sete işlenir. 4.3.0 "Bilinen sınırlar" bölümündeki dört kusur da düzeltildi.

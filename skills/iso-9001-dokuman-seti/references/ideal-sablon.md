@@ -99,6 +99,7 @@ Kaynak: `scripts/iskeletler.json`. Anlatı türleri (`PL`, `EK`, `PR`, `PN`, `TL
   | `KY` | ISO 9001 (2026 esas, 2015 + Amd 1:2024 seçilebilir) | KYS |
   | `ÇY` | ISO 14001 | ÇYS |
   | `İG` | ISO 45001 | İSGYS |
+  | `EN` | ISO 50001 | EnYS |
   | `İS` | ISO 22301 | İSYS |
   | `HY` | ISO/IEC 20000-1 | HYYS |
   | `YZ` | ISO/IEC 42001 | YZYS |

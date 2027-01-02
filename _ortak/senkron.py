@@ -72,6 +72,7 @@ ORTAK = [
     "on_bilgi.py",
     "on_bilgi_form.py",
     "gap_analizi.py",
+    "standart_paketi.py",
 ]
 SURDURME = ["surdurme.py", "surdurme_esleme.json"]      # yalniz iso-surdurme'ye gider
 SURDURME_REF = ("calisma-ortami.md", "yazim-dili.md")
@@ -134,6 +135,38 @@ def senkronla(kok: str = KOK, kontrol: bool = False) -> tuple[int, list[str]]:
                 os.makedirs(h, exist_ok=True)
                 shutil.copy2(src, dst)
                 satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+
+    kaynak_standartlar = os.path.join(kaynak_betik, "standartlar")
+    kaynak_paketler = {
+        os.path.basename(p): p
+        for p in sorted(glob.glob(os.path.join(kaynak_standartlar, "*.json")))
+        if os.path.isfile(p)
+    }
+    for h in betik_hedefleri:
+        hedef_standartlar = os.path.join(h, "standartlar")
+        for ad, src in kaynak_paketler.items():
+            dst = os.path.join(hedef_standartlar, ad)
+            ayni = os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False)
+            if kontrol:
+                if not ayni:
+                    sapma += 1
+                    satirlar.append(f"SAPMA: {os.path.relpath(dst, kok)}")
+            elif not ayni:
+                os.makedirs(hedef_standartlar, exist_ok=True)
+                shutil.copy2(src, dst)
+                satirlar.append(f"guncellendi: {os.path.relpath(dst, kok)}")
+        if os.path.isdir(hedef_standartlar):
+            for eski in sorted(glob.glob(os.path.join(hedef_standartlar, "*.json"))):
+                if os.path.basename(eski) in kaynak_paketler:
+                    continue
+                if kontrol:
+                    sapma += 1
+                    satirlar.append(f"SAPMA: {os.path.relpath(eski, kok)} (kaynakta yok)")
+                else:
+                    os.remove(eski)
+                    satirlar.append(f"silindi: {os.path.relpath(eski, kok)}")
+            if not kontrol and not os.listdir(hedef_standartlar):
+                os.rmdir(hedef_standartlar)
 
     for src in sorted(glob.glob(os.path.join(kok, "_ortak", "taslaklar", "*"))):
         for h in taslak_hedefleri:

@@ -19,6 +19,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+import standart_paketi
 from ys_xlsx import GRI, ILK_VERI, KIRMIZI, SARI, YESIL, Cevirmen, YSKayit, satir_sayisi, tarih_bicimi_sec
 
 DUSUK, ORTA, YUKSEK, EKSIK = "Düşük", "Orta", "Yüksek", "EKSİK"
@@ -254,7 +255,8 @@ Sutun = tuple[str, float, "Sequence | None"]      # (baslik, genislik, acilir li
 
 # ------------------------------------------------------- yontem belgesine basilan hazir tablolar
 YONTEM_BELGESI = {"iso-27001": "YS-BG-PR-23", "iso-27701": "YS-KV-PR-22", "iso-42001": "YS-YZ-PR-17",
-                  "iso-20000-1": "YS-HY-PR-18", "iso-22301": "YS-İS-PR-03"}
+                  "iso-20000-1": "YS-HY-PR-18", "iso-22301": "YS-İS-PR-03",
+                  **{k: r["yontem_belgesi"] for k, r in standart_paketi.tablo("risk").items() if r["yontem_belgesi"]}}
 MAKAM_YZ = ("Belirlenen yönetim", "Üst yönetim")      # 42001 6.1.3
 RISK_TABLOLARI = ("risk_olasilik", "risk_etki", "risk_seviye", "risk_kabul")
 
@@ -281,7 +283,8 @@ def etki_sutunlari(standart: str | None, standartlar: Sequence[str]) -> dict[str
         return {"Kesinti Etkisi": KESINTI_ETKISI}
     if standart == "iso-20000-1":
         return {"Hizmete Etki": HIZMETE_ETKI}
-    return {}
+    risk = standart_paketi.tablo("risk").get(standart or "")
+    return {k: list(v) for k, v in risk["etki_sutunlari"].items()} if risk and risk["etki_sutunlari"] else {}
 
 
 def hazir_tablo(ad: str, kod: str, standartlar: Sequence[str], dil: str = "tr",

@@ -284,7 +284,7 @@ def dokuman_listesi(bilgi: dict, cikti: str) -> str:
              "Son Revizyon", "Hazırlayan", "Onaylayan", "Dağıtım / Erişim",
              "Gizlilik", "Saklama Süresi", "Ortam", "İlgili Madde", "Durum"],
             [], genislikler=[13, 44, 10, 10, 13, 14, 18, 18, 24, 13, 14, 12, 20, 12],
-            listeler={"Tip": ["El Kitabı", "Politika", "Prosedür", "Plan", "Form", "Liste", "Rapor"],
+            listeler={"Tip": ["El Kitabı", "Politika", "Prosedür", "Plan", "Form", "Liste", "Rapor", "Süreç Kartı"],
                       "Gizlilik": k.secenek("siniflandirma", ["Açık", "İç Kullanım", "Gizli"]),
                       "Ortam": ["Elektronik", "Basılı", "Her ikisi"],
                       "Durum": ["Yürürlükte", "Taslak", "Yürürlükten kalktı"]},

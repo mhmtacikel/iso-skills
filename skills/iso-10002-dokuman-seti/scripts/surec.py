@@ -27,6 +27,7 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza  # noqa: E402
+import standart_paketi  # noqa: E402
 
 KPI_TURLERI = ("İş sonucu", "Kontrol")
 KPI_YONLERI = ("Yüksek iyi", "Düşük iyi")
@@ -37,6 +38,7 @@ STANDART_ADI = {
     "iso-9001": "ISO 9001", "iso-14001": "ISO 14001", "iso-45001": "ISO 45001",
     "iso-22301": "ISO 22301", "iso-10002": "ISO 10002", "iso-27001": "ISO/IEC 27001",
     "iso-27701": "ISO/IEC 27701", "iso-42001": "ISO/IEC 42001", "iso-20000-1": "ISO/IEC 20000-1",
+    **standart_paketi.tablo("ad"),
 }
 BELGE_ALANLARI = ("revizyon", "tarih", "durum", "hazirlayan", "kontrol_eden", "onaylayan", "onay_gerekcesi")
 

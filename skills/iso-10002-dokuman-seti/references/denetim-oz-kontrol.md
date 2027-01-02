@@ -70,7 +70,7 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 ### D — Biçim ve Görsel Kabuk
 
 - [ ] Her anlatı dokümanı `ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline
-      uygun (`YS-MM-PL-01` `tek_sayfa`, `TL` ve formlar `saha`).
+      uygun (`YS-MM-PL-01` `tek_sayfa`, `TL` `talimat`, formlar `saha`).
 - [ ] Logo veya onaylı logosuz antet doğru; şablon modu korunmuş.
 - [ ] Türkçe büyük harf ve terminoloji (şikâyet, şikâyetçi, şikâyet yönetim temsilcisi,
       hedef yanıt süresi) eksiksiz; müşteriye giden metinlerde sade dil.

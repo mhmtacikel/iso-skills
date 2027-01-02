@@ -41,13 +41,13 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 
 | Kod | Doküman | Annex SL Maddesi | Bayrak | Mikro | KOBİ | Kurumsal | Standartlar arası fark |
 |---|---|---|---|---|---|---|---|
-| YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen) |
+| YS-PL-00 | Entegre Kapsam Dokümanı | 4.3 | Z | ✓ | ✓ | ✓ | Ortak tüzel kişilik/lokasyon çekirdeği + standarda özgü ekler (27001 SoA ref, 42001 YZ rolü, 27701 veri sorumlusu/işleyen, 50001 sınırlar ve enerji türleri) |
 | YS-EK-01 | Entegre Yönetim Sistemi El Kitabı | 4.4 | İ | ✓ *(§3.1 çapa)* | ✓ | ✓ | Tek kitap tüm sistemi anlatır; mikroda birleştirilen `İ` konular için çapa dokümandır |
 | YS-PL-01 | Entegre Yönetim Sistemi Ana Politikası | 5.2 | Z | ✓ | ✓ | ✓ | Ortak taahhüt + standart bazlı ayrı ilkeler (politika standarda özgü de ayrılabilir) |
 | YS-LS-01 | Bağlam ve İlgili Taraflar Analizi | 4.1–4.2 | İ | B→YS-EK-01 | ✓ | ✓ | İklim değişikliği (Amd 1:2024) tek satırdır; ilgili taraflarda hangi tarafın hangi standartla ilişkili olduğu sütunla işaretlenir (27701'de ilgili kişi, 42001'de YZ süjesi dahil) |
-| YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi vb.) ek satır |
+| YS-LS-02 | Rol ve Sorumluluklar Matrisi | 5.3 | İ | B→YS-EK-01 | ✓ | ✓ | Ortak roller tek satır; standarda özgü roller (Veri Sorumlusu Temsilcisi, YZ Sistem Sahibi, Enerji Yöneticisi vb.) ek satır |
 | YS-PR-01 | Genel Risk ve Fırsat Yönetimi Çerçeve Prosedürü | 6.1 | Z | ✓ | ✓ | ✓ | Ortak kriter ve ölçek çerçevesi; standarda özgü envanterler Katman 2'de kendi ön ekiyle yaşar |
-| YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir; 45001:2018'de 6.3 yoktur, aynı doküman 8.1.3'ü karşılar (İSG bölümü); 14001'de 8.1 (2026'da 6.3) çevre bölümü olur |
+| YS-PR-02 | Değişiklik Planlama ve Yönetimi Prosedürü | 6.3 | İ | B→YS-EK-01 | ✓ | ✓ | 42001 kapsamdaysa altı unsur (geri alma stratejisi dahil) ayrı alt bölüm olarak eklenir; 45001:2018'de 6.3 yoktur, aynı doküman 8.1.3'ü karşılar (İSG bölümü); 14001'de 8.1 (2026'da 6.3) çevre bölümü, 50001'de 6.3 (gözden geçirmeyi yenileme) ve 8.1 enerji bölümü olur |
 | YS-PR-03 | Yetkinlik, Eğitim ve Farkındalık Prosedürü | 7.2–7.3 | İ | B→YS-EK-01 | B→YS-PN-01 | ✓ | Standarda özgü yetkinlik/eğitim (KVKK, YZ okuryazarlığı, İSG) tek süreçte modül olarak yürütülür |
 | YS-PR-04 | İletişim Prosedürü | 7.4 | İ | B→YS-EK-01 | B→YS-EK-01 | ✓ | İç/dış iletişim kuralları ortak; standarda özgü bildirim kanalları (KVKK 72 saat, 22301 acil iletişim) ek satır |
 | YS-PR-05 | Doküman ve Kayıt Kontrol Prosedürü | 7.5 | Z | ✓ | ✓ | ✓ | Tüm standartların doküman yaşam döngüsü tek prosedürde yönetilir |
@@ -60,10 +60,10 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-FR-03 | YGG Tutanağı Formu | 9.3 | Z | ✓ | ✓ | ✓ | Tüm standartların YGG girdi ve kararları tek tutanakta kaydedilir |
 | YS-FR-04 | Uygunsuzluk ve DÖF Takip Formu | 10.1–10.2 | Z | ✓ | ✓ | ✓ | "İlgili Standart" sütunu ile tüm DÖF kayıtları tek defterde izlenir |
 | YS-FR-05 | Doküman Ana Listesi | 7.5.3 | Z | ✓ | ✓ | ✓ | Tüm setin tek listesi; "İlgili Standart(lar)" sütunuyla filtrelenir |
-| YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu) ayrı satırlar |
+| YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu, enerji performansı) ayrı satırlar |
 | YS-PN-01 | Farkındalık ve Eğitim Planı | 7.3 | İ | B→YS-FR-01 | ✓ | ✓ | Standarda özgü farkındalık içerikleri (KVKK, BGYS, İSYS, sorumlu YZ) aynı planın modülleri olarak |
 | YS-PN-02 | İletişim Planı | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ | İç/dış paydaş iletişim matrisi tek planda toplanır |
-| YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
+| YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; madde satırının başında standart adı |
 
 **Katman 1 sayısal özet (23 ortak Annex SL dokümanı):**
 - **Mikro:** 14 ayrı doküman (yalnız `Z` + `YS-EK-01` çapa; 9 `İ`/`Z` başlık birleştirilir)
@@ -92,6 +92,7 @@ dille** yaz.
 | 20000-1 | `YS-HY-FR-16` | `YS-HY-PR-18` |
 | 14001 | `YS-ÇY-LS-01` çevre boyutları, `YS-ÇY-LS-02` risk ve fırsat | `YS-ÇY-PR-03` |
 | 45001 | `YS-İG-LS-01` İSG riskleri, `YS-İG-LS-02` risk ve fırsat | `YS-İG-PR-03` |
+| 50001 | `YS-EN-LS-07` risk ve fırsat; enerji gözden geçirmesi `YS-EN-LS-01` ayrı kayıttır | Formdaki `Yöntem` sayfası; gözden geçirme `YS-EN-PR-01` |
 | 9001 | `YS-KY-LS-02` (risk ve fırsat ayrı sayfa) | Formdaki `Yöntem` sayfası |
 | 10002 | `YS-MM-LS-05` | Formdaki `Yöntem` sayfası |
 
@@ -99,11 +100,11 @@ dille** yaz.
 gözden geçirme takvimi. Etki ölçütleri her standardın kendi yöntemindedir. Aynı olay iki standardı
 etkiliyorsa her formda ayrı satır açılır; ortak önlem ve termin tek satırda yazılır, diğeri ona bağlanır.
 
-| Madde | Ortak olan | 9001 | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 10002 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
-| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `YS-KY-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
-| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Kalite hedefleri (ürün/hizmet uygunluğu ve müşteri memnuniyeti; 2026 6.2.1 a–h) | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
+| Madde | Ortak olan | 9001 | 27001 | 22301 | 27701 | 42001 | 20000-1 | 45001 | 14001 | 50001 | 10002 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 6.1.1 Risk ve fırsat | Süreç zorunluluğu | Süreç riskleri ve fırsatları; 2026'da eylemler KYS'nin amaçlanan sonuçlarına etkiyle orantılı (6.1.1) | Bilgi güvenliği riski | İş kesintisi riski | Kişisel veri riski | YZ riski | Hizmet sürekliliği/kapasite riski | İSG riski ve fırsatı (tehlike kaynaklı) | Boyut, uygunluk yükümlülüğü ve 4.1/4.2 kaynaklı risk ve fırsat (6.1.1) | Enerji performansını ve sistemi etkileyen risk ve fırsat (6.1) | Şikâyet süreci riski (kapasite, süre aşımı, kişisel veri, itibar) ve fırsatı (6.1) |
+| 6.1.2/6.1.3 (numara standarda göre kayabilir) | Kriter + değerlendirme + işleme süreci zorunluluğu | 2026: riskler (6.1.2) ve fırsatlar (6.1.3) ayrı belirlenir, analiz ve değerlendirilir — `YS-KY-LS-02` ayrı sayfalar; 2015'te 6.1.2 eylem planlaması | Risk envanteri + SoA (Ek A karşılaştırması zorunlu) | Bu standartta ayrı: BIA madde 8.2'ye kayar (aşağı bak) | Veri işleme riski + DPIA tetikleyicisi | Risk **ve** sistem/kişi **etki** değerlendirmesi ikilisi (ikisi ayrı kayıttır, karıştırma) | Hizmet riski, tedarikçi riski | Tehlike belirleme + İSG risk değerlendirmesi (L-matris veya Fine-Kinney) ve yasal şartlar listesi (6.1.2–6.1.3) | Çevre boyutları ve önemlilik (6.1.2, puanlama veya filtre) + uygunluk yükümlülükleri (6.1.3) — ayrı kayıtlar | Enerji gözden geçirmesi (6.3), göstergeler (6.4), referans çizgisi (6.5) ve veri planı (6.6) | Karşılığı yok; şikâyet önceliklendirmesi madde 7.5'te (Katman 3) |
+| 6.2 Hedefler | Ölçülebilir hedef tablosu zorunluluğu | Kalite hedefleri (ürün/hizmet uygunluğu ve müşteri memnuniyeti; 2026 6.2.1 a–h) | Bilgi güvenliği hedefleri | Süreklilik hedefleri (RTO/RPO'ya bağlanabilir) | Veri koruma hedefleri | Sorumlu YZ hedefleri (adillik, şeffaflık ölçütleri dahil) | Hizmet seviyesi hedefleri | İSG hedefleri (kaza/ramak kala, eğitim, periyodik kontrol uyumu) | Çevre amaçları (önemli boyut ve yükümlülüklere bağlı; 6.2.2 eylem planı) | Amaçlar ve enerji hedefleri; eylem planında tasarrufu doğrulama yöntemi (6.2) | Şikâyet yönetimi hedefleri (süre, ilk temasta çözüm, tekrar, memnuniyet — 6.2) |
 
 **42001'e özgü not:** ISO/IEC 42001 madde 6'ya ek olarak kendi Annex A'sı yanında
 **etki değerlendirmesini** risk değerlendirmesinden ayrı bir kayıt olarak ister
@@ -130,6 +131,7 @@ ses**tir (bkz. `ghost-writer-tutarlilik-rehberi.md`), içerik değil.
 | 42001 | YZ sistem yaşam döngüsü kontrolü, veri yönetişimi, üçüncü taraf/tedarik zinciri | YZ sistem envanteri, model kartları, veri kökeni kayıtları, Ek A + SoA |
 | 20000-1 | Hizmet portföyü/kataloğu, talep/olay/problem/değişiklik/sürüm/konfigürasyon yönetimi, kapasite ve süreklilik, tedarikçi yönetimi | Hizmet kataloğu, SLA/OLA, CMDB, süreç prosedürleri |
 | 14001 | 8.1 Operasyonel planlama ve kontrol (yaşam döngüsü bakış açısı, dış kaynaklı prosesler), 8.2 Acil durumlara hazırlık ve müdahale; 9.1.2 uygunluk değerlendirmesi | Operasyonel kontrol talimatları, atık yönetimi, kimyasal envanteri, izin/lisans takibi, çevresel acil durum planı, izleme-ölçme planı |
+| 50001 | 8.1 Önemli enerji kullanımlarının işletilmesi ve bakımı, 8.2 Tasarım, 8.3 Satın alma; 9.1.1 performans izleme ve 9.1.2 uygunluk değerlendirmesi | İşletme ölçütleri, sistem talimatları (kazan, basınçlı hava, soğutma), tasarım ve satın alma değerlendirmeleri, sapma incelemesi |
 | 10002 | 7.1–7.9 Şikâyet yönetim sürecinin işletilmesi, 8.2–8.3 analiz ve şikâyetçi memnuniyeti (10001 modülünde davranış kodu) | Şikâyet kayıt-takip listesi, öncelik ve süre kuralları, yetki/eskalasyon matrisi, başvuru ve yanıt formları, memnuniyet ölçümü |
 | 45001 | 8.1 Operasyonel planlama ve kontrol (tehlikelerin ortadan kaldırılması, değişikliklerin yönetimi, satın alma/yüklenici), 8.2 Acil durumlara hazırlık ve müdahale | İş izni, acil durum planı, saha ve makine güvenlik talimatları, yüklenici yönetimi, İSG risk değerlendirme tablosu |
 
@@ -149,14 +151,16 @@ yeniden yazmak) daha tehlikelidir, çünkü ilkinde denetçinin bulacağı hata 
 
 ## İklim değişikliği tadilatı (Amd 1:2024)
 
-Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024, 14001:2015/Amd 1:2024 (14001:2026'da metne bütünleşik), 9001:2015/Amd 1:2024 (9001:2026'da metne bütünleşik). ISO 10002 Annex SL standardı değildir ve tadilat almamıştır; entegre sette iklim kararı ortak `YS-LS-01`'de verilir. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. Entegre sistemde bu iki ekleme **bir kez**, ortak Bağlam ve İlgili Taraflar Analizi'nde (`YS-LS-01`) karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.
+Şubat 2024'te ISO, Annex SL yapısındaki yönetim sistemi standartlarına aynı iki eklemeyi yaptı: 4.1'e "kuruluş iklim değişikliğinin ilgili bir husus olup olmadığını belirler", 4.2'ye "ilgili taraflar iklim değişikliğiyle ilgili gerekliliklere sahip olabilir" notu. Bu sette karşılığı: 27001:2022/Amd 1:2024, 22301:2019/Amd 1:2024, 20000-1:2018/Amd 1:2024, 42001:2023/Amd 1:2024, 45001:2018/Amd 1:2024, 14001:2015/Amd 1:2024 (14001:2026'da metne bütünleşik), 50001:2018/Amd 1:2024, 9001:2015/Amd 1:2024 (9001:2026'da metne bütünleşik). ISO 10002 Annex SL standardı değildir ve tadilat almamıştır; entegre sette iklim kararı ortak `YS-LS-01`'de verilir. 27701:2025 metnini kendi kaynağından doğrula; 27701:2019 27001'in eklentisidir, şartı 27001 üzerinden alır. Entegre sistemde bu iki ekleme **bir kez**, ortak Bağlam ve İlgili Taraflar Analizi'nde (`YS-LS-01`) karşılanır; gerekçeli "ilgili değildir" kararı da geçerlidir.
 
 ## ISO 9001:2026 ile madde sırası farkı
 
 ISO 9001:2026 Uyumlaştırılmış Yapı'nın güncel sırasını kullanır: **10.1 Sürekli
 iyileştirme, 10.2 Uygunsuzluk ve düzeltici faaliyet**; 6.1 de 6.1.1 genel, 6.1.2
 riskler, 6.1.3 fırsatlar olarak ayrılır. Entegre sette 2015/2018/2019/2022 sürümündeki
-standartlar eski sırayı korur (10.1 genel, 10.2 uygunsuzluk, 10.3 sürekli iyileştirme).
+standartlar kendi sırasını korur: 9001:2015, 14001:2015 ve 45001:2018'de 10.1 genel,
+10.2 uygunsuzluk, 10.3 sürekli iyileştirme; 50001:2018'de 10.1 uygunsuzluk, 10.2 sürekli
+iyileştirme (10.3 yoktur). Diğerlerinde sıra kendi `madde-4-10.md` dosyasından alınır.
 Ortak `YS-PR-01` ve `YS-PR-09` dokümanlarının "Madde İlişkisi" tablosunda her standart
 **kendi sürümünün** madde numarasıyla ayrı sütunda yazılır; tek bir numara bütün
 standartlara uygulanmaz.

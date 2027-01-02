@@ -36,6 +36,7 @@ if _BU_KLASOR not in sys.path:
 import form_doldur  # noqa: E402
 import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
+import standart_paketi  # noqa: E402
 import surec  # noqa: E402
 import taslak  # noqa: E402
 import ys_dil  # noqa: E402
@@ -167,7 +168,8 @@ def ygg_tutanagi(profil: dict[str, Any], cevap: dict[str, Any], bilgi: dict[str,
 
 
 # ------------------------------------------------------------------ YS-FR-05 ve form kunyeleri
-_TUR = {"EK": "El Kitabı", "PL": "Politika", "PR": "Prosedür", "TL": "Talimat", "PN": "Plan", "FR": "Form", "LS": "Liste"}
+_TUR = {"EK": "El Kitabı", "PL": "Politika", "PR": "Prosedür", "TL": "Talimat", "PN": "Plan", "FR": "Form", "LS": "Liste",
+        "SK": "Süreç Kartı"}
 
 
 def _kayit_bilgisi(d: taslak._Doldurucu) -> dict[str, tuple[str, str]]:
@@ -249,7 +251,8 @@ _PROGRAM_BASLIKLARI = {
     "Tetkikçi (rol)": "tetkikçi", "Tetkikçi(ler)": "tetkikçi", "Bölüm": "birim", "Birim": "birim", "Durum": "durum"}
 # Programin standardi kodundaki alan kisaltmasindan bulunur; YS-PN-03 (entegre ortak program) hepsini sayar
 _PROGRAM_STANDARDI = {"BG": "iso-27001", "KY": "iso-9001", "ÇY": "iso-14001", "İG": "iso-45001", "MM": "iso-10002",
-                      "İS": "iso-22301", "HY": "iso-20000-1", "YZ": "iso-42001", "KV": "iso-27701"}
+                      "İS": "iso-22301", "HY": "iso-20000-1", "YZ": "iso-42001", "KV": "iso-27701",
+                      **{p["kisaltma"]: p["kod"] for p in standart_paketi.paketler()}}
 _SONRADAN = ("Gerçekleşen", "Bulgu", "Rapor No", "Tarafsızlık")     # tetkik yapildiktan sonra dolan sutunlar
 _PROGRAM_YARDIMI = (
     "Sayfada 'Tetkik Edilen Süreç / Birim' veya 'Madde / Süreç' başlığı olmalı ve başlık satırı dondurulmalı. "
@@ -394,10 +397,23 @@ def _programi_yaz(wb: Any, kod: str, plan: list[dict[str, str]], surecler: dict[
     return notlar, True
 
 
+_FORM_KLASORLERI = ("04_Formlar_ve_Listeler", "05_Planlar", "00_Kapsam_ve_El_Kitabi")
+
+
 def _arsivde(yol: str, kok: str) -> bool:
     """kok altinda '_to_delete' klasoru ya da 'arşiv' / 'eski' ile baslayan sozcuk var mi (Eskişehir sayilmaz)."""
     ad = hafiza._tr_lower(os.path.dirname(os.path.relpath(yol, kok))).replace("ı", "i").replace("ş", "s")
     return bool(re.search(r"(?<![^\W\d_])(?:arsiv|eski(?!sehir))|_to_delete", ad))
+
+
+def _form_dosyalari(kod: str, klasor: str) -> list[str]:
+    """Form komutun klasorunde, yoksa yanindaki set klasorlerindedir. Ust klasorun kalanina (firmanin ozgun
+    belgeleri, ornekler, baska set) bakilmaz: bulunan dosyanin uzerine yazilir."""
+    klasor = os.path.abspath(klasor)
+    for yer in (klasor, *(os.path.join(os.path.dirname(klasor), ad) for ad in _FORM_KLASORLERI)):
+        if yollar := sorted(glob.glob(os.path.join(glob.escape(yer), f"{kod} *.xlsx"))):
+            return yollar
+    return []
 
 
 def _program_dosyalari(kod: str, klasor: str) -> list[str]:
@@ -443,7 +459,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
     d = taslak._Doldurucu(profil, cevap)
     ana = d.bag("dokuman_listesi")
     for kod, (sahip, saklama) in _kayit_bilgisi(d).items():
-        for yol in sorted(glob.glob(os.path.join(glob.escape(klasor), f"{kod} *.xlsx"))):
+        for yol in _form_dosyalari(kod, klasor):       # YS-FR-01 05_Planlar klasöründedir
             wb = load_workbook(yol)
             degisti = _kunye_yaz(wb, cevap, sahip, saklama)
             ileti = ""
@@ -463,7 +479,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
                 wb.save(yol)
             if ileti:
                 notlar.append(ileti)
-    if ana and not glob.glob(os.path.join(glob.escape(klasor), f"{ana} *.xlsx")):
+    if ana and not _form_dosyalari(ana, klasor):
         notlar.append(f"{ana}: form henüz yok; kayıt üretecini çalıştırdıktan sonra bu komutu yeniden çalıştırın")
     tetkik_programini_doldur(profil, cevap, kok, klasor, notlar)
 

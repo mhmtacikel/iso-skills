@@ -10,6 +10,7 @@ Kullanim:
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import sys
@@ -18,6 +19,7 @@ from typing import Any
 
 import hafiza
 import madde_matrisi
+import standart_paketi
 
 DOSYA = Path(__file__).with_name("soru_bankasi.json")
 SEMA_SURUM = "1"
@@ -36,7 +38,20 @@ def yukle() -> list[dict[str, Any]]:
     veri = json.loads(DOSYA.read_text(encoding="utf-8-sig"))
     if not isinstance(veri, dict) or veri.get("sema_surum") != SEMA_SURUM or not isinstance(veri.get("sorular"), list):
         raise ValueError(f"{DOSYA.name}: sema_surum '{SEMA_SURUM}' ve 'sorular' listesi olmalı")
-    return veri["sorular"]
+    sorular = [copy.deepcopy(s) for s in veri["sorular"]]
+    by_no = {s["no"]: s for s in sorular if isinstance(s, dict) and isinstance(s.get("no"), str)}
+    for p in standart_paketi.paketler():
+        kod = p["kod"]
+        for no, baglar in p["ortak_sorular"].items():     # "iso-…:madde" veya belge kodu
+            if s := by_no.get(no):
+                if s.get("std") != ["*"] and kod not in s["std"]:
+                    s["std"].append(kod)
+                for b in baglar:
+                    liste = s["maddeler" if ":" in b else "dokumanlar"]
+                    if b not in liste:
+                        liste.append(b)
+        sorular.extend(copy.deepcopy(p["sorular"]))
+    return sorular
 
 
 def _profil_kokleri() -> set[str]:

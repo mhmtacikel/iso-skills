@@ -17,6 +17,7 @@ from itertools import permutations
 from typing import Any
 
 import hafiza
+import standart_paketi
 import ys_kimlik
 from ys_xlsx import VARSAYILAN_PALET
 
@@ -107,6 +108,8 @@ _BOLUM_ANLAMI = {
     "27701": ("Kişisel veri", "careful and lawful handling of personal data"),
     "42001": ("Yapay zekâ", "responsible development and use of artificial intelligence under human oversight"),
     "10002": ("Şikâyet yönetimi", "listening to a complaint, resolving it fairly and learning from it"),
+    **{p["kod"].removeprefix("iso-"): tuple(p["el_kitabi"]["yan"]["gorsel"])
+       for p in standart_paketi.paketler() if p["el_kitabi"]["yan"]},
 }
 
 

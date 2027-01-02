@@ -1,0 +1,238 @@
+{
+  "ad": "Yetkinlik, Eğitim ve Farkındalık Prosedürü",
+  "sahip": "egitim_sorumlusu",
+  "saklama_suresi": "Çalışma süresi + 10 yıl",
+  "erisim_grubu": "Tüm Çalışanlar",
+  "degerler": {
+    "matris_guncelleme_is_gunu": 10,
+    "ise_baslama_is_gunu": 10,
+    "egitim_plani_ayi": "ocak",
+    "etkinlik_gun": 90
+  },
+  "alanlar": {
+    "kritik_isler": {
+      "ne": "Hangi iş, hatalı yapılırsa müşteriye, güvenliğe veya veriye zarar verir? Bu işi kim yapabilir, hangi belge veya deneme şartıyla?",
+      "zayif": "Kritik işleri yetkin personel yapar.",
+      "guclu": "Forklifti yalnız operatör belgesi olan dört depo çalışanı kullanır. Etiket baskı makinesinde tek başına çalışmak için iki hafta usta yanında çalışmak ve 50 etiketi hatasız basmak gerekir. Listeyi Lojistik Şefi vardiya panosuna asar."
+    },
+    "egitim_takibi": {
+      "ne": "Eğitim ihtiyacı nasıl toplanır, kayıt hangi sistemde tutulur, farklı lokasyon veya vardiyadaki çalışana eğitim nasıl ulaşır?",
+      "zayif": "Eğitim kayıtları düzenli tutulur.",
+      "guclu": "Birim yöneticileri ihtiyacı kasımda Netsis İK modülüne yazar. Gebze deposunda gece vardiyası olduğu için eğitim 22.00'de vardiya başında tekrarlanır. Katılım listesi aynı gün taranıp modüle eklenir."
+    },
+    "farkindalik_yontemi": {
+      "ne": "Çalışana bu konular nerede ve nasıl anlatılır, anlayıp anlamadığı nasıl görülür? \"Yılda en az bir kez\" kuralı metinde hazırdır; sıklığı yalnız daha sıksa yazın.",
+      "zayif": "Farkındalık eğitimleri verilir.",
+      "guclu": "Lojistik Şefi pazartesi vardiya toplantısında ayda bir konuyu 10 dakika anlatır. Toplantı sonunda üç çalışana konuyla ilgili soru sorar ve cevabı toplantı defterine yazar."
+    }
+  },
+  "ekler": [
+    {
+      "yer": "yetkinlik",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "Tehlikeli işlerde aranan mesleki yeterlilik, operatörlük ve sağlık raporu matriste ayrı sütunda izlenir. Belgesi veya raporu geçersiz olan çalışan o işe verilmez."
+    },
+    {
+      "yer": "yetkinlik",
+      "standartlar": [
+        "iso-14001"
+      ],
+      "metin": "Önemli çevre boyutu olan işlerde çalışanlar matriste işaretlenir. Bu çalışanlar atığın ayrılmasını ve döküntüye ilk müdahaleyi uygulamalı olarak gösterir."
+    },
+    {
+      "yer": "yetkinlik",
+      "standartlar": [
+        "iso-10002"
+      ],
+      "metin": "Müşteriyle görüşen çalışan şikâyeti dinlemeyi, kayda geçirmeyi ve kendi karar yetkisinin sınırını öğrenmeden tek başına görüşme yapmaz."
+    },
+    {
+      "yer": "egitim",
+      "standartlar": [
+        "iso-45001"
+      ],
+      "metin": "İşe başlama eğitimi verilmeden çalışan sahaya çıkmaz. Yasal İSG eğitimlerinin süresi ve yenileme aralığı iş yerinin tehlike sınıfına göre plana yazılır."
+    },
+    {
+      "yer": "egitim",
+      "standartlar": [
+        "iso-10002"
+      ],
+      "metin": "Eğitimin etkisi, çalışanın kapattığı şikâyet kayıtlarından ve dinlenen görüşmelerden örnek alınarak ölçülür."
+    }
+  ],
+  "roller": [
+    {
+      "rol": "ust_yonetim",
+      "sorumluluk": "Eğitim planını ve bütçesini onaylar."
+    },
+    {
+      "rol": "egitim_sorumlusu",
+      "sorumluluk": "Eğitim ihtiyacını toplar, planı hazırlar, katılım ve belge kayıtlarını tutar."
+    },
+    {
+      "rol": "sistem_sorumlusu",
+      "sorumluluk": "Yönetim sistemi konularındaki farkındalık içeriğini hazırlar."
+    },
+    {
+      "rol": "=Birim yöneticisi",
+      "sorumluluk": "Görevin gerektirdiği yetkinliği yazar, eksiği belirler ve eğitimin işe yarayıp yaramadığına bakar."
+    }
+  ],
+  "olcutler": [
+    {
+      "ad": "Planlanan eğitimlerin gerçekleşme oranı",
+      "deger": ">= 90",
+      "birim": "%",
+      "siklik": "Yılda iki kez"
+    },
+    {
+      "ad": "Kritik işte belgesi geçerli çalışan oranı",
+      "deger": "100",
+      "birim": "%",
+      "siklik": "Ayda bir"
+    },
+    {
+      "ad": "Etkinliği ölçülen eğitim oranı",
+      "deger": ">= 90",
+      "birim": "%",
+      "siklik": "Yılda iki kez"
+    }
+  ],
+  "kayitlar": [
+    {
+      "bag": "yetkinlik",
+      "ad": "Yetkinlik matrisi, eğitim planı ve değerlendirmeler",
+      "saklama_suresi": "Çalışma süresi + 10 yıl",
+      "sorumlu": "egitim_sorumlusu"
+    }
+  ],
+  "ilgili": [
+    "yetkinlik",
+    "dokuman_proseduru",
+    "tetkik_proseduru"
+  ],
+  "tanimlar": [
+    [
+      "Yetkinlik",
+      "Bir işi doğru yapmak için gereken bilgi, beceri ve deneyim."
+    ],
+    [
+      "Farkındalık",
+      "Çalışanın kendi işinin sonucunu ve kurala uyulmadığında ne olacağını bilmesi."
+    ],
+    [
+      "Yetkinlik matrisi",
+      "Görevlerin gerektirdiği yetkinliği ve çalışanın mevcut durumunu yan yana gösteren tablo."
+    ]
+  ],
+  "tablolar": {
+    "farkindalik": {
+      "basliklar": [
+        "Konu",
+        "Çalışanın bilmesi gereken"
+      ],
+      "satirlar": [
+        [
+          "Politika ve hedefler",
+          "Politikanın kendi işiyle ilgili kısmını ve biriminin hedefini söyler."
+        ],
+        [
+          "Kendi işinin etkisi",
+          "İşini doğru yaptığında neyin iyileştiğini, yanlış yaptığında kimin etkilendiğini bilir."
+        ],
+        [
+          "Bildirim",
+          "Hatayı, olayı veya uygunsuzluğu kime, nasıl ve ne kadar sürede bildireceğini bilir."
+        ],
+        {
+          "standartlar": [
+            "iso-9001"
+          ],
+          "satir": [
+            "Kalite kültürü ve etik davranış",
+            "Hatayı saklamadan bildirmenin beklendiğini bilir ve etik davranışa kendi işinden örnek verir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-14001"
+          ],
+          "satir": [
+            "Çevre",
+            "Kendi işindeki önemli çevre boyutunu ve döküntü olduğunda yapacağı ilk işi söyler."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-45001"
+          ],
+          "satir": [
+            "Tehlike ve çalışmaktan kaçınma",
+            "İşindeki tehlikeyi, ciddi ve yakın tehlikede işi durdurabileceğini ve bu yüzden yaptırım görmeyeceğini bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-27001"
+          ],
+          "satir": [
+            "Bilgi güvenliği",
+            "Şüpheli e-postayı, kayıp cihazı ve yetkisiz erişimi kime bildireceğini bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-27701"
+          ],
+          "satir": [
+            "Kişisel veri",
+            "İşinde hangi kişisel veriyi kullandığını, kimlerle paylaşamayacağını ve ihlali kime bildireceğini bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-22301"
+          ],
+          "satir": [
+            "Kesinti",
+            "Kesinti olduğunda kendi görevini, toplanma yerini ve arayacağı kişiyi bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-20000-1"
+          ],
+          "satir": [
+            "Hizmet",
+            "Verdiği hizmetin hedefini ve müşterinin kesintiden nasıl etkilendiğini bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-42001"
+          ],
+          "satir": [
+            "Yapay zekâ",
+            "Hangi yapay zekâ aracını hangi işte kullanabileceğini ve hatalı çıktıyı kime bildireceğini bilir."
+          ]
+        },
+        {
+          "standartlar": [
+            "iso-10002"
+          ],
+          "satir": [
+            "Şikâyet",
+            "Kendisine ulaşan şikâyeti nereye kaydedeceğini ve müşteriye ne söyleyeceğini bilir."
+          ]
+        }
+      ],
+      "genislikler": [
+        4.6,
+        12.2
+      ]
+    }
+  }
+}

@@ -79,6 +79,7 @@ Ortak konulardan sonra projedeki standartlara göre bakın:
 | ISO 9001 | Ürün grupları, tasarım yapıp yapmadığı, sattığı sektörlerin özel şartları, ürün belgeleri (CE, TSE gibi) |
 | ISO 14001 | Çevre izni ve ÇED kararı, üretim yöntemi, atık ve emisyon konuları, çevre duyuruları |
 | ISO 45001 | Tehlikeli işler, şantiye veya saha çalışması, tehlike sınıfı |
+| ISO 50001 | Üretim yöntemi ve enerji yoğun işler, bina ve tesis büyüklüğü, güneş paneli veya enerji yatırımı duyuruları, yayımlanmış enerji politikası |
 | ISO 27001, 27701 | Çevrim içi hizmetler, müşteri girişi olan sistemler, aydınlatma ve çerez metinleri, yurt dışına veri aktarımı |
 | ISO 22301 | Kesintisiz verilmesi beklenen hizmetler, tek yerden yürüyen işler, yayımlanmış kesinti duyuruları |
 | ISO 20000-1 | Sunulan bilgi teknolojisi hizmetleri, destek saatleri, yayımlanmış hizmet sözleri |

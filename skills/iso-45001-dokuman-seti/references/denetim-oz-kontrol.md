@@ -50,7 +50,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### D — Biçim ve Görsel Kabuk
 
-- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`YS-İG-PL-01` 1 sayfa `tek_sayfa`, `EK`/`PR`/`PN` `kapakli`, talimat `TL` ve saha formları `FR` `saha`).
+- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`YS-İG-PL-01` 1 sayfa `tek_sayfa`, `EK`/`PR`/`PN` `kapakli`, talimat `TL` `talimat`, saha formları `FR` `saha`).
 - [ ] Logo dosyası (`PNG`/`JPEG`) veya onaylı logosuz antet doğru basılmış; kurumsal şablon modu (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf (K1) ve Türkçe terim (K3: Kilitleme ve Etiketleme, KKD, ramak kala, Güvenlik Bilgi Formu, patlayıcı ortam; İngilizcesi yalnız `Tanımlar` tablosunda) eksiksiz.
 - [ ] Excel dosyalarında Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller (risk seviyesi, KSO/KAO, periyodik kontrol, eğitim son tarihi, yüklenici puanı) çalışıyor (`#REF!`/`#VALUE!` yok).

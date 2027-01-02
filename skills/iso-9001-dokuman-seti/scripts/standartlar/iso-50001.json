@@ -1,0 +1,892 @@
+{
+ "sema_surum": "1",
+ "kod": "iso-50001",
+ "ad": "ISO 50001",
+ "kisaltma": "EN",
+ "sistem": "EnYS",
+ "sistem_adi": "Enerji Yönetim Sistemi (EnYS)",
+ "maddeler": {
+  "varsayilan": "2018",
+  "surumler": {
+   "2018": [
+    {
+     "no": "4.1",
+     "ad": "Kuruluş ve bağlamı",
+     "ad_en": "Organization and its context",
+     "dokuman": [
+      "YS-LS-01",
+      "YS-PR-01"
+     ],
+     "kanit": "İç ve dış konular listesi, iklim değişikliği kararı",
+     "kanit_en": "List of internal and external issues, decision on climate change"
+    },
+    {
+     "no": "4.2",
+     "ad": "İlgili taraflar ve yasal şartlar",
+     "ad_en": "Interested parties and legal requirements",
+     "dokuman": [
+      "YS-EN-LS-06",
+      "YS-EN-PR-04",
+      "YS-LS-01"
+     ],
+     "kanit": "İlgili taraf listesi, enerji mevzuatı listesi ve gözden geçirme tarihi",
+     "kanit_en": "Interested party list, list of energy legislation with review date"
+    },
+    {
+     "no": "4.3",
+     "ad": "Kapsam ve sınırlar",
+     "ad_en": "Scope and boundaries",
+     "dokuman": [
+      "YS-EN-PL-00"
+     ],
+     "kanit": "Onaylı kapsam ve sınırlar, sınırdaki enerji türleri",
+     "kanit_en": "Approved scope and boundaries, energy types inside the boundary"
+    },
+    {
+     "no": "4.4",
+     "ad": "Yönetim sistemi ve süreçleri",
+     "ad_en": "Management system and its processes",
+     "dokuman": [
+      "YS-EK-01"
+     ],
+     "kanit": "Süreç listesi ve süreç kartları",
+     "kanit_en": "Process list and process cards"
+    },
+    {
+     "no": "5.1",
+     "ad": "Liderlik ve taahhüt",
+     "ad_en": "Leadership and commitment",
+     "dokuman": [
+      "YS-EN-FR-04",
+      "YS-FR-03"
+     ],
+     "kanit": "Üst yönetim kararları, kaynak onayları, ekip görevlendirmesi",
+     "kanit_en": "Top management decisions, resource approvals, team appointment"
+    },
+    {
+     "no": "5.2",
+     "ad": "Enerji politikası",
+     "ad_en": "Energy policy",
+     "dokuman": [
+      "YS-EN-PL-01"
+     ],
+     "kanit": "Onaylı politika, duyuru ve gözden geçirme tarihi",
+     "kanit_en": "Approved policy, record of communication and review date"
+    },
+    {
+     "no": "5.3",
+     "ad": "Roller, sorumluluklar ve enerji yönetim ekibi",
+     "ad_en": "Roles, responsibilities and energy management team",
+     "dokuman": [
+      "YS-EK-01",
+      "YS-EN-FR-04"
+     ],
+     "kanit": "Organizasyon şeması, enerji yönetim ekibinin yazılı yetkileri",
+     "kanit_en": "Organization chart, written authority of the energy management team"
+    },
+    {
+     "no": "6.1",
+     "ad": "Risk ve fırsatlar",
+     "ad_en": "Risks and opportunities",
+     "dokuman": [
+      "YS-EN-LS-07",
+      "YS-PR-01"
+     ],
+     "kanit": "Risk ve fırsat listesi, yapılan işlerin sonucu",
+     "kanit_en": "Risk and opportunity list, results of the actions"
+    },
+    {
+     "no": "6.2",
+     "ad": "Hedefler ve eylem planları",
+     "ad_en": "Objectives, energy targets and action plans",
+     "dokuman": [
+      "YS-EN-PN-02",
+      "YS-FR-06"
+     ],
+     "kanit": "Hedef takibi, doğrulama yöntemi yazılı eylem planı",
+     "kanit_en": "Objective tracking, action plan stating the verification method"
+    },
+    {
+     "no": "6.3",
+     "ad": "Enerji gözden geçirmesi",
+     "ad_en": "Energy review",
+     "dokuman": [
+      "YS-EN-LS-01",
+      "YS-EN-PR-01",
+      "YS-PR-02"
+     ],
+     "kanit": "Tarihli enerji gözden geçirmesi, önemli kullanımlar ve sıralı fırsatlar",
+     "kanit_en": "Dated energy review, significant energy uses and ranked opportunities"
+    },
+    {
+     "no": "6.4",
+     "ad": "Enerji performans göstergeleri",
+     "ad_en": "Energy performance indicators",
+     "dokuman": [
+      "YS-EN-LS-02",
+      "YS-EN-PR-02"
+     ],
+     "kanit": "Gösterge yöntemi ve dönem değerleri",
+     "kanit_en": "Indicator method and values per period"
+    },
+    {
+     "no": "6.5",
+     "ad": "Enerji referans çizgisi",
+     "ad_en": "Energy baseline",
+     "dokuman": [
+      "YS-EN-LS-02",
+      "YS-EN-PR-02"
+     ],
+     "kanit": "Referans dönemi, değişken verisi ve çizgi değişiklik kaydı",
+     "kanit_en": "Baseline period, variable data and baseline change record"
+    },
+    {
+     "no": "6.6",
+     "ad": "Enerji verisi toplama planı",
+     "ad_en": "Energy data collection plan",
+     "dokuman": [
+      "YS-EN-LS-03",
+      "YS-EN-LS-04",
+      "YS-EN-PN-01",
+      "YS-EN-PR-03"
+     ],
+     "kanit": "Veri toplama planı, toplanan veriler, cihaz doğrulama kayıtları",
+     "kanit_en": "Data collection plan, collected data, meter verification records"
+    },
+    {
+     "no": "7.1",
+     "ad": "Kaynaklar",
+     "ad_en": "Resources",
+     "dokuman": [
+      "YS-EN-PN-02",
+      "YS-FR-03"
+     ],
+     "kanit": "Bütçe, kadro ve ölçüm altyapısı kararları",
+     "kanit_en": "Budget, staffing and metering decisions"
+    },
+    {
+     "no": "7.2",
+     "ad": "Yetkinlik",
+     "ad_en": "Competence",
+     "dokuman": [
+      "YS-FR-01",
+      "YS-PR-03"
+     ],
+     "kanit": "Yetkinlik matrisi, eğitim ve etkinlik kayıtları",
+     "kanit_en": "Competence matrix, training and effectiveness records"
+    },
+    {
+     "no": "7.3",
+     "ad": "Farkındalık",
+     "ad_en": "Awareness",
+     "dokuman": [
+      "YS-EN-TL-08",
+      "YS-PR-03"
+     ],
+     "kanit": "Farkındalık eğitimi katılım kaydı, saha görüşmesi",
+     "kanit_en": "Awareness training attendance, shop floor interviews"
+    },
+    {
+     "no": "7.4",
+     "ad": "İletişim",
+     "ad_en": "Communication",
+     "dokuman": [
+      "YS-EN-LS-08",
+      "YS-PR-04"
+     ],
+     "kanit": "İletişim planı, çalışan önerileri ve verilen cevaplar",
+     "kanit_en": "Communication plan, worker suggestions and replies"
+    },
+    {
+     "no": "7.5",
+     "ad": "Dokümante bilgi",
+     "ad_en": "Documented information",
+     "dokuman": [
+      "YS-FR-05",
+      "YS-PR-05"
+     ],
+     "kanit": "Doküman ana listesi, revizyon ve erişim kayıtları",
+     "kanit_en": "Document master list, revision and access records"
+    },
+    {
+     "no": "8.1",
+     "ad": "Operasyonel planlama ve kontrol",
+     "ad_en": "Operational planning and control",
+     "dokuman": [
+      "YS-EN-LS-05",
+      "YS-EN-PR-05",
+      "YS-EN-TL-01",
+      "YS-EN-TL-02",
+      "YS-EN-TL-03",
+      "YS-EN-TL-04",
+      "YS-EN-TL-05",
+      "YS-EN-TL-06",
+      "YS-EN-TL-07",
+      "YS-EN-TL-08",
+      "YS-PR-02"
+     ],
+     "kanit": "İşletme ölçütleri, ayar ve bakım kayıtları, değişiklik kayıtları",
+     "kanit_en": "Operating criteria, setting and maintenance records, change records"
+    },
+    {
+     "no": "8.2",
+     "ad": "Enerji etkin tasarım",
+     "ad_en": "Design",
+     "dokuman": [
+      "YS-EN-FR-01",
+      "YS-EN-PR-06"
+     ],
+     "kanit": "Tasarımda enerji değerlendirmesi ve şartnameye yansıması",
+     "kanit_en": "Energy assessment in design and its effect on the specification"
+    },
+    {
+     "no": "8.3",
+     "ad": "Enerji etkin satın alma",
+     "ad_en": "Procurement",
+     "dokuman": [
+      "YS-EN-FR-02",
+      "YS-EN-PR-06"
+     ],
+     "kanit": "Ömür boyu enerji karşılaştırması, tedarikçi bildirimi, şartname",
+     "kanit_en": "Lifetime energy comparison, notice to suppliers, specification"
+    },
+    {
+     "no": "9.1.1",
+     "ad": "İzleme, ölçme ve performans değerlendirmesi",
+     "ad_en": "Monitoring, measurement and performance evaluation",
+     "dokuman": [
+      "YS-EN-FR-03",
+      "YS-EN-LS-02",
+      "YS-EN-LS-03",
+      "YS-EN-PR-03"
+     ],
+     "kanit": "Gösterge ile referans karşılaştırması, sapma incelemeleri",
+     "kanit_en": "Comparison of indicators with baselines, deviation investigations"
+    },
+    {
+     "no": "9.1.2",
+     "ad": "Uygunluk değerlendirmesi",
+     "ad_en": "Evaluation of compliance",
+     "dokuman": [
+      "YS-EN-LS-06",
+      "YS-EN-PR-04"
+     ],
+     "kanit": "Tarihli uygunluk değerlendirmesi ve yapılan işler",
+     "kanit_en": "Dated evaluation of compliance and actions taken"
+    },
+    {
+     "no": "9.2",
+     "ad": "İç tetkik",
+     "ad_en": "Internal audit",
+     "dokuman": [
+      "YS-EN-PN-05",
+      "YS-FR-02",
+      "YS-PR-07"
+     ],
+     "kanit": "Tetkik programı, tetkik raporu, bulgu kayıtları",
+     "kanit_en": "Audit programme, audit report, finding records"
+    },
+    {
+     "no": "9.3",
+     "ad": "Yönetimin gözden geçirmesi",
+     "ad_en": "Management review",
+     "dokuman": [
+      "YS-FR-03",
+      "YS-PR-08"
+     ],
+     "kanit": "Enerji girdilerini ve kararları içeren toplantı tutanağı",
+     "kanit_en": "Meeting minutes covering energy inputs and decisions"
+    },
+    {
+     "no": "10.1",
+     "ad": "Uygunsuzluk ve düzeltici faaliyet",
+     "ad_en": "Nonconformity and corrective action",
+     "dokuman": [
+      "YS-FR-04",
+      "YS-PR-09"
+     ],
+     "kanit": "Kök neden analizi, düzeltici faaliyet ve etkinlik kaydı",
+     "kanit_en": "Root cause analysis, corrective action and effectiveness record"
+    },
+    {
+     "no": "10.2",
+     "ad": "Sürekli iyileştirme",
+     "ad_en": "Continual improvement",
+     "dokuman": [
+      "YS-EN-LS-02",
+      "YS-PR-09"
+     ],
+     "kanit": "Dönemler arası performans iyileşmesi ve sistem iyileştirme kararları",
+     "kanit_en": "Performance improvement between periods and system improvement decisions"
+    }
+   ]
+  }
+ },
+ "sorular": [
+  {
+   "no": "S-201",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "baslangic",
+   "alan": "finans",
+   "soru": "Son üç yılda yıllık toplam enerji tüketiminiz kaç TEP (ton eşdeğer petrol)? Bilmiyorsanız boş bırakın; faturalardan hesaplarız.",
+   "neden": "Yasal yükümlülüğünüz bu sayının üç yıllık ortalamasına göre belirlenir.",
+   "ornek": "2024: 820, 2025: 910, 2026: 1.040",
+   "tur": "metin",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "Varsa enerji etüdü raporu veya Bakanlığa yapılan tüketim bildirimi",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-LS-06",
+    "YS-EN-LS-01"
+   ],
+   "maddeler": [
+    "iso-50001:4.2",
+    "iso-50001:6.3"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-202",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "baslangic",
+   "alan": "operasyon",
+   "soru": "İş yerinizde hangi enerji türlerini kullanıyorsunuz? Elektrik, doğal gaz ve akaryakıt dışında buhar, kömür, LPG, güneş paneli veya geri kazanılan ısı varsa onları da yazın.",
+   "neden": "Sınır içindeki hiçbir enerji türü dışarıda bırakılamaz.",
+   "ornek": "Doğal gaz | 410.000 Sm³ | Kazan ve boya fırını",
+   "tur": "tablo",
+   "secenekler": [],
+   "sutunlar": [
+    "Enerji türü",
+    "Yıllık miktar ve birim",
+    "Nerede kullanılıyor"
+   ],
+   "belge": "Son on iki ayın enerji faturaları",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PL-00",
+    "YS-EN-LS-01"
+   ],
+   "maddeler": [
+    "iso-50001:4.3",
+    "iso-50001:6.3"
+   ],
+   "onem": "temel"
+  },
+  {
+   "no": "S-203",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "baslangic",
+   "alan": "operasyon",
+   "soru": "Kullandığınız binaların toplam inşaat alanı kaç metrekare?",
+   "neden": "Ticari, hizmet ve kamu binalarında enerji yükümlülüğü alana göre de doğar.",
+   "ornek": "6.400",
+   "tur": "sayi",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PL-00",
+    "YS-EN-LS-06"
+   ],
+   "maddeler": [
+    "iso-50001:4.2",
+    "iso-50001:4.3"
+   ],
+   "onem": "temel"
+  },
+  {
+   "no": "S-204",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "baslangic",
+   "alan": "yonetim",
+   "soru": "Enerji yöneticisi sertifikası olan biri görevli mi?",
+   "neden": "Yükümlü kuruluşun sertifikalı enerji yöneticisi bulunur ve Bakanlığa bildirilir.",
+   "ornek": "Evet, kendi çalışanımız",
+   "tur": "secenek",
+   "secenekler": [
+    "Evet, kendi çalışanımız",
+    "Evet, dışarıdan hizmet alıyoruz",
+    "Hayır"
+   ],
+   "sutunlar": [],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-FR-04",
+    "YS-EN-LS-06"
+   ],
+   "maddeler": [
+    "iso-50001:4.2",
+    "iso-50001:5.3"
+   ],
+   "onem": "temel"
+  },
+  {
+   "no": "S-205",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "baslangic",
+   "alan": "operasyon",
+   "soru": "Varsa son enerji etüdü raporunuzu ekleyin.",
+   "neden": "Raporun ölçümleri ve önerileri enerji gözden geçirmesinde kullanılır.",
+   "ornek": "2025 enerji etüdü raporu",
+   "tur": "dosya",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "Enerji etüdü raporu",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-LS-01",
+    "YS-EN-LS-06"
+   ],
+   "maddeler": [
+    "iso-50001:4.2",
+    "iso-50001:6.3"
+   ],
+   "onem": "yararli"
+  },
+  {
+   "no": "S-206",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "operasyon",
+   "soru": "En çok enerji harcayan makine ve sistemlerinizi yazın (kazan, kompresör, fırın, soğutma, klima, araçlar gibi).",
+   "neden": "Önemli enerji kullanımları bu listeden ve tüketim verisinden seçilir.",
+   "ornek": "Vidalı kompresör | Kompresör odası | Elektrik | 75 kW | 16 saat",
+   "tur": "tablo",
+   "secenekler": [],
+   "sutunlar": [
+    "Makine veya sistem",
+    "Yeri",
+    "Enerji türü",
+    "Gücü",
+    "Günlük çalışma süresi"
+   ],
+   "belge": "Varsa ekipman listesi",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-LS-01",
+    "YS-EN-LS-05"
+   ],
+   "maddeler": [
+    "iso-50001:6.3",
+    "iso-50001:8.1"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-207",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "operasyon",
+   "soru": "Enerji sayaçlarınızı ve ölçüm cihazlarınızı yazın.",
+   "neden": "Hangi tüketimin ölçüldüğü ve ölçümün ne kadar güvenilir olduğu buradan görülür.",
+   "ornek": "Ana elektrik sayacı | Trafo | Bütün tesis | Aylık | 2025",
+   "tur": "tablo",
+   "secenekler": [],
+   "sutunlar": [
+    "Sayaç veya cihaz",
+    "Yeri",
+    "Neyi ölçüyor",
+    "Ne sıklıkla okunuyor",
+    "Son kontrol veya kalibrasyon yılı"
+   ],
+   "belge": "Varsa tek hat şeması ve kalibrasyon belgeleri",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PN-01",
+    "YS-EN-LS-04"
+   ],
+   "maddeler": [
+    "iso-50001:6.6"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-208",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "operasyon",
+   "soru": "Enerji tüketiminizi en çok neler artırıp azaltıyor?",
+   "neden": "Dönemleri adil karşılaştırmak için üretim ve hava gibi etkenler hesaba katılır.",
+   "ornek": "Aylık üretim | ton | Üretim raporu",
+   "tur": "tablo",
+   "secenekler": [],
+   "sutunlar": [
+    "Etken",
+    "Birimi",
+    "Kaydı nerede tutuluyor"
+   ],
+   "belge": "Son on iki ayın üretim veya hizmet miktarları",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-LS-02",
+    "YS-EN-PN-01"
+   ],
+   "maddeler": [
+    "iso-50001:6.3",
+    "iso-50001:6.4",
+    "iso-50001:6.5"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-209",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "yonetim",
+   "soru": "Son üç yılda yaptığınız veya planladığınız enerji tasarrufu işlerini yazın.",
+   "neden": "Yapılanların sonucu iyileşmenin kanıtı olur, planlananlar eylem planına girer.",
+   "ornek": "LED dönüşümü | 2025 | 400.000 TL | 60.000 kWh",
+   "tur": "tablo",
+   "secenekler": [],
+   "sutunlar": [
+    "İş",
+    "Yıl",
+    "Yatırım tutarı",
+    "Beklenen veya ölçülen yıllık tasarruf"
+   ],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PN-02",
+    "YS-EN-LS-01"
+   ],
+   "maddeler": [
+    "iso-50001:6.2",
+    "iso-50001:6.3",
+    "iso-50001:10.2"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-210",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "satin_alma",
+   "soru": "Makine veya enerji satın alırken enerji tüketimini karşılaştırıyor musunuz? Nasıl yaptığınızı yazın.",
+   "neden": "Satın alma formu bugünkü çalışma biçiminize göre hazırlanır.",
+   "ornek": "Teklifte motor verim sınıfı isteniyor, yıllık tüketim karşılaştırılmıyor",
+   "tur": "metin",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PR-06",
+    "YS-EN-FR-02"
+   ],
+   "maddeler": [
+    "iso-50001:8.3"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-211",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "operasyon",
+   "soru": "Başka bir firmayla ortak kullandığınız veya kiracınıza verdiğiniz enerji var mı? Varsa nasıl ayrıldığını yazın.",
+   "neden": "Kapsamın sınırı ve ayrı ölçülmesi gereken tüketim buna göre çizilir.",
+   "ornek": "Kiracının elektriği süzme sayaçla ayrılıyor",
+   "tur": "metin",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PL-00",
+    "YS-EN-PN-01"
+   ],
+   "maddeler": [
+    "iso-50001:4.3",
+    "iso-50001:6.6"
+   ],
+   "onem": "dokuman"
+  },
+  {
+   "no": "S-212",
+   "std": [
+    "iso-50001"
+   ],
+   "asama": "birim",
+   "alan": "yonetim",
+   "soru": "Önümüzdeki iki yılda yeni bina, üretim hattı, büyük makine veya yenileme planınız var mı?",
+   "neden": "Enerji tüketimini belirgin etkileyen yatırımlar tasarım aşamasında değerlendirilir.",
+   "ornek": "2027'de ikinci boya hattı",
+   "tur": "metin",
+   "secenekler": [],
+   "sutunlar": [],
+   "belge": "",
+   "kosul": null,
+   "profil": "",
+   "dokumanlar": [
+    "YS-EN-PR-06",
+    "YS-EN-FR-01"
+   ],
+   "maddeler": [
+    "iso-50001:8.2"
+   ],
+   "onem": "dokuman"
+  }
+ ],
+ "ortak_sorular": {
+  "S-016": [
+   "iso-50001:8.1"
+  ],
+  "S-019": [
+   "iso-50001:5.3"
+  ],
+  "S-022": [
+   "iso-50001:6.5",
+   "YS-EN-LS-05"
+  ],
+  "S-027": [
+   "iso-50001:4.2",
+   "iso-50001:9.1.2",
+   "YS-EN-LS-06"
+  ],
+  "S-039": [
+   "iso-50001:6.3",
+   "iso-50001:6.6",
+   "YS-EN-LS-01",
+   "YS-EN-LS-03"
+  ],
+  "S-042": [
+   "iso-50001:7.2",
+   "iso-50001:8.1",
+   "YS-EN-LS-05"
+  ],
+  "S-043": [
+   "iso-50001:4.1",
+   "iso-50001:6.1"
+  ]
+ },
+ "risk": {
+  "yontem_belgesi": null,
+  "etki_sutunlari": {}
+ },
+ "el_kitabi": {
+  "petekler": {
+   "6.3": [
+    "Enerji gözden geçirmesi",
+    "Energy review"
+   ],
+   "6.4": [
+    "Göstergeler",
+    "Indicators"
+   ],
+   "6.5": [
+    "Referans çizgisi",
+    "Baseline"
+   ],
+   "6.6": [
+    "Enerji verisi",
+    "Energy data"
+   ],
+   "8.2": [
+    "Tasarım",
+    "Design"
+   ],
+   "8.3": [
+    "Satın alma",
+    "Buying"
+   ]
+  },
+  "yan": null
+ },
+ "surdurme": {
+  "sozcukler": [
+   "enerji"
+  ],
+  "esleme": {
+   "dof": {
+    "kod": "YS-FR-04",
+    "sayfa": "DÖF",
+    "sutunlar": {
+     "no": "DÖF No",
+     "acilis": "Açılış Tarihi",
+     "kaynak": "Kaynak",
+     "sorumlu": "Sorumlu",
+     "termin": "Termin",
+     "durum": "Durum",
+     "faaliyet": "Düzeltici Faaliyet",
+     "kapanis": "Kapanış Tarihi",
+     "etkinlik_sonucu": "Etkinlik Doğrulama",
+     "uygunsuzluk": "Uygunsuzluk Tanımı",
+     "duzeltme": "Düzeltme",
+     "kok_neden_analizi": "Kök Neden",
+     "benzer": "Benzer Uygunsuzluk Var mı?",
+     "ys_degisikligi": "Doküman Güncellendi mi?"
+    }
+   },
+   "tetkik_programi": {
+    "kod": "YS-EN-PN-05",
+    "sayfa": "Program",
+    "sutunlar": {
+     "surec": "Madde / Süreç / Alan",
+     "birim": "Bölüm",
+     "tetkikci": "Tetkikçi",
+     "ay_1": "Oca",
+     "ay_2": "Şub",
+     "ay_3": "Mar",
+     "ay_4": "Nis",
+     "ay_5": "May",
+     "ay_6": "Haz",
+     "ay_7": "Tem",
+     "ay_8": "Ağu",
+     "ay_9": "Eyl",
+     "ay_10": "Eki",
+     "ay_11": "Kas",
+     "ay_12": "Ara",
+     "rapor_no": "Rapor No",
+     "bulgu_sayisi": "Bulgu Sayısı"
+    }
+   },
+   "tetkik_programi_notu": ""
+  }
+ },
+ "egitim_birlesir": true,
+ "tetkik_programi": "YS-EN-PN-05",
+ "taslak_ekleri": [
+  {
+   "dosya": "YS-PR-03",
+   "yol": "ekler",
+   "oge": {
+    "yer": "yetkinlik",
+    "standartlar": [
+     "iso-50001"
+    ],
+    "metin": "Önemli enerji kullanımlarını çalıştıran, bakımını yapan ve enerji verisini toplayan kişiler matriste işaretlenir. Dış bakım firmasının çalışanları da bu işaretlemeye girer."
+   }
+  },
+  {
+   "dosya": "YS-PR-03",
+   "yol": "tablolar.farkindalik.satirlar",
+   "oge": {
+    "standartlar": [
+     "iso-50001"
+    ],
+    "satir": [
+     "Enerji",
+     "Kendi işinin hangi tüketimi artırdığını ve makineyi boşta bırakmamak için ne yapacağını söyler."
+    ]
+   }
+  },
+  {
+   "dosya": "YS-PR-05",
+   "yol": "ekler",
+   "oge": {
+    "yer": "kayit",
+    "standartlar": [
+     "iso-50001"
+    ],
+    "metin": "Sayaç okumaları, faturalar ve üretim verileri referans çizgisinin karşılaştırıldığı dönem boyunca saklanır."
+   }
+  },
+  {
+   "dosya": "YS-PR-07",
+   "yol": "ekler",
+   "oge": {
+    "yer": "program",
+    "standartlar": [
+     "iso-50001"
+    ],
+    "metin": "Önemli enerji kullanımı olan süreçler ve veri toplama işi programa ayrıca yazılır. Enerji etüdü bu tetkikin yerine geçmez; raporu tetkikte kanıt olarak incelenir."
+   }
+  },
+  {
+   "dosya": "YS-PR-08",
+   "yol": "tablolar.girdiler.satirlar",
+   "oge": {
+    "standartlar": [
+     "iso-50001"
+    ],
+    "satir": [
+     "Enerji performansı",
+     "Gösterge değerlerinin referans çizgisiyle karşılaştırması, hedeflere ulaşma durumu ve eylem planlarının ilerlemesi"
+    ]
+   }
+  },
+  {
+   "dosya": "YS-PR-08",
+   "yol": "ekler",
+   "oge": {
+    "yer": "karar",
+    "standartlar": [
+     "iso-50001"
+    ],
+    "metin": "Gösterge, referans çizgisi, enerji hedefi veya eylem planı değişecekse kararı ve nedeni tutanağa yazılır."
+   }
+  },
+  {
+   "dosya": "YS-PR-09",
+   "yol": "ekler",
+   "oge": {
+    "yer": "kaynak",
+    "standartlar": [
+     "iso-50001"
+    ],
+    "metin": "Enerji tüketiminde açıklanamayan belirgin sapma önce sapma formuyla incelenir; sistemdeki bir eksikten doğmuşsa uygunsuzluk olarak yazılır."
+   }
+  }
+ ],
+ "tetkik_sorulari": {
+  "İlgili taraflar ve yasal şartlar": "Yıllık tüketiminiz kaç TEP ve bu sizi hangi enerji yükümlülüğüne sokuyor? Listeyi en son ne zaman güncellediniz?",
+  "Kapsam ve sınırlar": "Sınırdan giren bütün enerji türlerini sayar mısınız? Ortak kullanılan enerjiyi nerede ayırıyorsunuz?",
+  "Enerji politikası": "Politikanız satın alma ve yatırım kararınızı son bir yılda nasıl etkiledi? Bir örnek gösterin.",
+  "Roller, sorumluluklar ve enerji yönetim ekibi": "Enerji yönetim ekibinde hangi görevler var ve ekip üst yönetime en son neyi raporladı?",
+  "Hedefler ve eylem planları": "Bu enerji hedefine ulaştığınızı hangi hesapla doğruluyorsunuz? Planın sorumlusu ve bitiş tarihi nerede yazıyor?",
+  "Enerji gözden geçirmesi": "Önemli enerji kullanımlarını hangi ölçütle seçtiniz? Son büyük değişiklikten sonra gözden geçirmeyi yenilediniz mi?",
+  "Enerji performans göstergeleri": "Bu göstergeyi neden seçtiniz? Üretim iki katına çıksa gösterge verimi yine doğru gösterir mi?",
+  "Enerji referans çizgisi": "Referans dönemi hangi aylar ve neden bu dönem? Hangi değişken için düzeltme yaptınız?",
+  "Enerji verisi toplama planı": "Bu sayacı kim, ne zaman okuyor? Ölçümün doğru olduğunu nasıl biliyorsunuz?",
+  "Enerji etkin tasarım": "Son yatırımda hangi enerji seçeneklerini karşılaştırdınız ve sonuç şartnameye nasıl girdi?",
+  "Enerji etkin satın alma": "Tedarikçiye enerji performansının değerlendirme ölçütü olduğunu nerede bildirdiniz? Son alımı gösterin.",
+  "İzleme, ölçme ve performans değerlendirmesi": "Beklenen tüketimden en çok sapan ay hangisiydi? Nedenini ve yaptığınız işi gösterin."
+ },
+ "eski_surumler": [
+  [
+   "50001:2011",
+   "50001\\s*:\\s*2011"
+  ]
+ ],
+ "dil": {
+  "EnYS": "EnMS",
+  "Enerji Yönetim Sistemi": "Energy Management System"
+ }
+}
