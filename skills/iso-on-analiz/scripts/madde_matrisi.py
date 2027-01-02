@@ -40,6 +40,7 @@ from typing import Any, Callable, Iterable
 from openpyxl.utils import get_column_letter
 
 import hafiza
+import standart_paketi
 import surec
 import ys_dil
 import ys_kimlik
@@ -90,7 +91,7 @@ _NO_RE = re.compile(r"((?:[AB]\.)?\d+(?:\.\d+)*)(?:[\s(].*)?")
 @functools.lru_cache(maxsize=1)
 def madde_verisi() -> dict[str, Any]:
     with open(_VERI, encoding="utf-8") as f:
-        return json.load(f)
+        return {**json.load(f), **standart_paketi.tablo("maddeler")}
 
 
 def maddeler_yukle(std: str, surum: str | None = None) -> list[dict[str, Any]]:

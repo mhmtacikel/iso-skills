@@ -28,6 +28,7 @@ import re
 import sys
 from typing import Any
 
+import standart_paketi  # noqa: E402
 import ys_kimlik  # noqa: E402
 
 SEMA_SURUM = "1"
@@ -51,6 +52,7 @@ STANDART_KISALTMA = {
     "HY": "iso-20000-1",
     "YZ": "iso-42001",
     "MM": "iso-10002",
+    **{p["kisaltma"]: p["kod"] for p in standart_paketi.paketler()},
 }
 KISALTMA_SISTEMI = {
     "BG": "BGYS",
@@ -62,6 +64,7 @@ KISALTMA_SISTEMI = {
     "HY": "HYYS",
     "YZ": "YZYS",
     "MM": "MMYS",
+    **{p["kisaltma"]: p["sistem"] for p in standart_paketi.paketler()},
 }
 
 
@@ -471,7 +474,10 @@ def _etki5_esik_hatalari(esikler: Any) -> list[str]:
 
 
 BAG_TURLERI = ("duz", "kesik", "teyit")
-GORSEL_ANAHTARLARI = ("kapak", "4", "5", "6", "7", "8", "9", "10", "27001", "27701", "42001", "10002")
+GORSEL_ANAHTARLARI = (
+    "kapak", "4", "5", "6", "7", "8", "9", "10", "27001", "27701", "42001", "10002",
+    *(p["kod"].removeprefix("iso-") for p in standart_paketi.paketler() if p["el_kitabi"]["yan"]),
+)
 
 
 def _organizasyon_hatalari(p: dict[str, Any]) -> list[str]:

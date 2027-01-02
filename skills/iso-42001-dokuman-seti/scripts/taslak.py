@@ -22,6 +22,7 @@ Cikis kodlari: 0 tamam; 2 cevaplar eksik veya firmaya ozel degil, dosya yazilmad
 from __future__ import annotations
 
 import argparse
+import copy
 import difflib
 import hashlib
 import json
@@ -35,6 +36,7 @@ if _BU_KLASOR not in sys.path:
     sys.path.insert(0, _BU_KLASOR)
 
 import hafiza  # noqa: E402
+import standart_paketi  # noqa: E402
 import surec  # noqa: E402
 import ys_dil  # noqa: E402
 from tutarlilik_tarama import OLCULEMEZ  # noqa: E402
@@ -47,7 +49,10 @@ ASGARI_SORU = 5                 # YS-FR-02'deki firmaya ozel soru sayisi
 DIS_TETKIKCI = "Dış tetkikçi"     # profilde olmasa da tetkik planina yazilabilir
 DURUM_DOSYASI = "taslak_durumu.json"
 # Egitim prosedurunu mikro kademede YS-PR-05'e birlestiren standartlar; digerlerinde ayri belge istenmez
-_EGITIM_STANDARTLARI = {"iso-9001", "iso-14001", "iso-45001", "iso-10002"}
+_EGITIM_STANDARTLARI = {
+    "iso-9001", "iso-14001", "iso-45001", "iso-10002",
+    *(k for k, v in standart_paketi.tablo("egitim_birlesir").items() if v),
+}
 _BENZERLIK = 0.9
 _GORELI_YIL_RE = re.compile(r"\b(?:bu|geçen|önümüzdeki|gelecek) yıl\w*")
 _GENEL_YER = {"fabrika", "fabrikası", "deposu", "merkez", "merkezi", "ofis", "ofisi", "şube", "şubesi", "tesis",
@@ -73,18 +78,51 @@ def _json_oku(yol: str) -> Any:
         return json.load(f)
 
 
+def _taslak_ekleri_uygula(dosya: str, veri: dict[str, Any]) -> dict[str, Any]:
+    for p in standart_paketi.paketler():
+        for ek in p["taslak_ekleri"]:
+            if ek["dosya"] != dosya:
+                continue
+            hedef: Any = veri
+            for parca in ek["yol"].split("."):
+                if not isinstance(hedef, dict) or parca not in hedef:
+                    raise ValueError(f"{p['kod']}.json: taslak_ekleri yolu bulunamadı ({dosya}:{ek['yol']})")
+                hedef = hedef[parca]
+            oge = copy.deepcopy(ek["oge"])
+            if isinstance(hedef, list):
+                hedef.append(oge)
+            elif isinstance(hedef, dict):
+                if not isinstance(oge, dict):
+                    raise ValueError(f"{p['kod']}.json: taslak_ekleri hedefi sözlük, oge sözlük olmalı ({dosya}:{ek['yol']})")
+                for k, v in oge.items():
+                    hedef.setdefault(k, v)
+            else:
+                raise ValueError(f"{p['kod']}.json: taslak_ekleri hedefi liste veya sözlük olmalı ({dosya}:{ek['yol']})")
+    return veri
+
+
 def ortak() -> dict[str, Any]:
-    return _json_oku(os.path.join(_klasor(), "ortak.json"))
+    veri = _json_oku(os.path.join(_klasor(), "ortak.json"))
+    for p in standart_paketi.paketler():
+        veri["sistem_adlari"].setdefault(p["kod"], p["sistem_adi"])
+        tp = p["tetkik_programi"]
+        if tp and tp not in veri["dokuman_baglari"]["tetkik_programi"]:
+            veri["dokuman_baglari"]["tetkik_programi"].append(tp)
+    return _taslak_ekleri_uygula("ortak", veri)
 
 
 def taslak_oku(kod: str) -> tuple[dict[str, Any], str]:
     with open(os.path.join(_klasor(), f"{kod}.md"), encoding="utf-8-sig") as f:
-        return _json_oku(os.path.join(_klasor(), f"{kod}.json")), f.read()
+        return _taslak_ekleri_uygula(kod, _json_oku(os.path.join(_klasor(), f"{kod}.json"))), f.read()
 
 
 def soru_bankasi() -> dict[str, str]:
     """{madde adi: ic tetkik sorusu} — butun standartlarin numarali maddeleri."""
-    return _json_oku(os.path.join(_klasor(), "tetkik_sorulari.json"))
+    veri = _json_oku(os.path.join(_klasor(), "tetkik_sorulari.json"))
+    for ek in standart_paketi.tablo("tetkik_sorulari").values():
+        for k, v in ek.items():
+            veri.setdefault(k, v)
+    return _taslak_ekleri_uygula("tetkik_sorulari", veri)
 
 
 # ------------------------------------------------------------------ plan

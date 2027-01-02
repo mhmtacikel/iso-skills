@@ -1,0 +1,551 @@
+{
+  "std": "iso-50001",
+  "surum": "2018",
+  "surecler": [
+    {
+      "ad": "Yönetim ve İyileştirme",
+      "tur": "Yönetim süreci",
+      "ne_zaman": "Her kuruluşta",
+      "amac": "Enerji hedeflerini, sorumlulukları, sisteme ilişkin kararları ve iyileştirme faaliyetlerini yönetmek.",
+      "maddeler": ["4.1", "4.2", "4.3", "4.4", "5.1", "5.2", "5.3", "6.1", "6.2", "9.2", "9.3", "10.1", "10.2"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Enerji yönetim ekibi kararları uygulamadan kapanır",
+          "kontrol": "Aylık faaliyet takibi ve üst yönetime raporlama",
+          "olcut": "Termini geçen enerji faaliyeti: 0"
+        },
+        {
+          "tur": "Risk",
+          "ne": "Enerji hedefi için kaynak veya sorumlu verilmez",
+          "kontrol": "Eylem planında sorumlu, kaynak, tarih ve doğrulama yöntemi",
+          "olcut": "Kaynağı veya sorumlusu belirlenmemiş hedef: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "İç tetkik ve düzeltici faaliyetlerden ortak iyileştirme çıkarılır",
+          "kontrol": "Bulguların süreç bazında geriye dönük incelemesi",
+          "olcut": "Benzer bulgu tekrarı: 0"
+        }
+      ],
+      "kanitlar": ["Enerji hedefleri", "Enerji eylem planı", "İç tetkik raporu", "Yönetimin gözden geçirmesi tutanağı", "Düzeltici faaliyet kaydı"],
+      "kpi": [
+        {
+          "ad": "Termininde kapanan enerji faaliyeti",
+          "tur": "Kontrol",
+          "formul": "Termininde kapanan enerji faaliyeti / termini gelen faaliyet × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 90,
+          "uyari": 80,
+          "siklik": "Aylık",
+          "madde": ["6.2", "10.1"]
+        },
+        {
+          "ad": "Eylem planından doğrulanan iyileşme",
+          "tur": "İş sonucu",
+          "formul": "Doğrulanmış iyileşme sayısı / tamamlanan eylem sayısı × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 80,
+          "uyari": 60,
+          "siklik": "3 aylık",
+          "madde": ["9.3", "10.2"]
+        },
+        {
+          "ad": "Benzer bulgunun tekrarı",
+          "tur": "Kontrol",
+          "formul": "Aynı nedenli tekrarlanan iç tetkik bulgusu sayısı",
+          "birim": "adet",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 1,
+          "siklik": "Yıllık",
+          "madde": ["9.2", "10.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Enerji Gözden Geçirmesi ve Planlama",
+      "tur": "Yönetim süreci",
+      "ne_zaman": "Her kuruluşta",
+      "amac": "Enerji türlerini, tüketimi, önemli enerji kullanımlarını ve fırsatları belli bir yöntemle belirlemek.",
+      "maddeler": ["6.3", "6.4", "6.5", "9.1.1"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Önemli enerji kullanımı tüketim büyüklüğüne bakılmadan dışlanır",
+          "kontrol": "Önem ölçütü ve tercih edilen toplamın gerekçesi",
+          "olcut": "Gerekçesi olmayan ÖEK atlama: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Gözden geçirmede kayıtlı fırsatlar yatırım planına bağlanır",
+          "kontrol": "Tasarruf, yatırım, geri ödeme ve yasal önceliğin birlikte incelemesi",
+          "olcut": "Yıllık fırsat sıralamasında en az 1 yatırım kararı"
+        }
+      ],
+      "kanitlar": ["Enerji gözden geçirmesi sonuçları", "Önemli enerji kullanımı listesi", "Fırsat sıralaması", "Sapma inceleme kaydı"],
+      "kpi": [
+        {
+          "ad": "Ürün başına enerji tüketimi",
+          "tur": "İş sonucu",
+          "formul": "Toplam tüketilen enerji / üretilen veya sunulan iş birimi",
+          "birim": "enerji/ürün birimi",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 0,
+          "siklik": "Aylık",
+          "madde": ["6.4", "6.5", "9.1.1"]
+        },
+        {
+          "ad": "Gözden geçirme fırsatının kapanma oranı",
+          "tur": "Kontrol",
+          "formul": "Karar verilen fırsat / sıralanan fırsat × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 80,
+          "uyari": 60,
+          "siklik": "Yıllık",
+          "madde": ["6.3", "9.1.1"]
+        },
+        {
+          "ad": "Belirgin sapmanın incelenme oranı",
+          "tur": "Kontrol",
+          "formul": "Sonuç kaydı açılan belirgin sapma / belirgin sapma sayısı × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "Aylık",
+          "madde": ["9.1.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Enerji Verisi ve Ölçüm",
+      "tur": "Destek süreci",
+      "ne_zaman": "Her kuruluşta",
+      "amac": "Enerji verisini tanımlı aralıklarla toplamak, saklamak ve ölçüm doğruluğunu kanıtlamak.",
+      "maddeler": ["6.6", "7.1", "9.1.1"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Sayaç arızası veya eksik okuma tüketimin gerçek dışı görünmesine yol açar",
+          "kontrol": "Sayaç listesi, doğrulama takvimi ve veri boşluğu kaydı",
+          "olcut": "Doğrulanmamış sayaç: 0"
+        },
+        {
+          "tur": "Risk",
+          "ne": "Farklı birim, dönem veya dönüştürme hatası EnPG'yi yanıltır",
+          "kontrol": "Birim ve dönüşüm kurallarının veri planına yazılması",
+          "olcut": "Açıklanmamış birim farkı: 0"
+        }
+      ],
+      "kanitlar": ["Enerji verisi toplama planı", "Enerji veri kaydı", "Sayaç listesi", "Ölçüm doğrulama kaydı"],
+      "kpi": [
+        {
+          "ad": "Planlanan sayaç okuma oranı",
+          "tur": "Kontrol",
+          "formul": "Zamanında yapılan okuma / planlanan okuma × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "Aylık",
+          "madde": ["6.6", "9.1.1"]
+        },
+        {
+          "ad": "Eksik enerji veri günleri",
+          "tur": "Kontrol",
+          "formul": "Veri kaydının bulunmadığı gün sayısı",
+          "birim": "gün",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 2,
+          "siklik": "Aylık",
+          "madde": ["6.6"]
+        },
+        {
+          "ad": "Doğrulama planına uyum",
+          "tur": "Kontrol",
+          "formul": "Tarihinde doğrulanan ölçüm cihazı / doğrulanması planlanan cihaz × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "3 aylık",
+          "madde": ["6.6", "7.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Üretim veya Hizmet Enerji Kullanımı",
+      "tur": "Ana süreç",
+      "ne_zaman": "Üretim veya hizmet faaliyeti vardır",
+      "amac": "Üretim veya hizmet işlemlerinde işletme ölçütlerini izlemek ve kurala uymayan çalışma verisini işlemden geçirmek.",
+      "maddeler": ["7.3", "7.4", "8.1"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Üretim artışı veya vardiya değişimi normal performansı bozar",
+          "kontrol": "İlgili değişkenlere göre normalize edilmiş hedef ve vardiya bazlı kayıt",
+          "olcut": "İlgili değişkensiz yorumlanan sapma: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Boşta çalışan hat veya gereksiz yük, kapatma düzeniyle azaltılır",
+          "kontrol": "Boşta çalışma kaydı ve vardiya sonu kapatma kontrolü",
+          "olcut": "Boşta süre ve tüketimde aylık azalım"
+        }
+      ],
+      "kanitlar": ["Üretim verisi", "İşletme ölçütleri", "Vardiya kaydı", "Boşta çalışma kontrolü"],
+      "kpi": [
+        {
+          "ad": "Ürün veya hizmet birimi başına tüketim",
+          "tur": "İş sonucu",
+          "formul": "Toplam tüketim / ürün adedi veya sunulan hizmet birimi",
+          "birim": "enerji/birim",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 0,
+          "siklik": "Aylık",
+          "madde": ["6.4", "8.1", "9.1.1"]
+        },
+        {
+          "ad": "Kural dışı çalışmanın giderilme süresi",
+          "tur": "Kontrol",
+          "formul": "İşletme sapmasıyla müdahale arasındaki ortalama süre",
+          "birim": "gün",
+          "yon": "Düşük iyi",
+          "hedef": 2,
+          "uyari": 5,
+          "siklik": "Aylık",
+          "madde": ["8.1", "9.1.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Yardımcı Tesisler",
+      "tur": "Destek süreci",
+      "ne_zaman": "Kazan, basınçlı hava, soğutma veya benzer yardımcı tesis vardır",
+      "amac": "Yardımcı tesislerin işletme ölçütlerini belirlemek ve ortak kullanımda sayaçla ayrım yapmak.",
+      "maddeler": ["7.5", "8.1"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Kazan veya basınçlı hava sızıntısı ölçülmeyen tüketim yaratır",
+          "kontrol": "Haftalık kaçak kontrolü ve tesis bazlı sayaç okuması",
+          "olcut": "Kapatılmamış kaçak: 0"
+        },
+        {
+          "tur": "Risk",
+          "ne": "Ortak tesisin tüketimi kiracı veya üretim alanına yanlış dağıtılır",
+          "kontrol": "Ortak kullanım sınırı ve sayaç sahipliği kaydı",
+          "olcut": "Gerekçesiz tahsis edilen toplam tüketim: 0"
+        }
+      ],
+      "kanitlar": ["Tesis işletme ölçütleri", "Sayaç ayrım kaydı", "Kaçak kontrol kaydı"],
+      "kpi": [
+        {
+          "ad": "Yardımcı tesis birim üretim başına tüketim",
+          "tur": "İş sonucu",
+          "formul": "Yardımcı tesisin tükettiği enerji / üretilen buhar, hava veya soğutma birimi",
+          "birim": "enerji/birim",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 0,
+          "siklik": "Aylık",
+          "madde": ["6.4", "8.1"]
+        },
+        {
+          "ad": "Kontrol edilen kaçak",
+          "tur": "Kontrol",
+          "formul": "Son kontrol sonrası açık kalan kaçak sayısı",
+          "birim": "adet",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 2,
+          "siklik": "Aylık",
+          "madde": ["8.1", "9.1.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Bakım",
+      "tur": "Destek süreci",
+      "ne_zaman": "Önemli enerji kullanımı olan ekipman varsa",
+      "amac": "Enerji performansını etkileyen bakım işlerini planlamak, uygulamak ve sapma sonuçlarını kaydetmek.",
+      "maddeler": ["8.1", "9.1.1"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Bakım ertelenince verimsiz işletme kabul edilir",
+          "kontrol": "Enerji kritik bakım maddesi, plan ve tamamlanma kaydı",
+          "olcut": "Bakım süresi aşımında kritik iş: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Bakım sonucu performans değişimi EnPG'de izlenir",
+          "kontrol": "Bakım öncesi ve sonrası aynı normalizasyon koşulunda karşılaştırma",
+          "olcut": "Bakım projelerinin en az yüzde 80'inde sonuç kaydı"
+        }
+      ],
+      "kanitlar": ["Bakım planı", "Enerji kritik bakım kaydı", "Önce-sonra EnPG karşılaştırması"],
+      "kpi": [
+        {
+          "ad": "Termininde yapılan kritik bakım",
+          "tur": "Kontrol",
+          "formul": "Termininde yapılan enerji kritik bakım / planlanan bakım × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 95,
+          "uyari": 85,
+          "siklik": "Aylık",
+          "madde": ["8.1"]
+        },
+        {
+          "ad": "Bakım sonrası performans dönüşü",
+          "tur": "İş sonucu",
+          "formul": "Performansın EnRÇ düzeyine döndüğü bakım sayısı / değerlendirilen bakım × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 90,
+          "uyari": 80,
+          "siklik": "3 aylık",
+          "madde": ["9.1.1", "10.2"]
+        }
+      ]
+    },
+    {
+      "ad": "Tasarım ve Yatırım",
+      "tur": "Destek süreci",
+      "ne_zaman": "Yeni tesis, ekipman veya süreç tasarlanıyor veya değiştiriliyorsa",
+      "amac": "Yatırımın ömür boyu enerji performans fırsatlarını değerlendirmek ve sonuçları şartnameye taşımak.",
+      "maddeler": ["7.5", "8.2"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Tasarım incelemesinde enerji performansı için değişken veya tanım eksik kalır",
+          "kontrol": "Tasarımdan önce kullanım, ömür ve enerji kriterlerini yazmak",
+          "olcut": "Enerji kriteri eksik tasarım kaydı: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Farklı ekipman seçenekleri ömür boyu enerji maliyetiyle karşılaştırılır",
+          "kontrol": "Yıllık tasarruf, yatırım ve geri ödeme değerlendirmesi",
+          "olcut": "Her yatırım kararında 1 karşılaştırma kaydı"
+        }
+      ],
+      "kanitlar": ["Tasarım enerji değerlendirmesi", "Ömür boyu maliyet hesapları", "Şartname"],
+      "kpi": [
+        {
+          "ad": "Enerji değerlendirmesi yapılan tasarım",
+          "tur": "Kontrol",
+          "formul": "Enerji değerlendirmesi yapılan kapsamlı değişiklik / kapsamlı değişiklik × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "3 aylık",
+          "madde": ["8.2"]
+        },
+        {
+          "ad": "Onaylanan tasarım hedefinin gerçekleşmesi",
+          "tur": "İş sonucu",
+          "formul": "Kabul testinde onaylı hedefe ulaşan tasarım / tamamlanan tasarım × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 90,
+          "uyari": 80,
+          "siklik": "Yıllık",
+          "madde": ["8.2", "9.1.1"]
+        }
+      ]
+    },
+    {
+      "ad": "Satın Alma",
+      "tur": "Destek süreci",
+      "ne_zaman": "Enerji kullanan ürün, hizmet veya enerji kaynağı satın alınır",
+      "amac": "Enerji kullanan satın almaları ömür boyu performans ve ölçütlerle değerlendirmek.",
+      "maddeler": ["7.5", "8.3"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Düşük ilk fiyat yüksek yaşam döngüsü tüketimine bağlanır",
+          "kontrol": "Satın alma değerlendirmesinde ömür, verim ve kullanım koşulu",
+          "olcut": "Enerji kriteri olmayan ilgili satın alma: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Tedarikçinin verim ölçümü ve garanti verisi süreç şartına bağlanır",
+          "kontrol": "Tekliflerde veri formatı, garantili performans ve kabul testi istemek",
+          "olcut": "İlgili teklifler için verim ölçütü oranı"
+        }
+      ],
+      "kanitlar": ["Satın alma enerji değerlendirmesi", "Teklif karşılaştırması", "Tedarikçi şartı"],
+      "kpi": [
+        {
+          "ad": "Enerji kriteriyle değerlendirilen satın alma",
+          "tur": "Kontrol",
+          "formul": "Enerji kriterli enerjiyle ilgili satın alma / ilgili satın alma × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "3 aylık",
+          "madde": ["8.3"]
+        },
+        {
+          "ad": "Tedarikçiye bildirim oranı",
+          "tur": "Kontrol",
+          "formul": "Enerji şartı bildirilen sözleşme / ilgili sözleşme × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "6 aylık",
+          "madde": ["8.3"]
+        }
+      ]
+    },
+    {
+      "ad": "İnsan Kaynakları ve Farkındalık",
+      "tur": "Destek süreci",
+      "ne_zaman": "Her kuruluşta",
+      "amac": "Enerji performansını etkileyen görevlerin yetkinlik ve farkındalık gereksinimlerini karşılamak.",
+      "maddeler": ["7.2", "7.3", "7.4"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Enerji kritik iş tek kişinin bilgisinde kalır",
+          "kontrol": "Yetkinlik matrisi ve yedek kişi planı",
+          "olcut": "Yedeği olmayan kritik görev: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Çalışanların enerji önerileri gözden geçirmedeki fırsatlara katılır",
+          "kontrol": "Öneri kanalı, değerlendirme ve geri bildirim kaydı",
+          "olcut": "Yıllık en az 1 uygulanabilir öneri"
+        }
+      ],
+      "kanitlar": ["Yetkinlik matrisi", "Eğitim kaydı", "Eğitim etkinliği", "Çalışan öneri kaydı"],
+      "kpi": [
+        {
+          "ad": "Enerji görevlerinde yetkinlik karşılama",
+          "tur": "İş sonucu",
+          "formul": "Gereken düzeyi karşılayan enerji görevi / değerlendirilen enerji görevi × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 95,
+          "uyari": 85,
+          "siklik": "6 aylık",
+          "madde": ["7.2"]
+        },
+        {
+          "ad": "Enerji farkındalığına katılım",
+          "tur": "Kontrol",
+          "formul": "Planlanan eğitimleri alan ilgili çalışan / planlanan çalışan × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 95,
+          "uyari": 85,
+          "siklik": "3 aylık",
+          "madde": ["7.3", "7.4"]
+        }
+      ]
+    },
+    {
+      "ad": "Yasal Uyum",
+      "tur": "Yönetim süreci",
+      "ne_zaman": "Yükümlülük veya güncel mevzuat gereksinimi varsa",
+      "amac": "Enerjiyle ilgili yasal ve diğer şartları izlemek, uygulama durumunu değerlendirmek.",
+      "maddeler": ["4.2", "9.1.2"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Mevzuatta eşik veya bildirim değişikliği gözden kaçırılır",
+          "kontrol": "Yılda en az bir kez veya değişiklik duyurusunda yasal şart gözden geçirmesi",
+          "olcut": "Güncellemesi üç aydan eski yükümlülük: 0"
+        },
+        {
+          "tur": "Risk",
+          "ne": "Uygunluk değerlendirmesinde kanıt veya sorumlu eksik kalır",
+          "kontrol": "Her yükümlülük için kanıt, sıklık, yöntem, sorumlu ve sonuç",
+          "olcut": "Kanıtsız uygun sonuç: 0"
+        }
+      ],
+      "kanitlar": ["Yasal şartlar ve uygunluk değerlendirmesi", "Bildirim kayıtları", "Uygunsuzluk takibi"],
+      "kpi": [
+        {
+          "ad": "Uygun bulunan yükümlülük",
+          "tur": "İş sonucu",
+          "formul": "Uygun / değerlendirilen enerji yükümlülüğü × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 95,
+          "siklik": "6 aylık",
+          "madde": ["9.1.2"]
+        },
+        {
+          "ad": "Zamanında değerlendirme",
+          "tur": "Kontrol",
+          "formul": "Planlanan tarihte yapılan / planlanan değerlendirme × 100",
+          "birim": "%",
+          "yon": "Yüksek iyi",
+          "hedef": 100,
+          "uyari": 90,
+          "siklik": "6 aylık",
+          "madde": ["9.1.2"]
+        }
+      ]
+    },
+    {
+      "ad": "Araç Filosu",
+      "tur": "Destek süreci",
+      "ne_zaman": "Kuruluşun araç filosu veya yakıt tüketimi sınırdadır",
+      "amac": "Araçların yakıt tüketimini rota, mesafe ve kullanım koşuluyla izlemek.",
+      "maddeler": ["8.1", "8.3"],
+      "riskler": [
+        {
+          "tur": "Risk",
+          "ne": "Boş dönüş, yanlış rota veya yakıt kaydı yanlış göstergeye yol açar",
+          "kontrol": "Araç bazlı kilometre, yakıt ve rota kaydı",
+          "olcut": "Kayıtsız yakıt alımı: 0"
+        },
+        {
+          "tur": "Fırsat",
+          "ne": "Araç değişimi veya sürüş eğitiminden yakıt başına mesafe artar",
+          "kontrol": "Araç tipi ve sürüş davranışı bazında EnPG izleme",
+          "olcut": "Aynı kullanım koşulunda EnPG'de yıllık düşüş"
+        }
+      ],
+      "kanitlar": ["Araç yakıt kaydı", "Mesafe kaydı", "Araç kontrol ölçütleri"],
+      "kpi": [
+        {
+          "ad": "Kilometre başına yakıt tüketimi",
+          "tur": "İş sonucu",
+          "formul": "Tüketilen yakıt / gidilen kilometre",
+          "birim": "litre/km",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 0,
+          "siklik": "Aylık",
+          "madde": ["6.4", "8.1", "9.1.1"]
+        },
+        {
+          "ad": "Araç verisinin kayıp oranı",
+          "tur": "Kontrol",
+          "formul": "Eksik yakıt veya mesafe kaydı bulunan araç-zaman / izlenen araç-zaman × 100",
+          "birim": "%",
+          "yon": "Düşük iyi",
+          "hedef": 0,
+          "uyari": 5,
+          "siklik": "Aylık",
+          "madde": ["6.6", "9.1.1"]
+        }
+      ]
+    }
+  ]
+}

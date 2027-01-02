@@ -16,6 +16,7 @@ import re
 from typing import Iterable
 
 import hafiza
+import standart_paketi
 
 DILLER = ("tr", "en")
 BELGE_DILI = {"tr": "tr-TR", "en": "en-GB"}
@@ -37,7 +38,11 @@ hizmet bilgi kontrol eden personel""".split())
 @functools.lru_cache(maxsize=None)
 def _sozluk() -> dict[str, str]:
     with open(_YOL, encoding="utf-8") as f:
-        return json.load(f)
+        veri = json.load(f)
+    for ek in standart_paketi.tablo("dil").values():
+        for k, v in ek.items():
+            veri.setdefault(k, v)
+    return veri
 
 
 def _dil_kontrol(dil: str) -> None:

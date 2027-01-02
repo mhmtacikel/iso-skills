@@ -54,6 +54,7 @@ if _BU_KLASOR not in sys.path:
 
 import hafiza  # noqa: E402
 import kayit_bagi  # noqa: E402
+import standart_paketi  # noqa: E402
 import ys_dil  # noqa: E402
 
 KOD_RE = hafiza.DOKUMAN_KOD_METIN_RE
@@ -131,6 +132,7 @@ ESKI_SURUM_KALIPLARI = (
     ("14001:2004", re.compile(r"14001\s*:\s*2004")),
     ("10002:2014", re.compile(r"10002\s*:\s*(?:2004|2014)")),
     ("10001:2007", re.compile(r"10001\s*:\s*2007")),
+    *((etiket, re.compile(desen)) for liste in standart_paketi.tablo("eski_surumler").values() for etiket, desen in liste),
 )
 ESKI_EK_A_RE = re.compile(r"\bA\.1[0-8]\.\d(?:\.\d+)*")
 ESKI_27701_RE = re.compile(r"27701:2019")

@@ -31,6 +31,7 @@ import hafiza
 import kapi
 import madde_matrisi
 import render
+import standart_paketi
 import surec
 import ys_dil
 import ys_gorsel
@@ -79,6 +80,8 @@ _STANDART_PETEGI = {
     "iso-22301": {"8.2": ("Etki analizi", "Impact"), "8.3": ("Stratejiler", "Strategies"), "8.4": ("Planlar", "Plans"),
                   "8.5": ("Tatbikat", "Exercise"), "8.6": ("Değerlen­dirme", "Evaluate")},
     "iso-27001": _RISKLI, "iso-27701": _RISKLI, "iso-42001": {**_RISKLI, "8.4": ("Etki analizi", "Impact")},
+    **{k: {m: tuple(v) for m, v in ek["petekler"].items()}
+       for k, ek in standart_paketi.tablo("el_kitabi").items() if ek["petekler"]},
 }
 _TEMA_PETEGI = {
     "iso-27001": {"A.5": ("Kurumsal", "Company"), "A.6": ("Kişi", "People"), "A.7": ("Fiziksel", "Physical"),
@@ -98,7 +101,9 @@ _SIKAYET_PETEGI = {4: ("İlkeler", "Principles"), 5: ("Çerçeve", "Structure"),
 _YANLAR = (("iso-10002", "MM", ("Şikâyet yönetimi", "Complaints"), (-1.5, -1)),
            ("iso-27001", "BG", ("Bilgi güvenliği", "Security"), (1.5, 1)),
            ("iso-27701", "KV", ("Kişisel veri", "Privacy"), (1.5, 0)),
-           ("iso-42001", "YZ", ("Yapay zekâ", "AI"), (1.5, -1)))
+           ("iso-42001", "YZ", ("Yapay zekâ", "AI"), (1.5, -1)),
+           *((p["kod"], p["kisaltma"], tuple(p["el_kitabi"]["yan"]["ad"]), tuple(p["el_kitabi"]["yan"]["yer"]))
+             for p in standart_paketi.paketler() if p["el_kitabi"]["yan"]))
 _BOLUM_YERI = {4: (-.75, -.5), 5: (0, -1), 6: (.75, -.5), 7: (.75, .5), 8: (0, 1), 9: (-.75, .5), 10: (-1.5, 0)}
 # Anlati basligi hangi maddenin altina girer; sira onemlidir.
 _BASLIK_MADDE = (("4.2", r"taraf|interested part"), ("7.4", r"iletişim|communicat"),
@@ -958,7 +963,7 @@ def _bolumleri_kur(s: Sunum, matris: list[dict[str, Any]]) -> list[dict[str, Any
         for t, kontroller in tema.items():
             no = t.split("|")[1]
             kisa = [c("Ek A dışı")] if no == madde_matrisi.EK_DISI else \
-                [no, *([_TEMA_PETEGI[std][no][dil]] if no in _TEMA_PETEGI[std] else [])]
+                [no, *([_TEMA_PETEGI[std][no][dil]] if no in _TEMA_PETEGI.get(std, {}) else [])]
             haric = all(x["durum"] == "Uygulanamaz" for x in kontroller)
             cocuklar.append((kisa, f"haric-{anahtar}" if haric else t))
         ekler = "/".join(sorted({t.split("|")[1][0] for t in tema if not t.endswith(madde_matrisi.EK_DISI)}) or ["A"])

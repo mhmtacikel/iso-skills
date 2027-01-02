@@ -36,6 +36,7 @@ if _BU_KLASOR not in sys.path:
 import form_doldur  # noqa: E402
 import hafiza  # noqa: E402
 import madde_matrisi  # noqa: E402
+import standart_paketi  # noqa: E402
 import surec  # noqa: E402
 import taslak  # noqa: E402
 import ys_dil  # noqa: E402
@@ -249,7 +250,8 @@ _PROGRAM_BASLIKLARI = {
     "Tetkikçi (rol)": "tetkikçi", "Tetkikçi(ler)": "tetkikçi", "Bölüm": "birim", "Birim": "birim", "Durum": "durum"}
 # Programin standardi kodundaki alan kisaltmasindan bulunur; YS-PN-03 (entegre ortak program) hepsini sayar
 _PROGRAM_STANDARDI = {"BG": "iso-27001", "KY": "iso-9001", "ÇY": "iso-14001", "İG": "iso-45001", "MM": "iso-10002",
-                      "İS": "iso-22301", "HY": "iso-20000-1", "YZ": "iso-42001", "KV": "iso-27701"}
+                      "İS": "iso-22301", "HY": "iso-20000-1", "YZ": "iso-42001", "KV": "iso-27701",
+                      **{p["kisaltma"]: p["kod"] for p in standart_paketi.paketler()}}
 _SONRADAN = ("Gerçekleşen", "Bulgu", "Rapor No", "Tarafsızlık")     # tetkik yapildiktan sonra dolan sutunlar
 _PROGRAM_YARDIMI = (
     "Sayfada 'Tetkik Edilen Süreç / Birim' veya 'Madde / Süreç' başlığı olmalı ve başlık satırı dondurulmalı. "

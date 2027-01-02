@@ -1,0 +1,38 @@
+[
+  {
+    "no": "RA-01",
+    "standart": "iso-27001",
+    "kaynak_no": "VG-02",
+    "surec_no": "SR-05",
+    "senaryo": "AWS'deki gece yedeğinin geri yüklemesi hiç denenmediği için silinen sınav kayıtları geri getirilemez ve sertifikalar verilemez.",
+    "dayanak": {"tur": "firma verisi", "url": "", "tarih": ""},
+    "durum": "Var",
+    "teyit_rol": "Teknoloji Sorumlusu",
+    "teyit_tarihi": "2026-12-10",
+    "aciklama": ""
+  },
+  {
+    "no": "RA-02",
+    "standart": "iso-27701",
+    "kaynak_no": "İF-02",
+    "surec_no": "SR-06",
+    "senaryo": "Ders kaydı süresinde silinmez ve kurum yöneticisi çalışanın eski dersteki sözlerini disiplin tutanağına koyar.",
+    "dayanak": {"tur": "sektör araştırması", "url": "https://www.ornek.gov.tr/karar-ozeti", "tarih": "2026-11-03"},
+    "durum": "Farklı",
+    "teyit_rol": "Operasyon Sorumlusu",
+    "teyit_tarihi": "2026-12-11",
+    "aciklama": "Kayıtlar siliniyor; silinmeyen sohbet yazışmasıdır."
+  },
+  {
+    "no": "RA-03",
+    "standart": "iso-42001",
+    "kaynak_no": "YZ-02",
+    "surec_no": "SR-06",
+    "senaryo": "Dil modeli sağlayıcısı BL-01 sürümünü kapatır ve Ders Asistanı canlı eğitim haftasında yanıt veremez.",
+    "dayanak": {"tur": "bileşen", "url": "", "tarih": ""},
+    "durum": "Teyit bekliyor",
+    "teyit_rol": "Eğitim Tasarım Sorumlusu",
+    "teyit_tarihi": "",
+    "aciklama": ""
+  }
+]
