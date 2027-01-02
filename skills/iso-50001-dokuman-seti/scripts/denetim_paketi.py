@@ -256,6 +256,9 @@ def istek_metni(
         "1. **Aşama 1 — Şartname uyumu:** Profildeki her standardın zorunlu madde ve "
         "dokümante bilgi gereklerinin sette somut karşılığı var mı? Her madde için `E` "
         "veya `H` yazın ve kısa bir gerekçe ekleyin.",
+        "   Durumu `Planlandı` olan yeni sistemde belge, form, sorumlu ve takvim aranır; henüz yapılmamış "
+        "tetkik, toplantı veya ölçümün boş formu `H` nedeni değildir. Excel'de formülün sonucu metin dökümünde "
+        "boş görünür; önce hücredeki formüle bakın.",
         "2. **Aşama 2 — Kalite rubriği (altı boyut, ikili `E`/`H`):** Aşağıdaki altı "
         "boyutun her biri için `E` veya `H` ve somut kanıt/bulgu notu yazın (puan verilmez):",
         "   - **Madde izlenebilirliği** (standart maddeleri/kontroller ↔ doküman ve kayıt formları çift yönlü bağlı; risk–SoA kopukluğu yok)",
