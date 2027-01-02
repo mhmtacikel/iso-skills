@@ -397,14 +397,27 @@ def _programi_yaz(wb: Any, kod: str, plan: list[dict[str, str]], surecler: dict[
     return notlar, True
 
 
+_FORM_KLASORLERI = ("04_Formlar_ve_Listeler", "05_Planlar", "00_Kapsam_ve_El_Kitabi")
+
+
 def _arsivde(yol: str, kok: str) -> bool:
     """kok altinda '_to_delete' klasoru ya da 'arşiv' / 'eski' ile baslayan sozcuk var mi (Eskişehir sayilmaz)."""
     ad = hafiza._tr_lower(os.path.dirname(os.path.relpath(yol, kok))).replace("ı", "i").replace("ş", "s")
     return bool(re.search(r"(?<![^\W\d_])(?:arsiv|eski(?!sehir))|_to_delete", ad))
 
 
+def _form_dosyalari(kod: str, klasor: str) -> list[str]:
+    """Form komutun klasorunde, yoksa yanindaki set klasorlerindedir. Ust klasorun kalanina (firmanin ozgun
+    belgeleri, ornekler, baska set) bakilmaz: bulunan dosyanin uzerine yazilir."""
+    klasor = os.path.abspath(klasor)
+    for yer in (klasor, *(os.path.join(os.path.dirname(klasor), ad) for ad in _FORM_KLASORLERI)):
+        if yollar := sorted(glob.glob(os.path.join(glob.escape(yer), f"{kod} *.xlsx"))):
+            return yollar
+    return []
+
+
 def _program_dosyalari(kod: str, klasor: str) -> list[str]:
-    """Form, komutun klasorunden ayri klasorde durabilir (05_Planlar): once klasor, sonra set klasoru."""
+    """Program formlardan ayri klasorde durabilir (05_Planlar): once klasor, sonra set klasoru."""
     klasor = os.path.abspath(klasor)
     set_klasoru = os.path.dirname(klasor)
     for kok in (klasor, set_klasoru):
@@ -446,7 +459,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
     d = taslak._Doldurucu(profil, cevap)
     ana = d.bag("dokuman_listesi")
     for kod, (sahip, saklama) in _kayit_bilgisi(d).items():
-        for yol in _program_dosyalari(kod, klasor):       # YS-FR-01 05_Planlar klasöründedir
+        for yol in _form_dosyalari(kod, klasor):       # YS-FR-01 05_Planlar klasöründedir
             wb = load_workbook(yol)
             degisti = _kunye_yaz(wb, cevap, sahip, saklama)
             ileti = ""
@@ -466,7 +479,7 @@ def formlari_tamamla(profil: dict[str, Any], cevap: dict[str, Any], kok: str, kl
                 wb.save(yol)
             if ileti:
                 notlar.append(ileti)
-    if ana and not _program_dosyalari(ana, klasor):
+    if ana and not _form_dosyalari(ana, klasor):
         notlar.append(f"{ana}: form henüz yok; kayıt üretecini çalıştırdıktan sonra bu komutu yeniden çalıştırın")
     tetkik_programini_doldur(profil, cevap, kok, klasor, notlar)
 

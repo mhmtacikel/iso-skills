@@ -146,3 +146,27 @@ def test_plan_klasorundeki_form_ve_surec_karti_turu(tmp_path):
     profil["dokumanlar"].append({**profil["dokumanlar"][0], "kod": "YS-SK-01", "ad": "Satış Süreç Kartı"})
     turler = {x["kod"]: x["tur"] for x in ortak_formlar.ana_liste_satirlari(profil, cevap, str(tmp_path))}
     assert turler["YS-SK-01"] == "Süreç Kartı"
+
+
+def test_set_disindaki_ayni_kodlu_dosyaya_dokunulmaz(tmp_path: Path):
+    """Firmanin ozgun belgesi, ornekler ve baska set ust klasorde dursa da form diye acilmaz."""
+    formlar = tmp_path / "set/04_Formlar_ve_Listeler"
+    plan = tmp_path / "set/05_Planlar"
+    for klasor in (formlar, plan, tmp_path / "set/01_MEVCUT_DOKUMANLAR", tmp_path / "set/en/04_Formlar_ve_Listeler"):
+        klasor.mkdir(parents=True)
+    for yol in ("01_MEVCUT_DOKUMANLAR/YS-FR-05 Eski.xlsx", "en/04_Formlar_ve_Listeler/YS-FR-05 List.xlsx"):
+        (tmp_path / "set" / yol).write_bytes(b"x")
+    assert ortak_formlar._form_dosyalari("YS-FR-05", str(formlar)) == []
+    (plan / "YS-FR-05 Liste.xlsx").write_bytes(b"x")
+    assert ortak_formlar._form_dosyalari("YS-FR-05", str(formlar)) == [str(plan / "YS-FR-05 Liste.xlsx")]
+
+
+def test_ana_liste_turleri_butun_ureteclerin_acilir_listesinde_var():
+    """Listede olmayan tür hücreye yazılamaz ve "Tip" boş kalır."""
+    import re
+    kok = Path(__file__).parents[1] / "skills"
+    listeler = {y.name: re.findall(r'"Tip": \[("El Kitabı".*?)\]', y.read_text(encoding="utf-8"), re.S)
+                for y in kok.glob("*/scripts/kayitlar_*.py")}
+    dolu = {ad: x[0] for ad, x in listeler.items() if x}
+    assert len(dolu) >= 5
+    assert [ad for ad, x in dolu.items() if '"Süreç Kartı"' not in x] == []

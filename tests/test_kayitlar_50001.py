@@ -794,11 +794,11 @@ def test_hesap_sutunlari_okunur_bicimde(tmp_path: Path):
 
 def test_ortak_politikali_entegre_sette_yasal_satir_ortak_kodu_gosterir(tmp_path: Path):
     kaynak = json.loads((Path(__file__).parent / "fikstur/taslak/cinarli_profil.json").read_text(encoding="utf-8"))
-    for kod in ("YS-EN-PL-01", "YS-PL-01"):
+    for kod, ad in (("YS-EN-PL-01", "Enerji Politikası"), ("YS-PL-01", "Politika"), ("EYS-PL-02", "Enerji Politikası")):
         proje = tmp_path / kod
         (proje / "00_HAFIZA").mkdir(parents=True)
         plan = [d for d in kaynak["dokumanlar"] if not d["kod"].endswith("PL-01")]
-        profil = {**kaynak, "dokumanlar": [*plan, {**plan[0], "kod": kod, "ad": "Politika"}]}
+        profil = {**kaynak, "dokumanlar": [*plan, {**plan[0], "kod": kod, "ad": ad}]}
         yol = proje / "00_HAFIZA/proje_profili.json"
         yol.write_text(json.dumps(profil, ensure_ascii=False), encoding="utf-8")
         r = _calistir("--profil", str(yol), "--cikti", str(proje / "set"), "--hangi", "yasal")

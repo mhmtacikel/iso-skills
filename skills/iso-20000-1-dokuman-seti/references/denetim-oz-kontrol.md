@@ -49,7 +49,7 @@ Bu liste, üretim oturumunun seti bağımsız denetime göndermeden önce yapaca
 
 ### D — Biçim ve Görsel Kabuk
 
-- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`PL` tek sayfa, `EK`/`PR`/`PN` kapaklı, `TL`/`FR` saha).
+- [ ] Her anlatı dokümanı `references/ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline uygun (`PL` tek sayfa, `EK`/`PR`/`PN` kapaklı, `TL` talimat, `FR` saha).
 - [ ] Logo dosyası (`PNG`/`JPEG`) veya onaylı logosuz antet doğru basılmış; kurumsal şablon modu (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf (K1) ve Türkçe terim (K3 — İngilizce kısaltma yalnız `Tanımlar` tablosunda) eksiksiz.
 - [ ] Excel dosyalarında Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller çalışıyor (`#REF!` yok).

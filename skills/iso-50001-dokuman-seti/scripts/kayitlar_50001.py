@@ -669,6 +669,20 @@ KURULUS_TURLERI = [
 ]
 
 
+def _politika_kodu(profil, onek):
+    """Plandaki enerji politikası: kendi kodu, adında "enerji" geçen politika, yoksa ortak politika."""
+    plan = [(str(x.get("kod", "")), str(x.get("ad", "")).lower()) for x in (profil or {}).get("dokumanlar") or []
+            if isinstance(x, dict)]
+    kodlar = [kod for kod, _ in plan]
+    politikalar = [(kod, ad) for kod, ad in plan if "-PL-" in kod and ("politika" in ad or "policy" in ad)]
+    adaylar = [kod for kod in (f"{onek}-PL-01", "YS-EN-PL-01") if kod in kodlar]
+    adaylar += [kod for kod, ad in politikalar if "enerji" in ad or "energy" in ad]
+    adaylar += [kod for kod in ("YS-PL-01",) if kod in kodlar]
+    if len(politikalar) == 1:
+        adaylar.append(politikalar[0][0])
+    return (adaylar or [f"{onek}-PL-01"])[0]
+
+
 def yasal(bilgi, yol):
     k = _kayit(bilgi, "yasal")
     k.bilgi_sayfasi(
@@ -1240,8 +1254,7 @@ def main():
     except ValueError as exc:
         print(f"HATA: {exc}", file=sys.stderr)
         raise SystemExit(1)
-    if hafiza.planli_mi(profil, "YS-PL-01") and not hafiza.planli_mi(profil, "YS-EN-PL-01"):
-        bilgi["politika_kodu"] = "YS-PL-01"      # entegre sette enerji politikası ortak politikadadır
+    bilgi["politika_kodu"] = _politika_kodu(profil, a.onek)
     os.makedirs(a.cikti, exist_ok=True)
     for anahtar in secim:
         if anahtar not in URETICI:

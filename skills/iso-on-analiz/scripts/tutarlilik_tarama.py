@@ -120,8 +120,8 @@ _GERI_GELMIS = "eşitlenen klasörden (OneDrive, Drive vb.) geri gelmiş olabili
 # Yalniz terim, kod, madde listesi veya bos form alani tasiyan bolumler; firma adi beklenmez (kural 17)
 ATIF_BOLUMLERI = frozenset({"tanımlar", "ilgili dokümanlar", "ilgili formlar", "ilgili kayıtlar",
                             "kayıt üst bilgisi", "sonuç ve onay", "standart karşılığı", "risk, fırsat ve kontrol"})
-ETIKETLER = ["[DOLDURULACAK", "[TEYİT]", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
-             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED", "[CONFIRM]"]
+ETIKETLER = ["[DOLDURULACAK", "[TEYİT", "[ÖRNEK", "ÖRNEK —", "[DOĞRULANACAK",
+             "[TO BE COMPLETED", "[EXAMPLE", "[TO BE VERIFIED", "[CONFIRM"]
 TARIH_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2}|\d{2}\.\d{2}\.20\d{2})\b")
 
 # v3 kurallari
@@ -687,8 +687,8 @@ def kod_ad_uyusmazliklari(metin: str, adlar: dict[str, str]) -> list[tuple[str, 
             continue
         devam = _ad_sade(ilerisi).removeprefix("en ") + " "
         uyan = [(len(ad), kod) for kod, ad in adlar.items() if " " in ad and devam.startswith(ad + " ")]
-        kendi, baska = adlar.get(m.group(1), ""), adlar.get(max(uyan)[1], "") if uyan else ""
-        if uyan and kendi.startswith(baska + " ") and devam.startswith(kendi[:len(baska) + 4]):
+        kendi = adlar.get(m.group(1), "")
+        if uyan and len(kendi) > max(uyan)[0] and devam.startswith(kendi):
             continue        # kendi adi ekle yazilmis: "... Ortamı Kaydı" yerine "... Ortamı Kaydına"
         if uyan and m.group(1) not in {k for n, k in uyan if n == max(uyan)[0]}:
             bulgu[m.group(1), max(uyan)[1]] = None

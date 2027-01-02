@@ -50,7 +50,7 @@ Profildeki her standart, onaylı kapsam ve ölçek kademesine göre zorunlu gere
 - Profildeki ölçek (`mikro`/`kobi`/`kurumsal`) ve yürürlükteki Türkiye mevzuatı (`M` bayraklı dokümanlar) eksiksiz karşılanmış mı?
 - Planlanan doküman listesi ile üretilen kodlu dosyalar birebir örtüşüyor mu?
 
-**Yeni kurulan sistem:** Profilde ve `YS-LS-03`'te durum `Planlandı` ise denetlenen şey kurulumdur, işletim değil. Maddeyi anlatan belge, kaydı tutacak form, sorumlu ve takvim varsa madde `"E"` alır; henüz yapılmamış tetkik, toplantı, eğitim veya ölçümün boş formu `"H"` nedeni değildir, `OKUBENI.md`'de işletim kanıtı olarak izlenir. Belge veya form yoksa, sorumlu ya da takvim yazılmamışsa, kural firmaya uymuyorsa madde `"H"` alır.
+**Yeni kurulan sistem:** Profilde ve `YS-LS-03`'te durum `Planlandı` (profilde `planlandi`) ise denetlenen şey kurulumdur, işletim değil. Maddeyi anlatan belge, kaydı tutacak form, sorumlu ve takvim varsa madde `"E"` alır; henüz yapılmamış tetkik, toplantı, eğitim veya ölçümün boş formu `"H"` nedeni değildir, `OKUBENI.md`'de işletim kanıtı olarak izlenir. Belge veya form yoksa, sorumlu ya da takvim yazılmamışsa, kural firmaya uymuyorsa madde `"H"` alır.
 
 **Formül hücreleri:** Betikle üretilen Excel'de formülün sonucu dosya Excel'de açılınca hesaplanır; metin dökümünde hücre boş görünür. "Boş" bulgusu yazmadan önce hücrede formül olup olmadığına bakılır.
 

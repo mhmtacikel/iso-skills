@@ -76,7 +76,7 @@ bağımsız denetimden `"GECTI"` kararının alınması zorunludur (`scripts/kap
 ### D — Biçim ve Görsel Kabuk
 
 - [ ] Her anlatı dokümanı `ideal-sablon.md` §3 ve `scripts/iskeletler.json` profiline
-      uygun (`YS-KY-PL-01` `tek_sayfa`, `TL` ve saha formları `saha`).
+      uygun (`YS-KY-PL-01` `tek_sayfa`, `TL` `talimat`, saha formları `saha`).
 - [ ] Logo veya onaylı logosuz antet doğru; şablon modu (`karma`/`birebir`) korunmuş.
 - [ ] Türkçe büyük harf ve TS terminolojisi eksiksiz; "süreç/proses" tercihi set boyunca tek.
 - [ ] Excel'de Bilgi sayfası, donmuş bölme, açılır listeler ve hatasız canlı formüller

@@ -904,3 +904,7 @@ def test_kod_ad_eki_olan_kendi_adi_uyusmazlik_degil():
     assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı Kaydına işlenir.", adlar) == []
     assert tt.kod_ad_uyusmazliklari("YS-KY-LS-08 Altyapı, Bakım ve Proses Ortamı prosedürü", adlar) == [
         ("YS-KY-LS-08", "YS-KY-PR-10")]
+    adlar = {"YS-PR-07": "iç tetkik", "YS-EN-PN-05": "iç tetkik programı"}
+    assert tt.kod_ad_uyusmazliklari("YS-EN-PN-05 İç Tetkik Programına göre yapılır.", adlar) == []
+    assert tt.kod_ad_uyusmazliklari("YS-EN-PN-05 İç Tetkik Prosedürü uyarınca yapılır.", adlar) == [
+        ("YS-EN-PN-05", "YS-PR-07")]

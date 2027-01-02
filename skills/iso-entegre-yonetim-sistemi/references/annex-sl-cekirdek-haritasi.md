@@ -63,7 +63,7 @@ bölümünde her standardın kendi numarasını ayrı satırda listele.
 | YS-FR-06 | Hedef ve KPI Takibi | 6.2, 9.1 | Z | ✓ | ✓ | ✓ | Standarda özgü göstergeler (oltalama oranı, RTO gerçekleşme, model sapma, SLA uyumu, enerji performansı) ayrı satırlar |
 | YS-PN-01 | Farkındalık ve Eğitim Planı | 7.3 | İ | B→YS-FR-01 | ✓ | ✓ | Standarda özgü farkındalık içerikleri (KVKK, BGYS, İSYS, sorumlu YZ) aynı planın modülleri olarak |
 | YS-PN-02 | İletişim Planı | 7.4 | İ | B→YS-EK-01 | ✓ | ✓ | İç/dış paydaş iletişim matrisi tek planda toplanır |
-| YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; "Hangi Standart(lar)" sütunu |
+| YS-PN-03 | Yıllık İç Tetkik Programı | 9.2 | Z | ✓ | ✓ | ✓ | Tek program, tek denetim döneminde çoklu standart tetkiki; madde satırının başında standart adı |
 
 **Katman 1 sayısal özet (23 ortak Annex SL dokümanı):**
 - **Mikro:** 14 ayrı doküman (yalnız `Z` + `YS-EK-01` çapa; 9 `İ`/`Z` başlık birleştirilir)
